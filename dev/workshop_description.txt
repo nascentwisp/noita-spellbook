@@ -4,20 +4,28 @@ Store/collect/hoard spells as usual, Spellbook does the organizing for you.
 
 [h2]Features[/h2]
 [b]Use the SPELLS bar as usual.[/b] Drag spells in and out, double-click, shift-click. All spells have a dedicated slot in some page of the Spellbook so you'll never run out of storage.
+[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/storage.gif[/img]
 
 [b]A table of contents.[/b] The SPELLBOOK panel lists every page by spell type. Sweep the mouse down it to flick through the pages, and click one to stay there.
+[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/contents.gif[/img]
 
 [b]Copies stack.[/b] Each spell takes one slot, with a count. Take one and the next copy steps into its place.
+[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/stacks.gif[/img]
 
 [b]Pick the exact copy.[/b] Right-click a limited-use spell to see every copy, sorted by uses left.
+[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/copies.gif[/img]
 
 [b]Search.[/b] Type part of a name to find any spell.
+[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/search.gif[/img]
 
 [b]See it your way.[/b] Tick "Hide unowned" to see only the spells you have, or "Merge categories" to put every spell on one list. Ticking both in the early game gives you a basic inventory experience back + infinite storage.
+[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/options.gif[/img]
 
 [b]Put the panel anywhere.[/b] Drag the SPELLBOOK panel by its title bar, and collapse it with the arrow when you want it out of the way.
+[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/panel.gif[/img]
 
 [b]Empty a wand in one click.[/b] In a Holy Mountain, "Store all" stores every spell in your held wand, or in all your wands.
+[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/store_all.gif[/img]
 
 [h2]Notes[/h2]
 Turn off other spell storage mods, such as Advanced Spell Inventory. Spells added by other mods work, in any load order.

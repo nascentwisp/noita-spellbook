@@ -57,6 +57,7 @@ end
 local DOUBLE_CLICK_FRAMES = 30   -- two clicks on the same wand spell within this many frames
 local CLICK_MOVE = 3             -- a press let go further than this (UI pixels) from where it was
                                  -- made is a drag, not a click
+local KEY_LSHIFT = 225           -- Left Shift: the game's Shift-click (Right Shift doesn't do it)
 
 local function on_press(player)
 	local e = SB.hover_card
@@ -71,13 +72,21 @@ local function on_press(player)
 	elseif not SB.hover_ui then
 		-- somewhere else in the inventory: maybe on a wand spell (found from the measured wand
 		-- panels). A second click on the same one soon after is a double-click; only clicks count,
-		-- not drags, so a click and then a drag of the same spell moves it.
+		-- not drags, so a click and then a drag of the same spell moves it. A click with Left Shift
+		-- held does the same as a double-click. (The game moves a double-clicked or Shift-clicked
+		-- wand spell into an empty slot of the row, and it is stored from there; on a full page there
+		-- is none, so the spellbook stores it, if it is still in the wand after the release.)
 		SB.press = "inventory"
-		local card = SB.mouse and SB.wand_card_at(player, SB.mouse[1], SB.mouse[2])
+		local card, cx, cy
+		if SB.mouse then card, cx, cy = SB.wand_card_at(player, SB.mouse[1], SB.mouse[2]) end
 		SB.wand_press = card and { entity = card.entity, frame = SB.frame, x = SB.mouse[1], y = SB.mouse[2] } or nil
 		local last = SB.last_wand_click
-		if card and last and last.entity == card.entity and SB.frame - last.frame <= DOUBLE_CLICK_FRAMES then
-			SB.double_click = { entity = card.entity }
+		if card and InputIsKeyDown(KEY_LSHIFT) then
+			SB.double_click = { entity = card.entity, how = "Shift-clicked", from = { cx, cy } }
+			SB.last_wand_click = nil
+			SB.log("Shift-click on " .. SB.info(card.id).name .. " in a wand (if let go where pressed)")
+		elseif card and last and last.entity == card.entity and SB.frame - last.frame <= DOUBLE_CLICK_FRAMES then
+			SB.double_click = { entity = card.entity, how = "double-clicked", from = { cx, cy } }
 			SB.last_wand_click = nil
 			SB.log("double-click on " .. SB.info(card.id).name .. " in a wand (if let go where pressed)")
 		else
@@ -99,7 +108,7 @@ local function on_release()
 	local moved = p ~= nil and (m == nil or math.abs(m[1] - p.x) > CLICK_MOVE or math.abs(m[2] - p.y) > CLICK_MOVE)
 	if SB.double_click and not SB.double_click.released then
 		if moved then
-			SB.log("the second press was a drag: not a double-click")
+			SB.log("the press was a drag: not a " .. (SB.double_click.how == "Shift-clicked" and "Shift-click" or "double-click"))
 			SB.double_click = nil
 		else
 			SB.double_click.released = SB.frame
@@ -175,12 +184,12 @@ function SB.tick(player, open, was_open)
 	if open then
 		if not was_open then changed = SB.store_pickups(snap) or changed end
 		changed = SB.reconcile(snap) or changed
-		-- a double-clicked wand spell, a moment after the release (the game puts the card back in
+		-- a double-clicked or Shift-clicked wand spell, a moment after the release (the game puts the card back in
 		-- its slot when the button is let go)
 		local dc = SB.double_click
 		if dc and dc.released and not held and SB.frame - dc.released >= 2 then
 			SB.double_click = nil
-			SB.take_from_wand(player, dc.entity)
+			SB.take_from_wand(player, dc.entity, dc.how, dc.from)
 		end
 		SB.update_display(player)
 	else

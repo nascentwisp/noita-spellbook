@@ -1,6 +1,6 @@
 -- Spellbook: wands: their spells, where their spells are drawn in the inventory, whether they can
 -- be edited here, and storing spells from them (Store all: Held wand / All wands, and
--- double-clicking a wand spell).
+-- double-clicking or Shift-clicking a wand spell).
 
 -- A wand's spell cards that can be moved (not always-cast), left to right; how many slots it
 -- has for them (slots are numbered from 0); and how many always-cast spells it has.
@@ -75,7 +75,8 @@ function SB.wand_card_at(player, mx, my)
 			local x = math.floor(dx / WAND_SLOT_PITCH)
 			if dx < 0 or x >= usable or dx - x * WAND_SLOT_PITCH > WAND_SLOT_BOX then return nil end
 			for _, c in ipairs(cards) do
-				if c.x == x then return c end
+				-- (and the centre of its slot)
+				if c.x == x then return c, WAND_SLOTS_X + x * WAND_SLOT_PITCH + WAND_SLOT_BOX / 2, top + WAND_SLOT_BOX / 2 end
 			end
 			return nil
 		end
@@ -169,8 +170,10 @@ function SB.from_wands(player, which)
 	SB.message("stored " .. #cards .. (#cards == 1 and " spell" or " spells") .. " from " .. where)
 end
 
--- A double-clicked wand spell is stored, if the card is still in a wand by then.
-function SB.take_from_wand(player, e)
+-- A double-clicked or Shift-clicked wand spell is stored, if the card is still in a wand by then
+-- (how: "double-clicked" or "Shift-clicked", for the debug log), with the game's sound for moving
+-- a spell, and drawn flying from its wand slot (from: the slot's centre) to where it went.
+function SB.take_from_wand(player, e, how, from)
 	if not EntityGetIsAlive(e) then return end
 	local wand = EntityGetParent(e)
 	if wand == 0 or not EntityHasTag(wand, "wand") then return end
@@ -182,7 +185,9 @@ function SB.take_from_wand(player, e)
 		SB.message(why)
 		return
 	end
-	SB.store(id, uses, "double-clicked in a wand")
+	local g = SB.store(id, uses, (how or "double-clicked") .. " in a wand")
+	SB.play_move_sound()
+	if from then SB.fly(g.kind, id, from) end
 	SB.remove_card(e)
 	SB.wands_changed = true
 	SB.save()

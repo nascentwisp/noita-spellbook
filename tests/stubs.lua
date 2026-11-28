@@ -223,6 +223,9 @@ end
 mouse_world = { -10000, -10000 }
 function DEBUG_GetMouseWorld() return mouse_world[1], mouse_world[2] end
 function GameGetCameraPos() return 0, 0 end
+-- sounds played: { bank, event }
+sounds = {}
+function GamePlaySound(bank, event, x, y) sounds[#sounds + 1] = { bank, event } end
 local magic = { VIRTUAL_RESOLUTION_X = 427, VIRTUAL_RESOLUTION_Y = 242 }
 function MagicNumbersGetValue(k) return magic[k] end
 function mouse_at_ui(x, y) mouse_world = { (x - 320) * 427 / 640, (y - 180) * 242 / 360 } end

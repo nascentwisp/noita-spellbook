@@ -254,6 +254,11 @@ local function first_page_button(gui, player, row, x, y)
 	if hovered then SB.hover_target = page.key end
 	GuiTooltip(gui, "View page: " .. page.name, "")
 	if clicked then SB.switch_page(player, page.key) end
+	-- (where a stored spell of this line's pages flies to, see flights.lua: page 1 to the card, the
+	-- others to their numbers, or to the card on a line with "< 12/63 >"; and the button that blinks)
+	for k, p in ipairs(row.list) do
+		SB.ui.page_spots[p.key] = { x = x + 10, y = y + 10, scale = 1, lit = k == 1 and name_id or (W.ID.PAGE + p.type * 1000 + k) }
+	end
 	local tx = x + ICON_COL
 	if #row.list == 1 then
 		page_button(gui, player, tx, y + NAME_ALONE_IN_ROW, page, row.label, name_id, name_color)
@@ -326,6 +331,8 @@ function SB.draw_panel(gui, player, sw, sh)
 	GuiImageNinePiece(gui, W.ID.PANEL, px, py, width, height)
 	-- a transparent area over the whole panel: a press on it isn't a press in the inventory
 	SB.ui.list_box = { px, py }
+	SB.ui.page_spots = {}
+	SB.ui.title_spot = { px + width / 2, py + TITLE_H / 2 }
 	if W.hit_area(gui, W.ID.LIST_HIT, px, py, width, height, W.Z_PANEL + 20) then SB.hover_ui = true end
 
 	title_bar(gui, player, px, py, width, collapsed)
@@ -358,6 +365,8 @@ function SB.draw_panel(gui, player, sw, sh)
 				nx = nx + row.gap
 				xs[k] = nx
 				ws[k] = page_button(gui, player, nx, y + NUMS_IN_ROW, row.list[k], tostring(k))
+				local spot = SB.ui.page_spots[row.list[k].key]
+				spot.x, spot.y, spot.scale = nx + ws[k] / 2, y + NUMS_IN_ROW + 5, 0.4
 				nx = nx + ws[k]
 			end
 			over = number_areas(player, row, xs, ws, y + NUMS_IN_ROW, px + width)

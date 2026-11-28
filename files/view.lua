@@ -8,12 +8,14 @@ SB.search_text = SB.search_text or ""          -- the search box's text (a searc
 -- SB.copies_of: the spell whose copies pages are open, or nil. SB.shown: the page the row shows
 -- (nil: none yet). SB.preview: the page shown because the mouse rests on its name, or nil.
 
--- Stores one copy of a spell, and selects the page it is on, so it stays in view.
+-- Stores one copy of a spell, and selects the page it is on, so it stays in view (unless the
+-- setting "Upon storing a spell" is "Keep the currently selected page"). Returns its group and the key of the page it
+-- went to.
 function SB.store(id, uses, how)
 	local g = SB.add(id, uses, 1)
 	local L = SB.layout()
 	local key = L.page_of[g.kind]
-	if key then
+	if key and SB.follow_stored() then
 		SB.home = key
 		-- On a search or copies line that shows this spell, its page there is selected (on the
 		-- copies line, the first one with a copy with these uses), so the copy stored is in view.
@@ -33,8 +35,11 @@ function SB.store(id, uses, how)
 			SB.copies_of = nil
 		end
 	end
-	SB.log(SB.info(id).name .. " (" .. uses .. " uses): " .. how .. "; stored, now " .. g.count .. ", on " .. SB.page(SB.selected).name)
-	return g
+	-- (the page it went to: the one selected, or with "Keep the currently selected page", its own spell type page)
+	local on = (key and not SB.follow_stored()) and key or SB.selected
+	SB.log(SB.info(id).name .. " (" .. uses .. " uses): " .. how .. "; stored, now " .. g.count .. ", on " .. SB.page(on).name
+		.. (on == SB.selected and "" or " (the page shown stays: Keep the currently selected page)"))
+	return g, on
 end
 
 -- What the row shows ---------------------------------------------------------------------

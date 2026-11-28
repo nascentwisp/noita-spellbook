@@ -1,5 +1,6 @@
 -- Spellbook: what is drawn each frame while the inventory is open, in order: at the spell row
--- (spell_row.lua), the SPELLBOOK panel (panel.lua) and the right-click hint (while the mouse is on
+-- (spell_row.lua), the SPELLBOOK panel (panel.lua), stored spells flying to where they went
+-- (flights.lua) and the right-click hint (while the mouse is on
 -- a limited-uses card whose copies differ in uses).
 --
 -- The drawing tells the rest of the mod what is under the mouse, for the next frame's presses:
@@ -45,6 +46,7 @@ function SB.draw_ui(gui, player)
 	SB.mouse = { mouse_ui(gui) }
 	SB.draw_spell_row(gui, player, snap)
 	SB.draw_panel(gui, player, sw, sh)
+	SB.draw_flights(gui, snap)
 	-- the right-click hint, centred at the bottom of the screen, until it has been used
 	if hint_card() and SB.copies_hint_wanted() then
 		local hint = "SPELLBOOK: Right-click a limited-uses spell in your inventory to see all its copies"
@@ -58,4 +60,5 @@ function SB.ui_closed()
 	SB.ui.hot, SB.ui.hot_next, SB.ui.lit, SB.ui.lit_next = nil, nil, nil, nil
 	SB.ui.search_focus = false
 	SB.ui.panel_drag = nil
+	SB.flights_closed()
 end

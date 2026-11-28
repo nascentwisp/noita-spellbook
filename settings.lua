@@ -37,6 +37,14 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
+		id = "on_store",
+		ui_name = "Upon storing a spell",
+		ui_description = "Whether a stored spell should be made visible in the inventory by automatically switching to its page",
+		value_default = "switch",
+		values = { { "switch", "Switch to that spell's page" }, { "keep", "Keep the currently selected page" } },
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
 		-- turned off by the spellbook the first time a card is right-clicked
 		id = "show_copies_hint",
 		ui_name = "Show right-click hint",

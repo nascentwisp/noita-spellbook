@@ -17,6 +17,11 @@ W.LINE_H = 11                               -- height of a line of text
 -- The game's spell row, in UI pixels (640 x 360), measured from screenshots: the first slot's box,
 -- the distance between slots, and a slot box's size.
 W.ROW_X, W.ROW_Y, W.PITCH, W.SLOT_BOX = 191, 21, 20, 18
+-- A slot of the row's box (top-left), from the row's size (snap.sx: slots across).
+function W.slot_pos(snap, slot)
+	local i = slot - 1
+	return W.ROW_X + (i % snap.sx) * W.PITCH, W.ROW_Y + math.floor(i / snap.sx) * W.PITCH
+end
 -- A card's background, by spell type (the game's own; 20 x 20, drawn 1 up and left of the slot box)
 W.CARD_BG = {}
 for t, name in pairs({ [0] = "projectile", "static_projectile", "modifier", "draw_many", "material", "other", "utility", "passive" }) do
@@ -58,6 +63,7 @@ W.ID = {
 	FIRST_NUM = 600, ROW_BUTTON = 620,  -- + type: a line's "1", and the button over its card
 	LIST_HIT = 700, TITLE_HIT = 720, SEARCH_HIT = 740,   -- + 0..19: see hit_area
 	SLOT_HITBOX = 1000, SLOT_FADED = 2000,               -- + slot
+	FLIGHT = 3000,                      -- + 2 * n, + 1: a stored spell flying to where it went (flights.lua)
 	PAGE = 10000,                       -- + type * 1000 + page number
 }
 

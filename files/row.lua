@@ -229,10 +229,12 @@ function SB.reconcile(snap)
 		end
 	end
 
-	-- 3. Cards that came from outside: stored, and their page selected.
+	-- 3. Cards that came from outside: stored, and their page selected. (With "Keep the currently
+	-- selected page", one whose page isn't shown flies from its slot to its page's button.)
 	for _, c in ipairs(arrivals) do
 		if not c.dead then
-			SB.store(c.id, c.uses, "put in the spell row")
+			local g = SB.store(c.id, c.uses, "put in the spell row")
+			if not SB.follow_stored() and not SB.shown_slot(g.kind) then SB.fly(g.kind, c.id, { slot = c.slot }) end
 			kill_card(snap, c)
 			changed = true
 		end
@@ -316,8 +318,8 @@ function SB.store_pickups(snap)
 	local changed = false
 	for _, c in ipairs(snap.cards) do
 		if not c.dead and not SB.reps[c.entity] then
-			SB.store(c.id, c.uses, "picked up")
-			SB.message(SB.info(c.id).name .. " stored (" .. SB.page(SB.selected).name .. ")")
+			local _, on = SB.store(c.id, c.uses, "picked up")
+			SB.message(SB.info(c.id).name .. " stored (" .. SB.page(on).name .. ")")
 			kill_card(snap, c)
 			changed = true
 		end

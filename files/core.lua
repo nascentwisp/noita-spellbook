@@ -20,6 +20,7 @@ end
 function SB.categorize() return SB.setting("merge_categories") ~= true end   -- a line per spell type, unless "Merge categories"
 function SB.show_unowned() return SB.setting("hide_unowned") ~= true end        -- placeholders, unless "Hide unowned spells"
 function SB.show_locked() return SB.setting("show_locked") == true end      -- "Show locked spells"
+function SB.follow_stored() return SB.setting("on_store") ~= "keep" end     -- "Upon storing a spell: Switch to that spell's page"
 function SB.fewest_first() return SB.setting("uses_order") == "fewest" end  -- "Least uses on top"
 
 -- Debug log ------------------------------------------------------------------------------

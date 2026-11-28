@@ -69,11 +69,6 @@ local function entry_count(en)
 	return n
 end
 
-local function slot_pos(snap, slot)
-	local i = slot - 1
-	return W.ROW_X + (i % snap.sx) * W.PITCH, W.ROW_Y + math.floor(i / snap.sx) * W.PITCH
-end
-
 -- The count in a slot's bottom-right corner, drawn like the game's uses count in the top-left
 -- (1 in from the corner, measured from a screenshot). Only for more than one copy.
 local function count_label(gui, x, y, n)
@@ -125,7 +120,7 @@ end
 local function placeholder(gui, snap, i, en)
 	local g = en.group
 	local info = SB.info(en.id)
-	local x, y = slot_pos(snap, i)
+	local x, y = W.slot_pos(snap, i)
 	GuiZSetForNextWidget(gui, W.Z_HUD)
 	GuiImage(gui, W.ID.SLOT_FADED + i, x + 1, y + 1, info.sprite, 0.3, 1)
 	if g then
@@ -147,7 +142,7 @@ local function row_overlay(gui, snap)
 	for e, kind in pairs(SB.reps) do
 		local c = snap.by_entity[e]
 		if c then
-			local x, y = slot_pos(snap, c.slot)
+			local x, y = W.slot_pos(snap, c.slot)
 			local en = entries[c.slot]
 			if lifted and e == SB.dragging then
 				next_copy(gui, x, y, en, kind)

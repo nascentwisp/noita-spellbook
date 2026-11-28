@@ -20,4 +20,4 @@ Also: spell refreshers refill stored spells, the panel can be moved and collapse
 [h2]Notes[/h2]
 Turn off other spell storage mods, such as Advanced Spell Inventory. Spells added by other mods work, in any load order.
 
-Every detail, the settings, troubleshooting and the source code: [url=https://github.com/Rayne-Fraser-Jones/noita-spellbook]github.com/Rayne-Fraser-Jones/noita-spellbook[/url]
+Every detail, the settings, troubleshooting and the source code: [url=https://github.com/nascentwisp/noita-spellbook]github.com/nascentwisp/noita-spellbook[/url]

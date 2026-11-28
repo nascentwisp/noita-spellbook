@@ -1,16 +1,15 @@
 # Spellbook
 
-**Unlimited spell storage for Noita, built into the inventory's own spell row.**
+**A simple and effective paginator for Noita's SPELLS bar.**
 
 ![The spellbook in the inventory](workshop_preview_image.png)
 
-Every spell you pick up goes into the spellbook. Its pages appear in the spell row as real cards,
-so you take and store spells with the game's own drag-and-drop. There's nothing new to learn.
+Store/collect/hoard spells as usual, Spellbook does the organizing for you.
 
 ## Features
 
-**Never run out of space.** Pick up every spell you find, even with the inventory closed. Drag a
-card into a wand to take it, and drag it back to store it.
+**Use the SPELLS bar as usual.** Drag spells in and out, double-click, shift-click. All spells
+have a dedicated slot in some page of the Spellbook so you'll never run out of storage.
 
 ![Storing and taking spells](docs/media/storage.gif)
 
@@ -32,8 +31,9 @@ its place.
 
 ![Searching](docs/media/search.gif)
 
-**See it your way.** Pages also show the spells you haven't found yet, faded. Tick "Hide unowned"
-to see only the ones you have, or "Merge categories" to put every spell on one list.
+**See it your way.** Tick "Hide unowned" to see only the spells you have, or "Merge categories"
+to put every spell on one list. Ticking both in the early game gives you a basic inventory
+experience back + infinite storage.
 
 ![Hide unowned and Merge categories](docs/media/options.gif)
 
@@ -43,12 +43,9 @@ arrow when you want it out of the way.
 ![Moving and collapsing the panel](docs/media/panel.gif)
 
 **Empty a wand in one click.** In a Holy Mountain, "Store all" stores every spell in your held
-wand, or in all your wands. To store just one, double-click or Shift-click it.
+wand, or in all your wands.
 
 ![Storing a whole wand](docs/media/store_all.gif)
-
-Stored spells fly to where they went, spell refreshers refill them too, and your spellbook is
-saved with your run.
 
 ## Install
 

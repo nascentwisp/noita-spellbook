@@ -1,9 +1,9 @@
-[b]Unlimited spell storage for Noita, built into the inventory's own spell row.[/b]
+[b]A simple and effective paginator for Noita's SPELLS bar.[/b]
 
-Every spell you pick up goes into the spellbook. Its pages appear in the spell row as real cards, so you take and store spells with the game's own drag-and-drop. There's nothing new to learn.
+Store/collect/hoard spells as usual, Spellbook does the organizing for you.
 
 [h2]Features[/h2]
-[b]Never run out of space.[/b] Pick up every spell you find, even with the inventory closed. Drag a card into a wand to take it, and drag it back to store it.
+[b]Use the SPELLS bar as usual.[/b] Drag spells in and out, double-click, shift-click. All spells have a dedicated slot in some page of the Spellbook so you'll never run out of storage.
 
 [b]A table of contents.[/b] The SPELLBOOK panel lists every page by spell type. Sweep the mouse down it to flick through the pages, and click one to stay there.
 
@@ -13,13 +13,11 @@ Every spell you pick up goes into the spellbook. Its pages appear in the spell r
 
 [b]Search.[/b] Type part of a name to find any spell.
 
-[b]See it your way.[/b] Pages also show the spells you haven't found yet, faded. Tick "Hide unowned" to see only the ones you have, or "Merge categories" to put every spell on one list.
+[b]See it your way.[/b] Tick "Hide unowned" to see only the spells you have, or "Merge categories" to put every spell on one list. Ticking both in the early game gives you a basic inventory experience back + infinite storage.
 
 [b]Put the panel anywhere.[/b] Drag the SPELLBOOK panel by its title bar, and collapse it with the arrow when you want it out of the way.
 
-[b]Empty a wand in one click.[/b] In a Holy Mountain, "Store all" stores every spell in your held wand, or in all your wands. To store just one, double-click or Shift-click it.
-
-Stored spells fly to where they went, spell refreshers refill them too, and your spellbook is saved with your run.
+[b]Empty a wand in one click.[/b] In a Holy Mountain, "Store all" stores every spell in your held wand, or in all your wands.
 
 [h2]Notes[/h2]
 Turn off other spell storage mods, such as Advanced Spell Inventory. Spells added by other mods work, in any load order.

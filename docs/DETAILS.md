@@ -319,7 +319,8 @@ The mod was written without access to the game and tested against a stand-in for
 
 - The spell row shows a page as real cards; dragging them into and out of wands works. One copy
   per drag into a wand or out of the inventory, and the next copy appearing in the slot (drawn
-  in the dragged card's slot as soon as the card is lifted, lined up with a real card).
+  in the dragged card's slot as soon as the card is lifted, lined up with a real card); for the
+  last copy, the spell drawn faded there straight away (unowned spells shown).
 - A card moved within the row (or two swapped) going back to its slot and staying there: it is
   replaced by a new card in its slot, as setting its slot back didn't stick (the game moved it
   back again every two frames).
@@ -339,18 +340,24 @@ The mod was written without access to the game and tested against a stand-in for
 - The pages: filled in order, appearing and disappearing as spells come and go, placeholders
   for unowned spells, one line, All, in type order, the last page of a line being selected when
   the selected page goes, placeholders for spells from a disabled mod.
-- The SPELLBOOK panel: its usual place, in front of everything else, the title bar, dragging
-  it, kept on the screen and in the same place in later runs, "Reset panel position"; its two
-  boxes (then "Categorize" and "Show unowned"; the mod settings menu not undoing a change made
-  with them).
+- The SPELLBOOK panel: its usual place (4 pixels below the spell row's panel, as the wand panels
+  sit below theirs), the title bar, dragging it, the arrow collapsing it to its title bar and
+  expanding it again, kept on the screen and in the same place in later runs, "Reset panel
+  position"; its two boxes, "Merge categories" and "Hide unowned", both unticked to begin with
+  (the mod settings menu not undoing a change made with them).
+- Everything the spellbook draws (the panel, the counts and faded spells over the spell row, the
+  flying spells) in front of the game's world and UI but behind its tooltips.
 - The page list: the cards at the start of the lines, the names and page numbers beside them,
   the card, name and 1 lighting up together, page numbers spaced the same on every line,
   "« < 12/63 > »" for a line with too many pages (« and » for the first and last pages, close
   together; » standing for the rest of its row, to the panel's edge; the number with leading
   zeros, so the arrows stay in the same place on every page; the counter not selecting page 1,
-  which once moved > under the mouse so the release clicked it); looking at a page by resting the mouse on its
-  name, clicking to select it, a release over a name not counting as a click, the hover
-  highlight staying on the button under the mouse when the row changes.
+  which once moved > under the mouse so the release clicked it); looking at a page by resting
+  the mouse on its name (a whole line standing for its first page, each number's area reaching
+  into the gaps beside it, a sweep down the lines or along the numbers showing each page at
+  once, and the selected page again as soon as the mouse leaves the lines), clicking to select
+  it, a release over a name not counting as a click, the hover highlight staying on the button
+  under the mouse when the row changes.
 - Search and copies pages: right-clicking a card opens its copies pages, taking a copy from
   them; the search box (typing, the controls switched off while it has the keyboard and back on
   afterwards, right-click to clear, the white frame, only the box itself counting as under the
@@ -361,14 +368,6 @@ The mod was written without access to the game and tested against a stand-in for
 
 Not yet confirmed (new behaviour is listed here until it has been seen working in play):
 
-- Dragging a spell's last copy out of the row: its slot shows the spell faded straight away
-  (unowned spells shown), as it will after the drop, instead of staying empty until then.
-
-- The arrow on the title bar collapsing the panel to its title bar, and expanding it again.
-- The two boxes worded the other way round: "Merge categories" and "Hide unowned", both
-  unticked to begin with, so the panel starts as a table of contents (a line per type, unowned
-  spells shown). They are new settings, so a run's earlier "Categorize" and "Show unowned"
-  choices aren't carried over.
 - The code reorganised into smaller files (see [Files](#files)), with no change meant except
   one: mouse presses are read once a frame for every part of the mod, so a button already held
   when the inventory opens is never a press. The tests pass; it hasn't been played yet.
@@ -380,14 +379,7 @@ Not yet confirmed (new behaviour is listed here until it has been seen working i
 - No tooltips on the page numbers or the lines' names.
 - The right-click hint shown only while the mouse is on a limited-uses spell in the spell row
   whose copies have at least two different numbers of uses.
-- Looking at pages: a whole line standing for its first page (the lines touching), each number's
-  area reaching into the gaps beside it, a sweep down the lines or along the numbers showing each
-  page at once, and the selected page again as soon as the mouse leaves the lines.
 - "Page:", "Store all:" and the "/" between the Store all buttons in the same grey as SPELLS.
-- The SPELLBOOK panel's usual place 4 pixels below the spell row's panel, as the wand panels sit
-  below theirs.
-- Everything the spellbook draws behind the game's tooltips (it used to cover them): the panel,
-  the counts and faded spells over the spell row, the flying spells.
 - A line's name gold while any of its pages is selected, and lit up with any of its page
   buttons under the mouse.
 - Fixes from the review (each with a test, in `tests/edge_*.lua`): the Unlimited spells perk

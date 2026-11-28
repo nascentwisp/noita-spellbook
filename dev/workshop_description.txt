@@ -1,21 +1,25 @@
-[b]Unlimited spell storage for Noita, right in the inventory's own spell row.[/b]
+[b]Unlimited spell storage for Noita, built into the inventory's own spell row.[/b]
 
-No new controls to learn: the spell row shows a page of your spells as real cards, and you move them with the game's own drag-and-drop.
+Every spell you pick up goes into the spellbook. Its pages appear in the spell row as real cards, so you take and store spells with the game's own drag-and-drop. There's nothing new to learn.
 
 [h2]Features[/h2]
-[b]Every spell, stored.[/b] Spells you pick up go straight into the spellbook, even with the inventory closed. Drag one into a wand to take it; drag it back to store it.
+[b]Never run out of space.[/b] Pick up every spell you find, even with the inventory closed. Drag a card into a wand to take it, and drag it back to store it.
 
-[b]A table of contents.[/b] The SPELLBOOK panel lists every page by spell type. Sweep the mouse down it to flick through the pages; click one to stay there.
+[b]A table of contents.[/b] The SPELLBOOK panel lists every page by spell type. Sweep the mouse down it to flick through the pages, and click one to stay there.
 
-[b]Copies stack.[/b] One slot per spell, with a count. Take one and the next copy takes its place.
+[b]Copies stack.[/b] Each spell takes one slot, with a count. Take one and the next copy steps into its place.
 
-[b]Pick the exact copy.[/b] Right-click a limited-use spell to see every copy of it by uses left.
+[b]Pick the exact copy.[/b] Right-click a limited-use spell to see every copy, sorted by uses left.
 
-[b]Search.[/b] Type part of a name to find a spell.
+[b]Search.[/b] Type part of a name to find any spell.
 
-[b]Store all.[/b] In a Holy Mountain, store a whole wand in one click, or double-click a spell to store just that one.
+[b]See it your way.[/b] Pages also show the spells you haven't found yet, faded. Tick "Hide unowned" to see only the ones you have, or "Merge categories" to put every spell on one list.
 
-Also: spell refreshers refill stored spells, the panel can be moved and collapsed, and everything is saved with your run.
+[b]Put the panel anywhere.[/b] Drag the SPELLBOOK panel by its title bar, and collapse it with the arrow when you want it out of the way.
+
+[b]Empty a wand in one click.[/b] In a Holy Mountain, "Store all" stores every spell in your held wand, or in all your wands. To store just one, double-click or Shift-click it.
+
+Stored spells fly to where they went, spell refreshers refill them too, and your spellbook is saved with your run.
 
 [h2]Notes[/h2]
 Turn off other spell storage mods, such as Advanced Spell Inventory. Spells added by other mods work, in any load order.

@@ -55,7 +55,8 @@ The spellbook keeps copies in groups: every copy of one spell with one exact num
 - Dragging the card out takes that copy; the next one by uses left then shows in the slot.
   Once you drag it (the mouse moved a little with the button held: a press alone doesn't lift
   the card), the slot already shows that next copy, with the count one
-  less, or stays empty for the last copy; the real card is put there when you let go.
+  less; the real card is put there when you let go. For the last copy it already shows the
+  spell faded, as it will be (unowned spells shown), or stays empty ("Hide unowned").
 - To pick an exact copy (for example a 0-use copy for Greek letter spells), right-click the card:
   its copies pages show every copy in a slot of its own (see [Pages](#pages)).
 - When a spell's last copy leaves, the spells after it move up a slot.
@@ -177,12 +178,14 @@ back out of the wand.
 
 ## The page list
 
-The page list is in a panel titled SPELLBOOK. Its usual place is at the top, below the gold
-counter, with its right border at x 512: left of the game's own list of your perks, stains and
+The page list is in a panel titled SPELLBOOK. Its usual place is at the top, 4 pixels below the
+spell row's panel (as the wand panels are 4 below the wands and items panels), with its right
+border at x 512: left of the game's own list of your perks, stains and
 other effects, whose names reach about x 519. The game's first wands have only a few slots, so
 their boxes stay well clear of it (a wand box reaches past it only from 20 slots).
 
-The panel is drawn in front of everything else. Its title bar, an amber strip with SPELLBOOK
+The panel is drawn in front of the inventory, but behind the game's own tooltips, so a spell's
+tooltip is never hidden under it. Its title bar, an amber strip with SPELLBOOK
 in it, gets lighter under the mouse: press on it and move the mouse to drag the panel. It stays
 where it is let go, kept on the screen, and is in the same place in later runs (a hidden mod
 setting); "Reset panel position" in the mod settings puts it back in its usual place.
@@ -222,11 +225,17 @@ longest name needs; the search box is as wide as the panel.
   selected, and lights up while any of the line's page buttons is under the mouse (another
   number, or an arrow of "< 12/63 >"); the card and the "1" only for page 1. The page numbers
   are spaced the same on every line: the widest spacing at which every line fits. A line with more pages than fit (copies of a spell you have hundreds of, a big
-  search) shows "< 12/63 >" under its name instead: white buttons for the previous and next page, dark grey (and not
-  buttons) on the first and last page, and
+  search) shows "« < 12/63 > »" under its name instead: white buttons for the first, previous,
+  next and last page (« and » are single characters of the game's font, two chevrons
+  close together), dark grey (and not buttons) where they would go nowhere, and
   which page of how many: the page number gold when one of the line's pages is selected, the
-  "/63" dark grey (the line's name is gold while any of its pages is selected). Resting the mouse on an arrow doesn't look at the page it leads to
-  (the selected page stays shown), and the arrows have no tooltip (at the screen's edge the game
+  "/63" dark grey (the line's name is gold while any of its pages is selected). The number has as
+  many digits as the last, with leading zeros ("< 01/21 >", "< 001/125 >"), so "/63" and the
+  arrows stay in the same place on every page. Resting the mouse on an arrow or the counter doesn't look at another page (the
+  selected page stays shown), and a press on the counter does nothing.
+  Like a line's last page number, "»" stands for the rest of its row, to the panel's right edge:
+  anywhere there it lights up and a press goes to the last page (a press on "»" itself is the
+  game's click on it, when the press is let go). The arrows have no tooltip (at the screen's edge the game
   would put it over them). The card has a tooltip naming the first page in full
   ("View page: Projectiles 1"); the names and page numbers have none, as it would cover most of
   the panel (the cards below a name, the numbers along) while the mouse moves over them.
@@ -336,7 +345,10 @@ The mod was written without access to the game and tested against a stand-in for
   with them).
 - The page list: the cards at the start of the lines, the names and page numbers beside them,
   the card, name and 1 lighting up together, page numbers spaced the same on every line,
-  "< 12/63 >" for a line with too many pages; looking at a page by resting the mouse on its
+  "« < 12/63 > »" for a line with too many pages (« and » for the first and last pages, close
+  together; » standing for the rest of its row, to the panel's edge; the number with leading
+  zeros, so the arrows stay in the same place on every page; the counter not selecting page 1,
+  which once moved > under the mouse so the release clicked it); looking at a page by resting the mouse on its
   name, clicking to select it, a release over a name not counting as a click, the hover
   highlight staying on the button under the mouse when the row changes.
 - Search and copies pages: right-clicking a card opens its copies pages, taking a copy from
@@ -348,6 +360,9 @@ The mod was written without access to the game and tested against a stand-in for
 - The debug log being saved with the run (in `world_state.xml`).
 
 Not yet confirmed (new behaviour is listed here until it has been seen working in play):
+
+- Dragging a spell's last copy out of the row: its slot shows the spell faded straight away
+  (unowned spells shown), as it will after the drop, instead of staying empty until then.
 
 - The arrow on the title bar collapsing the panel to its title bar, and expanding it again.
 - The two boxes worded the other way round: "Merge categories" and "Hide unowned", both
@@ -369,6 +384,10 @@ Not yet confirmed (new behaviour is listed here until it has been seen working i
   area reaching into the gaps beside it, a sweep down the lines or along the numbers showing each
   page at once, and the selected page again as soon as the mouse leaves the lines.
 - "Page:", "Store all:" and the "/" between the Store all buttons in the same grey as SPELLS.
+- The SPELLBOOK panel's usual place 4 pixels below the spell row's panel, as the wand panels sit
+  below theirs.
+- Everything the spellbook draws behind the game's tooltips (it used to cover them): the panel,
+  the counts and faded spells over the spell row, the flying spells.
 - A line's name gold while any of its pages is selected, and lit up with any of its page
   buttons under the mouse.
 - Fixes from the review (each with a test, in `tests/edge_*.lua`): the Unlimited spells perk
@@ -420,7 +439,7 @@ before it define (once running, any of them calls any other through `SB`).
 | `init.lua` | Entry point: loads the files below, and runs the spellbook every frame (also while the game is paused by the inventory). |
 | `settings.lua` | The mod settings (the game's `mod_settings` format). The mod reads them with `SB.setting(id)`. |
 | `mod.xml` | The mod's name and description. |
-| `workshop.xml`, `workshop_preview_image.png` | For the Steam Workshop upload (`noita_dev.exe -workshop_upload`): the name, tags, the folders left out (`tests`, `dev`), and the preview picture. The description is set on the Workshop page itself. |
+| `workshop.xml`, `workshop_preview_image.png` | For the Steam Workshop upload (`noita_dev.exe -workshop_upload`): the name, tags, the folders left out (`tests`, `dev`, `docs`: so the GIFs in `docs/media` stay on GitHub), and the preview picture. The description is set on the Workshop page itself. |
 | `files/core.lua` | What every part shares: reading and changing settings (`SB.setting`, `SB.set_setting`, which also updates the mod settings menu), the debug log, messages, the mouse buttons (`SB.buttons`, `SB.button_held`). |
 | `files/spells.lua` | The game's spell list (`SB.actions`, `SB.info`), locked spells, whether the Unlimited spells perk has been taken. |
 | `files/groups.lua` | What the spellbook holds, as groups (`SB.add`, `SB.change_count`); the refresher and the Unlimited spells perk changing them; saving and loading. No entity code. |
@@ -546,8 +565,9 @@ Measured or confirmed:
   at x ≈ 26, 20 apart; a 26-slot wand fits on one line. Not seen: a wand with always-cast
   spells, or more than 26 slots.
 - The UI is 640 × 360; the first spell slot's box starts at (191, 21), slots are 20 apart and
-  18 wide (measured from screenshots). The SPELLBOOK panel's usual top is y = 58, below the
-  gold counter.
+  18 wide (measured from screenshots). The inventory's
+  wands, items and spells panels end at y = 43, and the wand panels' border starts at y = 47. The
+  SPELLBOOK panel's border is also at y = 47 in its usual place (its area's top is y = 49).
 - With the inventory open, the game lists stains, other effects and perks down the right edge,
   one per line, with their names to the left of the icons (reaching about x = 519 in the
   screenshots seen; a longer name may reach further). Many kinds of effects can be listed, so
@@ -592,7 +612,10 @@ Assumed, not confirmed:
   `item_pickup` function.
 - `GuiText(gui, x, y, text, scale, font, is_pixel_font)` draws with another font; the card
   counts use `data/fonts/font_small_numbers.xml`, the font of the game's uses count.
-- Lower GUI z values draw in front; negative values draw above the inventory.
+- Lower GUI z values draw in front; negative values draw above the inventory. The game's own
+  tooltips are in front of layers down to -500 and behind -1000 (seen in play, with boxes drawn
+  at several layers under a spell's tooltip). Everything the spellbook draws is between 0 and
+  -500: its drawing over the spell row at -300, the panel at -400, the flying spells at -450.
 - `GuiImageNinePiece` with no sprite given draws the game's own panel graphic
   (`data/ui_gfx/decorations/9piece0_gray.png`), used for the SPELLBOOK panel.
 - The mouse position in UI pixels is the mouse's world position (`DEBUG_GetMouseWorld`)
@@ -672,7 +695,7 @@ which counts a spell's copies everywhere (spellbook, wand, ground).
 | `saves.lua` | Loading, the selection saved, a save with the inventory open, spells shown in the row kept over two loads, the refresher. |
 | `debug_log.lua` | The debug log kept in a saved value: capped at 400 lines, carried on from an earlier session. |
 | `new_player.lua` | A replaced player entity. |
-| `drag_view.lua` | The next copy drawn in a dragged card's slot: icon, card background, uses, count one less; nothing for a last copy or on a copies page. |
+| `drag_view.lua` | The next copy drawn in a dragged card's slot: icon, card background, uses, count one less; for a last copy the spell faded (unowned shown) or nothing; nothing on a copies page. |
 | `hint.lua` | The right-click hint: shown while the mouse is on a limited-uses card whose copies differ in uses (not one whose copies are all the same, not an unlimited one, not off the cards) and its setting is on, the first right-click on a card turning the setting off, the setting turning it on and off. |
 | `grouping.lua` | Copies joining their group however they arrive (picked up, from a wand, back from the ground), a copy whose uses changed moving group, unlimited copies of a limited spell. |
 | `merge_categories.lua` | The defaults: a line per type with unowned spells shown, both boxes unticked; Hide unowned ticked; Merge categories ticked: one line, All, every spell in type order, its card, a stored spell selecting it, a second page, Copies and Search as usual, unticking and ticking it, saving the selection; the boxes' order, colours and tooltips, and the settings' order and defaults. (The other tests have Hide unowned ticked.) |
@@ -682,7 +705,7 @@ which counts a spell's copies everywhere (spellbook, wand, ground).
 | `edge_pages.lua` | Storing with copies open: the page with the new copy, or its own page with the copies closed; "<" on a line whose page isn't selected; a spell unlocked during the run. |
 | `edge_panel.lua` | The inventory closed mid-drag of the panel; a screen width with a fraction; a button already held when the inventory opens starting no drag. |
 | `unlimited.lua` | The Unlimited spells perk: limited groups combined into unlimited ones (not while a button is held, once), never_unlimited spells and spells from a disabled mod left alone, later pickups made unlimited, the refresher, saving. |
-| `copies.lua` | Right-click copies pages: one slot per copy, order, taking and returning copies, two pages, staying (empty) when every copy is taken, "< 1/25 >" for 25 pages (clicking > to the last page with the mouse resting on it shows that page), closing when another page is selected, not saved. |
+| `copies.lua` | Right-click copies pages: one slot per copy, order, taking and returning copies, two pages, staying (empty) when every copy is taken, "< 1/25 >" for 25 pages (clicking > to the last page with the mouse resting on it shows that page; the counter not page 1's; > and "/25" in the same place on pages 12 and 1; « and » for the first and last pages; » standing for the rest of its row), closing when another page is selected, not saved. |
 | `flights.lua` | The move sound and the flight from a wand slot for a Shift-click on a full page, ending at its slot in the row; with Keep the currently selected page, a double-click flying to its page's card in the panel and the line's name blinking, then dark grey; a spell of another page dropped into the row flying from its slot, with no sound; none for a spell of the page shown, or with Switch; the inventory closed mid-flight. |
 | `search.lua` | The search page: matches, grouping, unowned spells, no results, clearing, the controls switched off while typing. |
 

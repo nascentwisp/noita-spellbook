@@ -13,34 +13,38 @@ local function at() return panel()[2] .. "," .. panel()[3] end
 local W = panel()[4]
 
 -- its usual place
-check(panel()[2] + W + 2 == 512 and panel()[3] == 58, "usual place: at the top, its border ending at x 512 (" .. at() .. ", " .. W .. " wide)")
+check(panel()[2] + W + 2 == 512 and panel()[3] == 49, "usual place: at the top, its border 4 below the spell row's panel and ending at x 512 (" .. at() .. ", " .. W .. " wide)")
 local sed = add_comp(PLAYER, "StatusEffectDataComponent", { stain_effects = { { 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6 } }, ingestion_effects = { { 0 } } })
 step()
-check(at() == "385,58", "the game's list of effects doesn't move it: " .. at())
+check(at() == "385,49", "the game's list of effects doesn't move it: " .. at())
 
 -- the title bar, with SPELLBOOK in it
 local title = find("text", "SPELLBOOK")
-check(title and title[3] == 387 and title[4] == 60, "SPELLBOOK in the title bar: " .. (title and title[3] .. "," .. title[4] or "none"))
+check(title and title[3] == 387 and title[4] == 51, "SPELLBOOK in the title bar: " .. (title and title[3] .. "," .. title[4] or "none"))
 local bar
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == 202 then bar = w end end
-check(bar and bar[3] == 385 and bar[4] == 58 and bar[5] == 0.22 and table.concat(bar.color, ",") == "0.85,0.6,0.25", "an amber strip over the title")
+check(bar and bar[3] == 385 and bar[4] == 49 and bar[5] == 0.22 and table.concat(bar.color, ",") == "0.85,0.6,0.25", "an amber strip over the title")
 local function over_bar() hover_label, hover_xy = HB, { panel()[2], panel()[3] } end
 over_bar(); step()
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == 202 then bar = w end end
 check(bar[5] == 0.4 and table.concat(bar.color, ",") == "0.85,0.6,0.25", "stronger under the mouse")
 
--- in front of everything: the window's parts are all drawn in front of the spellbook's drawing
--- over the spell row (z -2000), and the window's background behind its own text
+-- the window's parts are all drawn in front of the spellbook's drawing over the spell row, and
+-- the window's background behind its own text; but everything the spellbook draws is behind the
+-- game's own tooltips (seen in play: they cover layers down to -500, not -1000)
 local show = find("button", "[x] Hide unowned")
-check(panel().z < -2000 and show.z < panel().z and find("input").z < panel().z and title.z < panel().z,
-  "the window in front of everything (z " .. panel().z .. "), its text in front of its background")
+check(panel().z < SB.widgets.Z_HUD and show.z < panel().z and find("input").z < panel().z and title.z < panel().z,
+  "the window in front of the spellbook's other drawing (z " .. panel().z .. "), its text in front of its background")
+local frontmost = 0
+for _, w in ipairs(gui_log) do if w.z and w.z < frontmost then frontmost = w.z end end
+check(frontmost > -500, "everything behind the game's tooltips (the frontmost layer used: " .. frontmost .. ")")
 
 -- only the title bar starts a drag: not a press lower in the window (the game takes an
 -- image's height to be its width, so a stretched transparent image over the title bar would
 -- reach down over the window)
 hover_none(); mouse_point = { panel()[2] + 30, panel()[3] + 40 }; mouse_at_ui(panel()[2] + 30, panel()[3] + 40); step()
 mouse_down = true; step(); mouse_at_ui(panel()[2] - 70, panel()[3] + 80); step()
-check(at() == "385,58", "a press 40 below the window's top, then moving: it doesn't move")
+check(at() == "385,49", "a press 40 below the window's top, then moving: it doesn't move")
 mouse_down = false; step()
 -- the window as a whole is under the mouse down to its bottom (the page last looked at stays shown)
 mouse_point = { panel()[2] + 5, panel()[3] + panel()[5] - 3 }; step(2)
@@ -52,26 +56,26 @@ local before_row, before_page = row_str(), SB.selected
 mouse_at_ui(440, 63); step()
 mouse_down = true; step()
 mouse_at_ui(340, 103); step()
-check(at() == "285,98", "dragged 100 left and 40 down: it follows (" .. at() .. ")")
+check(at() == "285,89", "dragged 100 left and 40 down: it follows (" .. at() .. ")")
 check(not settings["spellbook.panel_pos"], "not kept yet while the button is held")
 hover_label, hover_xy = HB, { panel()[2], panel()[3] }
 mouse_at_ui(290, 113); step()
-check(at() == "235,108", "still following: " .. at())
+check(at() == "235,99", "still following: " .. at())
 mouse_down = false; step()
-check(at() == "235,108" and settings["spellbook.panel_pos"] == "235,108", "let go: it stays there, kept in the setting")
+check(at() == "235,99" and settings["spellbook.panel_pos"] == "235,99", "let go: it stays there, kept in the setting")
 check(row_str() == before_row and SB.selected == before_page, "the spell row and the page selected aren't changed")
 mouse_at_ui(100, 200); hover_none(); step(3)
-check(at() == "235,108", "the mouse moved away after letting go: it stays")
+check(at() == "235,99", "the mouse moved away after letting go: it stays")
 
 -- the next run (the setting kept): in the same place
 SB.ui.panel_drag = nil; inventory_open = false; step(2); inventory_open = true; step(3)
-check(at() == "235,108", "inventory closed and opened again: in the same place")
+check(at() == "235,99", "inventory closed and opened again: in the same place")
 
 -- a press elsewhere, then moving over the title bar with the button held: no drag
 mouse_at_ui(100, 300); step(); mouse_down = true; step()
 over_bar(); mouse_at_ui(290, 113); step(); mouse_at_ui(150, 150); step()
 mouse_down = false; hover_none(); step()
-check(at() == "235,108", "pressed elsewhere, then over the title bar: it doesn't move")
+check(at() == "235,99", "pressed elsewhere, then over the title bar: it doesn't move")
 
 -- kept on the screen
 over_bar(); mouse_at_ui(290, 113); step(); mouse_down = true; step()
@@ -107,5 +111,5 @@ check(not find("button", "Reset panel position") and find("text", "Reset panel p
   and find_tip("Move the spellbook panel back to its usual place", "^Already in its usual place\nDrag the panel by its title bar to move it$"),
   "in its usual place: the button greyed out (plain grey text), its tooltip saying so")
 step()
-check(at() == "385,58", "back in its usual place")
+check(at() == "385,49", "back in its usual place")
 print("\nall checks passed")

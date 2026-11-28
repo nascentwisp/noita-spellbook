@@ -1,6 +1,7 @@
 -- While a card is dragged out of the row (pressed, and the mouse moved with the button held), the game shows its slot empty and
 -- the row isn't changed. The slot shows the copy that will take its place: the card's
--- background, the icon, its uses (top-left) and the count one less; nothing for a last copy.
+-- background, the icon, its uses (top-left) and the count one less; for a last copy, the spell faded
+-- (unowned spells shown), or nothing.
 dofile("tests/stubs.lua")
 add_tag(WAND, "wand")
 dofile(MOD_ROOT .. "init.lua")
@@ -50,6 +51,19 @@ release()
 press_at(1); drag_on(1)
 check(#images("lb.png") == 0 and not count_texts():find("@205,"), "dragging the last Spark bolt: the slot stays empty")
 release()
+
+-- the last copy, with unowned spells shown: the faded spell it will leave there, straight away
+-- (as after the drop), with no count and no tooltip (the game's own card is being dragged)
+settings["spellbook.hide_unowned"] = false; step(3)
+local lb_slot
+for s, c in pairs(row()) do if c.id == "LIGHT_BULLET" then lb_slot = s end end
+press_at(lb_slot); drag_on(lb_slot)
+local faded, bx = images("lb.png"), 191 + (lb_slot - 1) * 20
+check(#faded == 1 and faded[1][5] < 1 and faded[1][3] == bx + 1 and faded[1][4] == 22,
+  "unowned shown, dragging the last Spark bolt: the slot shows it faded, as it will be")
+check(not count_texts():find("@" .. (bx + 14) .. ",") and not find("tooltip", "SPARK BOLT"), "with no count and no tooltip")
+release()
+settings["spellbook.hide_unowned"] = true; step(3)
 
 -- a copies page: one copy per slot, so the slot stays empty too
 SB.show_copies(PLAYER, "SPLITTER"); step(4)

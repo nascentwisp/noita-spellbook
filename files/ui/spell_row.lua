@@ -77,14 +77,25 @@ local function count_label(gui, x, y, n)
 	W.small_number(gui, x + W.SLOT_BOX - W.COUNT_DIGIT_W * #label, y + W.SLOT_BOX - 1 - W.COUNT_DIGIT_H, label, W.Z_HUD)
 end
 
+-- A spell's icon, faded, in a slot (a spell you have none of).
+local function faded_icon(gui, slot, x, y, info)
+	GuiZSetForNextWidget(gui, W.Z_HUD)
+	GuiImage(gui, W.ID.SLOT_FADED + slot, x + 1, y + 1, info.sprite, 0.3, 1)
+end
+
 -- While a card is dragged out of the row, the game shows its slot empty, and the row isn't
--- changed until the button is let go. So the slot shows the copy that will take its place: the
--- card's background, the icon, its uses (top-left, as the game draws them) and the count one
--- less; nothing if that was the last copy (or on a copies page, one copy per slot).
-local function next_copy(gui, x, y, en, kind)
+-- changed until the button is let go. So the slot shows what will take its place: the next copy
+-- (the card's background, the icon, its uses (top-left, as the game draws them) and the count one
+-- less), or for the last copy the spell faded, if the page will keep a slot for it (unowned
+-- spells shown); nothing on a copies page (one copy per slot).
+local function next_copy(gui, slot, x, y, en, kind)
 	if not en or en.single or not en.groups then return end
 	local left = entry_count(en) - 1
-	if left < 1 then return end
+	if left < 1 then
+		local info = SB.info(en.id)
+		if SB.show_unowned() and (SB.show_locked() or not SB.is_locked(info)) then faded_icon(gui, slot, x, y, info) end
+		return
+	end
 	local g, nextg = SB.groups[kind], nil
 	if g and g.count > 1 then
 		nextg = g
@@ -121,8 +132,7 @@ local function placeholder(gui, snap, i, en)
 	local g = en.group
 	local info = SB.info(en.id)
 	local x, y = W.slot_pos(snap, i)
-	GuiZSetForNextWidget(gui, W.Z_HUD)
-	GuiImage(gui, W.ID.SLOT_FADED + i, x + 1, y + 1, info.sprite, 0.3, 1)
+	faded_icon(gui, i, x, y, info)
 	if g then
 		local n = entry_count(en)
 		local why = info.unknown and ("Not in the game's spell list (ID " .. en.id .. ")\nThe mod that added it may be disabled")
@@ -145,7 +155,7 @@ local function row_overlay(gui, snap)
 			local x, y = W.slot_pos(snap, c.slot)
 			local en = entries[c.slot]
 			if lifted and e == SB.dragging then
-				next_copy(gui, x, y, en, kind)
+				next_copy(gui, c.slot, x, y, en, kind)
 			elseif en and en.group and en.group.kind == kind then
 				count_label(gui, x, y, entry_count(en))
 			end

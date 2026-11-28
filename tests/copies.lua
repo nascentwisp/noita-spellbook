@@ -73,23 +73,64 @@ local sp_slot; for s, c in pairs(row()) do if c.id == "SPLITTER" then sp_slot = 
 right_click(sp_slot)
 local function col(w) return w and w.color and table.concat(w.color, ",") or "none" end
 check(#SB.layout().by_type[9] == 25 and col(find("text", "<")) == "0.6,0.6,0.6" and col(find("button", ">")) == "1,1,1"
-  and col(find("text", "1")) == "1,0.85,0.4" and col(find("text", "/25")) == "0.6,0.6,0.6" and col(find("button", "Copies")) == "1,0.85,0.4",
-  "25 copies pages: \"Copies\", under it \"< 1/25 >\": > white (< grey on page 1), the number gold (selected), \"/25\" dark grey; Copies gold (page 1's button)")
+  and col(find("text", "01")) == "1,0.85,0.4" and col(find("text", "/25")) == "0.6,0.6,0.6" and col(find("button", "Copies")) == "1,0.85,0.4",
+  "25 copies pages: \"Copies\", under it \"< 01/25 >\": > white (< grey on page 1), the number gold (selected) with a leading zero, \"/25\" dark grey; Copies gold (page 1's button)")
 check(not find("button", "25") and find("button", ">")[4] == find("button", "Copies")[4] + 9, "no page numbers: \"< 1/25 >\" on the line under Copies")
 do
   -- "<" is drawn 2 narrower than the font reports, so the number after it is 2 closer: the same
-  -- visible gap on both sides
-  local lt, num, total, gt = find("text", "<"), find("text", "1"), find("text", "/25"), find("button", ">")
-  check(num[3] - lt[3] == 5 + 3 - 2 and gt[3] - total[3] == 15 + 3, "the gap after < is 2 less than the gap before >")
+  -- visible gap on both sides. The number has as many digits as the last page's: "01"
+  local lt, num, total, gt = find("text", "<"), find("text", "01"), find("text", "/25"), find("button", ">")
+  check(num[3] - lt[3] == 5 + 3 - 2 and total[3] - lt[3] == 5 + 3 - 2 + 10 and gt[3] - total[3] == 15 + 3,
+    "the gap after < is 2 less than the gap before >; \"01\", padded to the digits of \"25\"")
 end
 click = { match = ">" }; step(4)
-check(SB.selected == "9:2" and find("text", "2") and find("text", "/25"), "> : page 2")
+check(SB.selected == "9:2" and find("text", "02") and find("text", "/25"), "> : page 2 (\"02\")")
 hover_name(">"); step(12)
 check(SB.shown == "9:2", "resting on > : no preview, the selected page stays shown")
+-- « and »: the first and last pages ("« < 02/25 > »"), single characters of the game's font
+-- (two chevrons close together; "<<" looked like two buttons). Like "<", ">" is drawn 2 narrower
+-- than the font reports, so » is 2 closer to it.
+local FIRST, LAST = "\194\171", "\194\187"
+do
+  local fl, lt, gt, ll = find("button", FIRST), find("button", "<"), find("button", ">"), find("button", LAST)
+  check(fl and ll and col(fl) == "1,1,1" and col(ll) == "1,1,1" and fl[3] < lt[3] and gt[3] < ll[3] and ll[4] == gt[4],
+    "on page 2: « and » white buttons, outside < and >")
+  check(ll[3] - gt[3] == 5 + 3 - 2, "» one gap after >, less the 2 > is drawn narrower")
+end
+click = { match = LAST }; step(4)
+check(SB.selected == "9:25" and find("text", LAST) and not find("button", LAST) and find("text", ">") and not find("button", ">"),
+  "» : the last page; there » and > dark grey, not buttons")
+click = { match = FIRST }; step(4)
+check(SB.selected == "9:1" and find("text", FIRST) and not find("button", FIRST) and find("text", "<") and not find("button", "<"),
+  "« : the first page; there « and < dark grey, not buttons")
+click = { match = ">" }; step(4)
+check(SB.selected == "9:2", "> : page 2 again")
+-- » stands for the rest of its row, to the panel's right edge, like a line's last page number
+do
+  local pnl, ll = find("panel"), find("button", LAST)
+  hover_none(); mouse_at_ui(pnl[2] + pnl[4] - 3, ll[4] + 3); step(2)
+  check(col(find("button", LAST)) == "1,1,0.7" and col(find("button", ">")) == "1,1,1", "the mouse right of », near the panel's edge: » lit (not >)")
+  check(SB.shown == "9:2", "and the selected page stays shown")
+  mouse_down = true; step()
+  click = { match = LAST }   -- (the game's click on » when the press is let go, if it is over »)
+  mouse_down = false; step(4)
+  check(SB.selected == "9:25", "a press there: the last page")
+  click = { match = FIRST }; step(4); click = { match = ">" }; step(4)
+  -- a press on » itself: the game's click on it turns the page, not the area
+  ll = find("button", LAST)
+  mouse_at_ui(ll[3] + 2, ll[4] + 3); step(2)
+  mouse_down = true; step()
+  check(SB.selected == "9:2", "a press on » itself: nothing until the game's click")
+  click = { match = LAST }; mouse_down = false; step(4)
+  check(SB.selected == "9:25", "its click: the last page")
+  mouse_at_ui(-1000, -1000); step(2)
+  click = { match = FIRST }; step(4); click = { match = ">" }; step(4)
+  check(SB.selected == "9:2", "back to page 2")
+end
 hover_none(); step(2)
 check(not find_tip("View page: Copies of splitter 3", ""), "no tooltips on the arrows (at the screen's edge they would cover them)")
 click = { match = "<" }; step(4)
-check(SB.selected == "9:1" and find("text", "1"), "< : page 1 again")
+check(SB.selected == "9:1" and find("text", "01"), "< : page 1 again")
 check(find("text", "<") and col(find("text", "<")) == "0.6,0.6,0.6" and not find("button", "<") and col(find("button", ">")) == "1,1,1",
   "on the first page: < dark grey and not a button, > white")
 click = { match = "<" }; step(4)
@@ -108,8 +149,20 @@ check(SB.shown == "9:24", "resting on > : page 24 still shown")
 click = { match = ">" }; step(20)
 check(SB.selected == "9:25" and SB.shown == "9:25", "> clicked, the mouse still there: page 25 selected and shown (shown: " .. tostring(SB.shown) .. ")")
 mouse_point = nil; hover_none(); step(3)
+-- The counter "12/25" isn't page 1's, and the arrows stay put whatever the number's width (seen in
+-- play: from page 12, a press beside > on "/21" selected page 1; "1" being narrower, > moved under
+-- the mouse, and the release clicked it: page 2).
+for _ = 1, 13 do click = { match = "<" }; step(4) end
+check(SB.selected == "9:12", "page 12")
+local gt12, total12 = find("button", ">")[3], find("text", "/25")
+mouse_at_ui(total12[3] + 2, total12[4] + 3); step(12)
+check(SB.shown == "9:12", "resting on \"/25\": page 1 isn't shown, the selected page stays")
+mouse_down = true; step(); mouse_down = false; step(4)
+check(SB.selected == "9:12", "a press on \"/25\": the page stays")
+mouse_at_ui(-1000, -1000); step(3)
 click = { match = "Copies" }; step(4)
 check(SB.selected == "9:1", "the line's name: page 1")
+check(find("button", ">")[3] == gt12 and find("text", "/25")[3] == total12[3], "on page 1, > and \"/25\" where they were on page 12")
 click = { match = "Projectiles" }; step(4)
 check(not SB.copies_of, "closed")
 

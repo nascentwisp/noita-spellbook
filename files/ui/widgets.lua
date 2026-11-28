@@ -42,10 +42,12 @@ W.LABEL = { 0.8, 0.8, 0.8 }    -- the grey of the inventory's own WANDS, ITEMS a
 W.WHITE = { 1, 1, 1 }
 W.TITLE_TINT = { 0.85, 0.6, 0.25 }   -- the panel's title bar: amber (a muted gold)
 
--- Layers: lower z is drawn in front; negative values sit above the vanilla inventory. The panel is
--- in front of everything else, the spellbook's own drawing over the spell row included. W.z is the
--- layer text() and button() draw at when none is given: Z_PANEL while the panel is drawn.
-W.Z_HUD, W.Z_PANEL = -2000, -2500
+-- Layers: lower z is drawn in front; negative values sit above the vanilla inventory. The game's
+-- own tooltips are in front of layers down to -500 and behind -1000 (seen in play), so everything
+-- here stays behind -500: the panel (down to Z_PANEL - 50, the flying spells) in front of the
+-- spellbook's own drawing over the spell row. W.z is the layer text() and button() draw at when
+-- none is given: Z_PANEL while the panel is drawn.
+W.Z_HUD, W.Z_PANEL = -300, -400
 W.z = W.Z_HUD
 
 -- Widget IDs. The game keys a widget's hover highlight to its ID, so an ID depends only on what
@@ -59,6 +61,7 @@ W.ID = {
 	SEARCH_FRAME = 340,                 -- + 1..4: the white frame around the search box
 	SEARCH_CURSOR = 346,
 	DRAG_BG = 360, DRAG_ICON = 361,     -- the next copy drawn in the slot of a card being dragged
+	PAGE_FIRST = 370, PAGE_LAST = 385,  -- + type: the "<<" and ">>" of a line with too many pages
 	ROW_CARD = 400, ROW_ICON = 420,     -- + type: the card at the start of a line of the page list
 	FIRST_NUM = 600, ROW_BUTTON = 620,  -- + type: a line's "1", and the button over its card
 	LIST_HIT = 700, TITLE_HIT = 720, SEARCH_HIT = 740,   -- + 0..19: see hit_area

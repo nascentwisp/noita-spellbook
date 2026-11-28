@@ -15,7 +15,7 @@ local MIN_FRAMES, MAX_FRAMES = 6, 16
 local BLINKS, BLINK_FRAMES = 3, 6    -- a page's button: lit for 6 frames, dark for 6, 3 times
 local CARD, ICON = 20, 16            -- a card's background and its icon, in UI pixels
 local MAX_FLIGHTS = 40               -- (each has its own widget IDs: W.ID.FLIGHT + 2 * n, + 1)
-local Z = W.Z_PANEL - 50             -- in front of the panel
+local Z = W.Z_PANEL - 50             -- in front of the panel (still behind the game's tooltips)
 
 SB.flights = SB.flights or {}        -- { kind, id, from = { x, y } (a centre) or { slot = n }, start, n }
 SB.ui.blinks = SB.ui.blinks or {}    -- page key -> the frame its button started blinking

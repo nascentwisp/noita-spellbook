@@ -61,6 +61,10 @@ work, in any load order.
 Every detail, the settings, troubleshooting and how the code works:
 [docs/DETAILS.md](docs/DETAILS.md).
 
+## AI disclosure
+
+All design and testing done by me. All code written by Claude Opus 5.5.
+
 ## License
 
 [MIT](LICENSE)

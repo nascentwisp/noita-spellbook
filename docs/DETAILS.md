@@ -385,6 +385,7 @@ The mod was written without access to the game and tested against a stand-in for
 - Page numbers from 0 everywhere (the page list, the page names beside SPELLS, in tooltips and
   messages); with the Sampo carried, Projectile modifiers' 10 pages are 0 to 9.
 - The page list's cards drawn 2 further left, their frames in line with the search box.
+- Copies pages grouped: one slot per number of uses, with its count.
 
 Not yet confirmed (new behaviour is listed here until it has been seen working in play):
 
@@ -414,8 +415,6 @@ Not yet confirmed (new behaviour is listed here until it has been seen working i
   pixels.
 - A line with more than 10 pages (a page number of two digits) always showing "< 11/62 >", not
   numbers.
-- Copies pages grouped: one slot per number of uses, with its count (taking one shows the
-  group's next copy; taking a group's last copy, its slot goes).
 - The "Unlimited spells" perk. The game makes the spell cards the player has unlimited when the
   perk is taken (`GameRegenItemActionsInPlayer`), but the spellbook keeps its copies as counts.
   So once the perk is taken (`perk_infinite_spells` in the world state), every group with uses

@@ -1,6 +1,7 @@
--- Right-clicking a card opens its spell's copies pages (any spell, even one with unlimited uses): every copy, one
--- slot each (no groups, no counts), ordered by uses left as in the settings. They close when
--- another page is selected. Copies taken from them are counted as from any page.
+-- Right-clicking a card opens its spell's copies pages (any spell, even one with unlimited uses): every group
+-- of the spell (its copies with the same uses left), one slot each with its count, ordered by
+-- uses left as in the settings. They close when another page is selected. Copies taken from them
+-- are counted as from any page.
 dofile("tests/stubs.lua")
 add_tag(WAND, "wand")
 dofile(MOD_ROOT .. "init.lua")
@@ -21,31 +22,31 @@ check(not SB.copies_of and SB.selected == "0:1", "Projectiles clicked: closed")
 
 right_click(2)
 check(SB.selected == "9:1" and SB.shown == "9:1", "right-click on Bomb: its copies page selected and shown")
-check(row_str() == "BOMB#3 BOMB#3 BOMB#1 BOMB#0", "every copy in a slot of its own, most uses first: " .. row_str())
-check(not find_count("^%d$"), "no counts on a copies page")
+check(row_str() == "BOMB#3 BOMB#1 BOMB#0", "a slot for each number of uses, most uses first: " .. row_str())
+check(find_count("^2$") and not find_count("^4$") and not find_count("^1$"), "the count of each: 2 with 3 uses (the others one each, no count)")
 check(find("button", "Copies") and find("text", "Copies of bomb 0"), "listed as Copies in the page list; \"Page: Copies of bomb 0\"")
 check(where("BOMB").total == 4, "every copy counted once")
 
--- the second copy with 3 uses into a wand
-local card = row()[2].e
-press_on(2); set_parent(card, WAND); set_slot(card, 1); mouse_down = false; step(4)
+-- a copy with 3 uses into a wand: the next one in its slot
+local card = row()[1].e
+press_on(1); set_parent(card, WAND); set_slot(card, 1); mouse_down = false; step(4)
 check(group("BOMB", 3).count == 1 and where("BOMB").wand == 1 and where("BOMB").total == 4, "one copy into a wand: 1 left with 3 uses")
-check(row_str() == "BOMB#3 BOMB#1 BOMB#0", "the page closes up: " .. row_str())
+check(row_str() == "BOMB#3 BOMB#1 BOMB#0" and not find_count("^2$"), "the next one in its slot, no count now: " .. row_str())
 
 -- a copy back from the wand: stored, and the copies page stays selected
 press_on(5); mouse_down = false; set_parent(card, INV_FULL); set_slot(card, 6); step(6)
 check(group("BOMB", 3).count == 2 and where("BOMB").total == 4, "back from the wand: stored")
-check(SB.selected == "9:1" and row_str() == "BOMB#3 BOMB#3 BOMB#1 BOMB#0", "the copies page stays, with it back: " .. row_str())
+check(SB.selected == "9:1" and row_str() == "BOMB#3 BOMB#1 BOMB#0" and find_count("^2$"), "the copies page stays, with it back (2 with 3 uses): " .. row_str())
 check(SB.home == "0:1", "and Projectiles 1 is remembered as its spell type page")
 
 -- fewest uses first
 settings["spellbook.uses_order"] = "fewest"; SB.switch_page(PLAYER, "9:1"); step(4)
-check(row_str() == "BOMB#0 BOMB#1 BOMB#3 BOMB#3", "fewest uses first, as set: " .. row_str())
+check(row_str() == "BOMB#0 BOMB#1 BOMB#3", "fewest uses first, as set: " .. row_str())
 settings["spellbook.uses_order"] = nil
 
--- more copies than a row: a second page
-SB.add("BOMB", 2, 14); step(4)
-check(SB.layout().by_type[9][2] and #SB.layout().by_type[9][2].entries == 2, "18 copies: two pages (16 and 2)")
+-- more numbers of uses than a row has slots: a second page (14 more copies, each with its own uses)
+for u = 4, 17 do SB.add("BOMB", u, 1) end; step(4)
+check(SB.layout().by_type[9][2] and #SB.layout().by_type[9][2].entries == 1, "17 groups: two pages (16 and 1)")
 check(find("button", "1"), "page 2 (shown as 1) listed after Copies")
 
 -- another page selected: the copies pages close
@@ -55,7 +56,7 @@ check(where("BOMB").total == 18, "every copy counted once: " .. where("BOMB").to
 
 -- every copy taken out: the copies page stays, empty, and a copy put back shows on it
 SB.add("ACID_TRAIL", -1, 2); step(3); right_click(3)
-check(SB.selected == "9:1" and row_str() == "ACID_TRAIL#-1 ACID_TRAIL#-1", "copies of Acid trail: " .. row_str())
+check(SB.selected == "9:1" and row_str() == "ACID_TRAIL#-1" and find_count("^2$"), "copies of Acid trail: one slot, 2: " .. row_str())
 local a1 = row()[1].e
 press_on(1); set_parent(a1, WAND); set_slot(a1, 1); mouse_down = false; step(4)
 local a2 = row()[1].e
@@ -67,8 +68,8 @@ check(group("ACID_TRAIL", -1).count == 1 and SB.selected == "9:1" and row_str() 
 click = { match = "Projectiles" }; step(4)
 check(not SB.copies_of and not find("button", "Copies"), "another page clicked: closed")
 
--- 400 copies: 25 pages, too many numbers for one line: "< 00/24 >" instead
-SB.add("SPLITTER", -1, 400); step(3)
+-- 400 copies, each with its own uses: 25 pages, too many numbers for one line: "< 00/24 >" instead
+for u = 1, 400 do SB.add("SPLITTER", u, 1) end; step(3)
 local sp_slot; for s, c in pairs(row()) do if c.id == "SPLITTER" then sp_slot = s end end
 right_click(sp_slot)
 local function col(w) return w and w.color and table.concat(w.color, ",") or "none" end

@@ -14,17 +14,17 @@ for i = 1, 400 do EXTRA_ACTIONS[i] = { id = "Q" .. i, name = "q" .. i, sprite = 
 dofile(MOD_ROOT .. "init.lua")
 dofile("tests/helpers.lua")
 step()
-SB.add("BOMB", 3, 16); SB.add("BOMB", 1, 2); SB.add("SPLITTER", -1, 1)
+for u = 1, 18 do SB.add("BOMB", u, 1) end; SB.add("SPLITTER", -1, 1)   -- Bombs with 1 to 18 uses: 18 groups
 inventory_open = true; step(3)
 
--- copies of Bomb: 18, on two pages; page 2 selected, a 3-use Bomb stored: page 1 (where the
--- 3-use copies are) is selected
+-- copies of Bomb: 18 groups, on two pages (18 to 3 uses, then 2 and 1); page 2 selected, an
+-- 18-use Bomb stored: page 1 (where the 18-use copies are) is selected
 SB.show_copies(PLAYER, "BOMB"); step(4)
 click = { match = "1" }; step(4)
 check(SB.selected == "9:2", "copies of Bomb, page 2")
-local b = in_wand("BOMB", 3, 0); step()
+local b = in_wand("BOMB", 18, 0); step()
 set_parent(b, INV_FULL); set_slot(b, 3); step(4)
-check(SB.copies_of == "BOMB" and SB.selected == "9:1" and where("BOMB").total == 19, "a 3-use Bomb stored: copies page 1, which has the 3-use copies: " .. SB.selected)
+check(SB.copies_of == "BOMB" and SB.selected == "9:1" and where("BOMB").total == 19, "an 18-use Bomb stored: copies page 1, which has the 18-use copies: " .. SB.selected)
 
 -- copies of Bomb open, a Damage stored: its page, and the copies pages close
 local d = in_wand("DAMAGE", -1, 0); step()

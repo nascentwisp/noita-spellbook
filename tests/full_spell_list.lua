@@ -68,12 +68,13 @@ check(#SB.layout().by_type[2] == 10 and find("button", "9") and not find("button
   "the Sampo in the row: 10 modifier pages, 0 to 9, on one line")
 
 -- at most 10 pages as numbers (0 to 9, one digit each): an 11th page means "< 00/10 >", even
--- where the numbers would fit (copies pages: 15 copies to a page with the Sampo in the row)
-SB.add("S0_1", -1, 150); SB.show_copies(PLAYER, "S0_1"); step(4)
+-- where the numbers would fit (copies pages: 15 groups to a page with the Sampo in the row; copies
+-- with 1 to 150 uses, one group each)
+for u = 1, 150 do SB.add("S0_1", u, 1) end; SB.show_copies(PLAYER, "S0_1"); step(4)
 local cn, cy = nums_y("Copies")
 check(#SB.layout().by_type[9] == 10 and cn == 1 and find("button", "9") and not find("text", "/9"),
   "10 copies pages: numbers 0 to 9 under Copies")
-SB.add("S0_1", -1, 1); step(4)
+SB.add("S0_1", 151, 1); step(4)
 check(#SB.layout().by_type[9] == 11 and not find("button", "10") and find("text", "/10") and find("text", "00"),
   "11 copies pages: \"< 00/10 >\", no numbers")
 print("\nall checks passed")

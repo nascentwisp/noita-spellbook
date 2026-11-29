@@ -58,7 +58,7 @@ The spellbook keeps copies in groups: every copy of one spell with one exact num
   less; the real card is put there when you let go. For the last copy it already shows the
   spell faded, as it will be (unowned spells shown), or stays empty ("Hide unowned").
 - To pick an exact copy (for example a 0-use copy for Greek letter spells), right-click the card:
-  its copies pages show every copy in a slot of its own (see [Pages](#pages)).
+  its copies pages give each number of uses a slot of its own, with its count (see [Pages](#pages)).
 - When a spell's last copy leaves, the spells after it move up a slot.
 
 ### Pages
@@ -93,8 +93,10 @@ Two more kinds of page are listed below the spell types while they exist:
   box (delete the text, or right-click the box) goes back to the type page you were on.
 - **Copies** ("Copies of Black Hole 0", ...): right-click any card (also a spell with unlimited uses, for consistency,
   though then every copy is the same).
-  Every copy of that spell gets a slot of its own (no grouping, no counts), ordered by uses left
-  as in the settings, so you can take exactly the copy you want. The copies pages close when you
+  Each group of that spell (its copies with the same number of uses left) gets a slot of its
+  own, with its count, ordered by uses left as in the settings, so you can take exactly the copy
+  you want (copies with the same uses are the same). Taking one shows the group's next copy in
+  its slot; taking a group's last copy, its slot goes and the slots after it move up. The copies pages close when you
   select another page: by clicking it, or by typing a search (which selects the search page). If you take every copy out, the copies
   page stays, empty, so a copy put back shows on it again.
   Until you first do it, a hint at the bottom of the screen says "SPELLBOOK: Right-click a
@@ -412,6 +414,8 @@ Not yet confirmed (new behaviour is listed here until it has been seen working i
   pixels.
 - A line with more than 10 pages (a page number of two digits) always showing "< 11/62 >", not
   numbers.
+- Copies pages grouped: one slot per number of uses, with its count (taking one shows the
+  group's next copy; taking a group's last copy, its slot goes).
 - The "Unlimited spells" perk. The game makes the spell cards the player has unlimited when the
   perk is taken (`GameRegenItemActionsInPlayer`), but the spellbook keeps its copies as counts.
   So once the perk is taken (`perk_infinite_spells` in the world state), every group with uses
@@ -496,8 +500,8 @@ before it define (once running, any of them calls any other through `SB`).
 - Page types 0 to 7 are the spell types; 10 (`SB.ALL`) is the All line, with "Merge categories" ticked.
   Search results (8, `SB.SEARCH`, while `SB.search_text` isn't empty) and copies (9,
   `SB.COPIES`, while `SB.copies_of` is a spell id) are in `by_type` and `by_key` but not in
-  `pages` or `page_of` (`SB.is_special(key)`). Copies entries are marked `single` (no count
-  drawn); one group fills as many slots as it has copies. `SB.LIST_ORDER` is the order of the
+  `pages` or `page_of` (`SB.is_special(key)`). Copies entries are one group each
+  (`groups = { group }`, marked `one_group`), so the count drawn is that group's. `SB.LIST_ORDER` is the order of the
   page list's lines, and `SB.TYPE_NAMES` their names.
 - `SB.selected` is the selected page's key; `SB.home` the last spell type page selected (what
   is saved, and what a search or copies page that has gone falls back to). `SB.resolve(key)`
@@ -717,7 +721,7 @@ which counts a spell's copies everywhere (spellbook, wand, ground).
 | `debug_log.lua` | The debug log kept in a saved value: capped at 400 lines, carried on from an earlier session. |
 | `new_player.lua` | A replaced player entity. |
 | `items_in_row.lua` | An item in the row (the Sampo): no card under it, its slot left free on every page, the pages following it dragged to the last slot (swapped with the card there), kept after closing the inventory, nothing faded drawn there, the slot used again once it is gone; every copy counted once. |
-| `drag_view.lua` | The next copy drawn in a dragged card's slot: icon, card background, uses, count one less; for a last copy the spell faded (unowned shown) or nothing; nothing on a copies page. |
+| `drag_view.lua` | The next copy drawn in a dragged card's slot: icon, card background, uses, count one less; for a last copy the spell faded (unowned shown) or nothing; on a copies page the group's next copy, and nothing for its last. |
 | `hint.lua` | The right-click hint: shown while the mouse is on a limited-uses card whose copies differ in uses (not one whose copies are all the same, not an unlimited one, not off the cards) and its setting is on, the first right-click on a card turning the setting off, the setting turning it on and off. |
 | `grouping.lua` | Copies joining their group however they arrive (picked up, from a wand, back from the ground), a copy whose uses changed moving group, unlimited copies of a limited spell. |
 | `merge_categories.lua` | The defaults: a line per type with unowned spells shown, both boxes unticked; Hide unowned ticked; Merge categories ticked: one line, All, every spell in type order, its card, a stored spell selecting it, a second page, Copies and Search as usual, unticking and ticking it, saving the selection; the boxes' order, colours and tooltips, and the settings' order and defaults. (The other tests have Hide unowned ticked.) |
@@ -727,7 +731,7 @@ which counts a spell's copies everywhere (spellbook, wand, ground).
 | `edge_pages.lua` | Storing with copies open: the page with the new copy, or its own page with the copies closed; "<" on a line whose page isn't selected; a spell unlocked during the run. |
 | `edge_panel.lua` | The inventory closed mid-drag of the panel; a screen width with a fraction; a button already held when the inventory opens starting no drag. |
 | `unlimited.lua` | The Unlimited spells perk: limited groups combined into unlimited ones (not while a button is held, once), never_unlimited spells and spells from a disabled mod left alone, later pickups made unlimited, the refresher, saving. |
-| `copies.lua` | Right-click copies pages: one slot per copy, order, taking and returning copies, two pages, staying (empty) when every copy is taken, "< 00/24 >" for 25 pages (clicking > to the last page with the mouse resting on it shows that page; the counter not the first page's; > and "/24" in the same place on the 12th page and the first; « and » for the first and last pages; » standing for the rest of its row), closing when another page is selected, not saved. |
+| `copies.lua` | Right-click copies pages: one slot per group (same uses) with its count, order, taking and returning copies, two pages, staying (empty) when every copy is taken, "< 00/24 >" for 25 pages (clicking > to the last page with the mouse resting on it shows that page; the counter not the first page's; > and "/24" in the same place on the 12th page and the first; « and » for the first and last pages; » standing for the rest of its row), closing when another page is selected, not saved. |
 | `flights.lua` | The move sound and the flight from a wand slot for a Shift-click on a full page, ending at its slot in the row; with Keep the currently selected page, a double-click flying to its page's card in the panel and the line's name blinking, then dark grey; a spell of another page dropped into the row flying from its slot, with no sound; none for a spell of the page shown, or with Switch; the inventory closed mid-flight. |
 | `search.lua` | The search page: matches, grouping, unowned spells, no results, clearing, the controls switched off while typing. |
 

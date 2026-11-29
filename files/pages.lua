@@ -12,8 +12,9 @@
 -- above the search box). They aren't saved, and close when another page is selected:
 --   * search results (SB.SEARCH): the spells whose name holds SB.search_text, grouped and ordered
 --     as usual, the ones you have none of too (unless "Hide unowned");
---   * copies (SB.COPIES): every copy of the spell SB.copies_of, one slot each (entries marked
---     `single`, so no count is drawn), ordered by uses left as in the settings.
+--   * copies (SB.COPIES): every group of the spell SB.copies_of (its copies with the same uses
+--     left), one slot each with its count (entries marked `one_group`), ordered by uses left as in
+--     the settings.
 
 SB.SEARCH, SB.COPIES, SB.ALL = 8, 9, 10   -- page types after the spell types (0 to 7)
 SB.LIST_ORDER = { 10, 0, 1, 2, 3, 4, 5, 6, 7, 9, 8 }   -- the order of the lines in the page list
@@ -41,7 +42,7 @@ function SB.is_special(key) return is_special_type(SB.key_type(key)) end
 -- page_of = { [kind] = page key } }. A page is { key, type, number, name, entries }, and each
 -- entry is { id, group, groups }: groups are all the spell's groups by uses left, group the first
 -- (the card shown); both nil for a spell you don't have. On a copies page an entry is one copy
--- ({ id, group, single = true }). A page's entries are by slot: an item's slot holds
+-- (one group: { id, group, groups = { group }, one_group = true }). A page's entries are by slot: an item's slot holds
 -- SB.RESERVED (no spell). Search and copies pages are in by_key and by_type only, not in pages
 -- or page_of. With no pages at all, the one page is an empty one, "none".
 
@@ -67,15 +68,6 @@ local function layout_key()
 		tostring(SB.categorize()), SB.capacity, tostring(SB.fewest_first()), #SB.action_list,
 		SB.search_text, tostring(SB.copies_of), SB.reserved_key or "",
 	}
-	if SB.copies_of then
-		-- copies pages have a slot per copy, so they change with the counts, not only the groups
-		local counts = {}
-		for _, g in pairs(SB.groups) do
-			if g.id == SB.copies_of then counts[#counts + 1] = g.kind .. "=" .. g.count end
-		end
-		table.sort(counts)
-		parts[#parts + 1] = table.concat(counts, ",")
-	end
 	return table.concat(parts, "|")
 end
 
@@ -173,7 +165,7 @@ function SB.layout()
 	if SB.copies_of then
 		local copies = {}
 		for _, g in ipairs(by_id[SB.copies_of] or {}) do
-			for _ = 1, g.count do copies[#copies + 1] = { id = g.id, group = g, single = true } end
+			copies[#copies + 1] = { id = g.id, group = g, groups = { g }, one_group = true }
 		end
 		add_pages(L, SB.COPIES, "Copies of " .. SB.info(SB.copies_of).name, copies)
 	end

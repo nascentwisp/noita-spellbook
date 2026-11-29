@@ -67,7 +67,7 @@ SB.set_hide_unowned(PLAYER, true); step(3)
 
 -- copies and search as usual: the lines All, Copies, Search
 SB.show_copies(PLAYER, "DAMAGE"); step(4)
-check(SB.selected == "9:1" and row_str() == "DAMAGE#-1 DAMAGE#-1", "right-click: the copies page as usual")
+check(SB.selected == "9:1" and row_str() == "DAMAGE#-1" and find_count("^2$"), "right-click: the copies page as usual (one group: 2)")
 SB.set_search(PLAYER, "o"); step(3)
 SB.show_copies(PLAYER, "DAMAGE"); step(4)
 local all, copies, search = find("button", "All"), find("button", "Copies"), find("button", "Search")

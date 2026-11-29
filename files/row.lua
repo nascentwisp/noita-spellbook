@@ -273,7 +273,7 @@ function SB.reconcile(snap)
 	-- refilled (SB.update_display).
 	local page = SB.page(SB.shown)
 	if SB.shown and SB.page_sig(page) == SB.row_sig then
-		-- (by slot: on a copies page one group fills several slots)
+		-- (by slot)
 		local filled = {}
 		for e in pairs(SB.reps) do filled[SB.rep_slot[e]] = true end
 		for i, en in ipairs(page.entries) do

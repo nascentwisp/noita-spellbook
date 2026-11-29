@@ -91,7 +91,8 @@ end
 function SB.set_merge_categories(player, on) set_box(player, "merge_categories", on) end
 function SB.set_hide_unowned(player, on) set_box(player, "hide_unowned", on) end
 
--- Copies pages: every copy of one spell, one slot each, ordered by uses left. Opened by
+-- Copies pages: every group of one spell (its copies with the same uses left), one slot each,
+-- ordered by uses left. Opened by
 -- right-clicking one of its cards (any spell, for consistency, though for a spell with unlimited
 -- uses every copy is the same); they close when another page is selected.
 function SB.show_copies(player, id)

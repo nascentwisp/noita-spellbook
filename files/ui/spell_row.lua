@@ -59,11 +59,10 @@ end
 
 -- Over the spell row ------------------------------------------------------------------------
 
--- How many copies a slot stands for: every copy of the spell (all its groups), or one on a copies
--- page.
+-- How many copies a slot stands for: every copy of the spell (all its groups), or on a copies
+-- page its one group's.
 local function entry_count(en)
 	if not en or not en.group then return 0 end
-	if en.single then return 1 end
 	local n = 0
 	for _, g in ipairs(en.groups or { en.group }) do n = n + g.count end
 	return n
@@ -87,11 +86,12 @@ end
 -- changed until the button is let go. So the slot shows what will take its place: the next copy
 -- (the card's background, the icon, its uses (top-left, as the game draws them) and the count one
 -- less), or for the last copy the spell faded, if the page will keep a slot for it (unowned
--- spells shown); nothing on a copies page (one copy per slot).
+-- spells shown); nothing for a copies page's last copy of a group (its slot goes).
 local function next_copy(gui, slot, x, y, en, kind)
-	if not en or en.single or not en.groups then return end
+	if not en or not en.groups then return end
 	local left = entry_count(en) - 1
 	if left < 1 then
+		if en.one_group then return end
 		local info = SB.info(en.id)
 		if SB.show_unowned() and (SB.show_locked() or not SB.is_locked(info)) then faded_icon(gui, slot, x, y, info) end
 		return

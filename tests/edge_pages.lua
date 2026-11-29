@@ -3,7 +3,7 @@
 --     when another page is clicked);
 --   * a copies page selected, and a copy of that spell stored: the page with the new copy is
 --     selected, so it is in view;
---   * "< 1/25 >" on a line whose page isn't selected: "<" is dark grey and not a button (it
+--   * "< 00/24 >" on a line whose page isn't selected: "<" is dark grey and not a button (it
 --     would lead to the page 1 it already shows);
 --   * a spell unlocked during the run, with unowned spells shown: its placeholder appears.
 dofile("tests/stubs.lua")
@@ -20,7 +20,7 @@ inventory_open = true; step(3)
 -- copies of Bomb: 18, on two pages; page 2 selected, a 3-use Bomb stored: page 1 (where the
 -- 3-use copies are) is selected
 SB.show_copies(PLAYER, "BOMB"); step(4)
-click = { match = "2" }; step(4)
+click = { match = "1" }; step(4)
 check(SB.selected == "9:2", "copies of Bomb, page 2")
 local b = in_wand("BOMB", 3, 0); step()
 set_parent(b, INV_FULL); set_slot(b, 3); step(4)

@@ -14,7 +14,7 @@ check(#SB.layout().pages == 0 and find_text("No spells yet") and row_str() == ""
 
 SB.add("SPLITTER", -1, 2); SB.add("LIGHT_BULLET", -1, 1); step(3)
 check(page_str("0:1") == "LIGHT_BULLET#-1 SPLITTER#-1", "Projectiles 1, in the game's order: " .. page_str("0:1"))
-check(find("button", "Projectiles") and not find("button", "Projectile modifiers") and not find("button", "2"),
+check(find("button", "Projectiles") and not find("button", "Projectile modifiers") and not find("button", "1"),
   "only Projectiles is listed, with no other page numbers")
 check(row_str() == "LIGHT_BULLET#-1 SPLITTER#-1", "the row shows it: " .. row_str())
 check(find_count("^2$"), "a group of 2 shows its count")
@@ -50,7 +50,7 @@ step(3)
 local p1 = page_str("0:1")
 check(p1:find("^LIGHT_BULLET#%-1 SPLITTER#%-1 P1#%-1") and #SB.page("0:1").entries == 16, "16 to a page: " .. p1)
 check(page_str("0:2") == "P15#-1 P16#-1 P17#-1 P18#-1 P19#-1 P20#-1", "the rest on Projectiles 2: " .. page_str("0:2"))
-check(find("button", "2") and not find("button", "3"), "page 2 is listed, page 3 isn't")
+check(find("button", "1") and not find("button", "2"), "page 2 is listed, page 3 isn't")
 
 -- spells gone: the page closes up
 SB.relayout(PLAYER, function() for i = 1, 20 do SB.change_count(group("P" .. i, -1), -1) end end)

@@ -2,8 +2,8 @@
 -- background (20 x 20) with the icon of a spell typical of the type (16 x 16, 2 in). The
 -- Copies line shows the spell whose copies are open; the Search line has a magnifying glass on
 -- the inventory's empty slot box. Lines are 20 apart (4 between the cards' pictures); beside the
--- card, the type's name and under it its page numbers, from 1; with only one page, just the name,
--- centred on the card. The card, the name and the "1"
+-- card, the type's name and under it its page numbers, from 0; with only one page, just the name,
+-- centred on the card. The card, the name and the "0"
 -- are one button for the line's first page: any of them under the mouse lights up all three,
 -- for the selected page they are gold, each has the page's tooltip, and a click on any selects it.
 dofile("tests/stubs.lua")
@@ -44,9 +44,12 @@ for t = 0, 7 do
   if t > 0 then
     local nums = 0
     for _, w in ipairs(gui_log) do if w[1] == "button" and w[4] == card[4] + 9 then nums = nums + 1 end end
-    check(nums == 0, "  no \"1\" under it")
+    check(nums == 0, "  no \"0\" under it")
   end
 end
+-- the card graphic has a transparent edge 2 wide, so the cards are drawn 2 left of the boxes' and
+-- the search box's left edge: their frames line up with the search box
+check(image(400)[3] == find("button", "[ ] Merge categories")[3] - 2, "the cards drawn 2 left of the boxes, so their frames line up with the search box")
 
 -- the Copies line: the spell whose copies are open; the Search line: a magnifying glass on the
 -- inventory's empty slot box
@@ -61,7 +64,7 @@ check(find("button", "Search") and card and icon and icon[2] == "mods/spellbook/
 local search_line = find("button", "Search")
 check(search_line[3] == card[3] + 21 and search_line[4] == card[4] + 5, "the name beside it, centred (one page), as on the other lines")
 
--- the page numbers under the name, from 1
+-- the page numbers under the name, from 0
 SB.set_search(PLAYER, ""); step(3)
 local function on_line(label)   -- the buttons on the line under a name, left to right
   local y, list = find("button", label)[4] + 9, {}
@@ -71,7 +74,7 @@ local function on_line(label)   -- the buttons on the line under a name, left to
 end
 local nums, name = on_line("Projectiles")
 local labels = {}; for i, w in ipairs(nums) do labels[i] = w[2] end
-check(table.concat(labels, " ") == "1 2" and nums[1][3] == name[3], "Projectiles: \"1 2\" under its name, starting where it starts: " .. table.concat(labels, " "))
+check(table.concat(labels, " ") == "0 1" and nums[1][3] == name[3], "Projectiles: \"0 1\" under its name, starting where it starts: " .. table.concat(labels, " "))
 
 -- the first page's button: the card, the name and the "1"
 local function col(w) return w and w.color and table.concat(w.color, ",") or "none" end
@@ -89,17 +92,17 @@ hover_name("Projectiles"); step(2)
 nm, one = parts("Projectiles")
 check(col(nm) == WHITE_C and col(one) == VIEW_C, "the name under the mouse: it lights up (the game's yellow over white), and the 1 too")
 hover_none(); step(2)
-local tips = 0; for _, w in ipairs(gui_log) do if w[1] == "tooltip" and w[2] == "View page: Projectiles 1" then tips = tips + 1 end end
+local tips = 0; for _, w in ipairs(gui_log) do if w[1] == "tooltip" and w[2] == "View page: Projectiles 0" then tips = tips + 1 end end
 check(tips == 1, "the tooltip on the card only, none on the name (it would cover the cards) or the 1 (" .. tips .. ")")
 click = { match = HB }; step(3)
 nm, one = parts("Projectiles")
 check(SB.selected == "0:1" and col(nm) == GOLD_C and col(one) == GOLD_C, "the card clicked: Projectiles 1 selected, its name and 1 gold")
 click = { match = "Static projectiles" }; step(3)
-click = { match = "1" }; step(3)
+click = { match = "0" }; step(3)
 check(SB.selected == "0:1", "the 1 clicked: selected")
-click = { match = "2" }; step(3)
+click = { match = "1" }; step(3)
 nm, one = parts("Projectiles")
-check(SB.selected == "0:2" and col(nm) == GOLD_C and col(one) == DIM_C and col(find("button", "2")) == GOLD_C, "the 2 clicked: page 2 gold, and the line's name (it stands for the line); the 1 dark grey")
+check(SB.selected == "0:2" and col(nm) == GOLD_C and col(one) == DIM_C and col(find("button", "1")) == GOLD_C, "the 2 clicked: page 2 gold, and the line's name (it stands for the line); the 1 dark grey")
 
 -- the search box as wide as the panel inside
 local box, panel = find("input"), find("panel")

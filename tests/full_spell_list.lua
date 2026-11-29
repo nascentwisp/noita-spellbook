@@ -33,7 +33,8 @@ for _, w in ipairs(gui_log) do
   if w[1] == "button" and w[3] >= px then right = math.max(right, w[3] + #w[2] * 5); bottom = math.max(bottom, w[4]) end
 end
 local TYPES = { "Projectiles", "Static projectiles", "Projectile modifiers", "Multicasts", "Materials", "Other", "Utility", "Passives" }
-check(#SB.layout().by_type[0] == 8 and #SB.layout().by_type[2] == 9 and find("button", "9"), "125 projectiles: 8 pages; 140 modifiers: 9")
+check(#SB.layout().by_type[0] == 8 and #SB.layout().by_type[2] == 9 and find("button", "8") and not find("button", "9"),
+  "125 projectiles: 8 pages; 140 modifiers: 9 (numbered 0 to 8)")
 local one_line = true
 for t, l in ipairs(TYPES) do
   local n, y = nums_y(l)
@@ -49,11 +50,30 @@ local function num_x(n, row_y)
   for _, w in ipairs(gui_log) do if w[1] == "button" and w[2] == n and w[4] == row_y then return w[3] end end
 end
 local pitch = {}
-for _, l in ipairs({ "Projectiles", "Static projectiles", "Projectile modifiers", "Other" }) do local y = label_y(l) + 9; pitch[l] = num_x("3", y) - num_x("2", y) end
+for _, l in ipairs({ "Projectiles", "Static projectiles", "Projectile modifiers", "Other" }) do local y = label_y(l) + 9; pitch[l] = num_x("2", y) - num_x("1", y) end
 check(pitch["Projectiles"] == pitch["Projectile modifiers"] and pitch["Static projectiles"] == pitch["Projectile modifiers"] and pitch["Other"] == pitch["Projectile modifiers"],
   "the same spacing on every line (" .. pitch["Projectiles"] .. ", " .. pitch["Static projectiles"] .. ", " .. pitch["Projectile modifiers"] .. ", " .. pitch["Other"] .. ")")
 click = { match = "Projectile modifiers" }; step(3)
 local faded = 0
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == "x.png" and w[5] < 1 then faded = faded + 1 end end
 check(SB.selected == "2:1" and row_str() == "" and faded == 16, "Projectile modifiers 1, with none owned: 16 faded spells")
+
+-- with the Sampo in the row (15 spells to a page), the modifiers have 10 pages: numbered 0 to 9,
+-- one digit each, still on one line
+local sampo = new_entity("sampo", INV_FULL)
+add_comp(sampo, "ItemComponent", { uses_remaining = -1, inventory_slot = { 15, 0 } })
+step(4)
+local n, y = nums_y("Projectile modifiers")
+check(#SB.layout().by_type[2] == 10 and find("button", "9") and not find("button", "10") and n == 1 and y == label_y("Projectile modifiers") + 9,
+  "the Sampo in the row: 10 modifier pages, 0 to 9, on one line")
+
+-- at most 10 pages as numbers (0 to 9, one digit each): an 11th page means "< 00/10 >", even
+-- where the numbers would fit (copies pages: 15 copies to a page with the Sampo in the row)
+SB.add("S0_1", -1, 150); SB.show_copies(PLAYER, "S0_1"); step(4)
+local cn, cy = nums_y("Copies")
+check(#SB.layout().by_type[9] == 10 and cn == 1 and find("button", "9") and not find("text", "/9"),
+  "10 copies pages: numbers 0 to 9 under Copies")
+SB.add("S0_1", -1, 1); step(4)
+check(#SB.layout().by_type[9] == 11 and not find("button", "10") and find("text", "/10") and find("text", "00"),
+  "11 copies pages: \"< 00/10 >\", no numbers")
 print("\nall checks passed")

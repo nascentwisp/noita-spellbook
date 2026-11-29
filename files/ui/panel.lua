@@ -26,6 +26,9 @@ local LINE_H = W.LINE_H
 -- one page, just the name, centred on the card.
 local ROW_H = 20              -- height of a line: 4 between the cards' pictures
 local ICON_COL = 21           -- from the card's left edge to the text: 3 after its picture
+local CARD_INSET = 2          -- the card graphic's transparent edge: the lines are drawn this much
+                              -- further left, so the cards' frames line up with the search box (and
+                              -- the page numbers have that much more room)
 local NAME_IN_ROW = 0         -- the name's top below the card's (the font's letters start about 2
                               -- below a text's top and are about 6 tall)
 local NUMS_IN_ROW = 9         -- the page numbers' top below the card's
@@ -38,6 +41,7 @@ local TYPE_ICONS = { [0] = "LIGHT_BULLET", "EXPLOSION", "HOMING", "BURST_2", "MA
 local SPECIAL_BG = "data/ui_gfx/inventory/full_inventory_box.png"
 local SPECIAL_ICONS = { [SB.SEARCH] = "mods/spellbook/files/search_icon.png" }
 local NUM_GAPS = { 3, 2, 1 }    -- space between page numbers: the widest that fits every line
+local MAX_NUMBERS = 10          -- the most pages a line shows as numbers (0 to 9: one digit each)
 local ARROW_TRIM = 2            -- the font reports "<" and ">" 2 wider than it draws them (measured: 6
                                 -- to the number after "<", against 4 from the number to ">"), so
                                 -- what follows them moves 2 closer
@@ -126,11 +130,12 @@ local function title_bar(gui, player, x, y, width, collapsed)
 end
 
 -- The page list -----------------------------------------------------------------------------------
--- A line's first page opens from its card, its name or the "1" under it; the numbers after it
--- (2, 3, ...) are its other pages. The numbers get the widest gap (NUM_GAPS) that fits every
--- line in the list's width. A line whose numbers don't fit even with the narrowest gap (copies of
--- a spell you have hundreds of, a big search) shows "< 12/63 >" instead: buttons for the previous
--- and next page, and which page of how many.
+-- A line's first page opens from its card, its name or the "0" under it; the numbers after it
+-- (1, 2, ...) are its other pages (the numbers shown start at 0, SB.page_label). The numbers get the widest gap (NUM_GAPS) that fits every
+-- line in the list's width. A line with more than MAX_NUMBERS pages (a number of two digits), or
+-- whose numbers don't fit even with the narrowest gap (copies of a spell you have hundreds of, a
+-- big search), shows "< 11/62 >" instead: buttons for the previous and next page, and which page
+-- out of the last.
 
 -- The two boxes at the top: label and tooltip.
 local MERGE_BOX = { "Merge categories", "Show all spells together instead of by category" }
@@ -152,8 +157,8 @@ local function page_rows(gui, L, text_w)
 		local list = L.by_type[t] or {}
 		if #list > 0 then
 			local row = { type = t, label = SB.TYPE_NAMES[t], list = list, width = 0 }
-			for k = 1, #list do row.width = row.width + W.text_width(gui, tostring(k)) end
-			row.pager = #list > 1 and row.width + NUM_GAPS[#NUM_GAPS] * (#list - 1) > text_w
+			for k = 1, #list do row.width = row.width + W.text_width(gui, SB.page_label(k)) end
+			row.pager = #list > MAX_NUMBERS or (#list > 1 and row.width + NUM_GAPS[#NUM_GAPS] * (#list - 1) > text_w)
 			rows[#rows + 1] = row
 		end
 	end
@@ -186,14 +191,15 @@ local function page_button(gui, player, x, y, page, label, id, color)
 	return W.text_width(gui, label)
 end
 
--- "« < 12/63 > »" after a line's name, for a line whose numbers don't fit: the first, previous,
+-- "« < 11/62 > »" after a line's name, for a line whose numbers don't fit: the first, previous,
 -- next and last pages. « and » are single characters of the game's font, two chevrons close
 -- together ("<<" looked like two separate buttons). The arrows are white; the
--- number is the selected page's (gold) if it is one of this line's pages, or 1 (dark grey); the
--- "/63" is dark grey. The number has as many digits as the last ("< 01/21 >", "< 001/125 >"),
+-- number is the selected page's (gold) if it is one of this line's pages, or 0 (dark grey); the
+-- "/62" (the last page's number) is dark grey. The number has as many digits as the last
+-- ("< 00/20 >", "< 000/124 >"),
 -- and is right-aligned in the width of the widest (the font's digits may differ in width), so "/63"
 -- and the arrows never move (seen in play: from page 12, page 1's narrower "1" moved > under the
--- mouse between a press and its release, which then clicked it). The counter isn't page 1's: the
+-- mouse between a press and its release, which then clicked it; the numbers then counted from 1). The counter isn't page 1's: the
 -- mouse on it (or an arrow) keeps the selected page shown, and a press on it does nothing.
 -- "»" stands for the rest of its row, to the panel's right edge (right_end), like a line's last
 -- page number: in that area it lights up, and a press goes to the last page. A press on "»"
@@ -225,9 +231,9 @@ local function pager(gui, player, x, y, row, right_end)
 	end
 	arrow(W.ID.PAGE_FIRST + row.type, FIRST_ARROW, 1)
 	arrow(W.ID.PAGE_PREV + row.type, "<", math.max(cur - 1, 1))
-	local digits = #tostring(#list)
-	local function padded(k) return string.format("%0" .. digits .. "d", k) end
-	local num, total = padded(cur), "/" .. #list
+	local digits = #SB.page_label(#list)
+	local function padded(k) return string.format("%0" .. digits .. "d", k - 1) end
+	local num, total = padded(cur), "/" .. SB.page_label(#list)
 	local num_w = 0   -- the widest number
 	for k = 1, #list do num_w = math.max(num_w, W.text_width(gui, padded(k))) end
 	W.text(gui, x + num_w - W.text_width(gui, num), y, num, here and W.GOLD or W.DIM)
@@ -267,14 +273,14 @@ local function row_card(gui, row, x, y)
 	W.image(gui, W.ID.ROW_ICON + row.type, x + 2, y + 2, sprite, 1, W.z)
 end
 
--- A line's first page is one button made of three parts: the card, the line's name, and the "1"
--- under it (none on a line with "< 12/63 >", and none on a line with only one page, whose name is
+-- A line's first page is one button made of three parts: the card, the line's name, and the "0"
+-- under it (none on a line with "< 11/62 >", and none on a line with only one page, whose name is
 -- then centred on the card). Under the mouse (or with the mouse on the line, see line_area), any
 -- of them lights up all three (the game's hover yellow); for the selected page they are gold.
 -- Only the card shows the page's tooltip, and a click on any selects the page. The name also
 -- stands for the whole line: it is gold while any of the line's pages is selected, and lights up
 -- while any of its page buttons is under the mouse (another number, or an arrow of
--- "< 12/63 >"). Returns where the line's other page numbers start.
+-- "< 11/62 >"). Returns where the line's other page numbers start.
 local function first_page_button(gui, player, row, x, y)
 	local page = row.list[1]
 	local name_id, num_id, card_id = W.ID.PAGE + page.type * 1000 + 1, W.ID.FIRST_NUM + row.type, W.ID.ROW_BUTTON + row.type
@@ -293,7 +299,7 @@ local function first_page_button(gui, player, row, x, y)
 	GuiTooltip(gui, "View page: " .. page.name, "")
 	if clicked then SB.switch_page(player, page.key) end
 	-- (where a stored spell of this line's pages flies to, see flights.lua: page 1 to the card, the
-	-- others to their numbers, or to the card on a line with "< 12/63 >"; and the button that blinks)
+	-- others to their numbers, or to the card on a line with "< 11/62 >"; and the button that blinks)
 	for k, p in ipairs(row.list) do
 		SB.ui.page_spots[p.key] = { x = x + 10, y = y + 10, scale = 1, lit = k == 1 and name_id or (W.ID.PAGE + p.type * 1000 + k) }
 	end
@@ -304,7 +310,7 @@ local function first_page_button(gui, player, row, x, y)
 	end
 	page_button(gui, player, tx, y + NAME_IN_ROW, page, row.label, name_id, name_color)
 	if row.pager then return tx end
-	return tx + page_button(gui, player, tx, y + NUMS_IN_ROW, page, "1", num_id, color)
+	return tx + page_button(gui, player, tx, y + NUMS_IN_ROW, page, SB.page_label(1), num_id, color)
 end
 
 -- A line's page numbers' areas (xs, ws: each number's left edge and width): each reaches halfway
@@ -312,7 +318,7 @@ end
 -- text alone has gaps between). In its area a number lights up, shows its page as when the mouse
 -- is on the number (SB.update_display), and takes a click. They reach down to the next line, and
 -- the last one to the panel's right edge (right_end), so moving on past it doesn't go back to the
--- first page. Returns whether the area of a number other than 1 is under the mouse.
+-- first page. Returns whether the area of a number other than 0 is under the mouse.
 local function number_areas(player, row, xs, ws, top, right_end)
 	local half, h = row.gap / 2, ROW_H - NUMS_IN_ROW
 	local over = false
@@ -331,7 +337,7 @@ end
 
 -- The rest of a line stands for its first page: the panel's whole width and the line's whole
 -- height (the lines touch, so moving between them never leaves a line), apart from the areas of
--- the numbers other than 1 and the arrows of "< 12/63 >" (over, from them). Under the mouse it
+-- the numbers other than 0 and the arrows of "< 11/62 >" (over, from them). Under the mouse it
 -- lights up the first page's parts, shows that page, and takes a click. Acted on after the line is
 -- drawn, once it is known whether one of those is under the mouse.
 local function line_area(player, row, px, y, width, over)
@@ -355,7 +361,7 @@ end
 function SB.draw_panel(gui, player, sw, sh)
 	local L = SB.layout()
 	local text_w = list_text_width(gui)
-	local rows = page_rows(gui, L, text_w)
+	local rows = page_rows(gui, L, text_w + CARD_INSET)
 	-- the title bar, the two boxes, the page list, then the search box
 	local width = ICON_COL + text_w + PANEL_PAD_X * 2
 	local collapsed = panel_collapsed()
@@ -392,18 +398,19 @@ function SB.draw_panel(gui, player, sw, sh)
 		W.text(gui, x, y, "No spells yet", W.DIM)
 		y = y + LINE_H
 	end
+	local rx = x - CARD_INSET   -- (the lines' left edge)
 	for _, row in ipairs(rows) do
 		local over = false
-		row_card(gui, row, x, y)
-		local nx = first_page_button(gui, player, row, x, y)
+		row_card(gui, row, rx, y)
+		local nx = first_page_button(gui, player, row, rx, y)
 		if row.pager then
 			over = pager(gui, player, nx, y + NUMS_IN_ROW, row, px + width)
 		elseif #row.list > 1 then
-			local xs, ws = { x + ICON_COL }, { W.text_width(gui, "1") }
+			local xs, ws = { rx + ICON_COL }, { W.text_width(gui, SB.page_label(1)) }
 			for k = 2, #row.list do
 				nx = nx + row.gap
 				xs[k] = nx
-				ws[k] = page_button(gui, player, nx, y + NUMS_IN_ROW, row.list[k], tostring(k))
+				ws[k] = page_button(gui, player, nx, y + NUMS_IN_ROW, row.list[k], SB.page_label(k))
 				local spot = SB.ui.page_spots[row.list[k].key]
 				spot.x, spot.y, spot.scale = nx + ws[k] / 2, y + NUMS_IN_ROW + 5, 0.4
 				nx = nx + ws[k]

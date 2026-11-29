@@ -38,29 +38,52 @@ local PRESS_RUNS = 3
 
 function SB.card_pressed(e) SB.pressed[e] = PRESS_RUNS end
 
--- What is in the spell row right now: { player, full, sx, sy, cap, cards, by_entity, by_slot },
--- each card { entity, id, uses, slot } (slots from 1). nil without an inventory.
+-- What is in the spell row right now: { player, full, sx, sy, cap, cards, by_entity, by_slot,
+-- items }, each card { entity, id, uses, slot } (slots from 1). Items are the other things the
+-- game keeps in the row (the Sampo), { entity, slot }: the pages leave their slots free
+-- (SB.reserved), so a card is never put under one. nil without an inventory.
 function SB.row_snapshot(player)
 	local full = SB.inventory_full(player)
 	local inv2 = SB.inventory2(player)
 	if not full or not inv2 then return nil end
 	local sx = ComponentGetValue2(inv2, "full_inventory_slots_x")
 	local sy = ComponentGetValue2(inv2, "full_inventory_slots_y")
-	local snap = { player = player, full = full, sx = sx, sy = sy, cap = sx * sy, cards = {}, by_entity = {}, by_slot = {} }
+	local snap = { player = player, full = full, sx = sx, sy = sy, cap = sx * sy, cards = {}, by_entity = {}, by_slot = {}, items = {} }
 	for _, child in ipairs(EntityGetAllChildren(full) or {}) do
 		local id, uses = SB.card_spell(child)
+		local ic = EntityGetFirstComponentIncludingDisabled(child, "ItemComponent")
+		local x, y = 0, 0
+		if ic then x, y = ComponentGetValue2(ic, "inventory_slot") end
+		local slot = (y or 0) * sx + (x or 0) + 1
 		if id then
-			local ic = EntityGetFirstComponentIncludingDisabled(child, "ItemComponent")
-			local x, y = 0, 0
-			if ic then x, y = ComponentGetValue2(ic, "inventory_slot") end
-			local card = { entity = child, id = id, uses = uses, slot = (y or 0) * sx + (x or 0) + 1 }
+			local card = { entity = child, id = id, uses = uses, slot = slot }
 			snap.cards[#snap.cards + 1] = card
 			snap.by_entity[child] = card
 			snap.by_slot[card.slot] = card
+		elseif ic then
+			snap.items[#snap.items + 1] = { entity = child, slot = slot }
 		end
 	end
 	SB.capacity = snap.cap
+	SB.set_reserved(snap)
 	return snap
+end
+
+-- The slots the items in the row are in: kept free on every page (pages.lua), while at least one
+-- slot is left for spells.
+SB.reserved, SB.reserved_key = SB.reserved or {}, SB.reserved_key or ""
+function SB.set_reserved(snap)
+	local slots = {}
+	for _, it in ipairs(snap.items) do
+		if it.slot >= 1 and it.slot <= snap.cap then slots[#slots + 1] = it.slot end
+	end
+	if #slots >= snap.cap then slots = {} end
+	table.sort(slots)
+	local key = table.concat(slots, ",")
+	if key == SB.reserved_key then return end
+	SB.reserved, SB.reserved_key = {}, key
+	for _, s in ipairs(slots) do SB.reserved[s] = true end
+	SB.log(key == "" and "no items in the spell row" or ("items in the spell row: slot " .. key .. " kept free on every page"))
 end
 
 local function forget_rep(e)
@@ -127,6 +150,7 @@ local function remember_slots(snap)
 	for _, c in ipairs(snap.cards) do
 		if not c.dead then seen[c.entity] = c.slot end
 	end
+	for _, it in ipairs(snap.items) do seen[it.entity] = it.slot end
 	SB.last_slot = seen
 end
 
@@ -142,10 +166,14 @@ function SB.reconcile(snap)
 
 	-- Nothing in the row is touched while a mouse button is held, so a drag in progress is never
 	-- disturbed. A card dropped into the row can report its old position (from a wand) for a
-	-- frame, so cards are only acted on once their position is the same two frames running.
+	-- frame, so cards are only acted on once their position is the same two frames running (and
+	-- items too: the pages leave their slots free).
 	local settled = true
 	for _, c in ipairs(snap.cards) do
 		if not c.dead and SB.last_slot[c.entity] ~= c.slot then settled = false end
+	end
+	for _, it in ipairs(snap.items) do
+		if SB.last_slot[it.entity] ~= it.slot then settled = false end
 	end
 	if SB.button_held() or not settled then
 		if not settled then SB.log("waiting for the row to settle") end

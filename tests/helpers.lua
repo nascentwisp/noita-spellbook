@@ -18,7 +18,10 @@ end
 local function cards_of(parent)
   local t = {}
   for _, c in ipairs(EntityGetAllChildren(parent) or {}) do
-    local id, u, x = card_info(c); t[x + 1] = { e = c, id = id, uses = u }
+    -- (not items, such as the Sampo: they have no spell)
+    if EntityGetFirstComponentIncludingDisabled(c, "ItemActionComponent") then
+      local id, u, x = card_info(c); t[x + 1] = { e = c, id = id, uses = u }
+    end
   end
   return t
 end
@@ -61,10 +64,11 @@ function groups_of(id)
   return list
 end
 function group(id, uses) return SB.groups[id .. "#" .. uses] end
--- The spells on a page, slot by slot: "LIGHT_BULLET#-1 SPLITTER#-1", "-NUKE" for a faded one.
+-- The spells on a page, slot by slot: "LIGHT_BULLET#-1 SPLITTER#-1", "-NUKE" for a faded one,
+-- "#" for a slot left free for an item.
 function page_str(key)
   local o = {}
-  for i, e in ipairs(SB.page(key).entries) do o[i] = e.group and e.group.kind or ("-" .. e.id) end
+  for i, e in ipairs(SB.page(key).entries) do o[i] = e.reserved and "#" or e.group and e.group.kind or ("-" .. e.id) end
   return table.concat(o, " ")
 end
 -- What the row shows, slot by slot ("." for an empty slot).

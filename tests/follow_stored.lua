@@ -25,7 +25,7 @@ SB.add("SPLITTER", -1, 1)
 settings["spellbook.on_store"] = "keep"
 world_pickup("DAMAGE", -1); step()
 check(group("DAMAGE", -1) and SB.selected == "0:1", "Keep: picked up with the inventory closed: Projectiles 1 stays selected")
-check(printed[#printed] == "Spellbook: damage stored (Projectile modifiers 1)", "the message says the page it went to: " .. printed[#printed])
+check(printed[#printed] == "Spellbook: damage stored (Projectile modifiers 0)", "the message says the page it went to: " .. printed[#printed])
 
 inventory_open = true; step(3)
 local w = in_wand("BOMB", 3, 0)

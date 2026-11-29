@@ -167,7 +167,7 @@ local function row_overlay(gui, snap)
 		end
 	end
 	for i, en in ipairs(entries) do
-		if i <= snap.cap and not snap.by_slot[i] and (not en.group or SB.unshown[en.group.kind]) then
+		if i <= snap.cap and not en.reserved and not snap.by_slot[i] and (not en.group or SB.unshown[en.group.kind]) then
 			placeholder(gui, snap, i, en)
 		end
 	end

@@ -1,6 +1,6 @@
 <Mod
 	name="Spellbook"
-	description="Unlimited spell storage in the inventory's own spell row: every spell you have, on pages in type order, moved one copy at a time with the normal controls. Right-click a spell to see every copy of it; search by name."
+	description="A simple and effective paginator for Noita's SPELLS bar.\nStore/collect/hoard spells as usual, Spellbook does the organizing for you."
 	request_no_api_restrictions="0"
 >
 </Mod>

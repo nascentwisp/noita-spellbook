@@ -36,7 +36,7 @@ check(SB.search_text == "" and find("input").options[1] == 2 and not SB.ui.searc
 hover_none(); step()
 type_text("BoM")
 check(SB.selected == "8:1" and SB.shown == "8:1" and row_str() == "BOMB#3", "\"BoM\": its search page, one slot per spell as usual: " .. row_str())
-check(find("text", "Search 'BoM' 1") and find("button", "Search") and find_count("^3$"), "\"Page: Search 'BoM' 1\", listed as Search; the count shown (3)")
+check(find("text", "Search 'BoM' 0") and find("button", "Search") and find_count("^3$"), "\"Page: Search 'BoM' 1\", listed as Search; the count shown (3)")
 check(not find_text("^Search%.%.%.$"), "no Search... while there is text")
 
 -- copies taken from a search page are counted as from any page
@@ -54,7 +54,7 @@ SB.set_hide_unowned(PLAYER, true); step(3)
 
 -- no results: an empty page
 type_text("zzz")
-check(SB.selected == "8:1" and row_str() == "" and find("text", "Search 'zzz' 1"), "no results: an empty search page")
+check(SB.selected == "8:1" and row_str() == "" and find("text", "Search 'zzz' 0"), "no results: an empty search page")
 
 -- the order in the window: the spell types, then Copies, then Search, then the search box
 -- (typing a search closes the copies pages, so they are opened after it)

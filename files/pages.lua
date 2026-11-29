@@ -5,7 +5,8 @@
 -- "All", in the same order), with one slot per spell (all its groups together), in the game's
 -- spell order, one spell row (SB.capacity slots) to a page. The card shown is the spell's first
 -- group by uses left. A spell you have none of takes a slot too, drawn faded (not with "Hide
--- unowned" ticked). A line with nothing to show has no pages. No entity code.
+-- unowned" ticked). A line with nothing to show has no pages. The slots of the items the game
+-- keeps in the row (the Sampo: SB.reserved, row.lua) are left free on every page. No entity code.
 --
 -- Two more kinds of page are listed below the spell types (copies, then search results, just
 -- above the search box). They aren't saved, and close when another page is selected:
@@ -27,8 +28,10 @@ SB.TYPE_NAMES = {
 SB.FIRST_PAGE = "0:1"
 SB.capacity = SB.capacity or 16   -- slots on a page: the spell row's (read by SB.row_snapshot)
 
--- Page keys are "type:number".
+-- Page keys are "type:number", numbered from 1 (saved); the numbers shown start at 0 (SB.page_label).
 function SB.page_key(t, n) return t .. ":" .. n end
+-- The number shown for a page: from 0 (a line's first ten pages have one digit).
+function SB.page_label(n) return tostring(n - 1) end
 function SB.key_type(key) return tonumber(string.match(key or "", "^(%d+):")) end
 local function is_special_type(t) return t == SB.SEARCH or t == SB.COPIES end
 -- Search and copies pages
@@ -38,10 +41,12 @@ function SB.is_special(key) return is_special_type(SB.key_type(key)) end
 -- page_of = { [kind] = page key } }. A page is { key, type, number, name, entries }, and each
 -- entry is { id, group, groups }: groups are all the spell's groups by uses left, group the first
 -- (the card shown); both nil for a spell you don't have. On a copies page an entry is one copy
--- ({ id, group, single = true }). Search and copies pages are in by_key and by_type only, not in
--- pages or page_of. With no pages at all, the one page is an empty one, "none".
+-- ({ id, group, single = true }). A page's entries are by slot: an item's slot holds
+-- SB.RESERVED (no spell). Search and copies pages are in by_key and by_type only, not in pages
+-- or page_of. With no pages at all, the one page is an empty one, "none".
 
 local EMPTY = { key = "none", number = 1, name = "No spells", entries = {} }
+SB.RESERVED = { reserved = true }   -- the entry for a slot an item is in
 
 -- Which spells are unlocked, as a string, while it matters to the pages (unowned spells
 -- shown, Show locked off): a spell unlocked during the run gets its placeholder. Worked out once a frame.
@@ -60,7 +65,7 @@ local function layout_key()
 	local parts = {
 		SB.version, tostring(SB.show_unowned()), tostring(SB.show_locked()), unlock_key(),
 		tostring(SB.categorize()), SB.capacity, tostring(SB.fewest_first()), #SB.action_list,
-		SB.search_text, tostring(SB.copies_of),
+		SB.search_text, tostring(SB.copies_of), SB.reserved_key or "",
 	}
 	if SB.copies_of then
 		-- copies pages have a slot per copy, so they change with the counts, not only the groups
@@ -74,20 +79,29 @@ local function layout_key()
 	return table.concat(parts, "|")
 end
 
--- Cuts a list of entries into pages of one spell row each, named "<name> 1", "<name> 2", ...
--- A search with no results still has its page, empty, and so does a copies page whose last copy
--- has gone: it stays until another page is selected.
+-- Cuts a list of entries into pages of one spell row each, named "<name> 0", "<name> 1", ...
+-- (shown numbers start at 0, so a line's first ten pages have one digit; keys count from 1),
+-- the slots items are in left free (SB.RESERVED). A search with no results still has its page,
+-- empty, and so does a copies page whose last copy has gone: it stays until another page is
+-- selected.
 local function add_pages(L, t, name, entries)
 	local special = is_special_type(t)
 	L.by_type[t] = {}
-	for i = 1, math.max(#entries, special and 1 or 0), SB.capacity do
+	local k = 1   -- the next entry to place
+	while k <= #entries or (special and #L.by_type[t] == 0) do
 		local n = #L.by_type[t] + 1
-		local page = { key = SB.page_key(t, n), type = t, number = n, entries = {}, name = name .. " " .. n }
-		for k = i, math.min(i + SB.capacity - 1, #entries) do
-			local e = entries[k]
-			page.entries[#page.entries + 1] = e
-			if not special then
-				for _, g in ipairs(e.groups or {}) do L.page_of[g.kind] = page.key end
+		local page = { key = SB.page_key(t, n), type = t, number = n, entries = {}, name = name .. " " .. (n - 1) }
+		for slot = 1, SB.capacity do
+			if k > #entries then break end
+			if SB.reserved and SB.reserved[slot] then
+				page.entries[slot] = SB.RESERVED
+			else
+				local e = entries[k]
+				k = k + 1
+				page.entries[slot] = e
+				if not special then
+					for _, g in ipairs(e.groups or {}) do L.page_of[g.kind] = page.key end
+				end
 			end
 		end
 		if not special then L.pages[#L.pages + 1] = page end
@@ -188,6 +202,6 @@ function SB.page(key) return SB.layout().by_key[SB.resolve(key)] end
 -- What a page holds, slot by slot, as one string: if it changes, the row is refilled.
 function SB.page_sig(page)
 	local parts = {}
-	for i, e in ipairs(page.entries) do parts[i] = e.group and e.group.kind or ("-" .. e.id) end
+	for i, e in ipairs(page.entries) do parts[i] = e.reserved and "#" or e.group and e.group.kind or ("-" .. e.id) end
 	return page.key .. "=" .. table.concat(parts, ",")
 end

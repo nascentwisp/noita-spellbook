@@ -23,7 +23,7 @@ right_click(2)
 check(SB.selected == "9:1" and SB.shown == "9:1", "right-click on Bomb: its copies page selected and shown")
 check(row_str() == "BOMB#3 BOMB#3 BOMB#1 BOMB#0", "every copy in a slot of its own, most uses first: " .. row_str())
 check(not find_count("^%d$"), "no counts on a copies page")
-check(find("button", "Copies") and find("text", "Copies of bomb 1"), "listed as Copies in the page list; \"Page: Copies of bomb 1\"")
+check(find("button", "Copies") and find("text", "Copies of bomb 0"), "listed as Copies in the page list; \"Page: Copies of bomb 0\"")
 check(where("BOMB").total == 4, "every copy counted once")
 
 -- the second copy with 3 uses into a wand
@@ -46,7 +46,7 @@ settings["spellbook.uses_order"] = nil
 -- more copies than a row: a second page
 SB.add("BOMB", 2, 14); step(4)
 check(SB.layout().by_type[9][2] and #SB.layout().by_type[9][2].entries == 2, "18 copies: two pages (16 and 2)")
-check(find("button", "2"), "page 2 listed after Copies")
+check(find("button", "1"), "page 2 (shown as 1) listed after Copies")
 
 -- another page selected: the copies pages close
 click = { match = "Projectiles" }; step(4)
@@ -67,27 +67,27 @@ check(group("ACID_TRAIL", -1).count == 1 and SB.selected == "9:1" and row_str() 
 click = { match = "Projectiles" }; step(4)
 check(not SB.copies_of and not find("button", "Copies"), "another page clicked: closed")
 
--- 400 copies: 25 pages, too many numbers for one line: "< 1/25 >" instead
+-- 400 copies: 25 pages, too many numbers for one line: "< 00/24 >" instead
 SB.add("SPLITTER", -1, 400); step(3)
 local sp_slot; for s, c in pairs(row()) do if c.id == "SPLITTER" then sp_slot = s end end
 right_click(sp_slot)
 local function col(w) return w and w.color and table.concat(w.color, ",") or "none" end
 check(#SB.layout().by_type[9] == 25 and col(find("text", "<")) == "0.6,0.6,0.6" and col(find("button", ">")) == "1,1,1"
-  and col(find("text", "01")) == "1,0.85,0.4" and col(find("text", "/25")) == "0.6,0.6,0.6" and col(find("button", "Copies")) == "1,0.85,0.4",
-  "25 copies pages: \"Copies\", under it \"< 01/25 >\": > white (< grey on page 1), the number gold (selected) with a leading zero, \"/25\" dark grey; Copies gold (page 1's button)")
-check(not find("button", "25") and find("button", ">")[4] == find("button", "Copies")[4] + 9, "no page numbers: \"< 1/25 >\" on the line under Copies")
+  and col(find("text", "00")) == "1,0.85,0.4" and col(find("text", "/24")) == "0.6,0.6,0.6" and col(find("button", "Copies")) == "1,0.85,0.4",
+  "25 copies pages: \"Copies\", under it \"< 00/24 >\": > white (< grey on page 1), the number gold (selected) with a leading zero, \"/24\" dark grey; Copies gold (page 1's button)")
+check(not find("button", "24") and find("button", ">")[4] == find("button", "Copies")[4] + 9, "no page numbers: \"< 00/24 >\" on the line under Copies")
 do
   -- "<" is drawn 2 narrower than the font reports, so the number after it is 2 closer: the same
-  -- visible gap on both sides. The number has as many digits as the last page's: "01"
-  local lt, num, total, gt = find("text", "<"), find("text", "01"), find("text", "/25"), find("button", ">")
+  -- visible gap on both sides. The number has as many digits as the last page's: "00"
+  local lt, num, total, gt = find("text", "<"), find("text", "00"), find("text", "/24"), find("button", ">")
   check(num[3] - lt[3] == 5 + 3 - 2 and total[3] - lt[3] == 5 + 3 - 2 + 10 and gt[3] - total[3] == 15 + 3,
-    "the gap after < is 2 less than the gap before >; \"01\", padded to the digits of \"25\"")
+    "the gap after < is 2 less than the gap before >; \"00\", padded to the digits of \"24\"")
 end
 click = { match = ">" }; step(4)
-check(SB.selected == "9:2" and find("text", "02") and find("text", "/25"), "> : page 2 (\"02\")")
+check(SB.selected == "9:2" and find("text", "01") and find("text", "/24"), "> : page 2 (\"01\")")
 hover_name(">"); step(12)
 check(SB.shown == "9:2", "resting on > : no preview, the selected page stays shown")
--- « and »: the first and last pages ("« < 02/25 > »"), single characters of the game's font
+-- « and »: the first and last pages ("« < 01/24 > »"), single characters of the game's font
 -- (two chevrons close together; "<<" looked like two buttons). Like "<", ">" is drawn 2 narrower
 -- than the font reports, so » is 2 closer to it.
 local FIRST, LAST = "\194\171", "\194\187"
@@ -128,15 +128,15 @@ do
   check(SB.selected == "9:2", "back to page 2")
 end
 hover_none(); step(2)
-check(not find_tip("View page: Copies of splitter 3", ""), "no tooltips on the arrows (at the screen's edge they would cover them)")
+check(not find_tip("View page: Copies of splitter 2", ""), "no tooltips on the arrows (at the screen's edge they would cover them)")
 click = { match = "<" }; step(4)
-check(SB.selected == "9:1" and find("text", "01"), "< : page 1 again")
+check(SB.selected == "9:1" and find("text", "00"), "< : page 1 again")
 check(find("text", "<") and col(find("text", "<")) == "0.6,0.6,0.6" and not find("button", "<") and col(find("button", ">")) == "1,1,1",
   "on the first page: < dark grey and not a button, > white")
 click = { match = "<" }; step(4)
 check(SB.selected == "9:1", "< on page 1: stays")
 for _ = 1, 25 do click = { match = ">" }; step(4) end
-check(SB.selected == "9:25" and find("text", "25"), "> up to the last page, then stays")
+check(SB.selected == "9:25" and find("text", "24"), "> up to the last page, then stays")
 check(find("text", ">") and not find("button", ">") and col(find("button", "<")) == "1,1,1", "on the last page: > dark grey and not a button, < white")
 -- clicking > up to the last page with the mouse resting on it (seen in play: the row went back to
 -- the page before and stayed there until the mouse left the window). The mouse is over the
@@ -149,20 +149,20 @@ check(SB.shown == "9:24", "resting on > : page 24 still shown")
 click = { match = ">" }; step(20)
 check(SB.selected == "9:25" and SB.shown == "9:25", "> clicked, the mouse still there: page 25 selected and shown (shown: " .. tostring(SB.shown) .. ")")
 mouse_point = nil; hover_none(); step(3)
--- The counter "12/25" isn't page 1's, and the arrows stay put whatever the number's width (seen in
--- play: from page 12, a press beside > on "/21" selected page 1; "1" being narrower, > moved under
+-- The counter "11/24" isn't page 1's, and the arrows stay put whatever the number's width (seen in
+-- play: from page 12, a press beside > on "/21" (numbered from 1 then) selected page 1; "1" being narrower, > moved under
 -- the mouse, and the release clicked it: page 2).
 for _ = 1, 13 do click = { match = "<" }; step(4) end
 check(SB.selected == "9:12", "page 12")
-local gt12, total12 = find("button", ">")[3], find("text", "/25")
+local gt12, total12 = find("button", ">")[3], find("text", "/24")
 mouse_at_ui(total12[3] + 2, total12[4] + 3); step(12)
-check(SB.shown == "9:12", "resting on \"/25\": page 1 isn't shown, the selected page stays")
+check(SB.shown == "9:12", "resting on \"/24\": page 1 isn't shown, the selected page stays")
 mouse_down = true; step(); mouse_down = false; step(4)
-check(SB.selected == "9:12", "a press on \"/25\": the page stays")
+check(SB.selected == "9:12", "a press on \"/24\": the page stays")
 mouse_at_ui(-1000, -1000); step(3)
 click = { match = "Copies" }; step(4)
 check(SB.selected == "9:1", "the line's name: page 1")
-check(find("button", ">")[3] == gt12 and find("text", "/25")[3] == total12[3], "on page 1, > and \"/25\" where they were on page 12")
+check(find("button", ">")[3] == gt12 and find("text", "/24")[3] == total12[3], "on page 1, > and \"/25\" where they were on page 12")
 click = { match = "Projectiles" }; step(4)
 check(not SB.copies_of, "closed")
 

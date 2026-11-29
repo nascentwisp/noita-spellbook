@@ -1,4 +1,4 @@
-[b]A simple and effective paginator for Noita's SPELLS bar.[/b]
+[b]A simple and effective inventory manager for Noita's SPELLS bar.[/b]
 
 Store/collect/hoard spells as usual, Spellbook does the organizing for you.
 
@@ -28,7 +28,7 @@ Store/collect/hoard spells as usual, Spellbook does the organizing for you.
 [img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/store_all.gif[/img]
 
 [h2]Notes[/h2]
-Turn off other spell storage mods, such as Advanced Spell Inventory. Spells added by other mods work, in any load order.
+May not work seamlessly with other inventory mods. Spells added by other mods should appear in their spell type's pages (or under Other), but this hasn't been tested yet.
 
 Every detail, the settings, troubleshooting and the source code: [url=https://github.com/nascentwisp/noita-spellbook]github.com/nascentwisp/noita-spellbook[/url]
 

@@ -17,8 +17,8 @@ Contents: [Install](#install) · [Quick start](#quick-start) · [How it works](#
 
 1. Copy the `spellbook` folder into Noita's `mods` folder (Steam: right-click Noita >
    Manage > Browse local files > `mods`). Replace any older copy.
-2. Enable "Spellbook" in the Mods menu on the main screen. It does not need unsafe mods.
-3. Turn off other spell-storage mods (such as Advanced Spell Inventory) to avoid conflicts.
+2. Enable "Spellbook Inventory Manager" in the Mods menu on the main screen. It does not need unsafe mods.
+3. Other inventory mods may not work well alongside it; turn them off if anything goes wrong.
 
 The `tests` and `dev` folders are for development only; they do nothing in the game.
 
@@ -390,6 +390,10 @@ The mod was written without access to the game and tested against a stand-in for
 
 Not yet confirmed (new behaviour is listed here until it has been seen working in play):
 
+- Spells added by other mods. They should get slots in their spell type's pages, after the
+  game's own; a spell whose type isn't one of the game's eight goes under Other, so the panel
+  keeps its eight lines however many spells are added (more spells only means more pages, and
+  past 10 a line shows the pager). Not tried with any spell mod yet.
 - The code reorganised into smaller files (see [Files](#files)), with no change meant except
   one: mouse presses are read once a frame for every part of the mod, so a button already held
   when the inventory opens is never a press. The tests pass; it hasn't been played yet.

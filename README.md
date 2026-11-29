@@ -1,6 +1,6 @@
-# Spellbook
+# Spellbook Inventory Manager
 
-**A simple and effective paginator for Noita's SPELLS bar.**
+**A simple and effective inventory manager for Noita's SPELLS bar.**
 
 ![The spellbook in the inventory](workshop_preview_image.png)
 
@@ -53,8 +53,8 @@ wand, or in all your wands.
 - **By hand:** download this repository and put it in Noita's `mods` folder as a folder named
   **`spellbook`** (the name matters). Then enable "Spellbook" in the Mods menu.
 
-Turn off other spell storage mods, such as Advanced Spell Inventory. Spells added by other mods
-work, in any load order.
+May not work seamlessly with other inventory mods. Spells added by other mods should appear in
+their spell type's pages (or under Other), but this hasn't been tested yet.
 
 ## More
 

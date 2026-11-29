@@ -1,6 +1,6 @@
 <Mod
-	name="Spellbook"
-	description="A simple and effective paginator for Noita's SPELLS bar.\nStore/collect/hoard spells as usual, Spellbook does the organizing for you."
+	name="Spellbook Inventory Manager"
+	description="A simple and effective inventory manager for Noita's SPELLS bar.\nStore/collect/hoard spells as usual, Spellbook does the organizing for you."
 	request_no_api_restrictions="0"
 >
 </Mod>

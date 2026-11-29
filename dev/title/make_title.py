@@ -150,36 +150,60 @@ def coverage(font, ch, ox, oy):
 
 
 def sharpest(font, ch):
-    """The letter's coverage at the offset where its edges are sharpest."""
+    """The letter's coverage at the offset where its edges are sharpest, and that offset's y."""
     best = None
     for ox in range(SS):
         for oy in range(SS):
             c = coverage(font, ch, ox, oy)
             fuzz = np.minimum(c, 1 - c).sum()
             if best is None or fuzz < best[0]:
-                best = (fuzz, c)
-    return best[1]
+                best = (fuzz, c, oy)
+    return best[1], best[2]
 
 
-def body_bottom(c, near):
-    """The last row of the letter's body. Without a descender that's its bottom row; with one
-    (it goes more than 3 rows below `near`, the bottom of the "o"), it's the row within 2 of
-    `near` where the most filled pixels end (the foot, or the bowl of a p, above the descender)."""
+def body_bottom(c, near, by_font):
+    """The last row of the letter's body. `near` is the o's last row; `by_font` is where the font
+    puts the letter's baseline (as the o's last row, give or take a row, since the traced letters
+    don't all sit exactly on it).
+    - Without a descender (nothing more than 3 rows below `near`): its last row.
+    - With one: the last row near `near` with pixels outside the descender (the columns filled
+      just below the body), such as the tip of a p's bowl or an N's left foot.
+    - If there's no such row (j, f, or a foot as low as the descender), or it's more than a row
+      from `by_font` (a Y's swash): `by_font`."""
     filled = c > 0.5
     bottom = int(np.nonzero(filled.any(axis=1))[0].max())
     if bottom <= near + 3:
         return bottom
-    count = filled.sum(axis=1)
-    return max(range(near - 2, near + 3), key=lambda r: (count[r] - count[r + 1], r))
+    below = filled[near + 1:near + 3].any(axis=0)
+    below = below | np.roll(below, 1) | np.roll(below, -1)
+    rows = [r for r in range(near - 2, near + 3) if (filled[r] & ~below).any()]
+    if rows and abs(max(rows) - by_font) <= 1:
+        return max(rows)
+    return by_font
 
 
-def font_letter(font, ch, o_bottom):
-    """A piece for a letter of the font, standing on row BASELINE like the others."""
-    c = sharpest(font, ch)
-    c = np.roll(c, BASELINE - 1 - body_bottom(c, o_bottom), axis=0)
-    xs = np.nonzero((c > 0.5).any(axis=0))[0]
-    c = np.roll(c, -int(xs.min()), axis=1)
-    return {"cov": c, "fill": c > 0.5}
+class FontLetters:
+    """The font's letters, each standing on row BASELINE like the others."""
+    def __init__(self, path):
+        self.font = ImageFont.truetype(get_font(path), int(round(SIZE * SS)))
+        self.ascent = self.font.getmetrics()[0]
+        o, oy = sharpest(self.font, "o")
+        self.near = int(np.nonzero((o > 0.5).any(axis=1))[0].max())
+        self.offset = self.near - self.font_baseline(oy)
+        self.cache = {}
+
+    def font_baseline(self, oy):
+        return (4 * SS + oy + self.ascent) / SS
+
+    def get(self, ch):
+        if ch not in self.cache:
+            c, oy = sharpest(self.font, ch)
+            by_font = int(round(self.font_baseline(oy) + self.offset))
+            c = np.roll(c, BASELINE - 1 - body_bottom(c, self.near, by_font), axis=0)
+            xs = np.nonzero((c > 0.5).any(axis=0))[0]
+            c = np.roll(c, -int(xs.min()), axis=1)
+            self.cache[ch] = {"cov": c, "fill": c > 0.5}
+        return self.cache[ch]
 
 
 # --- putting the letters together -------------------------------------------------------------
@@ -188,20 +212,15 @@ def layout(text, font_path, use_logo=True):
     """Places the letters. Returns [(x, piece)] and the canvas width."""
     logo = logo_letters() if use_logo else {}
     font = None
-    pieces, cache = [], {}
+    pieces = []
     for ch in text:
         if ch == " ":
             pieces.append(None)
         elif ch in logo:
             pieces.append((ch, logo[ch]))
         else:
-            if font is None:
-                font = ImageFont.truetype(get_font(font_path), int(round(SIZE * SS)))
-                o = sharpest(font, "o")
-                o_bottom = int(np.nonzero((o > 0.5).any(axis=1))[0].max())
-            if ch not in cache:
-                cache[ch] = font_letter(font, ch, o_bottom)
-            pieces.append((ch, cache[ch]))
+            font = font or FontLetters(font_path)
+            pieces.append((ch, font.get(ch)))
     right = np.full(H, -10 ** 6)   # rightmost filled pixel in each row so far
     placed, pen, prev = [], 0, None
     for item in pieces:

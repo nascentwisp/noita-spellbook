@@ -9,3 +9,4 @@ mod_id.txt
 
 # the Noita Blackletter font, downloaded by dev/title/make_title.py (it has no licence)
 dev/title/font/
+__pycache__/

@@ -63,8 +63,8 @@ Every detail, the settings, troubleshooting and how the code works:
 
 ## Credits
 
-The "Spellbook" title uses the [Noita Blackletter](https://www.reddit.com/r/noita/comments/jp56ub/a_while_ago_i_made_noita_blackletter_this_is_now/)
-font by u/Viowlet, shaded in the style of the Noita logo.
+The title copies the Noita logo's letters, and takes the others from the [Noita Blackletter](https://www.reddit.com/r/noita/comments/jp56ub/a_while_ago_i_made_noita_blackletter_this_is_now/)
+font by u/Viowlet, shaded in the logo's style.
 
 ## AI disclosure
 

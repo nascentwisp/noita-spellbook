@@ -1,27 +1,34 @@
-"""Draws the "Spellbook" title in the style of the Noita logo and puts it on the preview image.
+"""Draws the "Noita Spellbook" title in the style of the Noita logo and puts it on the preview image.
 
-    python dev/title/make_title.py                      # remakes workshop_preview_image.png
+    python dev/title/make_title.py                       # remakes workshop_preview_image.png
     python dev/title/make_title.py --text "Spellbook" --scale 4 --out somewhere.png
+    python dev/title/make_title.py --check               # compares "Noita" with the logo
 
 Needs Python 3 with Pillow and numpy (pip install pillow numpy).
 
-The letters come from the Noita Blackletter font by u/Viowlet
-(https://www.reddit.com/r/noita/comments/jp56ub/a_while_ago_i_made_noita_blackletter_this_is_now/).
-The font isn't in the repository (it has no licence); the first run downloads it into
-dev/title/font/ (left out of git), or pass --font with your own copy.
+Where the letters come from:
+- N, o, i, t and a are copied from the Noita logo (noita_logo.png, 1 pixel per pixel), with its
+  hand-drawn shading and shadow, and spaced as in the logo. So "Noita" comes out as the logo
+  itself, pixel for pixel (--check tests this).
+- Every other letter comes from the Noita Blackletter font by u/Viowlet
+  (https://www.reddit.com/r/noita/comments/jp56ub/a_while_ago_i_made_noita_blackletter_this_is_now/),
+  which was traced from the logo. The font isn't in the repository (it has no licence); the
+  first run downloads it into dev/title/font/ (left out of git), or pass --font with your own copy.
 
-How it works:
-- The font was traced from the logo's pixels, so at 77.5 px per em each letter lands on the
-  logo's pixel grid (its "o" matches the logo exactly). Each letter is drawn at the sub-pixel
-  offset where its edges are sharpest, then single stray pixels left by the tracing are removed.
+How the font's letters are drawn:
+- At 77.5 px per em the font's letters land on the logo's pixel grid (its "o" matches the logo's
+  exactly). Each letter is drawn at the sub-pixel offset where its edges are sharpest, moved up
+  or down to stand on the same row as the others, and stray pixels left by the tracing are
+  removed (only ones the font barely covers, so real tips and corners stay).
 - Letters are placed 3 pixels apart at their closest point, as in the logo.
-- The shading copies the logo: its 7 colours, a gradient from the top of each letter down to
-  the baseline, left edges two steps lighter, the palest colour on top edges near the top,
-  checkerboard dithering between two colours, and a 2-pixel navy shadow down and to the right.
-  The gradient's numbers were fitted to the logo by comparing the shading of the logo's own
-  letter shapes with the original.
-- The title is scaled up by a whole number (--scale), so its pixels stay sharp, and a faint
-  dark glow is put behind it for legibility.
+- The shading follows the logo's rules: its 7 colours, a gradient from the top of each letter
+  down to the baseline, left edges two steps lighter, the palest colour on top edges near the
+  top, checkerboard dithering between two colours, and a 2-pixel navy shadow down and to the
+  right. The gradient's numbers were fitted to the logo (--check shows how close the rules come
+  on the logo's own letter shapes; the logo's dithering was placed by hand, so not exactly).
+
+The title is scaled up by a whole number (--scale), so its pixels stay sharp, and put in the
+bottom-left corner with a faint dark glow behind it for legibility.
 """
 import argparse
 import io
@@ -34,6 +41,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
+LOGO_FILE = os.path.join(HERE, "noita_logo.png")
 FONT_URL = ("https://www.dropbox.com/scl/fi/yi5ezvmny6zkeehhr43ib/Noita-Blackletter-Regular-new.zip"
             "?rlkey=vz6pracyaqhq2l1zpapyqznq3&dl=1")
 FONT_FILE = os.path.join(HERE, "font", "NoitaBlackletter-Regular.ttf")
@@ -44,12 +52,80 @@ PALETTE = [(255, 241, 144), (255, 212, 103), (255, 181, 98), (255, 139, 94),
 NAVY = (2, 33, 64)
 BAYER = [[0.0, 0.5], [0.75, 0.25]]   # 2x2 ordered dithering
 
-SIZE = 77.5   # px per em at which the font's letters land on the logo's pixel grid
-SS = 8        # supersampling, for the sub-pixel offsets
-GAP = 3       # pixels between letters at their closest point
+SIZE = 77.5    # px per em at which the font's letters land on the logo's pixel grid
+SS = 8         # supersampling, for the sub-pixel offsets
+GAP = 3        # pixels between letters at their closest point
+SPACE = 20     # width of a space
+H, W = 110, 100   # the canvas each letter is drawn on
+BASELINE = 80  # the row letters stand on in that canvas (their body's last row is BASELINE - 1)
+STRAY = 0.8    # see clean()
+
+LOGO_WORD = "Noita"
+LOGO_BOTTOM = 60   # the last row of the logo's letters (above its shadow)
 
 
-# --- the font ---------------------------------------------------------------------------------
+# --- the logo's letters -----------------------------------------------------------------------
+
+def components(pixels, diagonal=False):
+    """The connected parts of a set of (x, y) pixels."""
+    steps = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+    if diagonal:
+        steps += [(1, 1), (1, -1), (-1, 1), (-1, -1)]
+    seen, out = set(), []
+    for p in pixels:
+        if p in seen:
+            continue
+        stack, part = [p], []
+        seen.add(p)
+        while stack:
+            x, y = stack.pop()
+            part.append((x, y))
+            for dx, dy in steps:
+                q = (x + dx, y + dy)
+                if q in pixels and q not in seen:
+                    seen.add(q)
+                    stack.append(q)
+        out.append(part)
+    return out
+
+
+def logo_letters():
+    """{letter: piece} for the letters of the logo, with their own colours and shadow."""
+    im = np.asarray(Image.open(LOGO_FILE).convert("RGBA")).astype(int)
+    navy = {(x, y) for y, x in zip(*np.nonzero((im[..., 3] > 0) & np.all(im[..., :3] == NAVY, axis=2)))}
+    fill = {(x, y) for y, x in zip(*np.nonzero(im[..., 3] > 0))} - navy
+    # the letters, left to right; small parts (the i's dot) go to the letter whose middle is nearest
+    parts = sorted(components(fill, diagonal=True), key=lambda p: min(x for x, _ in p))
+    middle = [sum(x for x, _ in p) / len(p) for p in parts]
+    big = [i for i, p in enumerate(parts) if len(p) > 100]   # the letters' bodies
+    assert len(big) == len(LOGO_WORD), "expected %d letters in the logo" % len(LOGO_WORD)
+    owner = {}
+    for i, p in enumerate(parts):
+        j = min(big, key=lambda b: abs(middle[b] - middle[i]))
+        for q in p:
+            owner[q] = big.index(j)
+    # each shadow pixel goes to the letter it's below and right of
+    for (x, y) in navy:
+        best = min(((dx * dx + dy * dy, owner[(x - dx, y - dy)])
+                    for dx in range(4) for dy in range(4) if (x - dx, y - dy) in owner), default=None)
+        if best:
+            owner[(x, y)] = best[1]
+    shift = BASELINE - 1 - LOGO_BOTTOM
+    letters = {}
+    for k, ch in enumerate(LOGO_WORD):
+        mine = [p for p, o in owner.items() if o == k]
+        x0 = min(x for (x, y) in mine if (x, y) in fill)
+        piece = {"fill": np.zeros((H, W), bool), "navy": np.zeros((H, W), bool),
+                 "colour": np.zeros((H, W, 3), np.uint8), "logo_x": x0}
+        for (x, y) in mine:
+            key = "navy" if (x, y) in navy else "fill"
+            piece[key][y + shift, x - x0] = True
+            piece["colour"][y + shift, x - x0] = im[y, x, :3]
+        letters[ch] = piece
+    return letters
+
+
+# --- the font's letters -----------------------------------------------------------------------
 
 def get_font(path):
     if path:
@@ -65,124 +141,128 @@ def get_font(path):
     return FONT_FILE
 
 
-# --- letter shapes ----------------------------------------------------------------------------
-
-def coverage(font, ch, ox, oy, h=110, w=90):
+def coverage(font, ch, ox, oy):
     """How much of each pixel the letter covers (0..1), drawn at offset (ox, oy) / SS pixels."""
-    im = Image.new("L", (w * SS, h * SS), 0)
+    im = Image.new("L", (W * SS, H * SS), 0)
     ImageDraw.Draw(im).text((4 * SS + ox, 4 * SS + oy), ch, font=font, fill=255)
     a = np.asarray(im, dtype=np.float32) / 255
-    return a.reshape(h, SS, w, SS).mean(axis=(1, 3))
+    return a.reshape(H, SS, W, SS).mean(axis=(1, 3))
 
 
-_glyphs = {}
-def glyph(font, ch):
-    """The letter as pixels (True = filled), at the offset where its edges are sharpest."""
-    if ch not in _glyphs:
-        best = None
-        for ox in range(SS):
-            for oy in range(SS):
-                c = coverage(font, ch, ox, oy)
-                fuzz = np.minimum(c, 1 - c).sum()
-                if best is None or fuzz < best[0]:
-                    best = (fuzz, c)
-        _glyphs[ch] = best[1] > 0.5
-    return _glyphs[ch]
+def sharpest(font, ch):
+    """The letter's coverage at the offset where its edges are sharpest."""
+    best = None
+    for ox in range(SS):
+        for oy in range(SS):
+            c = coverage(font, ch, ox, oy)
+            fuzz = np.minimum(c, 1 - c).sum()
+            if best is None or fuzz < best[0]:
+                best = (fuzz, c)
+    return best[1]
 
 
-def word_mask(font, text):
-    """The text as pixels, letters GAP apart; also the rows of the line's top and baseline."""
-    letters = []
+def body_bottom(c, near):
+    """The last row of the letter's body. Without a descender that's its bottom row; with one
+    (it goes more than 3 rows below `near`, the bottom of the "o"), it's the row within 2 of
+    `near` where the most filled pixels end (the foot, or the bowl of a p, above the descender)."""
+    filled = c > 0.5
+    bottom = int(np.nonzero(filled.any(axis=1))[0].max())
+    if bottom <= near + 3:
+        return bottom
+    count = filled.sum(axis=1)
+    return max(range(near - 2, near + 3), key=lambda r: (count[r] - count[r + 1], r))
+
+
+def font_letter(font, ch, o_bottom):
+    """A piece for a letter of the font, standing on row BASELINE like the others."""
+    c = sharpest(font, ch)
+    c = np.roll(c, BASELINE - 1 - body_bottom(c, o_bottom), axis=0)
+    xs = np.nonzero((c > 0.5).any(axis=0))[0]
+    c = np.roll(c, -int(xs.min()), axis=1)
+    return {"cov": c, "fill": c > 0.5}
+
+
+# --- putting the letters together -------------------------------------------------------------
+
+def layout(text, font_path, use_logo=True):
+    """Places the letters. Returns [(x, piece)] and the canvas width."""
+    logo = logo_letters() if use_logo else {}
+    font = None
+    pieces, cache = [], {}
     for ch in text:
         if ch == " ":
-            letters.append(None)
-            continue
-        m = glyph(font, ch)
-        xs = np.nonzero(m.any(axis=0))[0]
-        letters.append(m[:, xs.min():xs.max() + 1])
-    h = next(m for m in letters if m is not None).shape[0]
-    space = 20
-    right = np.full(h, -10 ** 6)   # rightmost filled pixel in each row so far
-    placed, pen = [], 0
-    for m in letters:
-        if m is None:
-            pen = max(pen, right.max()) + space
+            pieces.append(None)
+        elif ch in logo:
+            pieces.append((ch, logo[ch]))
+        else:
+            if font is None:
+                font = ImageFont.truetype(get_font(font_path), int(round(SIZE * SS)))
+                o = sharpest(font, "o")
+                o_bottom = int(np.nonzero((o > 0.5).any(axis=1))[0].max())
+            if ch not in cache:
+                cache[ch] = font_letter(font, ch, o_bottom)
+            pieces.append((ch, cache[ch]))
+    right = np.full(H, -10 ** 6)   # rightmost filled pixel in each row so far
+    placed, pen, prev = [], 0, None
+    for item in pieces:
+        if item is None:
+            pen = max(pen, right.max()) + SPACE
             right[:] = -10 ** 6
+            prev = None
             continue
-        x = pen
-        for y in range(h):
-            xs = np.nonzero(m[y])[0]
-            if len(xs) and right[y] > -10 ** 6:
-                x = max(x, right[y] + GAP + 1 - xs.min())
-        placed.append((x, m))
-        for y in range(h):
+        ch, piece = item
+        m = piece["fill"]
+        if prev and "logo_x" in piece and "logo_x" in prev[1] and (prev[0] + ch) in LOGO_WORD:
+            x = prev[2] + piece["logo_x"] - prev[1]["logo_x"]   # as far apart as in the logo
+        else:
+            x = pen
+            for y in range(H):
+                xs = np.nonzero(m[y])[0]
+                if len(xs) and right[y] > -10 ** 6:
+                    x = max(x, right[y] + GAP + 1 - xs.min())
+        placed.append((x, piece))
+        for y in range(H):
             xs = np.nonzero(m[y])[0]
             if len(xs):
                 right[y] = max(right[y], x + xs.max())
-    width = max(x + m.shape[1] for x, m in placed)
-    out = np.zeros((h, width), bool)
-    for x, m in placed:
-        out[:, x:x + m.shape[1]] |= m
-    rows = np.nonzero(out.any(axis=1))[0]
-    top = rows.min()
-    line_top = np.nonzero(glyph(font, "N").any(axis=1))[0].min() - top
-    baseline = np.nonzero(glyph(font, "o").any(axis=1))[0].max() - top
-    return out[top:rows.max() + 1], line_top, baseline
+        prev = (ch, piece, x)
+    width = max(x + W for x, _ in placed) + 4
+    return placed, width
 
 
-def clean(mask):
-    """Remove pixels with at most one neighbour and fill gaps with three or more (rough traced edges)."""
-    mask = set(mask)
+def clean(cov):
+    """The filled pixels of a coverage map, without the traced outline's noise: a pixel sticking
+    out on its own (at most one neighbour) is dropped and a one-pixel notch (three neighbours)
+    filled, but only where the font covers it by less than STRAY (real tips are covered fully)."""
+    h, w = cov.shape
+    mask = {(x, y) for y, x in zip(*np.nonzero(cov > 0.5))}
     def n4(p):
         x, y = p
         return ((x + 1, y) in mask) + ((x - 1, y) in mask) + ((x, y + 1) in mask) + ((x, y - 1) in mask)
+    def c(p):
+        x, y = p
+        return cov[y, x] if 0 <= x < w and 0 <= y < h else 0.0
     for _ in range(3):
-        drop = {p for p in mask if n4(p) <= 1}
+        drop = {p for p in mask if n4(p) <= 1 and c(p) < STRAY}
         near = {(x + dx, y + dy) for (x, y) in mask for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))} - mask
-        add = {p for p in near if n4(p) >= 3}
+        add = {p for p in near if n4(p) >= 3 and c(p) > 1 - STRAY}
         if not drop and not add:
             break
         mask = (mask - drop) | add
     return mask
 
 
-def parts(mask):
-    """The connected parts of the mask (each letter, and each dot), as lists of pixels."""
-    seen, out = set(), []
-    for p in mask:
-        if p in seen:
-            continue
-        stack, part = [p], []
-        seen.add(p)
-        while stack:
-            x, y = stack.pop()
-            part.append((x, y))
-            for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if q in mask and q not in seen:
-                    seen.add(q)
-                    stack.append(q)
-        out.append(part)
-    return out
-
-
-# --- shading ----------------------------------------------------------------------------------
-
-def shade(mask, w, h, line_top, baseline, local_mix=0.5, right_dark=0.08, edge_light=2.0,
+def shade(mask, line_top, baseline, local_mix=0.5, right_dark=0.08, edge_light=2.0,
           base=1.0, scale=5.2, power=1.5):
-    """Colours the pixels in `mask` like the Noita logo. Returns an RGBA image (1 pixel per pixel)."""
-    mask = clean(mask)
-    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    for (x, y) in mask:                      # the shadow: the letters moved by (1,1) and (2,2)
-        for d in (1, 2):
-            q = (x + d, y + d)
-            if q not in mask and 0 <= q[0] < w and 0 <= q[1] < h:
-                img.putpixel(q, NAVY + (255,))
+    """Colours the pixels in `mask` by the logo's rules. Returns ({pixel: colour}, shadow pixels)."""
+    shadow = {(x + d, y + d) for (x, y) in mask for d in (1, 2)} - mask
     span = {}
-    for part in parts(mask):                 # each part's own top and bottom
+    for part in components(mask):            # each part's own top and bottom
         top = min(p[1] for p in part)
         bottom = min(max(p[1] for p in part), baseline + 2)
         for p in part:
             span[p] = (top, bottom)
+    colours = {}
     for (x, y) in mask:
         top, bottom = span[(x, y)]
         in_line = (y - line_top) / max(1, baseline - line_top)
@@ -199,18 +279,46 @@ def shade(mask, w, h, line_top, baseline, local_mix=0.5, right_dark=0.08, edge_l
             level = 0
         else:
             level = max(1, min(6, int(t + BAYER[y % 2][x % 2])))
-        img.putpixel((x, y), PALETTE[level] + (255,))
-    return img
+        colours[(x, y)] = PALETTE[level]
+    return colours, shadow
 
 
-def title_image(font_path, text):
-    font = ImageFont.truetype(font_path, int(round(SIZE * SS)))
-    m, line_top, baseline = word_mask(font, text)
-    pad = 4
-    h, w = m.shape
-    mask = {(x + pad, y + pad) for y in range(h) for x in range(w) if m[y, x]}
-    img = shade(mask, w + pad * 2 + 3, h + pad * 2 + 3, line_top + pad, baseline + pad)
-    return img.crop(img.getchannel("A").getbbox())
+# the gradient runs from the top of the logo's N (5 rows from the top of the logo image)
+LINE_TOP = BASELINE - 1 - (LOGO_BOTTOM - 5)
+
+
+def title_image(text, font_path=None, use_logo=True):
+    """The title, 1 pixel per pixel, transparent around it."""
+    placed, width = layout(text, font_path, use_logo)
+    cov = np.zeros((H, width), np.float32)
+    fill = np.zeros((H, width), bool)            # every letter's pixels
+    img = np.zeros((H, width, 4), np.uint8)
+    for x, p in placed:
+        if "cov" in p:
+            cov[:, x:x + W] = np.maximum(cov[:, x:x + W], p["cov"])
+        else:
+            fill[:, x:x + W] |= p["fill"]
+    mask = clean(cov)
+    for (x, y) in mask:
+        fill[y, x] = True
+    colours, shadow = shade(mask, LINE_TOP, BASELINE)
+    # shadows first, then the letters over them
+    for (x, y) in shadow:
+        if 0 <= x < width and 0 <= y < H and not fill[y, x]:
+            img[y, x] = NAVY + (255,)
+    for x, p in placed:
+        if "navy" in p:
+            for y, xx in zip(*np.nonzero(p["navy"])):
+                if not fill[y, xx + x]:
+                    img[y, xx + x] = NAVY + (255,)
+    for (x, y), c in colours.items():
+        img[y, x] = c + (255,)
+    for x, p in placed:
+        if "colour" in p:
+            for y, xx in zip(*np.nonzero(p["fill"])):
+                img[y, xx + x] = tuple(p["colour"][y, xx]) + (255,)
+    out = Image.fromarray(img, "RGBA")
+    return out.crop(out.getchannel("A").getbbox())
 
 
 # --- putting it on the screenshot -------------------------------------------------------------
@@ -230,19 +338,59 @@ def place(background, title, scale, margin, glow):
     return bg.convert("RGB")
 
 
+# --- the check ----------------------------------------------------------------------------------
+
+def check(font_path):
+    """Compares the script's "Noita" with the logo, and the rules' shading with the logo's."""
+    logo = Image.open(LOGO_FILE).convert("RGBA")
+    logo = logo.crop(logo.getchannel("A").getbbox())
+    a = np.asarray(logo).astype(int)
+    b = np.asarray(title_image(LOGO_WORD, font_path)).astype(int)
+    if a.shape != b.shape:
+        print("\"Noita\" is %dx%d, the logo %dx%d" % (b.shape[1], b.shape[0], a.shape[1], a.shape[0]))
+        ok = False
+    else:
+        differ = int(np.any(a != b, axis=2).sum())
+        print("\"Noita\" against the logo: %d of %d pixels differ" % (differ, a.shape[0] * a.shape[1]))
+        ok = differ == 0
+
+    # how close the rules come: shade the logo's own letter shapes with them
+    navy = np.all(a[..., :3] == NAVY, axis=2) & (a[..., 3] > 0)
+    fill = (a[..., 3] > 0) & ~navy
+    rows = np.nonzero(fill.any(axis=1))[0]
+    mask = {(x, y) for y, x in zip(*np.nonzero(fill))}
+    colours, shadow = shade(mask, int(rows.min()), int(rows.max()) + 1)
+    level = {c: i for i, c in enumerate(PALETTE)}
+    level[(255, 182, 98)] = 2                 # the logo uses two nearly equal oranges
+    same = sum(tuple(a[y, x, :3]) == c for (x, y), c in colours.items())
+    off = [abs(level.get(tuple(a[y, x, :3]), 0) - level[c]) for (x, y), c in colours.items()]
+    shadow_in = {(x, y) for (x, y) in shadow if 0 <= y < a.shape[0] and 0 <= x < a.shape[1]}
+    navy_set = {(x, y) for y, x in zip(*np.nonzero(navy))}
+    print("the rules on the logo's letter shapes: %.0f%% of pixels the same colour, %.0f%% within one"
+          " step, %.2f steps off on average; shadow: %d of %d pixels the same"
+          % (100 * same / len(colours), 100 * sum(d <= 1 for d in off) / len(off), sum(off) / len(off),
+             len(shadow_in & navy_set), len(shadow_in | navy_set)))
+    print("OK" if ok else "FAIL")
+    return ok
+
+
 def main():
     ap = argparse.ArgumentParser(description="Draw a title in the Noita logo's style onto the preview image.")
-    ap.add_argument("--text", default="Spellbook")
+    ap.add_argument("--text", default="Noita Spellbook")
     ap.add_argument("--font", help="the Noita Blackletter .ttf (downloaded if left out)")
     ap.add_argument("--screenshot", default=os.path.join(HERE, "screenshot.png"), help="the picture without a title")
     ap.add_argument("--out", default=os.path.join(REPO, "workshop_preview_image.png"))
     ap.add_argument("--title-out", default=os.path.join(HERE, "title_1x.png"), help="the title alone, 1 pixel per pixel, transparent")
-    ap.add_argument("--scale", type=int, default=4, help="screen pixels per title pixel")
+    ap.add_argument("--scale", type=int, default=3, help="screen pixels per title pixel")
     ap.add_argument("--margin", type=int, default=40, help="distance from the left and bottom edges")
     ap.add_argument("--glow", type=float, default=0.55, help="strength of the dark glow behind the title (0 = none)")
+    ap.add_argument("--font-only", action="store_true", help="draw every letter from the font, none from the logo")
+    ap.add_argument("--check", action="store_true", help="compare \"Noita\" with the logo, and write nothing")
     a = ap.parse_args()
 
-    title = title_image(get_font(a.font), a.text)
+    if a.check:
+        raise SystemExit(0 if check(a.font) else 1)
+    title = title_image(a.text, a.font, use_logo=not a.font_only)
     title.save(a.title_out)
     place(Image.open(a.screenshot), title, a.scale, a.margin, a.glow).save(a.out, optimize=True)
     print("wrote", a.title_out, "and", a.out)

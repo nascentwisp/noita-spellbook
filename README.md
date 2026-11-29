@@ -61,6 +61,11 @@ work, in any load order.
 Every detail, the settings, troubleshooting and how the code works:
 [docs/DETAILS.md](docs/DETAILS.md).
 
+## Credits
+
+The "Spellbook" title uses the [Noita Blackletter](https://www.reddit.com/r/noita/comments/jp56ub/a_while_ago_i_made_noita_blackletter_this_is_now/)
+font by u/Viowlet, shaded in the style of the Noita logo.
+
 ## AI disclosure
 
 All design and testing done by me. All code written by Claude Opus 5.5.

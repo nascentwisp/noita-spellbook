@@ -31,3 +31,6 @@ Store/collect/hoard spells as usual, Spellbook does the organizing for you.
 Turn off other spell storage mods, such as Advanced Spell Inventory. Spells added by other mods work, in any load order.
 
 Every detail, the settings, troubleshooting and the source code: [url=https://github.com/nascentwisp/noita-spellbook]github.com/nascentwisp/noita-spellbook[/url]
+
+[h2]Credits[/h2]
+The "Spellbook" title uses the [url=https://www.reddit.com/r/noita/comments/jp56ub/a_while_ago_i_made_noita_blackletter_this_is_now/]Noita Blackletter[/url] font by u/Viowlet, shaded in the style of the Noita logo.

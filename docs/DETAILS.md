@@ -475,6 +475,7 @@ before it define (once running, any of them calls any other through `SB`).
 | `tests/` | The stand-in Noita API and the tests (see below). |
 | `dev/restart_game.ps1` | Restarts the game so it loads the mod's latest files, as the Mods menu's "Restart with enabled mods active" does: closes it the way its window's X does, then starts it with that button's options (`-no_logo_splashes -gamemode 4294967295 -save_slot 0`), which continue the run without the main menu. |
 | `dev/workshop_description.txt` | The Steam Workshop page's description (Steam's BBCode), to paste into the page. |
+| `dev/title/make_title.py` | Draws the "Spellbook" title in the style of the Noita logo (with u/Viowlet's Noita Blackletter font, downloaded on the first run into `dev/title/font/`, which git leaves out) and puts it in the bottom-left corner of `dev/title/screenshot.png`, making `workshop_preview_image.png`. Run `python dev/title/make_title.py` (needs Pillow and numpy); `--help` lists the options (text, scale, margin, glow). It also writes the title alone, transparent and 1 pixel per pixel, to `dev/title/title_1x.png`. |
 
 ### Data model (`files/groups.lua`, `files/pages.lua`)
 

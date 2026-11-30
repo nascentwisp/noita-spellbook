@@ -1,6 +1,7 @@
 -- The open slot: the row's last slot is left empty on every page (a page holds 15 spells), so the
--- game always has somewhere to put a spell: one Shift-clicked in a wand (with no empty slot the
--- game does nothing, seen in play), and one picked up with the inventory open. Whatever arrives
+-- game always has somewhere to put a spell: one double-clicked or Shift-clicked in a wand (with no
+-- empty slot the game does nothing, seen in play). The player can't pick a spell up with the
+-- inventory open, but a script or another mod can put one in the inventory then. Whatever arrives
 -- there is stored, so the slot is empty again a moment later. The spellbook never puts a card
 -- there, or draws anything there.
 EXTRA_ACTIONS = {}
@@ -52,9 +53,10 @@ set_parent(w2, INV_FULL); set_slot(w2, 16)
 mouse_down = false; step(4)
 ok(ents[w2].dead and group("DAMAGE", -1).count == 2 and SB.shown == "0:1" and filled() == 15 and not row()[16], "a second one, the page kept: stored, 15 cards, slot 16 open again")
 
--- a spell picked up with the inventory open: the game puts it in the first empty slot, the open one
+-- a spell a script or another mod puts in the inventory while it is open (the game doesn't let
+-- the player pick one up then): the game puts it in the first empty slot, the open one
 local picked = world_pickup("ACID_TRAIL", -1)
-ok(card_info(picked) == "ACID_TRAIL" and select(3, card_info(picked)) == 15, "a pickup with the inventory open lands in slot 16")
+ok(card_info(picked) == "ACID_TRAIL" and select(3, card_info(picked)) == 15, "a spell added with the inventory open lands in slot 16")
 step(4)
 ok(ents[picked].dead and group("ACID_TRAIL", -1).count == 1 and not row()[16], "and is stored; the slot is open again")
 

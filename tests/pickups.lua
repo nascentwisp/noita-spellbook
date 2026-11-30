@@ -1,5 +1,6 @@
 -- Picked-up spells are stored with their group (same spell, same uses), and the page they are
--- on is selected. With the inventory open, the game puts a picked-up spell in the row first.
+-- on is selected. The game only lets the player pick one up with the inventory closed; a spell a
+-- script or another mod adds while it is open goes into the row first, and is stored from there.
 dofile("tests/stubs.lua")
 dofile(MOD_ROOT .. "init.lua")
 dofile("tests/helpers.lua")
@@ -16,5 +17,5 @@ check(row_str() == "BOMB#3" and find_count("^2$"), "opening the inventory shows 
 click = { match = "Proj. modifiers" }; step(3)
 world_pickup("SPLITTER", -1); step(4)
 check(group("SPLITTER", -1) and where("SPLITTER").total == 1 and SB.selected == "0:1" and row_str() == "BOMB#3 SPLITTER#-1",
-  "picked up with the inventory open: stored, its page selected and shown: " .. row_str())
+  "added with the inventory open (by a script): stored, its page selected and shown: " .. row_str())
 print("\nall checks passed")

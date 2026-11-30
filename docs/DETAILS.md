@@ -126,8 +126,10 @@ drag in progress. It acts once you let go.
 
 The row's last slot is left open on every page: no spell is shown there. The game needs an empty
 slot in the row to put a spell in, when you double-click or Left Shift + click a spell in a wand
-(with no empty slot the game does nothing) and when you pick one up with the inventory open. Whatever arrives
-there is stored at once, so the slot is empty again. You can also drop a wand spell on it.
+(with no empty slot the game does nothing). Whatever arrives there is stored at once, so the slot
+is empty again. You can also drop a wand spell on it. (The game doesn't let you pick a spell up
+while the inventory is open, so that isn't a way one arrives; a script or another mod can put
+one in the inventory then, and it is stored from whichever empty slot it lands in.)
 
 Items the game keeps in the spell row (the Sampo) stay where they are, and every page leaves
 their slot free, so no spell is hidden under one: with the Sampo in the row, a page holds 14
@@ -149,7 +151,7 @@ Everything uses the game's normal controls. A card in the row stands for one cop
 | Drag a wand spell into the spell row | It is stored, wherever you drop it (onto a card too: the spellbook's card stays in the spellbook). |
 | Double-click, or Left Shift + click, a spell in a wand | It is stored. Both are the game's own: it moves the spell into an empty slot of the row (the row's last slot is always open for that), and it is stored from there. The spellbook does nothing of its own for them. Right Shift doesn't do it, as in the game. |
 | Press "Store all: Held wand" / "All wands" | Every spell in the wand you hold / in all your wands is stored; always-cast spells stay. |
-| Pick up a spell | It is stored. With the inventory open, the game first puts it in an empty slot of the row. |
+| Pick up a spell | It is stored. (The game only lets you pick one up with the inventory closed.) |
 | Right-click a card | Its copies pages open (see [Pages](#pages)). Nothing moves. |
 | Pick up a spell refresher | Limited-use spells in the spellbook are refilled, as the game refills the spells you carry (see below). |
 
@@ -164,8 +166,8 @@ currently selected page": then the page shown stays the same). A spell picked up
 saying which page it went to.
 
 With "Keep the currently selected page", a spell the game put in the row that belongs to another
-page (one picked up with the inventory open, or one from a wand: dropped there, double-clicked or
-Shift-clicked) is drawn flying from that slot to its page's button in the SPELLBOOK panel:
+page (one from a wand: dropped there, double-clicked or Shift-clicked; or one a script or
+another mod put there) is drawn flying from that slot to its page's button in the SPELLBOOK panel:
 - the line's first page: the line's card;
 - other pages: the page's number, the card shrinking as it lands;
 - a line with "< 11/62 >": the line's card;
@@ -468,8 +470,6 @@ The mod was written without access to the game and tested against a stand-in for
 
 Not yet confirmed (new behaviour is listed here until it has been seen working in play):
 
-- A spell picked up with the inventory open while the page shown is full: it should land in the
-  open slot and be stored, as a Shift-clicked wand spell does (not tried on its own).
 - Spells added by other mods. They should get slots in their spell type's pages, after the
   game's own; a spell whose type isn't one of the game's eight goes under Other, so the panel
   keeps its eight lines however many spells are added (more spells only means more pages: a
@@ -696,6 +696,9 @@ before it define (once running, any of them calls any other through `SB`).
 
 Measured or confirmed:
 
+- The game doesn't let the player pick a spell up while the inventory is open (as the user knows
+  the game). A script can still put one in the inventory then (`GamePickUpInventoryItem`): it
+  goes into the row's first empty slot (seen in the log, with the dev tools' `give`).
 - The game moves a double-clicked or Shift-clicked wand spell into an empty slot of the row
   itself, and does nothing when there is none (Shift-click seen in the log; double-click as the
   user knows the game). The mod has no handling of its own for either, and doesn't work out where
@@ -838,7 +841,7 @@ own number of spells of each type (both asked in the game).
 | `wand_to_spellbook.lua` | Wand spells dropped into the row; the two kinds of swap. |
 | `follow_stored.lua` | The "Upon storing a spell" setting: "Switch to that spell's page" to begin with; "Keep the currently selected page": a pickup, a spell dropped into the row and one the game moved into the open slot leaving the page shown as it was, the pickup message still naming the spell's page; Switch again. |
 | `store_all.lua` | Store all (Held wand, All wands): everything but always-cast spells, the wand-editing level, greyed out with the reason, empty wands, no wand selected. |
-| `pickups.lua` | Pickups with the inventory closed and open; the page selected. |
+| `pickups.lua` | Pickups with the inventory closed; a spell put in the inventory while it is open (by a script or another mod: the game doesn't let the player pick one up then); the page selected. |
 | `page_numbers.lua` | A line's page numbers: their areas reaching into the gaps, a rest before the first page shows, a sweep showing each page at once, the selected page at once off the numbers, a click in a gap; the last number's area reaching the panel's right edge; the rest of a line (its whole width, the lines touching) standing for its first page, not over the 3's area, a click on it. |
 | `page_list.lua` | Looking by hovering, selecting by clicking, a line's name lit up and gold with its other pages, a release over a name not being a click, Hide unowned, widget IDs, a selected page that goes. |
 | `row_icons.lua` | The card at the start of each line of the page list: each type's spell and card background, the Copies line's spell, the Search symbol, the spacing, the page numbers under the name from 0, the card, name and 0 as one button (hover, gold, no tooltip, click), the name gold with page 2 selected, the search box's width; the cards drawn 2 left of the boxes, their frames in line with the search box. |
@@ -849,7 +852,7 @@ own number of spells of each type (both asked in the game).
 | `saves.lua` | Loading, the selection saved, a save with the inventory open, spells shown in the row kept over two loads, the refresher. |
 | `debug_log.lua` | The log kept in a saved value unless "Keep a log" is off: capped at 400 lines, carried on from an earlier session, each session starting with the version, the mods enabled and the settings; a press in the inventory saying where and whether Left Shift was held; a pressed card followed to where the game puts it; the last 30 lines handed to the mod settings when the game is paused, and listed there under the heading "+ Log" (one button, folded to begin with, white, no tooltip), long lines carried on. |
 | `drag_settle.lua` | A card dragged from the row onto a wand: nothing counted, placed or refreshed until it has been in the same place three frames running (the game gives it its wand slot a moment after it is let go), its slot showing the next copy meanwhile; thrown: the same wait; the inventory closed while waiting. |
-| `open_slot.lua` | The open slot: 15 spells to a page, slot 16 never filled or drawn in; Left Shift held changing nothing; a wand spell the game moves there stored once, the slot open again (also with "Keep the currently selected page"); a pickup with the inventory open landing there and being stored; every copy counted once. |
+| `open_slot.lua` | The open slot: 15 spells to a page, slot 16 never filled or drawn in; Left Shift held changing nothing; a wand spell the game moves there stored once, the slot open again (also with "Keep the currently selected page"); a spell put in the inventory while it is open (by a script or another mod) landing there and being stored; every copy counted once. |
 | `shortcuts.lua` | Keyboard shortcuts: the mod settings' heading (white, no tooltip, folded to begin with, its lines not drawn until it is clicked), none with a key, a key set by a click and a press (not without the click, not once the mouse has left, not Escape), right-click for none; each shortcut; one page a press however long it is held; not with a mouse button held, the inventory closed (except Store all, the row staying empty) or the search box typing; Search not typing its own key. |
 | `version.lua` | The version: three numbers, the same as the newest heading of `docs/CHANGELOG.md`, the last line of the mod settings; "Keep a log" on to begin with. |
 | `new_player.lua` | A replaced player entity. |

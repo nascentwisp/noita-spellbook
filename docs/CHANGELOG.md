@@ -11,8 +11,7 @@ start of each session's log. Each release has a heading here, newest first, and 
   spell now stores it from any wand, on any page: the game moves it into the open slot itself.
   (Before, on a full page the game did nothing, and the mod's own handling of those clicks missed
   wands with an always-cast spell, wands below a wand with a tall picture, and wands with more
-  than 26 slots. That handling is removed.) A spell picked up with the inventory open is stored
-  on a full page too.
+  than 26 slots. That handling is removed.)
 - The SPELLBOOK panel is narrower: 89 pixels with its border, from 106. At the screen's right
   edge it no longer covers the end of a 26-slot wand. For that, two names are short in the page
   list ("Static proj.", "Proj. modifiers"), the "Merge categories" box and setting are now

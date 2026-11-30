@@ -4,7 +4,6 @@
 -- then blinks.
 dofile("tests/stubs.lua")
 add_tag(WAND, "wand")
-add_comp(WAND, "AbilityComponent", { ["gun_config.deck_capacity"] = 10 })
 add_comp(WAND, "ItemComponent", { inventory_slot = { 0, 0 } })
 effects.EDIT_WANDS_EVERYWHERE = 1
 dofile(MOD_ROOT .. "init.lua")

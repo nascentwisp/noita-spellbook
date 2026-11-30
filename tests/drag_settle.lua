@@ -6,7 +6,6 @@
 -- card's slot in the row goes on showing the next copy meanwhile.
 dofile("tests/stubs.lua")
 add_tag(WAND, "wand")
-add_comp(WAND, "AbilityComponent", { ["gun_config.deck_capacity"] = 10 })
 add_comp(WAND, "ItemComponent", { inventory_slot = { 0, 0 } })
 dofile(MOD_ROOT .. "init.lua")
 dofile("tests/helpers.lua")

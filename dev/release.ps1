@@ -28,7 +28,7 @@ if (git status --porcelain) { Fail "there are changes that aren't committed" }
 $luajit = (Get-Command luajit -ErrorAction SilentlyContinue).Source
 if (-not $luajit) { $luajit = "C:/msys64/ucrt64/bin/luajit.exe" }
 if (-not (Test-Path $luajit)) { Fail "LuaJIT not found (it runs the tests)" }
-foreach ($t in Get-ChildItem "tests/*.lua" -Exclude "stubs.lua", "helpers.lua") {
+foreach ($t in Get-ChildItem "tests/*.lua" -Exclude "stubs.lua", "helpers.lua", "game_sizes.lua") {
 	& $luajit "tests/$($t.Name)" *> $null
 	if ($LASTEXITCODE -ne 0) { Fail "tests/$($t.Name) fails (sh tests/run.sh shows why)" }
 }

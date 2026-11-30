@@ -7,7 +7,6 @@ EXTRA_ACTIONS = {}
 for i = 1, 20 do EXTRA_ACTIONS[i] = { id = "P" .. i, name = "p" .. i, description = "", sprite = "p" .. i .. ".png", type = 0 } end
 dofile("tests/stubs.lua")
 add_tag(WAND, "wand")
-add_comp(WAND, "AbilityComponent", { ["gun_config.deck_capacity"] = 10 })
 add_comp(WAND, "ItemComponent", { inventory_slot = { 0, 0 } })
 comps[EntityGetFirstComponentIncludingDisabled(PLAYER, "Inventory2Component")].f.mActiveItem = WAND
 dofile(MOD_ROOT .. "init.lua")

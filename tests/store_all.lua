@@ -5,11 +5,9 @@
 -- the tooltip says why.
 dofile("tests/stubs.lua")
 add_tag(WAND, "wand")
-add_comp(WAND, "AbilityComponent", { ["gun_config.deck_capacity"] = 26 })
 add_comp(WAND, "ItemComponent", { inventory_slot = { 0, 0 } })
 local WAND2 = new_entity("wand2", INV_QUICK)
 add_tag(WAND2, "wand")
-add_comp(WAND2, "AbilityComponent", { ["gun_config.deck_capacity"] = 10 })
 add_comp(WAND2, "ItemComponent", { inventory_slot = { 1, 0 } })
 comps[EntityGetFirstComponentIncludingDisabled(PLAYER, "Inventory2Component")].f.mActiveItem = WAND
 dofile(MOD_ROOT .. "init.lua")

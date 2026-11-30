@@ -91,7 +91,7 @@ end
 local function track_mouse(player)
 	local b = SB.buttons
 	-- (a press in progress with the button up is released, also if the release came on a frame
-	-- this didn't run: no player entity for a frame, say; otherwise a double-click stayed waiting)
+	-- this didn't run: no player entity for a frame, say)
 	if b.pressed then on_press() elseif SB.press and not b.left then on_release() end
 	-- a right press on one of the spellbook's cards: its spell's copies pages
 	if b.right_pressed then

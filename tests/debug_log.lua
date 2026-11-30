@@ -5,7 +5,6 @@
 -- Its last lines are handed to the mod settings when the game is paused, and listed there.
 dofile("tests/stubs.lua")
 add_tag(WAND, "wand")
-add_comp(WAND, "AbilityComponent", { ["gun_config.deck_capacity"] = 10 })
 add_comp(WAND, "ItemComponent", { inventory_slot = { 0, 0 } })
 function ModGetActiveModIDs() return { "spellbook", "some_other_mod" } end
 settings["spellbook.keep_log"] = false

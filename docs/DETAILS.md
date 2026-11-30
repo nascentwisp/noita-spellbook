@@ -424,6 +424,9 @@ The mod was written without access to the game and tested against a stand-in for
 - The page list's cards drawn 2 further left, their frames in line with the search box.
 - Copies pages grouped: one slot per number of uses, with its count.
 - A line with more than 10 pages showing "< 00/10 >", not numbers.
+- Left Shift + click on a full page: the last slot kept free while Shift is held, the game moving
+  the Shift-clicked wand spell into it (from a wand with an always-cast spell), the spell stored,
+  and the slot given back when Shift is let go (seen in the log).
 - The wand spell under the mouse found in each of four wands whose pictures are 5, 9, 13 and 17
   high, the third with an always-cast spell of the game's own (seen in the log: each press named
   the spell in the slot pressed). Storing by double-click from such wands hasn't been tried since.
@@ -435,9 +438,8 @@ The mod was written without access to the game and tested against a stand-in for
 
 Not yet confirmed (new behaviour is listed here until it has been seen working in play):
 
-- Left Shift held on a full page: the last card's slot kept free with the card drawn there (looking
-  the same), the game moving a Shift-clicked wand spell into it (from a wand with an always-cast
-  spell too), the real card back when Shift is let go or the mouse is over the row.
+- Left Shift held on a full page: the card drawn in the freed slot looking the same as the real
+  one, and the real card back while the mouse is over the row.
 - The log's last lines in the mod settings, under the heading "Log": filled in when the game is
   paused, fitting the menu's width (lines are cut at 300 pixels, a guess at what fits). (Drawn
   over the game with a setting, as it was first, they were readable; that setting has gone.)

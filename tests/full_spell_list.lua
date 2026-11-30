@@ -1,4 +1,5 @@
--- The page list with the game's own spells (422, by type) and text widths, unowned spells shown:
+-- The page list with the game's own spells (422, by type) and text widths, unowned spells shown,
+-- the panel made as narrow as it goes:
 -- the panel is narrow enough to clear a 26-slot wand at the screen's right edge, each type's page
 -- numbers go on one or two rows beside its card, a line with too many for that has arrows
 -- instead, which fit, and the list fits on the screen.
@@ -7,11 +8,12 @@ dofile("tests/game_sizes.lua")   -- (the game's text widths and spell counts; la
 dofile(MOD_ROOT .. "init.lua")
 dofile("tests/helpers.lua")
 settings["spellbook.hide_unowned"] = false
+settings["spellbook.panel_width"] = "0"   -- (dragged to its least width)
 step(); inventory_open = true; step(3)
 local pnl = find("panel")
 local px, pw = pnl[2], pnl[4]
 check(pw == 85 and 640 - 2 - pw - 2 == 544 + 7,
-  "the panel is 85 wide (89 with its border): at the screen's right edge its border starts 7 after a 26-slot wand's last slot (which ends at x 544)")
+  "at its least the panel is 85 wide (89 with its border): at the screen's right edge its border starts 7 after a 26-slot wand's last slot (which ends at x 544)")
 
 local nums = page_numbers
 local function inside(by_n)

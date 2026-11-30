@@ -1,5 +1,6 @@
--- The panel's right edge can be dragged to make the panel wider (never narrower than its least
--- width, or more than 140 wider), and the width is kept. Each line of the page list takes the
+-- The panel's right edge can be dragged to make the panel wider or narrower (never narrower than
+-- its least width, or more than 140 wider than that), and the width is kept. Its usual width
+-- has room for eleven page numbers on one row. Each line of the page list takes the
 -- fullest layout that fits: its name in full or short; its numbers on one row 3 apart, then 2
 -- apart, then on two rows 3 apart, then 2 apart; with more pages than that, the arrows.
 dofile("tests/stubs.lua")
@@ -14,11 +15,27 @@ step(); inventory_open = true; step(3)
 local function panel() return find("panel") end
 local function edge() for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == W.ID.RESIZE_EDGE then return w end end end
 
--- to begin with: its least width
+-- to begin with: its usual width, the names in full and every type's numbers on one row; with
+-- the Sampo in the row (14 spells to a page), Projectile modifiers' eleven too, 3 apart
 local p = panel()
+ok(p[4] == 121 and p[2] + 121 + 2 == 513 and find("button", "Static projectiles") and find("button", "Projectile modifiers"),
+  "to begin with the panel is 121 wide, its border ending at x 513, the names in full")
+ok(page_numbers("Projectile modifiers", "Multicasts") == "0 1 2 3 4 5 6 7 8 9", "Projectile modifiers' ten numbers on one row")
+local sampo = new_entity("sampo", INV_FULL)
+add_comp(sampo, "ItemComponent", { uses_remaining = -1, inventory_slot = { 15, 0 } })
+step(4)
+local with_sampo, sn = page_numbers("Projectile modifiers", "Multicasts")
+ok(#SB.layout().by_type[2] == 11 and with_sampo == "0 1 2 3 4 5 6 7 8 9 10" and sn[3][3] - sn[2][3] == 6 + 3
+  and sn[10][3] + 10 <= p[2] + 121, "with the Sampo: its eleven on one row, 3 apart, the 10 inside the panel")
+EntityKill(sampo); step(4)
+ok(#SB.layout().by_type[2] == 10, "(the Sampo gone again: ten pages)")
+
+-- made as narrow as it goes: its least width
+SB.set_setting("panel_width", "0"); step(2)
+p = panel()
 local x0, y0 = p[2], p[3]
 ok(p[4] == 85 and find("button", "Projectiles") and find("button", "Static proj.") and find("button", "Proj. modifiers"),
-  "to begin with the panel has its least width, 85: the two longest names short")
+  "at its least width, 85: the two longest names short")
 ok(page_numbers("Projectiles", "Static proj.") == "0 1 2 3 4 5 6 | 7 8" and page_numbers("Proj. modifiers", "Multicasts") == "0 1 2 3 4 5 6 | 7 8 9",
   "Projectiles' and Proj. modifiers' numbers on two rows")
 
@@ -37,7 +54,7 @@ local mod, mn = page_numbers("Projectile modifiers", "Multicasts")
 local proj, pn = page_numbers("Projectiles", "Static projectiles")
 ok(mod == "0 1 2 3 4 5 6 7 8 9" and mn[3][3] - mn[2][3] == 6 + 2, "Projectile modifiers' ten numbers on one row, 2 apart")
 ok(proj == "0 1 2 3 4 5 6 7 8" and pn[3][3] - pn[2][3] == 6 + 3, "Projectiles' nine on one row, 3 apart")
-ok(settings["spellbook.panel_width"] == nil and edge(), "not kept while the button is held; the edge stays lit")
+ok(settings["spellbook.panel_width"] == "0" and edge(), "not kept while the button is held; the edge stays lit")
 
 -- 9 more: 108, where the ten numbers fit 3 apart
 mouse_at_ui(x0 + 85 + 1 + 23, y0 + 60); step()

@@ -5,15 +5,17 @@
 
 local W = SB.widgets
 
--- The panel's usual place: at the top, its border 4 below the spell row's panel (as the wand panels
--- are 4 below the wands and items panels; measured from a screenshot: those panels end at y 43, the
--- wand panels' border starts at 47), its right border at about x 512,
--- left of the game's list of perks and effects down the right edge (their names reach about x 519,
--- seen in screenshots). The game's first wands have only a few slots, so their panels stay well
--- left of it; it can be dragged anywhere else by its title bar, partly off the screen too, and
--- made wider by its right edge.
-local PANEL_RIGHT = 512    -- the right end of its border, in its usual place
-local PANEL_TOP = 49       -- its top, in its usual place (its border is drawn 2 above, at y 47)
+-- The panel's usual place and width are where the user put it in play (2026-11-30): under the
+-- spell row's panel, its right edge in line with that panel's right edge (the panel's area from
+-- x 390 to 511, its top at y 50), and wide enough for eleven page numbers on one row, 3 apart
+-- (Projectile modifiers with every spell shown and the Sampo carried). That is left of the
+-- game's list of perks and effects down the right edge (their names reach about x 519, seen in
+-- screenshots). The game's first wands have only a few slots, so their panels stay well left of
+-- it; it can be dragged anywhere else by its title bar, partly off the screen too, and made
+-- wider or narrower by its right edge.
+local PANEL_RIGHT = 513    -- the right end of its border, in its usual place
+local PANEL_TOP = 50       -- its top, in its usual place (its border is drawn 2 above)
+local PANEL_W = 121        -- its usual width
 local PANEL_BORDER = 2     -- the game's panel graphic draws its border 2 outside the area given (seen in screenshots)
 local TITLE_H = 13         -- the title bar's height
 local PANEL_PAD = 3        -- space inside the panel above and below the title and page list
@@ -94,8 +96,9 @@ local function place_panel(width, sw, sh)
 	return px, py
 end
 
--- The panel's width: the least its contents need (min_w), or wider, as its right edge was dragged
--- (kept in a hidden mod setting, so it stays so in later runs). While the edge is dragged
+-- The panel's width: its usual width (PANEL_W), or what its right edge was dragged to, from the
+-- least its contents need (min_w) up to MAX_WIDER more (kept in a hidden mod setting, so it
+-- stays so in later runs). While the edge is dragged
 -- (SB.ui.panel_resize: the mouse's x and the width at the press) the width follows the mouse;
 -- what it is when the edge is let go is kept.
 local function panel_width(min_w)
@@ -103,7 +106,7 @@ local function panel_width(min_w)
 	local r = SB.ui.panel_resize
 	if not (r and SB.mouse) then
 		SB.ui.panel_resize = nil
-		return fit(tonumber(SB.setting("panel_width")) or 0)
+		return fit(tonumber(SB.setting("panel_width")) or PANEL_W)
 	end
 	local w = fit(r[2] + math.floor(SB.mouse[1] - r[1] + 0.5))
 	if not SB.buttons.left then

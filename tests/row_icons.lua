@@ -28,7 +28,7 @@ inventory_open = true; step(3)
 local function image(id) for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == id then return w end end end
 local BG = "data/ui_gfx/inventory/item_bg_"
 local expect = {
-  [0] = { "lb.png", "projectile", "Projectiles" }, { "explosion.png", "static_projectile", "Static proj." }, { "homing.png", "modifier", "Proj. modifiers" },
+  [0] = { "lb.png", "projectile", "Projectiles" }, { "explosion.png", "static_projectile", "Static projectiles" }, { "homing.png", "modifier", "Proj. modifiers" },
   { "burst_2.png", "draw_many", "Multicasts" }, { "material_water.png", "material", "Materials" }, { "alpha.png", "other", "Other" },
   { "long_distance_cast.png", "utility", "Utility" }, { "energy_shield.png", "passive", "Passives" },
 }
@@ -80,7 +80,7 @@ check(table.concat(labels, " ") == "0 1" and nums[1][3] == name[3], "Projectiles
 local function col(w) return w and w.color and table.concat(w.color, ",") or "none" end
 local GOLD_C, DIM_C, VIEW_C, WHITE_C = "1,0.85,0.4", "0.6,0.6,0.6", "1,1,0.7", "1,1,1"
 local function parts(label) local n, nm = on_line(label); return nm, n[1] end
-click = { match = "Static proj." }; step(3)
+click = { match = "Static projectiles" }; step(3)
 local nm, one = parts("Projectiles")
 check(col(nm) == DIM_C and col(one) == DIM_C, "Projectiles 1 not selected: its name and 1 dark grey")
 local cardb; for _, w in ipairs(gui_log) do if w[1] == "imagebutton" and w[5] == 620 then cardb = w end end
@@ -97,7 +97,7 @@ check(tips == 1, "the tooltip on the card only, none on the name (it would cover
 click = { match = HB }; step(3)
 nm, one = parts("Projectiles")
 check(SB.selected == "0:1" and col(nm) == GOLD_C and col(one) == GOLD_C, "the card clicked: Projectiles 1 selected, its name and 1 gold")
-click = { match = "Static proj." }; step(3)
+click = { match = "Static projectiles" }; step(3)
 click = { match = "0" }; step(3)
 check(SB.selected == "0:1", "the 1 clicked: selected")
 click = { match = "1" }; step(3)

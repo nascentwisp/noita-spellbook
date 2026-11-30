@@ -1,5 +1,6 @@
 -- The spellbook window: in its usual place at the top, left of the game's list of perks and
--- effects (its border ending at x 512), whatever the game lists there. Dragged by its title bar,
+-- effects (its border ending at x 513, in line with the spell row's panel), whatever the game
+-- lists there. Dragged by its title bar,
 -- it follows the mouse and stays where it is let go, partly off the screen too (enough of its
 -- title bar stays on to drag it back by); the place is kept in a hidden mod setting, for later
 -- runs. It is drawn in front of everything else.
@@ -14,17 +15,17 @@ local function at() return panel()[2] .. "," .. panel()[3] end
 local W = panel()[4]
 
 -- its usual place
-check(panel()[2] + W + 2 == 512 and panel()[3] == 49, "usual place: at the top, its border 4 below the spell row's panel and ending at x 512 (" .. at() .. ", " .. W .. " wide)")
+check(W == 121 and panel()[2] + W + 2 == 513 and panel()[3] == 50, "usual place and width: at the top, under the spell row's panel, 121 wide, its border ending at x 513 (" .. at() .. ", " .. W .. " wide)")
 local sed = add_comp(PLAYER, "StatusEffectDataComponent", { stain_effects = { { 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6 } }, ingestion_effects = { { 0 } } })
 step()
-check(at() == "410,49", "the game's list of effects doesn't move it: " .. at())
+check(at() == "390,50", "the game's list of effects doesn't move it: " .. at())
 
 -- the title bar, with SPELLBOOK in it
 local title = find("text", "SPELLBOOK")
-check(title and title[3] == 412 and title[4] == 51, "SPELLBOOK in the title bar: " .. (title and title[3] .. "," .. title[4] or "none"))
+check(title and title[3] == 392 and title[4] == 52, "SPELLBOOK in the title bar: " .. (title and title[3] .. "," .. title[4] or "none"))
 local bar
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == 202 then bar = w end end
-check(bar and bar[3] == 410 and bar[4] == 49 and bar[5] == 0.22 and table.concat(bar.color, ",") == "0.85,0.6,0.25", "an amber strip over the title")
+check(bar and bar[3] == 390 and bar[4] == 50 and bar[5] == 0.22 and table.concat(bar.color, ",") == "0.85,0.6,0.25", "an amber strip over the title")
 local function over_bar() hover_label, hover_xy = HB, { panel()[2], panel()[3] } end
 over_bar(); step()
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == 202 then bar = w end end
@@ -45,7 +46,7 @@ check(frontmost > -500, "everything behind the game's tooltips (the frontmost la
 -- reach down over the window)
 hover_none(); mouse_point = { panel()[2] + 30, panel()[3] + 40 }; mouse_at_ui(panel()[2] + 30, panel()[3] + 40); step()
 mouse_down = true; step(); mouse_at_ui(panel()[2] - 70, panel()[3] + 80); step()
-check(at() == "410,49", "a press 40 below the window's top, then moving: it doesn't move")
+check(at() == "390,50", "a press 40 below the window's top, then moving: it doesn't move")
 mouse_down = false; step()
 -- the window as a whole is under the mouse down to its bottom (the page last looked at stays shown)
 mouse_point = { panel()[2] + 5, panel()[3] + panel()[5] - 3 }; step(2)
@@ -57,26 +58,26 @@ local before_row, before_page = row_str(), SB.selected
 mouse_at_ui(440, 63); step()
 mouse_down = true; step()
 mouse_at_ui(340, 103); step()
-check(at() == "310,89", "dragged 100 left and 40 down: it follows (" .. at() .. ")")
+check(at() == "290,90", "dragged 100 left and 40 down: it follows (" .. at() .. ")")
 check(not settings["spellbook.panel_pos"], "not kept yet while the button is held")
 hover_label, hover_xy = HB, { panel()[2], panel()[3] }
 mouse_at_ui(290, 113); step()
-check(at() == "260,99", "still following: " .. at())
+check(at() == "240,100", "still following: " .. at())
 mouse_down = false; step()
-check(at() == "260,99" and settings["spellbook.panel_pos"] == "260,99", "let go: it stays there, kept in the setting")
+check(at() == "240,100" and settings["spellbook.panel_pos"] == "240,100", "let go: it stays there, kept in the setting")
 check(row_str() == before_row and SB.selected == before_page, "the spell row and the page selected aren't changed")
 mouse_at_ui(100, 200); hover_none(); step(3)
-check(at() == "260,99", "the mouse moved away after letting go: it stays")
+check(at() == "240,100", "the mouse moved away after letting go: it stays")
 
 -- the next run (the setting kept): in the same place
 SB.ui.panel_drag = nil; inventory_open = false; step(2); inventory_open = true; step(3)
-check(at() == "260,99", "inventory closed and opened again: in the same place")
+check(at() == "240,100", "inventory closed and opened again: in the same place")
 
 -- a press elsewhere, then moving over the title bar with the button held: no drag
 mouse_at_ui(100, 300); step(); mouse_down = true; step()
 over_bar(); mouse_at_ui(290, 113); step(); mouse_at_ui(150, 150); step()
 mouse_down = false; hover_none(); step()
-check(at() == "260,99", "pressed elsewhere, then over the title bar: it doesn't move")
+check(at() == "240,100", "pressed elsewhere, then over the title bar: it doesn't move")
 
 -- it can be dragged partly off the screen: 30 of its title bar's width stays on, and its top
 -- never goes above the screen or its title bar below
@@ -111,5 +112,5 @@ check(not find("button", "Reset panel position and size") and find("text", "Rese
   and find_tip("Move the spellbook panel back to its usual place and width", "^Already in its usual place and width\nDrag the panel by its title bar to move it\nDrag its right edge to resize it$"),
   "in its usual place: the button greyed out (plain grey text), its tooltip saying so")
 step()
-check(at() == "410,49", "back in its usual place")
+check(at() == "390,50", "back in its usual place")
 print("\nall checks passed")

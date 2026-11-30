@@ -19,9 +19,13 @@ start of each session's log. Each release has a heading here, newest first, and 
   "Merge types", and a line's page numbers go on a second row beside its card when one isn't
   enough. The arrows and counter ("« < 00/24 > »") are for a line with more pages than fit on
   two rows (they were for more than 10).
-- The panel can be made wider by dragging its right edge (up to 140 pixels wider): the names
-  are then in full and the page numbers on one row, as far as they fit. The width is kept, and
-  "Reset panel position" in the mod settings is now "Reset panel position and size".
+- The panel can be made wider or narrower by dragging its right edge (from 89 pixels with its
+  border to 229): the names are in full and the page numbers on one row, as far as they fit.
+  The width is kept, and "Reset panel position" in the mod settings is now "Reset panel
+  position and size".
+- The panel's usual place and width are new: under the spell row's panel with their right edges
+  in line, and 125 pixels wide with its border, enough for eleven page numbers on one row. (At
+  89 it clears a 26-slot wand at the screen's right edge.)
 - The panel can be dragged partly off the screen; enough of its title bar stays on to drag it
   back.
 - A spell dragged from the row onto a wand lands in the slot it was dropped on. It could land in

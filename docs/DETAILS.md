@@ -190,13 +190,16 @@ back out of the wand.
 
 ## The page list
 
-The page list is in a panel titled SPELLBOOK. Its usual place is at the top, 4 pixels below the
-spell row's panel (as the wand panels are 4 below the wands and items panels), with its right
-border at x 512: left of the game's own list of your perks, stains and
-other effects, whose names reach about x 519. The game's first wands have only a few slots, so
-their boxes stay well clear of it (a wand box reaches past it only from 20 slots). The panel is
-89 wide with its border, so dragged to the screen's right edge it is clear of every wand: a
-26-slot wand's last slot ends at x 544, 7 before it.
+The page list is in a panel titled SPELLBOOK. Its usual place is at the top, under the spell
+row's panel, with its right edge in line with that panel's right edge (its border ends at
+x 513, and its top is at y 50): left of the game's own list of your perks, stains and other
+effects, whose names reach about x 519. Its usual width is 125 with its border: enough for
+eleven page numbers on one row, 3 apart, which is what Projectile modifiers needs with every
+spell shown and the Sampo carried. (The place and the width are where the user put the panel in
+play.) The game's first wands have only a few slots, so their boxes stay well clear of it (a
+wand box reaches past it only from 19 slots). At its least width, 89 with its border, it can be
+dragged to the screen's right edge clear of every wand: a 26-slot wand's last slot ends at
+x 544, 7 before it.
 
 The panel is drawn in front of the inventory, but behind the game's own tooltips, so a spell's
 tooltip is never hidden under it. Its title bar, an amber strip with SPELLBOOK
@@ -206,14 +209,14 @@ dragged partly off the screen, to the left, the right or the bottom: 30 pixels o
 bar's width always stay on the screen, and its title bar never goes above or below the screen,
 so it can be dragged back. Dragging it doesn't change the spell row or the page selected.
 
-The panel's right edge can be dragged to make the panel wider: the edge lights up (the hover
-yellow) under the mouse, within 4 pixels outside the panel. The panel's left edge stays where
-it is. It is 89 wide with its border at the least, and can be made up to 140 wider; the width
-is kept for later runs like the place. The page list fills the width it is given (see below):
-from 103 wide every name is in full, and from 112 Projectile modifiers' ten page numbers are
-on one row, 3 apart. The edge can't be dragged while the panel is collapsed. "Reset panel
-position and size" in the mod settings puts the panel back in its usual place, at its least
-width.
+The panel's right edge can be dragged to make the panel wider or narrower: the edge lights up
+(the hover yellow) under the mouse, within 4 pixels outside the panel. The panel's left edge
+stays where it is. It can be as narrow as 89 with its border, and up to 140 wider than that;
+the width is kept for later runs like the place. The page list fills the width it is given (see
+below): from 103 wide every name is in full, from 112 Projectile modifiers' ten page numbers
+are on one row, 3 apart, and at its usual 125 its eleven with the Sampo are too. The edge can't
+be dragged while the panel is collapsed. "Reset panel position and size" in the mod settings
+puts the panel back in its usual place, at its usual width.
 
 At the right end of the title bar is an arrow, grey, white under the mouse (drawn as a small
 triangle, not a character of the font). While the panel is open it points up: click it to
@@ -357,7 +360,7 @@ Mod settings, in the game's Mods menu:
 | Show limited-uses spells with | Most uses on top | Which copy of a limited-uses spell its slot shows (Most uses on top or Least uses on top); copies pages, opened by right-clicking it, are ordered the same way. |
 | Upon storing a spell | Switch to that spell's page | Switch to that spell's page: the spell row shows the page a stored spell went to. Keep the currently selected page: the page shown stays the same (the message for a spell picked up with the inventory closed still says which page it went to). |
 | Show right-click hint | On | The hint at the bottom of the screen about right-clicking a spell to see its copies, shown while the mouse is on a limited-uses spell in the spell row whose copies differ in uses. Turned off by itself the first time you right-click a card. |
-| Reset panel position and size | (a button) | Puts the SPELLBOOK panel back in its usual place and at its least width, after it has been dragged or made wider; greyed out while it is so. |
+| Reset panel position and size | (a button) | Puts the SPELLBOOK panel back in its usual place and at its usual width, after it has been dragged or resized; greyed out while it is so. |
 | + Keyboard shortcuts | (a heading, folded) | A key for each of the spellbook's buttons, none to begin with (see [Keyboard shortcuts](#keyboard-shortcuts)). |
 | Keep a log | On | Records what the spellbook does. The last 400 lines are saved with the run (see [Reporting a problem](#reporting-a-problem)). |
 | + Log | (a heading, folded) | The log's last 30 lines as they were when the game was paused, newest at the bottom, under a line with the mod's version: for a screenshot. |
@@ -459,6 +462,8 @@ Not yet confirmed (new behaviour is listed here until it has been seen working i
   mouse and kept, the names in full and the numbers on one row as it gets wider (2 apart, then
   3), and back to two rows and the short names ("Static proj.", "Proj. modifiers") at its least.
 - Dragging the panel partly off the screen, and back by the part of its title bar left on.
+- The panel's usual place and width as the user set them in play (its area at 390,50, 121 wide):
+  a new player seeing it there, and "Reset panel position and size" putting it back there.
 - The log's last lines in the mod settings, under the heading "Log": filled in when the game is
   paused, fitting the menu's width (lines are cut at 300 pixels, a guess at what fits). (Drawn
   over the game with a setting, as it was first, they were readable; that setting has gone.)
@@ -702,12 +707,13 @@ Measured or confirmed:
 - The UI is 640 × 360; the first spell slot's box starts at (191, 21), slots are 20 apart and
   18 wide (measured from screenshots). The inventory's
   wands, items and spells panels end at y = 43, and the wand panels' border starts at y = 47. The
-  SPELLBOOK panel's border is also at y = 47 in its usual place (its area's top is y = 49).
+  SPELLBOOK panel's border is at y = 48 in its usual place (its area's top is y = 50, where
+  the user put it in play; it was 49, for a border at 47 like the wand panels').
 - With the inventory open, the game lists stains, other effects and perks down the right edge,
   one per line, with their names to the left of the icons (reaching about x = 519 in the
   screenshots seen; a longer name may reach further). Many kinds of effects can be listed, so
   the panel doesn't try to stay below that list: it sits left of it, its border ending at
-  x = 512 (the game's panel graphic draws its border about 2 outside the area it is given).
+  x = 513 (the game's panel graphic draws its border about 2 outside the area it is given).
   A wand's box reaches x ≈ 26 + 20 × its slots (a 26-slot wand's reaches ≈ 552).
 - The spell row is a single line. Changing `Inventory2Component.full_inventory_slots_x/y`
   makes it run off the screen (26 × 1) or hides the second row (13 × 2), so 16 × 1 is the
@@ -838,7 +844,7 @@ own number of spells of each type (both asked in the game).
 | `row_icons.lua` | The card at the start of each line of the page list: each type's spell and card background, the Copies line's spell, the Search symbol, the spacing, the page numbers under the name from 0, the card, name and 0 as one button (hover, gold, tooltip, click), the name gold with page 2 selected, the search box's width; the cards drawn 2 left of the boxes, their frames in line with the search box. |
 | `panel_collapse.lua` | The title bar's arrow: up, then collapsing the panel to its title bar and pointing down, the tooltips, not dragging it, giving back the search box's keyboard, kept when the inventory is opened again, the collapsed panel still dragged by its title bar, expanding again, the hidden setting. |
 | `panel_position.lua` | The SPELLBOOK panel: its usual place, the title bar, in front of everything, dragged by the title bar (following the mouse, kept where let go, not started by a press elsewhere), partly off the screen as far as leaves 30 of its title bar's width on, the place kept for later runs; "Reset panel position and size" clearing the place and the width. |
-| `panel_resize.lua` | The panel's right edge: lit under the mouse, dragged to make the panel wider (its left edge staying), the width kept; names in full or short and page numbers on one row (3 apart, 2 apart) or two as the width allows; never under its least width or over 140 more; 14 pages on two rows 2 apart, 15 the arrows, and numbers again in a wider panel; not while collapsed. |
+| `panel_resize.lua` | The panel's usual width (121: the names in full, Projectile modifiers' numbers on one row, eleven with the Sampo, 3 apart). Its right edge: lit under the mouse, dragged to make the panel wider (its left edge staying), the width kept; names in full or short and page numbers on one row (3 apart, 2 apart) or two as the width allows; never under its least width or over 140 more; 14 pages on two rows 2 apart, 15 the arrows, and numbers again in a wider panel; not while collapsed. |
 | `full_spell_list.lua` | The page list with the game's own number of spells of each type and its text widths, unowned spells shown, at the panel's least width: 85 wide, clear of a 26-slot wand at the screen's right edge; page numbers on two rows where one isn't enough (Projectiles 7 and 2, Proj. modifiers 7 and 3, with the Sampo 7 and 4), 3 apart, inside the panel, such a line 9 taller; the areas of a second row's numbers; Merge types: the All line's 31 pages with "< 00/30 >", its arrows fitting beside the card; the list on the screen. |
 | `saves.lua` | Loading, the selection saved, a save with the inventory open, spells shown in the row kept over two loads, the refresher. |
 | `debug_log.lua` | The log kept in a saved value unless "Keep a log" is off: capped at 400 lines, carried on from an earlier session, each session starting with the version, the mods enabled and the settings; a press in the inventory saying where and whether Left Shift was held; a pressed card followed to where the game puts it; the last 30 lines handed to the mod settings when the game is paused, and listed there under the heading "+ Log" (one button, folded to begin with, white, no tooltip), long lines carried on. |

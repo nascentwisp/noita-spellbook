@@ -87,6 +87,7 @@ end
 -- Collapsed: only the title bar is drawn (kept in a hidden mod setting, so it stays so in later
 -- runs). Collapsing gives back the search box's keyboard, as the box isn't drawn to do it.
 local function panel_collapsed() return SB.setting("panel_collapsed") == true end
+SB.panel_collapsed = panel_collapsed
 local function set_panel_collapsed(player, on)
 	SB.set_setting("panel_collapsed", on)
 	SB.log("spellbook panel " .. (on and "collapsed" or "expanded"))
@@ -95,6 +96,8 @@ local function set_panel_collapsed(player, on)
 		SB.set_controls(player, true)
 	end
 end
+
+SB.set_panel_collapsed = set_panel_collapsed
 
 -- The arrow at the right end of the title bar: up while the panel is open, down while it is
 -- collapsed; the title grey, white under the mouse. A triangle 7 wide and 4 tall made of 1-pixel

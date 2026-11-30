@@ -10,3 +10,6 @@ mod_id.txt
 # the Noita Blackletter font, downloaded by dev/title/make_title.py (it has no licence)
 dev/title/font/
 __pycache__/
+
+# written by the Spellbook dev tools mod while the game runs (the log, commands and their results)
+dev/spellbook_dev/io/

@@ -27,8 +27,13 @@ Store/collect/hoard spells as usual, Spellbook does the organizing for you.
 [b]Empty a wand in one click.[/b] In a Holy Mountain, "Store all" stores every spell in your held wand, or in all your wands.
 [img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/store_all.gif[/img]
 
+[b]Keyboard shortcuts.[/b] Give any of the Spellbook's buttons a key in the mod settings: store a wand's spells (with the inventory closed too), turn the pages, and the rest. No key is set to begin with.
+
 [h2]Notes[/h2]
 May not work seamlessly with other inventory mods. Spells added by other mods should appear in their spell type's pages (or under Other), but this hasn't been tested yet.
+
+[h2]Reporting a problem[/h2]
+Spellbook keeps a log of what it does. Pause the game, open the mod's settings, click "+ Log" near the bottom, and post a screenshot of the lines here with what went wrong. The mod's version is shown there too.
 
 Every detail, the settings, troubleshooting and the source code: [url=https://github.com/nascentwisp/noita-spellbook]github.com/nascentwisp/noita-spellbook[/url]
 

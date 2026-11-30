@@ -30,6 +30,12 @@ local w2 = in_wand("LIGHT_BULLET", -1, 4); step(40)
 over_wand_slot(5); step(); mouse_down = true; step(); mouse_down = false; step(4)
 check(EntityGetParent(w2) == WAND and not group("LIGHT_BULLET", -1), "a click without Shift: stays in the wand")
 
+-- a slot takes presses from 2 left of its box, for 20 pixels (seen in play: a press at x 24 picked
+-- up the first slot's spell); the fifth slot's box starts at 106
+check(SB.wand_card_at(PLAYER, 104, 90) and SB.wand_card_at(PLAYER, 104, 90).entity == w2 and SB.wand_card_at(PLAYER, 123, 90).entity == w2,
+  "the spell in the fifth slot is found from x 104 to 123")
+check(not SB.wand_card_at(PLAYER, 103, 90) and not SB.wand_card_at(PLAYER, 124, 90) and not SB.wand_card_at(PLAYER, 23, 90), "not at 103 or 124, nor left of the first slot at 23")
+
 -- Right Shift: nothing (the game's shortcut is Left Shift)
 step(40)
 keys_down[KEY_RSHIFT] = true

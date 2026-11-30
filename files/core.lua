@@ -1,8 +1,9 @@
--- Spellbook: what every part of the mod shares: the SB table, the mod settings, the debug log,
+-- Spellbook: what every part of the mod shares: the SB table, the mod settings, the log,
 -- messages and the mouse buttons.
 
 SB = SB or {}
-SB.frame = SB.frame or 0   -- frames run so far (counted by SB.tick); the debug log's clock
+SB.frame = SB.frame or 0   -- frames run so far (counted by SB.tick); the log's clock
+SB.VERSION = SPELLBOOK_VERSION or "?"   -- files/version.lua
 
 -- Mod settings ---------------------------------------------------------------------------
 -- (the ids are those in settings.lua)
@@ -23,27 +24,70 @@ function SB.show_locked() return SB.setting("show_locked") == true end      -- "
 function SB.follow_stored() return SB.setting("on_store") ~= "keep" end     -- "Upon storing a spell: Switch to that spell's page"
 function SB.fewest_first() return SB.setting("uses_order") == "fewest" end  -- "Least uses on top"
 
--- Debug log ------------------------------------------------------------------------------
--- While "Debug log" is on. The normal game (noita.exe) doesn't write Lua's print to
--- logger.txt (seen in play: nothing arrived), so the last LOG_LINES lines are also kept in a
--- global value, which is saved with the run in save00/world_state.xml on save and quit. print
--- still reaches logger.txt in noita_dev.exe.
+-- The log ---------------------------------------------------------------------------------
+-- What the spellbook does, kept while the mod setting "Keep a log" is on (as it is to begin with),
+-- so a problem can be reported with what led to it. The normal game (noita.exe) doesn't write
+-- Lua's print to logger.txt (seen in play: nothing arrived), so the last LOG_LINES lines are kept
+-- in a global value, which is saved with the run in save00/world_state.xml on save and quit. Its
+-- newest lines are also shown in the mod settings, under "Log", for a screenshot: the settings menu
+-- has its own Lua, which can't read this one's values, so they are handed over in a hidden mod
+-- setting each time the game is paused (SB.publish_log). print still reaches logger.txt in
+-- noita_dev.exe.
 
 local LOG_KEY, LOG_LINES = "spellbank2_debug_log", 400
 
+function SB.logging() return SB.setting("keep_log") ~= false end
+
+-- A session's first lines: the mod's version, the mods enabled and the settings.
+local function session_header()
+	local mods = "?"
+	if ModGetActiveModIDs then
+		local ok, ids = pcall(ModGetActiveModIDs)
+		if ok and type(ids) == "table" then mods = table.concat(ids, ", ") end
+	end
+	local set = {}
+	for _, id in ipairs({ "merge_categories", "hide_unowned", "show_locked", "uses_order", "on_store" }) do
+		set[#set + 1] = id .. "=" .. tostring(SB.setting(id))
+	end
+	return "---- game started: Spellbook " .. SB.VERSION .. " (frame numbers start again) ----",
+		"mods enabled: " .. mods, "settings: " .. table.concat(set, ", ")
+end
+
 function SB.log(msg)
-	if SB.setting("debug_log") ~= true then return end
+	if not SB.logging() then return end
 	local line = SB.frame .. ": " .. msg
 	print("[spellbook] " .. line)
-	if not SB.log_lines then
+	local lines = SB.log_lines
+	if not lines then
 		-- carry on from what an earlier session saved
-		SB.log_lines = {}
-		for l in string.gmatch(GlobalsGetValue(LOG_KEY, ""), "[^\n]+") do SB.log_lines[#SB.log_lines + 1] = l end
-		SB.log_lines[#SB.log_lines + 1] = "---- game started (frame numbers start again) ----"
+		lines = {}
+		SB.log_lines = lines
+		-- (a saved line can come back ending in a carriage return, seen in a save)
+		for l in string.gmatch(GlobalsGetValue(LOG_KEY, ""), "[^\r\n]+") do lines[#lines + 1] = l end
+		for _, l in ipairs({ session_header() }) do lines[#lines + 1] = l end
 	end
-	SB.log_lines[#SB.log_lines + 1] = line
-	while #SB.log_lines > LOG_LINES do table.remove(SB.log_lines, 1) end
+	lines[#lines + 1] = line
+	while #lines > LOG_LINES do table.remove(lines, 1) end
+	SB.log_dirty = true
+end
+
+-- Puts the log's new lines in the saved value: once a frame, at its end (init.lua).
+function SB.flush_log()
+	if not SB.log_dirty then return end
+	SB.log_dirty = false
 	GlobalsSetValue(LOG_KEY, table.concat(SB.log_lines, "\n"))
+end
+
+-- Hands the log's newest lines to the mod settings menu (the hidden setting "log_view"), under a
+-- first line with the version. Called when the game is paused (init.lua): the menu is opened from
+-- the pause screen.
+local VIEW_LINES = 30
+function SB.publish_log()
+	local lines = SB.log_lines or {}
+	local out = { "Spellbook " .. SB.VERSION .. ": the log's last lines, newest at the bottom (frame " .. SB.frame .. " now)" }
+	if not SB.logging() then out[#out + 1] = "'Keep a log' is off: nothing new is added" end
+	for i = math.max(1, #lines - VIEW_LINES + 1), #lines do out[#out + 1] = lines[i] end
+	SB.set_setting("log_view", table.concat(out, "\n"))
 end
 
 -- A message at the bottom left of the screen, like the game's own.
@@ -52,6 +96,9 @@ function SB.message(text) GamePrint("Spellbook: " .. text) end
 -- Mouse buttons --------------------------------------------------------------------------
 
 SB.MOUSE_LEFT, SB.MOUSE_RIGHT = 1, 2
+-- Keys are SDL scancodes, as the game's Input functions take them. Left Shift is the game's key for
+-- its Shift-click (Right Shift doesn't do it).
+SB.KEY_LSHIFT, SB.KEY_RSHIFT = 225, 229
 
 -- Whether a mouse button is held right now. While one is, the spell row is never changed: the
 -- game may be in the middle of a drag.

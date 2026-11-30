@@ -61,10 +61,12 @@ W.ID = {
 	SEARCH_FRAME = 340,                 -- + 1..4: the white frame around the search box
 	SEARCH_CURSOR = 346,
 	DRAG_BG = 360, DRAG_ICON = 361,     -- the next copy drawn in the slot of a card being dragged
+	FREE_BG = 362, FREE_ICON = 363,     -- the card drawn in the slot kept free while Left Shift is held
 	PAGE_FIRST = 370, PAGE_LAST = 385,  -- + type: the "<<" and ">>" of a line with too many pages
 	ROW_CARD = 400, ROW_ICON = 420,     -- + type: the card at the start of a line of the page list
 	FIRST_NUM = 600, ROW_BUTTON = 620,  -- + type: a line's "0", and the button over its card
 	LIST_HIT = 700, TITLE_HIT = 720, SEARCH_HIT = 740,   -- + 0..19: see hit_area
+	DEV = 900,                                           -- + 1..9: the development tools' buttons (dev/dev_tools.lua)
 	SLOT_HITBOX = 1000, SLOT_FADED = 2000,               -- + slot
 	FLIGHT = 3000,                      -- + 2 * n, + 1: a stored spell flying to where it went (flights.lua)
 	PAGE = 10000,                       -- + type * 1000 + page number

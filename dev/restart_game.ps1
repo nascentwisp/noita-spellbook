@@ -6,15 +6,19 @@
 # A running game is asked to close (as clicking its window's X does) and the script waits for
 # it to exit. Nothing is forced: if it hasn't closed within the wait, it is left running. The
 # script says whether the run was saved as it closed (the save file's time changed).
-# Usage: powershell -ExecutionPolicy Bypass -File dev/restart_game.ps1
-param([int]$WaitSeconds = 30)
+# Usage: powershell -ExecutionPolicy Bypass -File dev/restart_game.ps1 [-Dev]
+#
+# -Dev starts the game's dev build, noita_dev.exe, instead. It keeps its own save, key bindings
+# and list of enabled mods (in the game's folder), so it starts as a fresh game; nothing Spellbook
+# needs is only there. Either build is closed first.
+param([int]$WaitSeconds = 30, [switch]$Dev)
 
 $gameDir = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
-$exe = Join-Path $gameDir "noita.exe"
+$exe = Join-Path $gameDir $(if ($Dev) { "noita_dev.exe" } else { "noita.exe" })
 $saveFile = Join-Path $env:USERPROFILE "AppData\LocalLow\Nolla_Games_Noita\save00\world_state.xml"
 function SavedAt { if (Test-Path $saveFile) { (Get-Item $saveFile).LastWriteTime } else { $null } }
 
-$game = Get-Process noita -ErrorAction SilentlyContinue | Select-Object -First 1
+$game = Get-Process noita, noita_dev -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($game) {
 	$before = SavedAt
 	if (-not $game.CloseMainWindow()) {
@@ -39,4 +43,4 @@ foreach ($name in @("SDL_VIDEO_MINIMIZE_ON_FOCUS_LOSS")) {
 	if ($value -ne $null) { Set-Item -Path "Env:$name" -Value $value }
 }
 Start-Process -FilePath $exe -WorkingDirectory $gameDir -ArgumentList "-no_logo_splashes", "-gamemode", "4294967295", "-save_slot", "0"
-Write-Output "Noita started, continuing the run in save00."
+Write-Output "Noita started$(if ($Dev) { ' (the dev build)' }), continuing the run in save00."

@@ -47,19 +47,29 @@ wand, or in all your wands.
 
 ![Storing a whole wand](docs/media/store_all.gif)
 
+**Keyboard shortcuts.** Give any of the Spellbook's buttons a key in the mod settings: store a
+wand's spells (with the inventory closed too), turn the pages, and the rest. No key is set to
+begin with.
+
 ## Install
 
 - **Steam Workshop:** [subscribe here](https://steamcommunity.com/sharedfiles/filedetails/?id=3840348207).
 - **By hand:** download this repository and put it in Noita's `mods` folder as a folder named
-  **`spellbook`** (the name matters). Then enable "Spellbook" in the Mods menu.
+  **`spellbook`** (the name matters). Then enable "Spellbook Inventory Manager" in the Mods menu.
 
 May not work seamlessly with other inventory mods. Spells added by other mods should appear in
 their spell type's pages (or under Other), but this hasn't been tested yet.
 
+## Reporting a problem
+
+Spellbook keeps a log of what it does. Pause the game, open the mod's settings, click "+ Log" near
+the bottom, and post a screenshot of the lines with what went wrong (in the Workshop comments or a
+GitHub issue). The mod's version is shown there too.
+
 ## More
 
 Every detail, the settings, troubleshooting and how the code works:
-[docs/DETAILS.md](docs/DETAILS.md).
+[docs/DETAILS.md](docs/DETAILS.md). What changed in each version: [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Credits
 

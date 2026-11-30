@@ -1,0 +1,6 @@
+<Mod
+	name="Spellbook dev tools"
+	description="For developing Spellbook only: writes its log to a file as it grows, and runs Lua from a file.\nNeeds unsafe mods. Not part of the Workshop upload."
+	request_no_api_restrictions="1"
+>
+</Mod>

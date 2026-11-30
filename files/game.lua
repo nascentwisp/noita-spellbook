@@ -57,7 +57,6 @@ end
 local DOUBLE_CLICK_FRAMES = 30   -- two clicks on the same wand spell within this many frames
 local CLICK_MOVE = 3             -- a press let go further than this (UI pixels) from where it was
                                  -- made is a drag, not a click
-local KEY_LSHIFT = 225           -- Left Shift: the game's Shift-click (Right Shift doesn't do it)
 
 local function on_press(player)
 	local e = SB.hover_card
@@ -69,6 +68,7 @@ local function on_press(player)
 		SB.dragging, SB.drag_from, SB.drag_started = e, SB.mouse and { SB.mouse[1], SB.mouse[2] }, false
 		local g = SB.groups[SB.reps[e]]
 		SB.log("mouse pressed on " .. SB.info(g and g.id or "?").name)
+		SB.watch_card(e)
 	elseif not SB.hover_ui then
 		-- somewhere else in the inventory: maybe on a wand spell (found from the measured wand
 		-- panels). A second click on the same one soon after is a double-click; only clicks count,
@@ -77,11 +77,13 @@ local function on_press(player)
 		-- wand spell into an empty slot of the row, and it is stored from there; on a full page there
 		-- is none, so the spellbook stores it, if it is still in the wand after the release.)
 		SB.press = "inventory"
-		local card, cx, cy
-		if SB.mouse then card, cx, cy = SB.wand_card_at(player, SB.mouse[1], SB.mouse[2]) end
+		local card, cx, cy, miss
+		if SB.mouse then card, cx, cy, miss = SB.wand_card_at(player, SB.mouse[1], SB.mouse[2]) end
+		local shift = InputIsKeyDown(SB.KEY_LSHIFT)
+		local at = SB.mouse and (" at " .. math.floor(SB.mouse[1]) .. "," .. math.floor(SB.mouse[2])) or ""
 		SB.wand_press = card and { entity = card.entity, frame = SB.frame, x = SB.mouse[1], y = SB.mouse[2] } or nil
 		local last = SB.last_wand_click
-		if card and InputIsKeyDown(KEY_LSHIFT) then
+		if card and shift then
 			SB.double_click = { entity = card.entity, how = "Shift-clicked", from = { cx, cy } }
 			SB.last_wand_click = nil
 			SB.log("Shift-click on " .. SB.info(card.id).name .. " in a wand (if let go where pressed)")
@@ -90,10 +92,12 @@ local function on_press(player)
 			SB.last_wand_click = nil
 			SB.log("double-click on " .. SB.info(card.id).name .. " in a wand (if let go where pressed)")
 		else
-			SB.log("mouse pressed" .. (card and (" on " .. SB.info(card.id).name .. " in a wand") or ""))
+			SB.log("mouse pressed" .. at .. (shift and ", Left Shift held" or "")
+				.. (card and (": on " .. SB.info(card.id).name .. " in a wand") or (miss and (": no wand spell found (" .. miss .. ")") or "")))
 		end
 	else
 		SB.press = nil
+		SB.log("mouse pressed on the spellbook's panel or one of its buttons")
 	end
 end
 
@@ -119,7 +123,8 @@ local function on_release()
 		SB.last_wand_click = nil
 	end
 	SB.wand_press = nil
-	SB.log("mouse released (under the mouse " .. tostring(SB.hover_target) .. ")")
+	SB.log("mouse released" .. (m and (" at " .. math.floor(m[1]) .. "," .. math.floor(m[2])) or "")
+		.. " (under the mouse " .. tostring(SB.hover_target) .. ")")
 	SB.press = nil
 end
 
@@ -200,6 +205,7 @@ function SB.tick(player, open, was_open)
 		changed = SB.store_pickups(snap) or changed
 	end
 
+	SB.log_watched()
 	if SB.wands_changed then
 		SB.wands_changed = false
 		SB.needs_refresh = false

@@ -54,6 +54,50 @@ function SB.unmark(e)
 	if c then EntityRemoveComponent(e, c) end
 end
 
+-- For the log: where a card is (the row, a wand and which slot, the world), and watching a card
+-- the player pressed on: each change of where it is is logged, from the press until WATCH_FRAMES
+-- frames with no mouse button held have passed. It shows what the game did with a dragged card,
+-- frame by frame (which slot of a wand it gave it, and whether that changed afterwards).
+local WATCH_FRAMES = 30
+SB.watched = SB.watched or {}   -- card entity -> { where, frames }
+
+function SB.card_place(e)
+	if not EntityGetIsAlive(e) then return "gone" end
+	local ic = EntityGetFirstComponentIncludingDisabled(e, "ItemComponent")
+	local x, y = 0, 0
+	if ic then x, y = ComponentGetValue2(ic, "inventory_slot") end
+	local at = "slot " .. tostring((x or 0) + 1) .. ((y or 0) ~= 0 and (" (row " .. tostring(y + 1) .. ")") or "")
+	local parent = EntityGetParent(e)
+	if parent == 0 then return "in the world (was " .. at .. ")" end
+	if EntityHasTag(parent, "wand") then
+		local k = "?"
+		for i, w in ipairs(SB.player and SB.all_wands(SB.player) or {}) do if w == parent then k = i end end
+		return "in wand " .. k .. ", " .. at
+	end
+	return "in the spell row, " .. at
+end
+
+function SB.watch_card(e)
+	if not SB.logging() then return end
+	local where = SB.card_place(e)
+	SB.watched[e] = { where = where, frames = WATCH_FRAMES }
+	SB.log("card " .. e .. " is " .. where)
+end
+
+-- Each frame (SB.tick).
+function SB.log_watched()
+	local held = SB.button_held()
+	for e, w in pairs(SB.watched) do
+		local now = SB.card_place(e)
+		if now ~= w.where then
+			w.where = now
+			SB.log("card " .. e .. " is now " .. now)
+		end
+		if not held then w.frames = w.frames - 1 end
+		if w.frames <= 0 or now == "gone" then SB.watched[e] = nil end
+	end
+end
+
 -- Removes a card from the inventory or a wand. (The game removes a killed entity only at the end
 -- of the frame.)
 function SB.remove_card(e)

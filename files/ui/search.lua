@@ -20,7 +20,6 @@ local BACKSPACE_DELAY, BACKSPACE_EVERY = 18, 3   -- holding Backspace: frames be
 -- other keyboard layouts type what a QWERTY keyboard would. Typed: letters (capitals with Shift),
 -- digits (also on the keypad), space and some punctuation.
 local KEY_RETURN, KEY_ESCAPE, KEY_KP_ENTER, KEY_BACKSPACE = 40, 41, 88, 42
-local KEY_LSHIFT, KEY_RSHIFT = 225, 229
 local TYPED_KEYS = { [44] = " ", [45] = "-", [52] = "'", [54] = ",", [55] = "." }
 for i = 0, 25 do TYPED_KEYS[4 + i] = string.char(97 + i) end
 for i = 1, 9 do TYPED_KEYS[29 + i] = tostring(i); TYPED_KEYS[88 + i] = tostring(i) end
@@ -66,7 +65,7 @@ local function type_keys(text, has_focus)
 	for code in pairs(TYPED_KEYS) do now[code] = InputIsKeyDown(code) or nil end
 	SB.ui.keys_was = now
 	if not has_focus then return text end
-	local shift = InputIsKeyDown(KEY_LSHIFT) or InputIsKeyDown(KEY_RSHIFT)
+	local shift = InputIsKeyDown(SB.KEY_LSHIFT) or InputIsKeyDown(SB.KEY_RSHIFT)
 	for code, ch in pairs(TYPED_KEYS) do
 		if now[code] and not was[code] and #text < SEARCH_MAX then
 			text = text .. (shift and string.upper(ch) or ch)
@@ -84,6 +83,18 @@ local function type_keys(text, has_focus)
 		SB.ui.backspace_since = nil
 	end
 	return text
+end
+
+-- Gives the search box the keyboard without a click on it (a keyboard shortcut; code: its key,
+-- which isn't typed into the box). The panel is expanded if it was collapsed, so the box is there.
+function SB.focus_search(player, code)
+	if SB.ui.search_focus then return end
+	if SB.panel_collapsed() then SB.set_panel_collapsed(player, false) end
+	SB.ui.search_focus = true
+	SB.ui.backspace_since = nil
+	SB.ui.keys_was = SB.ui.keys_was or {}
+	if code then SB.ui.keys_was[code] = true end
+	SB.set_controls(player, false)
 end
 
 -- The box ----------------------------------------------------------------------------------------
@@ -148,7 +159,7 @@ function SB.draw_search_box(gui, player, x, y, w)
 	end
 	-- A right-click on the box clears it (it keeps the keyboard, if it has it). While it has the
 	-- keyboard, whether the mouse is on the box comes from the mouse's position in the world, for
-	-- the same reason (that does follow the mouse with the controls off, seen in the debug log).
+	-- the same reason (that does follow the mouse with the controls off, seen in the log).
 	local on_box = hovered
 	if had_focus then
 		local m = SB.mouse

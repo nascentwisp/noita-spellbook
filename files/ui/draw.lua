@@ -52,6 +52,8 @@ function SB.draw_ui(gui, player)
 		local hint = "SPELLBOOK: Right-click a limited-uses spell in your inventory to see all its copies"
 		W.text(gui, math.floor((sw - W.text_width(gui, hint)) / 2), sh - HINT_FROM_BOTTOM, hint, W.LABEL)
 	end
+	-- (development tools, dev/dev_tools.lua: only loaded while the dev tools mod is enabled)
+	if SB.dev_draw then SB.dev_draw(gui, player, snap, sw, sh) end
 end
 
 -- The inventory was closed (see SB.inventory_closed): the drawing's own state is forgotten. A drag

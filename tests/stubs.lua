@@ -165,6 +165,10 @@ function GuiButton(g, id, x, y, label) last_widget = { "button", label, x, y, id
 function GuiImage(g, id, x, y, s, a, sx, sy) next_options = {}; local c = take_color(); last_widget = { "image", s, x, y, a, id, color = c, z = take_z(), sx = sx or 1, sy = (sy == nil or sy == 0) and (sx or 1) or sy }; table.insert(gui_log, last_widget) end
 function GuiImageButton(g, id, x, y, t, s) next_options = {}; last_widget = { "imagebutton", s, x, y, id, z = take_z() }; table.insert(gui_log, last_widget); return clicked(s) end
 function GuiTooltip(g, t, d) table.insert(gui_log, { "tooltip", t, d }) end
+function GuiLayoutBeginHorizontal() end
+function GuiLayoutEnd() end
+function GuiIdPushString() end
+function GuiIdPop() end
 function GuiTextInput(g, id, x, y, text, w) last_widget = { "input", id, text, x = x, y = y, w = w, options = next_options, z = take_z() }; next_options = {}; table.insert(gui_log, last_widget); return text end
 hover_input = false   -- the mouse over the text input
 mouse_point = nil

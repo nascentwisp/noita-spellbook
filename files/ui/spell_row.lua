@@ -1,6 +1,6 @@
 -- Spellbook: what is drawn at the vanilla spell row: beside the SPELLS label, the name of the page
 -- shown and "Store all: Held wand / All wands"; over the row, the group counts, the next copy in
--- the slot of a card being dragged, and faded icons for spells you don't have (not with "Hide unowned") or
+-- the slot of a card being dragged or kept free for a Shift-click, and faded icons for spells you don't have (not with "Hide unowned") or
 -- that can't be shown as a card.
 
 local W = SB.widgets
@@ -82,6 +82,17 @@ local function faded_icon(gui, slot, x, y, info)
 	GuiImage(gui, W.ID.SLOT_FADED + slot, x + 1, y + 1, info.sprite, 0.3, 1)
 end
 
+-- A card drawn in a slot as the game draws one (lined up with a real card, seen in play): the
+-- card's background, the icon, its uses (top-left) and the count. id: the background's widget ID;
+-- the icon's is the next one.
+local function drawn_card(gui, id, x, y, g, count)
+	local info = SB.info(g.id)
+	W.image(gui, id, x - 1, y - 1, W.CARD_BG[info.type] or W.CARD_BG[SB.TYPE_OTHER], 1, W.Z_HUD + 1)
+	W.image(gui, id + 1, x + 1, y + 1, info.sprite, 1, W.Z_HUD)
+	if g.uses >= 0 then W.small_number(gui, x + 1, y + 1, tostring(g.uses), W.Z_HUD - 1) end
+	count_label(gui, x, y, count)
+end
+
 -- While a card is dragged out of the row, the game shows its slot empty, and the row isn't
 -- changed until the button is let go. So the slot shows what will take its place: the next copy
 -- (the card's background, the icon, its uses (top-left, as the game draws them) and the count one
@@ -103,11 +114,7 @@ local function next_copy(gui, slot, x, y, en, kind)
 		for i, gg in ipairs(en.groups) do if gg == g then nextg = en.groups[i + 1] end end
 	end
 	if not nextg then return end
-	local info = SB.info(nextg.id)
-	W.image(gui, W.ID.DRAG_BG, x - 1, y - 1, W.CARD_BG[info.type] or W.CARD_BG[SB.TYPE_OTHER], 1, W.Z_HUD + 1)
-	W.image(gui, W.ID.DRAG_ICON, x + 1, y + 1, info.sprite, 1, W.Z_HUD)
-	if nextg.uses >= 0 then W.small_number(gui, x + 1, y + 1, tostring(nextg.uses), W.Z_HUD - 1) end
-	count_label(gui, x, y, left)
+	drawn_card(gui, W.ID.DRAG_BG, x, y, nextg, left)
 end
 
 -- The game lifts a pressed card out of its slot only once the mouse moves (seen in play: a press
@@ -164,12 +171,24 @@ local function row_overlay(gui, snap)
 			if W.NO_SOUND then GuiOptionsAddForNextWidget(gui, W.NO_SOUND) end
 			GuiImage(gui, W.ID.SLOT_HITBOX + c.slot, x, y, W.HITBOX, 1, 1)
 			if W.hovered(gui) then hovered_card = e end
+		elseif SB.left[e] and SB.rep_slot[e] and not snap.by_slot[SB.rep_slot[e]] then
+			-- it has left the row, and the sync is waiting for it to settle: its slot goes on showing
+			-- what will take its place, as during the drag
+			local slot = SB.rep_slot[e]
+			local x, y = W.slot_pos(snap, slot)
+			next_copy(gui, slot, x, y, entries[slot], kind)
 		end
 	end
 	for i, en in ipairs(entries) do
 		if i <= snap.cap and not en.reserved and not snap.by_slot[i] and (not en.group or SB.unshown[en.group.kind]) then
 			placeholder(gui, snap, i, en)
 		end
+	end
+	-- the slot kept free while Left Shift is held (row.lua): its card, drawn
+	local free = SB.free_slot and entries[SB.free_slot]
+	if free and free.group and not snap.by_slot[SB.free_slot] then
+		local x, y = W.slot_pos(snap, SB.free_slot)
+		drawn_card(gui, W.ID.FREE_BG, x, y, free.group, entry_count(free))
 	end
 	return hovered_card
 end

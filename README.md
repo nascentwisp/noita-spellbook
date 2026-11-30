@@ -37,8 +37,9 @@ experience back + infinite storage.
 
 ![Hide unowned and Merge types](docs/media/options.gif)
 
-**Put the panel anywhere.** Drag the SPELLBOOK panel by its title bar, and collapse it with the
-arrow when you want it out of the way.
+**Put the panel anywhere.** Drag the SPELLBOOK panel by its title bar (partly off the screen if
+you like), drag its right edge to make it wider, and collapse it with the arrow when you want it
+out of the way.
 
 ![Moving and collapsing the panel](docs/media/panel.gif)
 

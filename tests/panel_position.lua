@@ -1,7 +1,8 @@
 -- The spellbook window: in its usual place at the top, left of the game's list of perks and
 -- effects (its border ending at x 512), whatever the game lists there. Dragged by its title bar,
--- it follows the mouse and stays where it is let go, kept on the screen; the place is kept in a
--- hidden mod setting, for later runs. It is drawn in front of everything else.
+-- it follows the mouse and stays where it is let go, partly off the screen too (enough of its
+-- title bar stays on to drag it back by); the place is kept in a hidden mod setting, for later
+-- runs. It is drawn in front of everything else.
 dofile("tests/stubs.lua")
 dofile(MOD_ROOT .. "init.lua")
 dofile("tests/helpers.lua")
@@ -16,14 +17,14 @@ local W = panel()[4]
 check(panel()[2] + W + 2 == 512 and panel()[3] == 49, "usual place: at the top, its border 4 below the spell row's panel and ending at x 512 (" .. at() .. ", " .. W .. " wide)")
 local sed = add_comp(PLAYER, "StatusEffectDataComponent", { stain_effects = { { 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6 } }, ingestion_effects = { { 0 } } })
 step()
-check(at() == "425,49", "the game's list of effects doesn't move it: " .. at())
+check(at() == "410,49", "the game's list of effects doesn't move it: " .. at())
 
 -- the title bar, with SPELLBOOK in it
 local title = find("text", "SPELLBOOK")
-check(title and title[3] == 427 and title[4] == 51, "SPELLBOOK in the title bar: " .. (title and title[3] .. "," .. title[4] or "none"))
+check(title and title[3] == 412 and title[4] == 51, "SPELLBOOK in the title bar: " .. (title and title[3] .. "," .. title[4] or "none"))
 local bar
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == 202 then bar = w end end
-check(bar and bar[3] == 425 and bar[4] == 49 and bar[5] == 0.22 and table.concat(bar.color, ",") == "0.85,0.6,0.25", "an amber strip over the title")
+check(bar and bar[3] == 410 and bar[4] == 49 and bar[5] == 0.22 and table.concat(bar.color, ",") == "0.85,0.6,0.25", "an amber strip over the title")
 local function over_bar() hover_label, hover_xy = HB, { panel()[2], panel()[3] } end
 over_bar(); step()
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == 202 then bar = w end end
@@ -44,7 +45,7 @@ check(frontmost > -500, "everything behind the game's tooltips (the frontmost la
 -- reach down over the window)
 hover_none(); mouse_point = { panel()[2] + 30, panel()[3] + 40 }; mouse_at_ui(panel()[2] + 30, panel()[3] + 40); step()
 mouse_down = true; step(); mouse_at_ui(panel()[2] - 70, panel()[3] + 80); step()
-check(at() == "425,49", "a press 40 below the window's top, then moving: it doesn't move")
+check(at() == "410,49", "a press 40 below the window's top, then moving: it doesn't move")
 mouse_down = false; step()
 -- the window as a whole is under the mouse down to its bottom (the page last looked at stays shown)
 mouse_point = { panel()[2] + 5, panel()[3] + panel()[5] - 3 }; step(2)
@@ -56,44 +57,42 @@ local before_row, before_page = row_str(), SB.selected
 mouse_at_ui(440, 63); step()
 mouse_down = true; step()
 mouse_at_ui(340, 103); step()
-check(at() == "325,89", "dragged 100 left and 40 down: it follows (" .. at() .. ")")
+check(at() == "310,89", "dragged 100 left and 40 down: it follows (" .. at() .. ")")
 check(not settings["spellbook.panel_pos"], "not kept yet while the button is held")
 hover_label, hover_xy = HB, { panel()[2], panel()[3] }
 mouse_at_ui(290, 113); step()
-check(at() == "275,99", "still following: " .. at())
+check(at() == "260,99", "still following: " .. at())
 mouse_down = false; step()
-check(at() == "275,99" and settings["spellbook.panel_pos"] == "275,99", "let go: it stays there, kept in the setting")
+check(at() == "260,99" and settings["spellbook.panel_pos"] == "260,99", "let go: it stays there, kept in the setting")
 check(row_str() == before_row and SB.selected == before_page, "the spell row and the page selected aren't changed")
 mouse_at_ui(100, 200); hover_none(); step(3)
-check(at() == "275,99", "the mouse moved away after letting go: it stays")
+check(at() == "260,99", "the mouse moved away after letting go: it stays")
 
 -- the next run (the setting kept): in the same place
 SB.ui.panel_drag = nil; inventory_open = false; step(2); inventory_open = true; step(3)
-check(at() == "275,99", "inventory closed and opened again: in the same place")
+check(at() == "260,99", "inventory closed and opened again: in the same place")
 
 -- a press elsewhere, then moving over the title bar with the button held: no drag
 mouse_at_ui(100, 300); step(); mouse_down = true; step()
 over_bar(); mouse_at_ui(290, 113); step(); mouse_at_ui(150, 150); step()
 mouse_down = false; hover_none(); step()
-check(at() == "275,99", "pressed elsewhere, then over the title bar: it doesn't move")
+check(at() == "260,99", "pressed elsewhere, then over the title bar: it doesn't move")
 
--- kept on the screen
+-- it can be dragged partly off the screen: 30 of its title bar's width stays on, and its top
+-- never goes above the screen or its title bar below
 over_bar(); mouse_at_ui(290, 113); step(); mouse_down = true; step()
-mouse_at_ui(-200, -200); step()
-check(at() == "2,2", "dragged off the top-left: stops at the screen's edge (" .. at() .. ")")
-mouse_at_ui(2000, 2000); step()
-local H = panel()[5]
-check(panel()[2] == 640 - 2 - W and panel()[3] == 360 - 2 - H, "dragged off the bottom-right: stops at the screen's edge (" .. at() .. ")")
+mouse_at_ui(-2000, -2000); step()
+check(at() == (30 - W) .. ",2", "dragged off the top-left: its top stays on the screen, and its last 30 across (" .. at() .. ")")
+mouse_at_ui(3000, 3000); step()
+check(at() == "610,345", "dragged off the bottom-right: its title bar stays on the screen, and its first 30 across (" .. at() .. ")")
 mouse_down = false; hover_none(); step()
 check(settings["spellbook.panel_pos"] == at(), "kept where it stopped: " .. tostring(settings["spellbook.panel_pos"]))
+SB.ui.panel_drag = nil; inventory_open = false; step(2); inventory_open = true; step(3)
+check(at() == "610,345", "inventory closed and opened again: still there, partly off the screen")
 
--- more pages make it taller: still kept on the screen
-for i = 1, 6 do SB.add(({ "SPLITTER", "ACID_TRAIL", "TELEPORT_PROJECTILE", "BOMB", "DAMAGE", "LIGHT_BULLET" })[i], -1, 1) end
-settings["spellbook.hide_unowned"] = false; step(3)
-check(panel()[3] + panel()[5] <= 358, "taller with unowned spells shown: its bottom still on the screen (" .. at() .. ", " .. panel()[5] .. " tall)")
-settings["spellbook.hide_unowned"] = true; step(3)
-
--- the mod settings button "Reset panel position": puts it back; greyed out while it is there
+-- the mod settings button "Reset panel position and size": puts it back, at its least width;
+-- greyed out while it is there
+SB.set_setting("panel_width", "120")
 local real_dofile = dofile
 dofile = function(p) if p:match("mod_settings") then return end return real_dofile(p) end
 real_dofile("settings.lua")
@@ -102,14 +101,15 @@ mod_setting_group_x_offset = 0
 local reset
 for _, st in ipairs(mod_settings) do if st.id == "reset_panel_pos" then reset = st end end
 gui_log = {}
-click = { match = "Reset panel position" }
+click = { match = "Reset panel position and size" }
 reset.ui_fn("spellbook", 1, false, 1, reset)
-check(settings["spellbook.panel_pos"] == "" and next_settings["spellbook.panel_pos"] == "", "the button: the setting cleared")
+check(settings["spellbook.panel_pos"] == "" and next_settings["spellbook.panel_pos"] == ""
+  and settings["spellbook.panel_width"] == "" and next_settings["spellbook.panel_width"] == "", "the button: the place and the width cleared")
 gui_log = {}
 reset.ui_fn("spellbook", 1, false, 1, reset)
-check(not find("button", "Reset panel position") and find("text", "Reset panel position")
-  and find_tip("Move the spellbook panel back to its usual place", "^Already in its usual place\nDrag the panel by its title bar to move it$"),
+check(not find("button", "Reset panel position and size") and find("text", "Reset panel position and size")
+  and find_tip("Move the spellbook panel back to its usual place and width", "^Already in its usual place and width\nDrag the panel by its title bar to move it\nDrag its right edge to resize it$"),
   "in its usual place: the button greyed out (plain grey text), its tooltip saying so")
 step()
-check(at() == "425,49", "back in its usual place")
+check(at() == "410,49", "back in its usual place")
 print("\nall checks passed")

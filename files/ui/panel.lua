@@ -10,7 +10,8 @@ local W = SB.widgets
 -- wand panels' border starts at 47), its right border at about x 512,
 -- left of the game's list of perks and effects down the right edge (their names reach about x 519,
 -- seen in screenshots). The game's first wands have only a few slots, so their panels stay well
--- left of it; it can be dragged anywhere else by its title bar, and is kept on the screen.
+-- left of it; it can be dragged anywhere else by its title bar, partly off the screen too, and
+-- made wider by its right edge.
 local PANEL_RIGHT = 512    -- the right end of its border, in its usual place
 local PANEL_TOP = 49       -- its top, in its usual place (its border is drawn 2 above, at y 47)
 local PANEL_BORDER = 2     -- the game's panel graphic draws its border 2 outside the area given (seen in screenshots)
@@ -39,12 +40,16 @@ local TYPE_ICONS = { [0] = "LIGHT_BULLET", "EXPLOSION", "HOMING", "BURST_2", "MA
 -- spell whose copies are open.
 local SPECIAL_BG = "data/ui_gfx/inventory/full_inventory_box.png"
 local SPECIAL_ICONS = { [SB.SEARCH] = "mods/spellbook/files/search_icon.png" }
-local NUM_GAP = 3                -- space between a line's page numbers
+local NUM_GAPS = { 3, 2 }        -- space between a line's page numbers: the first that fits
+local ARROW_GAP = 3              -- space between the parts of "« < 11/62 > »"
 local NUM_ROW_H = 9              -- from one row of a line's page numbers to the next
 local MAX_NUM_ROWS = 2           -- a line whose numbers would take more rows has "« < 11/62 > »" instead
 local LIST_W = 60                -- the least width of the page list's text: room beside the card for
                                  -- "« < 00/28 > »", 62 wide as the game reports its parts (the
                                  -- numbers and arrows have CARD_INSET more than the text)
+local MAX_WIDER = 140            -- the panel can be made this much wider than the least it needs
+local RESIZE_W = 4               -- the strip along the panel's right edge that it is resized by
+local KEEP_ON_SCREEN = 30        -- this much of the title bar's width always stays on the screen
 local ARROW_TRIM = 2             -- the font reports "<" and ">" 2 wider than it draws them (measured: 6
                                  -- to the number after "<", against 4 from the number to ">"), so
                                  -- what follows them moves 2 closer
@@ -61,30 +66,67 @@ local function panel_place(width)
 	return PANEL_RIGHT - PANEL_BORDER - width, PANEL_TOP
 end
 
--- (whole pixels: the screen's size can have a fraction)
-local function keep_on_screen(x, y, width, height, sw, sh)
-	x = math.floor(math.max(PANEL_BORDER, math.min(x, sw - PANEL_BORDER - width)))
-	y = math.floor(math.max(PANEL_BORDER, math.min(y, sh - PANEL_BORDER - height)))
+-- The panel can be dragged partly off the screen, to the left, right or bottom; enough of its
+-- title bar stays on the screen to drag it back by. (Whole pixels: the screen's size can have a
+-- fraction.)
+local function keep_reachable(x, y, width, sw, sh)
+	x = math.floor(math.max(KEEP_ON_SCREEN - width, math.min(x, sw - KEEP_ON_SCREEN)))
+	y = math.floor(math.max(PANEL_BORDER, math.min(y, sh - PANEL_BORDER - TITLE_H)))
 	return x, y
 end
 
 -- The panel's top-left this frame. While it is dragged (SB.ui.panel_drag: where the mouse holds it)
 -- it follows the mouse; where it is let go is kept.
-local function place_panel(width, height, sw, sh)
+local function place_panel(width, sw, sh)
 	local d = SB.ui.panel_drag
 	if not (d and SB.mouse) then
 		SB.ui.panel_drag = nil
 		local x0, y0 = panel_place(width)
-		return keep_on_screen(x0, y0, width, height, sw, sh)
+		return keep_reachable(x0, y0, width, sw, sh)
 	end
 	local px, py = math.floor(SB.mouse[1] - d[1] + 0.5), math.floor(SB.mouse[2] - d[2] + 0.5)
-	px, py = keep_on_screen(px, py, width, height, sw, sh)
+	px, py = keep_reachable(px, py, width, sw, sh)
 	if not SB.buttons.left then
 		SB.ui.panel_drag = nil
 		SB.set_setting("panel_pos", px .. "," .. py)
 		SB.log("spellbook panel moved to " .. px .. "," .. py)
 	end
 	return px, py
+end
+
+-- The panel's width: the least its contents need (min_w), or wider, as its right edge was dragged
+-- (kept in a hidden mod setting, so it stays so in later runs). While the edge is dragged
+-- (SB.ui.panel_resize: the mouse's x and the width at the press) the width follows the mouse;
+-- what it is when the edge is let go is kept.
+local function panel_width(min_w)
+	local function fit(w) return math.max(min_w, math.min(w, min_w + MAX_WIDER)) end
+	local r = SB.ui.panel_resize
+	if not (r and SB.mouse) then
+		SB.ui.panel_resize = nil
+		return fit(tonumber(SB.setting("panel_width")) or 0)
+	end
+	local w = fit(r[2] + math.floor(SB.mouse[1] - r[1] + 0.5))
+	if not SB.buttons.left then
+		SB.ui.panel_resize = nil
+		SB.set_setting("panel_width", tostring(w))
+		SB.log("spellbook panel made " .. w .. " wide")
+	end
+	return w
+end
+
+-- The panel's right edge: a strip RESIZE_W wide over its border, lit (the hover yellow) under the
+-- mouse and while it is dragged. A press on it starts a resize. The panel's place is kept first,
+-- so its left edge stays where it is (in its usual place it is set by where its right edge is).
+local function resize_edge(gui, px, py, width, height)
+	local top, h = py - PANEL_BORDER, height + 2 * PANEL_BORDER
+	local on_edge = W.mouse_in(px + width, top, RESIZE_W, h)
+	if not (on_edge or SB.ui.panel_resize) then return end
+	SB.hover_ui = true
+	W.rect(gui, W.ID.RESIZE_EDGE, px + width, top, PANEL_BORDER, h, 1, W.Z_PANEL + 10, W.VIEW)
+	if on_edge and SB.buttons.pressed and not SB.ui.panel_resize and not SB.ui.panel_drag then
+		SB.ui.panel_resize = { SB.mouse[1], width }
+		SB.set_setting("panel_pos", px .. "," .. py)
+	end
 end
 
 -- Collapsed: only the title bar is drawn (kept in a hidden mod setting, so it stays so in later
@@ -137,45 +179,67 @@ end
 
 -- The page list -----------------------------------------------------------------------------------
 -- A line's first page opens from its card, its name or the "0" under it; the numbers after it
--- (1, 2, ...) are its other pages (the numbers shown start at 0, SB.page_label). The numbers are
--- NUM_GAP apart, as many to a row as fit beside the card; the rest go on a second row under the
--- first, as text wraps, and the line is that much taller (so the panel stays narrow: Proj. Mod.'s
--- ten pages take two rows). A line whose numbers would take more than MAX_NUM_ROWS rows (the All
--- line's 29 pages, copies of a spell you have hundreds of, a big search) shows "« < 11/62 > »"
--- instead: buttons for the first, previous, next and last page, and which page out of the last.
+-- (1, 2, ...) are its other pages (the numbers shown start at 0, SB.page_label). How a line is
+-- laid out depends on the panel's width; each line takes the first of these that fits:
+--   * its name in full, or the shorter one (SB.SHORT_NAMES: "Proj. modifiers");
+--   * its numbers on one row, 3 apart, then 2 apart; then on two rows (as many on the first as
+--     fit, the rest under them, the line that much taller), 3 apart, then 2;
+--   * with more pages than that, "« < 11/62 > »" instead: buttons for the first, previous, next
+--     and last page, and which page out of the last.
+-- At its least width the panel has room for those arrows beside a card.
 
 -- The two boxes at the top: label and tooltip.
 local MERGE_BOX = { "Merge types", "Show all spells together instead of by type" }
 local HIDE_BOX = { "Hide unowned", "Hide the placeholders for spells you own no copies of" }
 local function box_label(b, on) return (on and "[x] " or "[ ] ") .. b[1] end
 
--- The width of the page list's text: enough for every line's name (and for the boxes, which start
--- at the cards' left edge), so the panel doesn't change width as lines come and go.
-local function list_text_width(gui)
+-- The least width of the page list's text: room for the arrows (LIST_W), for every line's name
+-- at its shortest, and for the boxes, which start at the cards' left edge.
+local function min_text_width(gui)
 	local w = LIST_W
-	for _, t in ipairs(SB.LIST_ORDER) do w = math.max(w, W.text_width(gui, SB.LIST_NAMES[t])) end
+	for _, t in ipairs(SB.LIST_ORDER) do w = math.max(w, W.text_width(gui, SB.SHORT_NAMES[t] or SB.TYPE_NAMES[t])) end
 	for _, b in ipairs({ MERGE_BOX, HIDE_BOX }) do w = math.max(w, W.text_width(gui, box_label(b, true)) - ICON_COL) end
 	return w
 end
 
+-- A line's name: in full if that fits beside the card, otherwise its shorter one.
+local function line_name(gui, t, text_w)
+	local full, short = SB.TYPE_NAMES[t], SB.SHORT_NAMES[t]
+	if short and W.text_width(gui, full) > text_w then return short end
+	return full
+end
+
+-- Which row of numbers each of n pages is on, with as many to a row as fit in num_w, gap apart;
+-- and how many rows that takes.
+local function wrap(gui, n, num_w, gap)
+	local row_of, r, x = {}, 1, 0
+	for k = 1, n do
+		local w = W.text_width(gui, SB.page_label(k))
+		if x > 0 and x + gap + w > num_w then r, x = r + 1, 0 end
+		x = (x > 0 and x + gap or 0) + w
+		row_of[k] = r
+	end
+	return row_of, r
+end
+
 -- The lines to draw, one for each kind of page that has pages: { type, label, list (its pages),
--- row_of (page number -> the row of numbers it is on), pager (too many rows: "« < 11/62 > »"
--- instead), height }. A row of numbers holds as many as fit in num_w.
-local function page_rows(gui, L, num_w)
+-- height, and either row_of (page number -> the row of numbers it is on) and gap (between its
+-- numbers), or pager (too many pages for numbers: "« < 11/62 > »" instead) }.
+local function page_rows(gui, L, text_w)
 	local rows = {}
 	for _, t in ipairs(SB.LIST_ORDER) do
 		local list = L.by_type[t] or {}
 		if #list > 0 then
-			local row_of, r, x = {}, 1, 0
-			for k = 1, #list do
-				local w = W.text_width(gui, SB.page_label(k))
-				if x > 0 and x + NUM_GAP + w > num_w then r, x = r + 1, 0 end
-				x = (x > 0 and x + NUM_GAP or 0) + w
-				row_of[k] = r
+			local row = { type = t, label = line_name(gui, t, text_w), list = list, pager = true, height = ROW_H }
+			for most_rows = 1, MAX_NUM_ROWS do
+				for _, gap in ipairs(NUM_GAPS) do
+					local row_of, r = wrap(gui, #list, text_w + CARD_INSET, gap)
+					if row.pager and r <= most_rows then
+						row.pager, row.row_of, row.gap, row.height = false, row_of, gap, ROW_H + (r - 1) * NUM_ROW_H
+					end
+				end
 			end
-			local pager = r > MAX_NUM_ROWS
-			rows[#rows + 1] = { type = t, label = SB.LIST_NAMES[t], list = list, row_of = row_of, pager = pager,
-				height = ROW_H + (pager and 0 or (r - 1) * NUM_ROW_H) }
+			rows[#rows + 1] = row
 		end
 	end
 	return rows
@@ -230,7 +294,7 @@ local function pager(gui, player, x, y, row, right_end)
 			if hovered then SB.hover_target, over = SB.resolve(SB.selected), true end
 		end
 		-- ("<" and ">" are drawn 2 narrower than the font reports; « and » fill their width)
-		x = x + W.text_width(gui, label) + NUM_GAP - ((label == "<" or label == ">") and ARROW_TRIM or 0)
+		x = x + W.text_width(gui, label) + ARROW_GAP - ((label == "<" or label == ">") and ARROW_TRIM or 0)
 	end
 	arrow(W.ID.PAGE_FIRST + row.type, FIRST_ARROW, 1)
 	arrow(W.ID.PAGE_PREV + row.type, "<", math.max(cur - 1, 1))
@@ -241,10 +305,10 @@ local function pager(gui, player, x, y, row, right_end)
 	for k = 1, #list do num_w = math.max(num_w, W.text_width(gui, padded(k))) end
 	W.text(gui, x + num_w - W.text_width(gui, num), y, num, here and W.GOLD or W.DIM)
 	W.text(gui, x + num_w, y, total, W.DIM)
-	x = x + num_w + W.text_width(gui, total) + NUM_GAP
+	x = x + num_w + W.text_width(gui, total) + ARROW_GAP
 	arrow(W.ID.PAGE_NEXT + row.type, ">", math.min(cur + 1, #list))
 	local last_id = W.ID.PAGE_LAST + row.type
-	local area_left = x - NUM_GAP / 2
+	local area_left = x - ARROW_GAP / 2
 	local in_area = W.mouse_in(area_left, y, right_end - area_left, ROW_H - NUMS_IN_ROW)
 	local turn = false
 	if in_area and cur ~= #list then
@@ -327,7 +391,7 @@ end
 -- page's). The rows touch, and the last reaches down to the next line. Returns whether the area
 -- of a number other than 0 is under the mouse.
 local function number_areas(player, row, spots, left_edge, right_edge, top)
-	local half, over = NUM_GAP / 2, false
+	local half, over = row.gap / 2, false
 	local below_card = SB.mouse ~= nil and SB.mouse[2] >= top + ROW_H
 	for k, page in ipairs(row.list) do
 		local s, before, after = spots[k], spots[k - 1], spots[k + 1]
@@ -369,16 +433,16 @@ end
 
 function SB.draw_panel(gui, player, sw, sh)
 	local L = SB.layout()
-	local text_w = list_text_width(gui)
-	local rows = page_rows(gui, L, text_w + CARD_INSET)
+	local width = panel_width(ICON_COL + min_text_width(gui) + PANEL_PAD_X * 2)
+	local text_w = width - ICON_COL - PANEL_PAD_X * 2
+	local rows = page_rows(gui, L, text_w)
 	-- the title bar, the two boxes, the page list, then the search box
-	local width = ICON_COL + text_w + PANEL_PAD_X * 2
 	local collapsed = panel_collapsed()
 	local list_h = #rows > 0 and 0 or LINE_H   -- (with no lines: "No spells yet")
 	for _, row in ipairs(rows) do list_h = list_h + row.height end
 	local height = collapsed and (TITLE_H + 1)
 		or (TITLE_H + 1 + PANEL_PAD * 2 + LINE_H + (LINE_H + 2) + W.SEARCH_H + list_h)
-	local px, py = place_panel(width, height, sw, sh)
+	local px, py = place_panel(width, sw, sh)
 	W.z = W.Z_PANEL
 
 	-- the background: the game's own panel graphic, behind everything else here
@@ -395,6 +459,7 @@ function SB.draw_panel(gui, player, sw, sh)
 		W.z = W.Z_HUD
 		return
 	end
+	resize_edge(gui, px, py, width, height)
 	local x, y = px + PANEL_PAD_X, py + TITLE_H + 1 + PANEL_PAD
 	if SB.buttons.pressed then SB.ui.pager_pressed = nil end   -- (a new press: see pager)
 
@@ -421,7 +486,7 @@ function SB.draw_panel(gui, player, sw, sh)
 			local spots = { { x = tx, y = ny } }
 			for k = 2, #row.list do
 				-- (on to the next row of numbers, or along this one)
-				if row.row_of[k] ~= row.row_of[k - 1] then nx, ny = tx, ny + NUM_ROW_H else nx = nx + NUM_GAP end
+				if row.row_of[k] ~= row.row_of[k - 1] then nx, ny = tx, ny + NUM_ROW_H else nx = nx + row.gap end
 				local w = page_button(gui, player, nx, ny, row.list[k], SB.page_label(k))
 				spots[k] = { x = nx, y = ny }
 				local spot = SB.ui.page_spots[row.list[k].key]

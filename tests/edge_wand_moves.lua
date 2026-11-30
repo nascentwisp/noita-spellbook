@@ -14,7 +14,7 @@ SB.add("SPLITTER", -1, 3)
 inventory_open = true; step(3)
 
 -- one of the spellbook's cards moved into an empty wand slot, the press on it not seen
-click = { match = "Proj." }; step(3)
+click = { match = "Projectiles" }; step(3)
 local sp = group("SPLITTER", -1)
 local card; for _, c in pairs(row()) do if c.id == "SPLITTER" then card = c.e end end
 hover_none(); step(); mouse_down = true; step()

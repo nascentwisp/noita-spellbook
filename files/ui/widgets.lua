@@ -56,6 +56,7 @@ W.z = W.Z_HUD
 W.ID = {
 	HIDE_UNOWNED = 102, FROM_HELD = 103, FROM_ALL = 104, SEARCH = 105, MERGE = 106,
 	PANEL = 201, TITLE_BAR = 202, TITLE_LINE = 204,
+	RESIZE_EDGE = 240,                  -- the panel's right edge, lit while the mouse is on it
 	ARROW_HIT = 206, ARROW = 230,       -- + 0..3: the title bar's arrow, its rows
 	PAGE_PREV = 300, PAGE_NEXT = 320,   -- + type: the "<" and ">" of a line with too many pages
 	SEARCH_FRAME = 340,                 -- + 1..4: the white frame around the search box

@@ -14,7 +14,7 @@ SB.add("LIGHT_BULLET", -1, 1)
 for i = 1, 40 do SB.add("P" .. i, -1, 1) end
 SB.add("DAMAGE", -1, 1)
 inventory_open = true; step(3)
-click = { match = "Proj. Mod." }; step(3)
+click = { match = "Proj. modifiers" }; step(3)
 check(SB.selected == "2:1" and find("button", "2"), "Modifiers 1 selected; Projectiles has pages 1 to 3")
 
 local one, two, three = find("button", "0"), find("button", "1"), find("button", "2")
@@ -37,7 +37,7 @@ local function colour(label) return table.concat(find("button", label).color, ",
 check(colour("1") == "1,1,0.7" and colour("0") == "0.6,0.6,0.6", "only the 2 lit, in the hover yellow; the 1 dark grey (" .. colour("0") .. ")")
 -- on the 2's text (the game has the mouse on the button): the 2 only, not the line's first page
 hover_name("1"); at(two[3] + 1); step(2)
-check(colour("1") == "1,1,1" and colour("0") == "0.6,0.6,0.6" and colour("Proj.") == "1,1,0.7",
+check(colour("1") == "1,1,1" and colour("0") == "0.6,0.6,0.6" and colour("Projectiles") == "1,1,0.7",
   "on the 2's text: the 2 (white, for the game's yellow) and the name (it stands for the line); not the 1")
 hover_none()
 -- the edge between the 1's and the 2's areas: one of them only
@@ -64,7 +64,7 @@ at(-1000, -1000); step(2)
 -- Anywhere else on a line (the panel's whole width, the lines touching) stands for its first page,
 -- except that the last number's area reaches the panel's right edge (under the name's height).
 -- (the lines' tops: the Projectiles name is at its line's top, the lone Modifiers name 5 below)
-local proj, mods = find("button", "Proj.")[4], find("button", "Proj. Mod.")[4] - 5
+local proj, mods = find("button", "Projectiles")[4], find("button", "Proj. modifiers")[4] - 5
 local right = find("panel")[2] + find("panel")[4] - 1
 check(mods - proj == 20, "the lines 20 apart (" .. proj .. ", " .. mods .. ")")
 click = { match = "1" }; step(3)
@@ -72,7 +72,7 @@ check(SB.selected == "0:2", "Projectiles 2 selected")
 -- the right end of the Modifiers line, past its name, resting: Modifiers 1
 at(right, mods + 2); step(11)
 check(SB.shown == "2:1", "the right end of the Modifiers line, resting: Modifiers 1 shown")
-check(table.concat(find("button", "Proj. Mod.").color, ",") == "1,1,0.7", "its name lit up in the hover yellow")
+check(table.concat(find("button", "Proj. modifiers").color, ",") == "1,1,0.7", "its name lit up in the hover yellow")
 -- up into the Projectiles line, its last pixel row, at the right end: the last number's area
 at(right, mods - 0.5); step(2)
 check(SB.shown == "0:3" and table.concat(find("button", "2").color, ",") == "1,1,0.7",

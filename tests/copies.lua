@@ -17,7 +17,7 @@ local function right_click(slot) hover_slot(slot); step(); right_down = true; st
 -- a spell with unlimited uses: its copies pages too (one copy here)
 right_click(1)
 check(SB.selected == "9:1" and SB.copies_of == "LIGHT_BULLET" and row_str() == "LIGHT_BULLET#-1", "right-click on Spark bolt (unlimited): its copies page, one copy")
-click = { match = "Proj." }; step(4)
+click = { match = "Projectiles" }; step(4)
 check(not SB.copies_of and SB.selected == "0:1", "Projectiles clicked: closed")
 
 right_click(2)
@@ -50,7 +50,7 @@ check(SB.layout().by_type[9][2] and #SB.layout().by_type[9][2].entries == 2, "17
 check(find("button", "1"), "page 2 (shown as 1) listed after Copies")
 
 -- another page selected: the copies pages close
-click = { match = "Proj." }; step(4)
+click = { match = "Projectiles" }; step(4)
 check(not SB.copies_of and not find("button", "Copies") and SB.selected == "0:1", "Projectiles selected: the copies pages are gone")
 check(where("BOMB").total == 18, "every copy counted once: " .. where("BOMB").total)
 
@@ -65,7 +65,7 @@ check(not group("ACID_TRAIL", -1) and SB.selected == "9:1" and SB.shown == "9:1"
   "both copies into the wand: the copies page stays, empty")
 press_on(5); mouse_down = false; set_parent(a1, INV_FULL); set_slot(a1, 3); step(6)
 check(group("ACID_TRAIL", -1).count == 1 and SB.selected == "9:1" and row_str() == "ACID_TRAIL#-1", "one put back: it shows on the copies page: " .. row_str())
-click = { match = "Proj." }; step(4)
+click = { match = "Projectiles" }; step(4)
 check(not SB.copies_of and not find("button", "Copies"), "another page clicked: closed")
 
 -- 375 copies, each with its own uses: 25 pages of 15, too many numbers for two rows: "< 00/24 >" instead
@@ -164,7 +164,7 @@ mouse_at_ui(-1000, -1000); step(3)
 click = { match = "Copies" }; step(4)
 check(SB.selected == "9:1", "the line's name: page 1")
 check(find("button", ">")[3] == gt12 and find("text", "/24")[3] == total12[3], "on page 1, > and \"/25\" where they were on page 12")
-click = { match = "Proj." }; step(4)
+click = { match = "Projectiles" }; step(4)
 check(not SB.copies_of, "closed")
 
 -- the copies pages aren't saved; the spell type page is

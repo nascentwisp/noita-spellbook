@@ -61,7 +61,7 @@ check(SB.selected == "8:1" and row_str() == "" and find("text", "Search 'zzz' 0"
 SB.show_copies(PLAYER, "BOMB"); type_text("bomb")
 check(not SB.copies_of and SB.selected == "8:1", "copies open, then typing a search: the search page, and the copies pages close")
 SB.show_copies(PLAYER, "BOMB"); step(4)
-local proj, copies, search, input = find("button", "Proj."), find("button", "Copies"), find("button", "Search"), find("input")
+local proj, copies, search, input = find("button", "Projectiles"), find("button", "Copies"), find("button", "Search"), find("input")
 check(proj and copies and search and proj[4] < copies[4] and copies[4] < search[4] and search[4] < input.y,
   "Proj, then Copies, then Search, then the search box at the bottom")
 

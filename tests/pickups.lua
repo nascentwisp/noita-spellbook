@@ -13,7 +13,7 @@ check(SB.selected == "0:1", "the last pickup's page is selected")
 
 inventory_open = true; step(3)
 check(row_str() == "BOMB#3" and find_count("^2$"), "opening the inventory shows the selected page, Bomb in one slot (2 copies): " .. row_str())
-click = { match = "Proj. Mod." }; step(3)
+click = { match = "Proj. modifiers" }; step(3)
 world_pickup("SPLITTER", -1); step(4)
 check(group("SPLITTER", -1) and where("SPLITTER").total == 1 and SB.selected == "0:1" and row_str() == "BOMB#3 SPLITTER#-1",
   "picked up with the inventory open: stored, its page selected and shown: " .. row_str())

@@ -5,7 +5,7 @@ dofile("data/scripts/lib/mod_settings.lua")
 pcall(dofile, "mods/spellbook/files/version.lua")   -- sets SPELLBOOK_VERSION
 
 local mod_id = "spellbook"
-local PANEL_POS = "spellbook.panel_pos"
+local PANEL_POS, PANEL_WIDTH = "spellbook.panel_pos", "spellbook.panel_width"
 
 -- Groups ----------------------------------------------------------------------------------------
 -- A group of settings under a heading that folds: one button, "+ Name" while folded and "- Name"
@@ -188,6 +188,13 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
+		-- (hidden: how wide the spellbook panel was made by dragging its right edge; empty for its least)
+		id = "panel_width",
+		value_default = "",
+		hidden = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
 		-- (hidden: whether the spellbook panel is collapsed to its title bar, by the arrow on it)
 		id = "panel_collapsed",
 		value_default = false,
@@ -196,22 +203,25 @@ mod_settings =
 	},
 	{
 		id = "reset_panel_pos",
-		ui_name = "Reset panel position",
-		ui_description = "Move the spellbook panel back to its usual place",
+		ui_name = "Reset panel position and size",
+		ui_description = "Move the spellbook panel back to its usual place and width",
 		not_setting = true,
-		-- a button while the panel has been moved; dark grey text while it is in its usual place
+		-- a button while the panel has been moved or resized; dark grey text otherwise
 		ui_fn = function(_, gui, _, im_id, setting)
-			local v = ModSettingGetNextValue(PANEL_POS)
-			if v ~= nil and v ~= "" then
+			local function set(key) local v = ModSettingGetNextValue(key) return v ~= nil and v ~= "" end
+			local how = "Drag the panel by its title bar to move it\nDrag its right edge to resize it"
+			if set(PANEL_POS) or set(PANEL_WIDTH) then
 				if GuiButton(gui, im_id, mod_setting_group_x_offset, 0, setting.ui_name) then
-					ModSettingSetNextValue(PANEL_POS, "", false)
-					ModSettingSet(PANEL_POS, "")
+					for _, key in ipairs({ PANEL_POS, PANEL_WIDTH }) do
+						ModSettingSetNextValue(key, "", false)
+						ModSettingSet(key, "")
+					end
 				end
-				GuiTooltip(gui, setting.ui_description, "Drag the panel by its title bar to move it")
+				GuiTooltip(gui, setting.ui_description, how)
 			else
 				GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
 				GuiText(gui, mod_setting_group_x_offset, 0, setting.ui_name)
-				GuiTooltip(gui, setting.ui_description, "Already in its usual place\nDrag the panel by its title bar to move it")
+				GuiTooltip(gui, setting.ui_description, "Already in its usual place and width\n" .. how)
 			end
 		end,
 	},

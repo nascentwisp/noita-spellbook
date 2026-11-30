@@ -20,7 +20,7 @@ SB.add("BOMB", 3, 1); SB.add("LIGHT_BULLET", -1, 1)
 inventory_open = true; step(3)
 
 -- the defaults: a line per type, every unlocked spell (Nuke isn't), faded where you own none
-check(find("button", "Proj.") and find("button", "Utility") and find("button", "Passives") and not find("button", "All"),
+check(find("button", "Projectiles") and find("button", "Utility") and find("button", "Passives") and not find("button", "All"),
   "to begin with: a line per type, Utility too (you own none)")
 check(page_str("0:1"):find("^LIGHT_BULLET#%-1 BOMB#3 %-SPLITTER %-ACID_TRAIL %-P1 ") ~= nil and not page_str("0:1"):find("NUKE"),
   "Projectiles 1: yours and the ones you own none of: " .. page_str("0:1"))
@@ -47,7 +47,7 @@ check(settings["spellbook.merge_categories"] == true and next_settings["spellboo
 check(page_str("10:1") == "LIGHT_BULLET#-1 BOMB#3 EXPLOSION#-1 DAMAGE#-1 ENERGY_SHIELD#-1",
   "All 1: projectiles, static projectiles, modifiers, passives, in order: " .. page_str("10:1"))
 check(SB.resolve(SB.selected) == "10:1" and row_str() == "LIGHT_BULLET#-1 BOMB#3 EXPLOSION#-1 DAMAGE#-1 ENERGY_SHIELD#-1", "the row shows it: " .. row_str())
-check(find("button", "All") and not find("button", "Proj.") and not find("button", "Proj. Mod."), "the page list: All, no type lines")
+check(find("button", "All") and not find("button", "Projectiles") and not find("button", "Proj. modifiers"), "the page list: All, no type lines")
 check(find("text", "All 0"), "\"Page: All 1\" beside SPELLS")
 local card, icon
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == 410 then card = w elseif w[1] == "image" and w[6] == 430 then icon = w end end
@@ -77,10 +77,10 @@ check(SB.selected == "10:1" and not SB.copies_of, "All clicked: back to All 1, c
 
 -- unticked again: a line per type; the selected page is the first one there is
 click = { match = "[x] Merge types" }; step(3)
-check(settings["spellbook.merge_categories"] == false and find("button", "Proj.") and find("button", "Proj. Mod.") and not find("button", "All"),
+check(settings["spellbook.merge_categories"] == false and find("button", "Projectiles") and find("button", "Proj. modifiers") and not find("button", "All"),
   "unticked: the type lines, no All")
 check(SB.resolve(SB.selected) == "0:1" and row_str() == "LIGHT_BULLET#-1 BOMB#3 SPLITTER#-1", "All 1 is gone: the first page, Projectiles 1: " .. row_str())
-click = { match = "Proj. Mod." }; step(3)
+click = { match = "Proj. modifiers" }; step(3)
 check(SB.selected == "2:1", "Projectile modifiers 1 selected")
 -- and ticked again: All 1
 SB.set_merge_categories(PLAYER, true); step(3)

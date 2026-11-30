@@ -14,7 +14,7 @@ check(#SB.layout().pages == 0 and find_text("No spells yet") and row_str() == ""
 
 SB.add("SPLITTER", -1, 2); SB.add("LIGHT_BULLET", -1, 1); step(3)
 check(page_str("0:1") == "LIGHT_BULLET#-1 SPLITTER#-1", "Projectiles 1, in the game's order: " .. page_str("0:1"))
-check(find("button", "Proj.") and not find("button", "Proj. Mod.") and not find("button", "1"),
+check(find("button", "Projectiles") and not find("button", "Proj. modifiers") and not find("button", "1"),
   "only Projectiles is listed, with no other page numbers")
 check(row_str() == "LIGHT_BULLET#-1 SPLITTER#-1", "the row shows it: " .. row_str())
 check(find_count("^2$"), "a group of 2 shows its count")
@@ -62,7 +62,7 @@ check(page_str("0:1") == "LIGHT_BULLET#-1 SPLITTER#-1" and not SB.layout().by_ke
 -- here) only with the "Show locked spells" setting
 settings["spellbook.hide_unowned"] = false; step(3)
 check(page_str("0:1"):find("^LIGHT_BULLET#%-1 %-BOMB SPLITTER#%-1 %-ACID_TRAIL %-P1 ") ~= nil, "unowned shown: no Nuke (not unlocked yet): " .. page_str("0:1"))
-check(find("button", "Proj. Mod.") and find("button", "Utility"), "every type is listed")
+check(find("button", "Proj. modifiers") and find("button", "Utility"), "every type is listed")
 check(row_str() == "LIGHT_BULLET#-1 . SPLITTER#-1", "the row has gaps for the spells you don't have: " .. row_str())
 SB.add("NUKE", 1, 1); step(3)
 check(page_str("0:1"):find("^LIGHT_BULLET#%-1 %-BOMB NUKE#1 SPLITTER#%-1") ~= nil, "a locked spell you own is shown all the same: " .. page_str("0:1"))

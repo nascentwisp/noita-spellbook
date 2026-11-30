@@ -19,7 +19,7 @@ check(group("DAMAGE", -1) and group("DAMAGE", -1).count == 1 and ents[w].dead an
 check(SB.selected == "2:1" and SB.shown == "2:1" and row_str() == "DAMAGE#-1", "Modifiers 1 is selected and shown: " .. row_str())
 
 -- dropped onto one of the spellbook's cards: the game swaps them; the spellbook's card comes back out
-click = { match = "Proj." }; step(3)
+click = { match = "Projectiles" }; step(3)
 local rep = row()[1].e
 local b = in_wand("BOMB", 3, 0)
 hover_none(); step(); mouse_down = true; step()

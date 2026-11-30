@@ -1,0 +1,83 @@
+-- The panel's right edge can be dragged to make the panel wider (never narrower than its least
+-- width, or more than 140 wider), and the width is kept. Each line of the page list takes the
+-- fullest layout that fits: its name in full or short; its numbers on one row 3 apart, then 2
+-- apart, then on two rows 3 apart, then 2 apart; with more pages than that, the arrows.
+dofile("tests/stubs.lua")
+dofile("tests/game_sizes.lua")
+dofile(MOD_ROOT .. "init.lua")
+dofile("tests/helpers.lua")
+print = function() end
+local function ok(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
+local W = SB.widgets
+settings["spellbook.hide_unowned"] = false
+step(); inventory_open = true; step(3)
+local function panel() return find("panel") end
+local function edge() for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == W.ID.RESIZE_EDGE then return w end end end
+
+-- to begin with: its least width
+local p = panel()
+local x0, y0 = p[2], p[3]
+ok(p[4] == 85 and find("button", "Projectiles") and find("button", "Static proj.") and find("button", "Proj. modifiers"),
+  "to begin with the panel has its least width, 85: the two longest names short")
+ok(page_numbers("Projectiles", "Static proj.") == "0 1 2 3 4 5 6 | 7 8" and page_numbers("Proj. modifiers", "Multicasts") == "0 1 2 3 4 5 6 | 7 8 9",
+  "Projectiles' and Proj. modifiers' numbers on two rows")
+
+-- the mouse on its right edge: the edge lights up, and a press there isn't one in the inventory
+ok(not edge(), "the edge isn't lit")
+hover_none(); mouse_at_ui(x0 + 85 + 1, y0 + 60); step(2)
+ok(edge() and edge()[3] == x0 + 85 and SB.hover_ui == true, "the mouse on the right edge: it lights up")
+
+-- dragged 14 to the right: 99 wide, the left edge where it was
+mouse_down = true; step()
+mouse_at_ui(x0 + 85 + 1 + 14, y0 + 60); step()
+p = panel()
+ok(p[4] == 99 and p[2] == x0 and p[3] == y0, "dragged 14 right: 99 wide, its left edge where it was")
+ok(find("button", "Static projectiles") and find("button", "Projectile modifiers") and not find("button", "Proj. modifiers"), "the names in full")
+local mod, mn = page_numbers("Projectile modifiers", "Multicasts")
+local proj, pn = page_numbers("Projectiles", "Static projectiles")
+ok(mod == "0 1 2 3 4 5 6 7 8 9" and mn[3][3] - mn[2][3] == 6 + 2, "Projectile modifiers' ten numbers on one row, 2 apart")
+ok(proj == "0 1 2 3 4 5 6 7 8" and pn[3][3] - pn[2][3] == 6 + 3, "Projectiles' nine on one row, 3 apart")
+ok(settings["spellbook.panel_width"] == nil and edge(), "not kept while the button is held; the edge stays lit")
+
+-- 9 more: 108, where the ten numbers fit 3 apart
+mouse_at_ui(x0 + 85 + 1 + 23, y0 + 60); step()
+mod, mn = page_numbers("Projectile modifiers", "Multicasts")
+ok(panel()[4] == 108 and mod == "0 1 2 3 4 5 6 7 8 9" and mn[3][3] - mn[2][3] == 6 + 3, "at 108 wide: 3 apart")
+mouse_down = false; step()
+ok(settings["spellbook.panel_width"] == "108" and settings["spellbook.panel_pos"] == x0 .. "," .. y0,
+  "let go: the width is kept, and the panel's place with it")
+mouse_at_ui(100, 300); step(2)
+ok(panel()[4] == 108 and panel()[2] == x0 and not edge(), "the mouse away: it stays 108 wide, the edge dark again")
+inventory_open = false; step(2); inventory_open = true; step(3)
+ok(panel()[4] == 108, "inventory closed and opened: still 108 wide")
+
+-- dragged far left: it stops at its least width; far right: at 140 more
+mouse_at_ui(x0 + 108 + 2, y0 + 30); step(2); mouse_down = true; step()
+mouse_at_ui(x0 + 20, y0 + 30); step()
+ok(panel()[4] == 85 and find("button", "Proj. modifiers") and page_numbers("Proj. modifiers", "Multicasts") == "0 1 2 3 4 5 6 | 7 8 9",
+  "dragged left past its least width: 85, as to begin with")
+mouse_at_ui(x0 + 2000, y0 + 30); step()
+ok(panel()[4] == 85 + 140, "dragged far right: 140 wider at most")
+mouse_at_ui(x0 + 85 + 2, y0 + 30); step()
+mouse_down = false; step()
+ok(settings["spellbook.panel_width"] == "85" and panel()[4] == 85, "let go at 85: kept")
+mouse_at_ui(100, 300); step(2)
+
+-- a line with more pages: two rows 2 apart, then the arrows; a wider panel has room for numbers
+for u = 1, 210 do SB.add("S0_1", u, 1) end; SB.show_copies(PLAYER, "S0_1"); step(4)
+local cop, cn = page_numbers("Copies")
+ok(#SB.layout().by_type[9] == 14 and cop == "0 1 2 3 4 5 6 7 | 8 9 10 11 12 13" and cn[3][3] - cn[2][3] == 6 + 2,
+  "14 copies pages at 85 wide: two rows, 2 apart: " .. cop)
+SB.add("S0_1", 211, 1); step(4)
+ok(#SB.layout().by_type[9] == 15 and page_numbers("Copies") == "" and find("button", ">") and find("text", "/14"),
+  "15 pages: too many for two rows: the arrows")
+SB.set_setting("panel_width", "225"); step(2)
+cop = page_numbers("Copies")
+ok(panel()[4] == 225 and cop == "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14" and not find("button", ">"), "at 225 wide: its numbers on one row")
+
+-- collapsed: the edge can't be dragged
+SB.set_panel_collapsed(PLAYER, true); step(2)
+p = panel()
+mouse_at_ui(p[2] + p[4] + 1, p[3] + 5); step(2)
+ok(not edge() and p[4] == 225, "collapsed: as wide, and its edge doesn't light up")
+io.write("\nall checks passed\n")

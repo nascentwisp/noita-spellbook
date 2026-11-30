@@ -27,9 +27,9 @@ SB.TYPE_NAMES = {
 	"Other", "Utility", "Passives",
 	[SB.SEARCH] = "Search", [SB.COPIES] = "Copies", [SB.ALL] = "All",
 }
--- The page list shows the long names shortened, so the panel stays narrow (pages.lua's names are
--- for everything else: a page's name in messages, tooltips and beside SPELLS).
-SB.LIST_NAMES = setmetatable({ [0] = "Proj.", "S. Proj.", "Proj. Mod." }, { __index = SB.TYPE_NAMES })
+-- The shorter names the page list shows where the panel is too narrow for the full ones (the
+-- game's own short forms, from a spell's tooltip). Everything else uses the full names.
+SB.SHORT_NAMES = { [1] = "Static proj.", [2] = "Proj. modifiers" }
 SB.FIRST_PAGE = "0:1"
 SB.capacity = SB.capacity or 16   -- slots on a page: the spell row's (read by SB.row_snapshot)
 

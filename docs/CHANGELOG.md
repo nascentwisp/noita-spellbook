@@ -14,11 +14,16 @@ start of each session's log. Each release has a heading here, newest first, and 
   than 26 slots. That handling is removed.) A spell picked up with the inventory open is stored
   on a full page too.
 - The SPELLBOOK panel is narrower: 89 pixels with its border, from 106. At the screen's right
-  edge it no longer covers the end of a 26-slot wand. For that, three names are shortened in the
-  page list ("Proj.", "S. Proj.", "Proj. Mod."), the "Merge categories" box and setting are now
+  edge it no longer covers the end of a 26-slot wand. For that, two names are short in the page
+  list ("Static proj.", "Proj. modifiers"), the "Merge categories" box and setting are now
   "Merge types", and a line's page numbers go on a second row beside its card when one isn't
   enough. The arrows and counter ("« < 00/24 > »") are for a line with more pages than fit on
-  two rows (14 or more; they were for more than 10).
+  two rows (they were for more than 10).
+- The panel can be made wider by dragging its right edge (up to 140 pixels wider): the names
+  are then in full and the page numbers on one row, as far as they fit. The width is kept, and
+  "Reset panel position" in the mod settings is now "Reset panel position and size".
+- The panel can be dragged partly off the screen; enough of its title bar stays on to drag it
+  back.
 - A spell dragged from the row onto a wand lands in the slot it was dropped on. It could land in
   the wand's slot with the number of its slot in the row (dropped on the first slot from the row's
   seventh, it went to the wand's seventh).

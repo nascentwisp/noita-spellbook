@@ -13,14 +13,6 @@ end
 
 ModLuaFileAppend("data/scripts/items/spell_refresh.lua", "mods/spellbook/files/spell_refresh_append.lua")
 
--- Development tools: only while the "Spellbook dev tools" mod is enabled (dev/spellbook_dev, set
--- up by hand: players don't have it), and only if the file is there (the dev folder isn't part of
--- the Workshop upload).
-local DEV_TOOLS = "mods/spellbook/dev/dev_tools.lua"
-if ModIsEnabled and ModIsEnabled("spellbook_dev") and ModDoesFileExist and ModDoesFileExist(DEV_TOOLS) then
-	dofile_once(DEV_TOOLS)
-end
-
 local gui = nil
 local ready = false
 local inventory_was_open = false

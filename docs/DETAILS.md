@@ -435,8 +435,6 @@ The mod was written without access to the game and tested against a stand-in for
 
 Not yet confirmed (new behaviour is listed here until it has been seen working in play):
 
-- The development tools: the DEV buttons in the inventory while the "Spellbook dev tools" mod is
-  enabled (seen drawn; not each button), and nothing of them without it.
 - Left Shift held on a full page: the last card's slot kept free with the card drawn there (looking
   the same), the game moving a Shift-clicked wand spell into it (from a wand with an always-cast
   spell too), the real card back when Shift is let go or the mouse is over the row.
@@ -561,7 +559,6 @@ before it define (once running, any of them calls any other through `SB`).
 | `tests/` | The stand-in Noita API and the tests (see below). |
 | `dev/restart_game.ps1` | (`-Dev`: starts the game's dev build, `noita_dev.exe`, which has its own save, key bindings and mod list.) Restarts the game so it loads the mod's latest files, as the Mods menu's "Restart with enabled mods active" does: closes it the way its window's X does, then starts it with that button's options (`-no_logo_splashes -gamemode 4294967295 -save_slot 0`), which continue the run without the main menu. |
 | `dev/workshop_description.txt` | The Steam Workshop page's description (Steam's BBCode), to paste into the page. |
-| `dev/dev_tools.lua` | Development tools, part of Spellbook but loaded only while the "Spellbook dev tools" mod is enabled and only if the file is there (players have neither): a line of DEV buttons in the inventory (an always-cast spell onto the held wand and off it, a copy of every spell on the page shown that you have none of, the wands and the row written to the log). |
 | `dev/spellbook_dev/` | A second mod, "Spellbook dev tools", for development only. It needs unsafe mods. It writes Spellbook's log to `io/log.txt` as it grows, and runs the Lua in `io/command.lua` each time that file changes, putting what it returns in `io/result.txt`. `dev/setup_dev_tools.ps1` links it into the game's mods folder; `dev/in_game.ps1 -Code '...'` runs a command and prints the result. It is off unless enabled in the Mods menu. |
 | `docs/CHANGELOG.md` | What changed in each version, newest first. |
 | `dev/release.ps1` | Releases the version in `files/version.lua` (see [Versions and releases](#versions-and-releases)). |
@@ -841,7 +838,6 @@ which counts a spell's copies everywhere (spellbook, wand, ground).
 | `saves.lua` | Loading, the selection saved, a save with the inventory open, spells shown in the row kept over two loads, the refresher. |
 | `debug_log.lua` | The log kept in a saved value unless "Keep a log" is off: capped at 400 lines, carried on from an earlier session, each session starting with the version, the mods enabled and the settings; a press that finds no wand spell saying where and why; a pressed card followed to where the game puts it; the last 30 lines handed to the mod settings when the game is paused, and listed there under the heading "+ Log" (one button, folded to begin with, white, no tooltip), long lines carried on. |
 | `drag_settle.lua` | A card dragged from the row onto a wand: nothing counted, placed or refreshed until it has been in the same place three frames running (the game gives it its wand slot a moment after it is let go), its slot showing the next copy meanwhile; thrown: the same wait; the inventory closed while waiting. |
-| `dev_tools.lua` | The development tools: not loaded without the "Spellbook dev tools" mod; with it enabled the DEV buttons, each doing what it says. |
 | `shift_full_page.lua` | Left Shift held on a full page: the last slot freed, its card drawn there, its copies still counted; the game moving a wand spell into it (from a wand with an always-cast spell), stored once; freed again for the next; the card back with the mouse over the row, when Shift is let go (not while a button is held), and never freed while typing in the search box or on a page with an empty slot. |
 | `shortcuts.lua` | Keyboard shortcuts: the mod settings' heading (white, no tooltip, folded to begin with, its lines not drawn until it is clicked), none with a key, a key set by a click and a press (not without the click, not once the mouse has left, not Escape), right-click for none; each shortcut; one page a press however long it is held; not with a mouse button held, the inventory closed (except Store all, the row staying empty) or the search box typing; Search not typing its own key. |
 | `version.lua` | The version: three numbers, the same as the newest heading of `docs/CHANGELOG.md`, the last line of the mod settings; "Keep a log" on to begin with. |

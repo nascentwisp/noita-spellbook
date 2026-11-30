@@ -39,7 +39,7 @@ hover_label, hover_xy = HB, { b.x, b.y }; step(); mouse_down = true; step(); mou
 check(SB.ui.search_focus == true and comps[CONTROLS].f.enabled == false, "the search box has the keyboard")
 press_arrow()
 check(settings["spellbook.panel_collapsed"] == true and next_settings["spellbook.panel_collapsed"] == true, "clicked: collapsed (kept in the setting)")
-check(panel()[5] == 14 and panel()[4] > 0 and find("text", "SPELLBOOK") and not find("button", "Projectiles") and not find("input"),
+check(panel()[5] == 14 and panel()[4] > 0 and find("text", "SPELLBOOK") and not find("button", "Proj.") and not find("input"),
   "only the title bar: no page list, no search box (" .. panel()[5] .. " tall)")
 check(arrow_rows() == "7,5,3,1" and find_tip("Expand the panel", "^$"), "the arrow points down, with its tooltip")
 check(panel()[2] == x0 and panel()[3] == y0 and not SB.ui.panel_drag, "the press on the arrow didn't drag it")
@@ -48,7 +48,7 @@ check(SB.shown == "0:1" and row_str() == "LIGHT_BULLET#-1", "the row still shows
 
 -- kept when the inventory is closed and opened again
 inventory_open = false; step(2); inventory_open = true; step(3)
-check(panel()[5] == 14 and not find("button", "Projectiles"), "still collapsed when opened again")
+check(panel()[5] == 14 and not find("button", "Proj."), "still collapsed when opened again")
 
 -- the title bar still drags it
 hover_label, hover_xy = HB, { panel()[2], panel()[3] }; mouse_at_ui(panel()[2] + 5, panel()[3] + 5); step()
@@ -57,7 +57,7 @@ check(panel()[2] == x0 - 40 and panel()[3] == y0 + 30, "collapsed, dragged by it
 
 -- clicked again: the whole panel
 press_arrow()
-check(settings["spellbook.panel_collapsed"] == false and panel()[5] == full_h and find("button", "Projectiles") and find("input"), "clicked again: the whole panel")
+check(settings["spellbook.panel_collapsed"] == false and panel()[5] == full_h and find("button", "Proj.") and find("input"), "clicked again: the whole panel")
 check(arrow_rows() == "1,3,5,7", "the arrow points up again")
 
 -- the hidden setting in settings.lua

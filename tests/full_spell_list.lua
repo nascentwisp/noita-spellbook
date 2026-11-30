@@ -1,11 +1,12 @@
--- The page list with a spell list the size of the game's (422 spells), unowned spells shown: every
--- type and its page numbers fit on one line, and the list on the screen.
+-- The page list with the game's own spells (422, by type) and text widths, unowned spells shown:
+-- the panel is narrow enough to clear a 26-slot wand at the screen's right edge, each type's page
+-- numbers go on as many rows as it takes beside its card, and the list fits on the screen.
 dofile("tests/stubs.lua")
 -- text as wide as the game reports it (asked in the game): the panel's names and boxes, and digits
 -- 6 wide, "1" 4 ("10": 10); other letters 4 wide
-local MEASURED = { ["Projectiles"] = 41, ["Static projectiles"] = 67, ["Projectile modifiers"] = 74, ["Multicasts"] = 38,
+local MEASURED = { ["Proj."] = 19, ["S. Proj."] = 30, ["Proj. Mod."] = 38, ["Multicasts"] = 38,
   ["Materials"] = 34, ["Other"] = 22, ["Passives"] = 31, ["Copies"] = 24, ["Search"] = 26,
-  ["[x] Merge categories"] = 82, ["[x] Hide unowned"] = 68 }
+  ["Utility"] = 24, ["[x] Merge types"] = 64, ["[x] Hide unowned"] = 68 }
 function GuiGetTextDimensions(g, s)
   if MEASURED[s] then return MEASURED[s], 9 end
   local _, digits = s:gsub("%d", ""); local _, ones = s:gsub("1", "")
@@ -25,73 +26,86 @@ dofile(MOD_ROOT .. "init.lua")
 dofile("tests/helpers.lua")
 settings["spellbook.hide_unowned"] = false
 step(); inventory_open = true; step(3)
--- each type: its name, and under it its page numbers, all on one line
-local px, right, bottom = find("panel")[2], 0, 0
-local function label_y(l) for _, w in ipairs(gui_log) do if w[1] == "button" and w[2] == l then return w[4] end end end
-local function nums_y(l)   -- the y of every page number under the type's name (one value if all on one line)
-  local ys, n = {}, 0
+local pnl = find("panel")
+local px, pw = pnl[2], pnl[4]
+check(pw == 72 and 640 - 2 - pw - 2 >= 544 + 16,
+  "the panel is 72 wide (76 with its border): at the screen's right edge its border starts 20 after a 26-slot wand's last slot (which ends at x 544)")
+
+-- a line's page numbers: its rows as text ("0 1 2 3 4 5 | 6 7 8"), each number's button, the rows' ys
+local function label_y(l) local w = find("button", l); return w and w[4] end
+local function nums(l, next_l)
+  local top, bottom = label_y(l), next_l and label_y(next_l) or math.huge
+  local by_n, ys, seen = {}, {}, {}
   for _, w in ipairs(gui_log) do
-    if w[1] == "button" and w[3] >= px and w[2]:match("^%d+$") and w[4] > label_y(l) and w[4] <= label_y(l) + 9 then
-      if not ys[w[4]] then ys[w[4]] = true; n = n + 1 end
+    if w[1] == "button" and w[2]:match("^%d+$") and w[4] > top and w[4] < bottom then
+      by_n[tonumber(w[2])] = w
+      if not seen[w[4]] then seen[w[4]] = true; ys[#ys + 1] = w[4] end
     end
   end
-  return n, next(ys)
-end
-for _, w in ipairs(gui_log) do
-  if w[1] == "button" and w[3] >= px then right = math.max(right, w[3] + #w[2] * 5); bottom = math.max(bottom, w[4]) end
-end
--- the y of the "10" under Copies, if there is one
-local function y_of_ten()
-  for _, w in ipairs(gui_log) do if w[1] == "button" and w[2] == "10" and w[4] > label_y("Copies") then return w[4] end end
-end
-local TYPES = { "Projectiles", "Static projectiles", "Projectile modifiers", "Multicasts", "Materials", "Other", "Utility", "Passives" }
-check(#SB.layout().by_type[0] == 9 and #SB.layout().by_type[2] == 10 and find("button", "9") and not find("button", "10"),
-  "122 projectiles: 9 pages of 15; 143 modifiers: 10 (numbered 0 to 9)")
-local one_line = true
-for t, l in ipairs(TYPES) do
-  local n, y = nums_y(l)
-  local pages = #SB.layout().by_type[t - 1]
-  if not label_y(l) or (pages == 1 and n ~= 0) or (pages > 1 and (n ~= 1 or y ~= label_y(l) + 9)) then
-    one_line = false; print("  " .. l .. ": " .. pages .. " pages, " .. n .. " lines of numbers")
+  table.sort(ys)
+  local rows = {}
+  for r, y in ipairs(ys) do
+    local t = {}
+    for n = 0, 60 do if by_n[n] and by_n[n][4] == y then t[#t + 1] = n end end
+    rows[r] = table.concat(t, " ")
   end
+  return table.concat(rows, " | "), by_n, ys
 end
-check(one_line, "every type with more than one page: its page numbers on one line, under its name (none for one page: Passives)")
-check(bottom + 11 <= 360 and right <= 640, "the list fits on the screen (bottom " .. bottom .. ", right edge " .. right .. ")")
--- the page numbers are spaced the same on every line, by the gap that fits the longest
-local function num_x(n, row_y)
-  for _, w in ipairs(gui_log) do if w[1] == "button" and w[2] == n and w[4] == row_y then return w[3] end end
+local function inside(by_n)
+  for _, w in pairs(by_n) do
+    if w[3] < px or w[3] + GuiGetTextDimensions(nil, w[2]) > px + pw then return false end
+  end
+  return true
 end
-local pitch = {}
-for _, l in ipairs({ "Projectiles", "Static projectiles", "Projectile modifiers", "Other" }) do local y = label_y(l) + 9; pitch[l] = num_x("2", y) - num_x("1", y) end
-check(pitch["Projectiles"] == pitch["Projectile modifiers"] and pitch["Static projectiles"] == pitch["Projectile modifiers"] and pitch["Other"] == pitch["Projectile modifiers"],
-  "the same spacing on every line (" .. pitch["Projectiles"] .. ", " .. pitch["Static projectiles"] .. ", " .. pitch["Projectile modifiers"] .. ", " .. pitch["Other"] .. ")")
-click = { match = "Projectile modifiers" }; step(3)
+
+check(#SB.layout().by_type[0] == 9 and #SB.layout().by_type[2] == 10, "122 projectiles: 9 pages of 15; 143 modifiers: 10")
+local proj, pn, pys = nums("Proj.", "S. Proj.")
+local mod, mn, mys = nums("Proj. Mod.", "Multicasts")
+check(proj == "0 1 2 3 4 5 | 6 7 8" and mod == "0 1 2 3 4 5 | 6 7 8 9", "their numbers on two rows, as many to a row as fit: " .. proj .. "; " .. mod)
+check(nums("S. Proj.", "Proj. Mod.") == "0 1 2" and nums("Other", "Utility") == "0 1 2" and nums("Passives") == "",
+  "the shorter lines' numbers on one row; none for a line with one page (Passives)")
+check(pys[1] == label_y("Proj.") + 9 and pys[2] == pys[1] + 9 and pn[6][3] == pn[0][3] and inside(pn) and inside(mn),
+  "the first row under the name, the second 9 below it and starting under the 0, every number inside the panel")
+check(pn[1][3] - pn[0][3] == 6 + 3 and pn[7][3] - pn[6][3] == 6 + 3, "the numbers 3 apart")
+check(label_y("S. Proj.") - label_y("Proj.") == 29 and label_y("Proj. Mod.") - label_y("S. Proj.") == 20,
+  "a line with two rows of numbers is 9 taller; the others 20")
+check(pnl[3] + pnl[5] <= 358, "the list fits on the screen (the panel ends at " .. (pnl[3] + pnl[5]) .. ")")
+
+-- the numbers' areas on a second row: its first number's reaches the panel's left edge, below
+-- the card (beside the card's bottom edge the line is still its first page's); its last
+-- number's, and the first row's, reach the right edge
+local line_y = label_y("Proj.")
+hover_none(); mouse_at_ui(px + 3, pys[2] + 5); step(12)
+check(pys[2] + 5 >= line_y + 20 and SB.shown == "0:7", "the mouse under the card, on the second row: the 6's page shown")
+mouse_at_ui(px + 3, line_y + 19); step(2)
+check(SB.shown == "0:1", "beside the card's bottom edge: the first page")
+mouse_at_ui(px + pw - 2, pys[2] + 5); step(2)
+check(SB.shown == "0:9", "at the panel's right edge on the second row: the 8's page")
+mouse_at_ui(px + pw - 2, pys[1] + 4); step(2)
+check(SB.shown == "0:6", "and on the first row: the 5's page")
+mouse_at_ui(-1000, -1000); step(3)
+
+click = { match = "Proj. Mod." }; step(3)
 local faded = 0
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == "x.png" and w[5] < 1 then faded = faded + 1 end end
 check(SB.selected == "2:1" and row_str() == "" and faded == 15, "Projectile modifiers 1, with none owned: 15 faded spells (the last slot is left open)")
 
--- with the Sampo in the row (14 spells to a page), the modifiers have 11 pages: numbered 0 to 10,
--- still on one line, its numbers 1 apart; the other lines keep their spacing
-local before = pitch["Projectiles"]
+-- with the Sampo in the row (14 spells to a page), the modifiers have 11 pages: the 10 goes on
+-- the second row with the rest
 local sampo = new_entity("sampo", INV_FULL)
 add_comp(sampo, "ItemComponent", { uses_remaining = -1, inventory_slot = { 15, 0 } })
 step(4)
-local n, y = nums_y("Projectile modifiers")
-check(#SB.layout().by_type[2] == 11 and find("button", "10") and not find("text", "/10") and n == 1 and y == label_y("Projectile modifiers") + 9,
-  "the Sampo in the row: the 143 modifiers take 11 pages (14 to a page), 0 to 10, on one line")
-local ten, nine = find("button", "10"), num_x("9", y)
-check(ten[3] == nine + 6 + 1 and ten[3] + 10 <= px + find("panel")[4], "its numbers 1 apart, the 10 inside the panel")
-local py = label_y("Projectiles") + 9
-check(num_x("2", py) - num_x("1", py) == before, "the other lines' numbers spaced as before")
+mod, mn = nums("Proj. Mod.", "Multicasts")
+check(#SB.layout().by_type[2] == 11 and mod == "0 1 2 3 4 5 | 6 7 8 9 10" and inside(mn),
+  "the Sampo in the row: the 143 modifiers take 11 pages (14 to a page): " .. mod)
 
--- at most 11 pages as numbers (0 to 10): a 12th means "< 00/11 >" (copies pages: 14 groups to a
--- page with the Sampo in the row and the last slot left open; copies with 1 to 154 uses, one
--- group each)
-for u = 1, 154 do SB.add("S0_1", u, 1) end; SB.show_copies(PLAYER, "S0_1"); step(4)
-local cn, cy = nums_y("Copies")
-check(#SB.layout().by_type[9] == 11 and cn == 1 and y_of_ten() == label_y("Copies") + 9 and not find("text", "/10"),
-  "11 copies pages: numbers 0 to 10 under Copies")
-SB.add("S0_1", 155, 1); step(4)
-check(#SB.layout().by_type[9] == 12 and y_of_ten() == nil and find("text", "/11") and find("text", "00"),
-  "12 copies pages: \"< 00/11 >\", no numbers under Copies")
+-- "Merge types": one line, All, with every page's number (31 pages of 14), still on the screen
+click = { match = "[ ] Merge types" }; step(4)
+local all, an, ays = nums("All")
+local every = true
+for n = 0, 30 do if not an[n] then every = false end end
+pnl = find("panel")
+check(#SB.layout().by_type[SB.ALL] == 31 and every and inside(an) and not find("button", ">"),
+  "Merge types: the All line's 31 pages, a number each, on " .. #ays .. " rows inside the panel (no arrows)")
+check(pnl[4] == pw and pnl[3] + pnl[5] <= 358, "the panel as wide as before, and on the screen")
 print("\nall checks passed")

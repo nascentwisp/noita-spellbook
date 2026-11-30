@@ -20,19 +20,19 @@ SB.add("BOMB", 3, 1); SB.add("LIGHT_BULLET", -1, 1)
 inventory_open = true; step(3)
 
 -- the defaults: a line per type, every unlocked spell (Nuke isn't), faded where you own none
-check(find("button", "Projectiles") and find("button", "Utility") and find("button", "Passives") and not find("button", "All"),
+check(find("button", "Proj.") and find("button", "Utility") and find("button", "Passives") and not find("button", "All"),
   "to begin with: a line per type, Utility too (you own none)")
 check(page_str("0:1"):find("^LIGHT_BULLET#%-1 BOMB#3 %-SPLITTER %-ACID_TRAIL %-P1 ") ~= nil and not page_str("0:1"):find("NUKE"),
   "Projectiles 1: yours and the ones you own none of: " .. page_str("0:1"))
-local collapse, hide = find("button", "[ ] Merge categories"), find("button", "[ ] Hide unowned")
+local collapse, hide = find("button", "[ ] Merge types"), find("button", "[ ] Hide unowned")
 check(collapse and hide and collapse[3] == hide[3] and collapse[4] < hide[4]
   and table.concat(collapse.color, ",") == "0.6,0.6,0.6" and table.concat(hide.color, ",") == "0.6,0.6,0.6",
-  "\"[ ] Merge categories\" above \"[ ] Hide unowned\", both unticked, dark grey")
-check(find_tip("Show all spells together instead of by category", "^$") and find_tip("Hide the placeholders for spells you own no copies of", "^$"),
+  "\"[ ] Merge types\" above \"[ ] Hide unowned\", both unticked, dark grey")
+check(find_tip("Show all spells together instead of by type", "^$") and find_tip("Hide the placeholders for spells you own no copies of", "^$"),
   "their tooltips")
 local title = find("text", "SPELLBOOK")
 check(collapse[4] > title[4], "under the title bar")
-check(collapse[3] + #"[x] Merge categories" * 5 <= find("panel")[2] + find("panel")[4], "the panel wide enough for \"[x] Merge categories\"")
+check(collapse[3] + #"[x] Merge types" * 5 <= find("panel")[2] + find("panel")[4], "the panel wide enough for \"[x] Merge types\"")
 
 -- Hide unowned ticked: only yours (Utility goes)
 click = { match = "[ ] Hide unowned" }; step(3)
@@ -41,13 +41,13 @@ check(settings["spellbook.hide_unowned"] == true and next_settings["spellbook.hi
 check(table.concat(find("button", "[x] Hide unowned").color, ",") == "1,1,1", "white while ticked")
 
 -- Merge categories ticked: one line, All: every spell, by type, then the game's order
-click = { match = "[ ] Merge categories" }; step(3)
+click = { match = "[ ] Merge types" }; step(3)
 check(settings["spellbook.merge_categories"] == true and next_settings["spellbook.merge_categories"] == true
-  and find("button", "[x] Merge categories"), "Merge categories ticked (and the menu's next value)")
+  and find("button", "[x] Merge types"), "Merge categories ticked (and the menu's next value)")
 check(page_str("10:1") == "LIGHT_BULLET#-1 BOMB#3 EXPLOSION#-1 DAMAGE#-1 ENERGY_SHIELD#-1",
   "All 1: projectiles, static projectiles, modifiers, passives, in order: " .. page_str("10:1"))
 check(SB.resolve(SB.selected) == "10:1" and row_str() == "LIGHT_BULLET#-1 BOMB#3 EXPLOSION#-1 DAMAGE#-1 ENERGY_SHIELD#-1", "the row shows it: " .. row_str())
-check(find("button", "All") and not find("button", "Projectiles") and not find("button", "Projectile modifiers"), "the page list: All, no type lines")
+check(find("button", "All") and not find("button", "Proj.") and not find("button", "Proj. Mod."), "the page list: All, no type lines")
 check(find("text", "All 0"), "\"Page: All 1\" beside SPELLS")
 local card, icon
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == 410 then card = w elseif w[1] == "image" and w[6] == 430 then icon = w end end
@@ -76,11 +76,11 @@ SB.set_search(PLAYER, ""); click = { match = "All" }; step(4)
 check(SB.selected == "10:1" and not SB.copies_of, "All clicked: back to All 1, copies closed")
 
 -- unticked again: a line per type; the selected page is the first one there is
-click = { match = "[x] Merge categories" }; step(3)
-check(settings["spellbook.merge_categories"] == false and find("button", "Projectiles") and find("button", "Projectile modifiers") and not find("button", "All"),
+click = { match = "[x] Merge types" }; step(3)
+check(settings["spellbook.merge_categories"] == false and find("button", "Proj.") and find("button", "Proj. Mod.") and not find("button", "All"),
   "unticked: the type lines, no All")
 check(SB.resolve(SB.selected) == "0:1" and row_str() == "LIGHT_BULLET#-1 BOMB#3 SPLITTER#-1", "All 1 is gone: the first page, Projectiles 1: " .. row_str())
-click = { match = "Projectile modifiers" }; step(3)
+click = { match = "Proj. Mod." }; step(3)
 check(SB.selected == "2:1", "Projectile modifiers 1 selected")
 -- and ticked again: All 1
 SB.set_merge_categories(PLAYER, true); step(3)
@@ -102,7 +102,7 @@ real_dofile("settings.lua")
 dofile = real_dofile
 local collapse_i, hide_i
 for i, st in ipairs(mod_settings) do
-  if st.id == "merge_categories" then collapse_i = i; check(st.ui_name == "Merge categories" and st.value_default == false, "\"Merge categories\", off to begin with") end
+  if st.id == "merge_categories" then collapse_i = i; check(st.ui_name == "Merge types" and st.value_default == false, "\"Merge categories\", off to begin with") end
   if st.id == "hide_unowned" then hide_i = i; check(st.ui_name == "Hide unowned spells" and st.value_default == false, "\"Hide unowned spells\", off to begin with") end
 end
 check(collapse_i and hide_i and collapse_i < hide_i, "Merge categories above Hide unowned spells")

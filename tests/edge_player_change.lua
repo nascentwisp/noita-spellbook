@@ -50,7 +50,7 @@ SB.prepare(PLAYER); step(3)
 check(where("BOMB").total == 2 and #wand_cards(w) == 1 and group("BOMB", 3).count == 1,
   "loaded with one in a wand: 1 in the spellbook, 1 in the wand (" .. where("BOMB").total .. " in all)")
 -- a refresher waiting for the button when the game is saved
-SB.add("BOMB", 1, 1); click = { match = "Projectiles" }; step(3)
+SB.add("BOMB", 1, 1); click = { match = "Proj." }; step(3)
 local before = where("BOMB").total
 press_on(1)
 globals["spellbank_refresh_request"] = "r1"; step(2)

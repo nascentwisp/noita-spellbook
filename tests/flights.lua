@@ -102,7 +102,7 @@ check(#follow("dmg.png") == 0 and SB.shown == "2:1", "Switch: dropped into the r
 
 -- the inventory closed mid-flight: the flight ends
 settings["spellbook.on_store"] = "keep"
-click = { match = "Projectiles" }; step(3)
+click = { match = "Proj." }; step(3)
 local t2 = in_wand("TELEPORT_PROJECTILE", -1, 4); step(40)
 hover_none(); step(); mouse_down = true; step()
 set_parent(t2, INV_FULL); set_slot(t2, 16); mouse_down = false; step(3)

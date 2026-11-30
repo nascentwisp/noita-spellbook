@@ -30,7 +30,7 @@ hover_slot(2); step(); right_down = true; step(); right_down = false; step(4)
 check(SB.copies_of == "BOMB" and not find_text(HINT), "right-clicked Bomb: copies shown, the hint gone (the mouse still on a Bomb)")
 check(settings["spellbook.show_copies_hint"] == false and next_settings["spellbook.show_copies_hint"] == false,
   "the setting turned off (and the menu's next value, so closing the menu doesn't undo it)")
-hover_none(); click = { match = "Projectiles" }; step(3)
+hover_none(); click = { match = "Proj." }; step(3)
 inventory_open = false; step(2); inventory_open = true; step(3)
 hover_slot(2); step()
 check(not find_text(HINT), "the inventory opened again, on Bomb: still gone")

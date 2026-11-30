@@ -18,7 +18,7 @@ Store/collect/hoard spells as usual, Spellbook does the organizing for you.
 [b]Search.[/b] Type part of a name to find any spell.
 [img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/search.gif[/img]
 
-[b]See it your way.[/b] Tick "Hide unowned" to see only the spells you have, or "Merge categories" to put every spell on one list. Ticking both in the early game gives you a basic inventory experience back + infinite storage.
+[b]See it your way.[/b] Tick "Hide unowned" to see only the spells you have, or "Merge types" to put every spell on one list. Ticking both in the early game gives you a basic inventory experience back + infinite storage.
 [img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/options.gif[/img]
 
 [b]Put the panel anywhere.[/b] Drag the SPELLBOOK panel by its title bar, and collapse it with the arrow when you want it out of the way.

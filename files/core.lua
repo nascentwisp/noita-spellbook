@@ -18,7 +18,7 @@ function SB.set_setting(id, value)
 end
 
 -- (the two boxes in the panel are worded as what ticking them does: both are off to begin with)
-function SB.categorize() return SB.setting("merge_categories") ~= true end   -- a line per spell type, unless "Merge categories"
+function SB.categorize() return SB.setting("merge_categories") ~= true end   -- a line per spell type, unless "Merge types"
 function SB.show_unowned() return SB.setting("hide_unowned") ~= true end        -- placeholders, unless "Hide unowned spells"
 function SB.show_locked() return SB.setting("show_locked") == true end      -- "Show locked spells"
 function SB.follow_stored() return SB.setting("on_store") ~= "keep" end     -- "Upon storing a spell: Switch to that spell's page"

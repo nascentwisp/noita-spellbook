@@ -10,7 +10,7 @@ check(group("BOMB", 3).count == 4 and group("DAMAGE", -1).count == 1, "loaded: "
 
 -- saved with the inventory open, then loaded
 inventory_open = true; step(3)
-click = { match = "Projectile modifiers" }; step(3)
+click = { match = "Proj. Mod." }; step(3)
 check(row_str() == "DAMAGE#-1" and globals["spellbank2_selected"] == "2:1", "Modifiers 1 shown; the selection is saved")
 SB.groups, SB.selected = {}, nil
 SB.prepare(PLAYER); step(3)
@@ -22,7 +22,7 @@ check(SB.selected == "2:1" and row_str() == "DAMAGE#-1", "the selected page come
 -- a save and load both were gone (the row's cards, killed while loading, are still listed by the
 -- game until the end of the frame, and were taken for cards left on the cursor). Here a Spark
 -- bolt and a 2-use Bomb
-click = { match = "Projectiles" }; step(3)
+click = { match = "Proj." }; step(3)
 SB.relayout(PLAYER, function()
   for _, g in pairs(SB.groups) do SB.change_count(g, -g.count) end
   SB.add("LIGHT_BULLET", -1, 1); SB.add("BOMB", 2, 1)
@@ -42,7 +42,7 @@ end); step(3)
 
 -- spell refresher, during a drag: waits for the button
 SB.relayout(PLAYER, function() SB.add("BOMB", 1, 2); SB.add("BOMB", -1, 1) end)
-click = { match = "Projectiles" }; step(3)
+click = { match = "Proj." }; step(3)
 local held = row()[1].e
 press_on(1)
 globals["spellbank_refresh_request"] = "r1"; step(3)

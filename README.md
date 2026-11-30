@@ -31,11 +31,11 @@ its place.
 
 ![Searching](docs/media/search.gif)
 
-**See it your way.** Tick "Hide unowned" to see only the spells you have, or "Merge categories"
+**See it your way.** Tick "Hide unowned" to see only the spells you have, or "Merge types"
 to put every spell on one list. Ticking both in the early game gives you a basic inventory
 experience back + infinite storage.
 
-![Hide unowned and Merge categories](docs/media/options.gif)
+![Hide unowned and Merge types](docs/media/options.gif)
 
 **Put the panel anywhere.** Drag the SPELLBOOK panel by its title bar, and collapse it with the
 arrow when you want it out of the way.

@@ -103,7 +103,7 @@ end
 -- the centre of its slot; or nil, and (after two more nils) why none was found, for the log, when
 -- the mouse is at a wand's slots or where a wand's panel isn't known. A wand with more than 26
 -- slots hasn't been seen laid out, so from such a wand's panel on, nothing is guessed. (A
--- Shift-click doesn't need this where the game moves the spell itself: see SB.free_slot in row.lua.)
+-- Shift-click doesn't need this: the game moves the spell itself, into the row's open slot.)
 function SB.wand_card_at(player, mx, my)
 	local stats = WAND_STATS_Y
 	for k, wand in ipairs(SB.all_wands(player)) do

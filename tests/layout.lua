@@ -1,6 +1,6 @@
 -- Pages are worked out from the groups: each spell type has its own pages, one slot per spell
 -- (all its groups together, showing the copy first by uses left), in the game's spell order,
--- 16 to a page. A type with nothing to show has no
+-- 15 to a page (the row's last slot is left open). A type with nothing to show has no
 -- pages. Unowned spells shown ("Hide unowned" off) give every spell in the game a slot, faded where you have none.
 dofile("tests/stubs.lua")
 -- 20 more projectiles, to fill a second page
@@ -48,8 +48,9 @@ SB.relayout(PLAYER, function() SB.change_count(group("BOMB", 1), -1); SB.change_
 for i = 1, 20 do SB.add("P" .. i, -1, 1) end
 step(3)
 local p1 = page_str("0:1")
-check(p1:find("^LIGHT_BULLET#%-1 SPLITTER#%-1 P1#%-1") and #SB.page("0:1").entries == 16, "16 to a page: " .. p1)
-check(page_str("0:2") == "P15#-1 P16#-1 P17#-1 P18#-1 P19#-1 P20#-1", "the rest on Projectiles 2: " .. page_str("0:2"))
+check(p1:find("^LIGHT_BULLET#%-1 SPLITTER#%-1 P1#%-1") and p1:find("P13#%-1 #$") and SB.page("0:1").entries[16].reserved,
+  "15 to a page, the row's last slot left open: " .. p1)
+check(page_str("0:2") == "P14#-1 P15#-1 P16#-1 P17#-1 P18#-1 P19#-1 P20#-1", "the rest on Projectiles 2: " .. page_str("0:2"))
 check(find("button", "1") and not find("button", "2"), "page 2 is listed, page 3 isn't")
 
 -- spells gone: the page closes up

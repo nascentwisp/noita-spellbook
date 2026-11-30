@@ -68,9 +68,11 @@ The spellbook keeps copies in groups: every copy of one spell with one exact num
 Each spell type (Projectiles, Static projectiles, Projectile modifiers, Multicasts, Materials,
 Other, Utility, Passives: the game's own names for them, which it shortens to "Static proj." and
 "Proj. modifier" in a spell's tooltip) has its own pages, one slot per spell, in the game's spell order,
-16 slots to a page (one spell row). Pages are numbered from 0 ("Projectiles 0", "Projectiles 1",
-...), so a line's first ten pages have one-digit numbers: Projectile modifiers, the longest,
-needs 10 pages with the Sampo carried (see [The spell row](#the-spell-row)), 0 to 9.
+15 spells to a page: a spell row has 16 slots, and the last is left open (see
+[The spell row](#the-spell-row)). Pages are numbered from 0 ("Projectiles 0", "Projectiles 1",
+...), so a line's first ten pages have one-digit numbers: Projectile modifiers, the longest with
+143 spells, needs 10 pages, 0 to 9. (With the Sampo carried a page holds 14, and it needs 11: it
+then shows "< 00/10 >" instead of numbers, see [The page list](#the-page-list).)
 
 With "Merge categories" ticked there is one line of pages instead, "All 0", "All 1", ...: every
 spell, in the same order as the type pages put them one after another (all the projectiles, then
@@ -121,9 +123,14 @@ straight into the spellbook.
 The spellbook never changes the row while a mouse button is held, so it never interferes with a
 drag in progress. It acts once you let go.
 
+The row's last slot is left open on every page: no spell is shown there. The game needs an empty
+slot in the row to put a spell in, when you Left Shift + click a spell in a wand (with no empty
+slot the game does nothing) and when you pick one up with the inventory open. Whatever arrives
+there is stored at once, so the slot is empty again. You can also drop a wand spell on it.
+
 Items the game keeps in the spell row (the Sampo) stay where they are, and every page leaves
-their slot free, so no spell is hidden under one: with the Sampo in the row, a page holds 15
-spells. The game puts a picked-up Sampo in the first free slot (slot 1, as the row is empty
+their slot free, so no spell is hidden under one: with the Sampo in the row, a page holds 14
+spells, and the open slot is the last one the Sampo isn't in. The game puts a picked-up Sampo in the first free slot (slot 1, as the row is empty
 while the inventory is closed); drag it to the last slot to keep it at the end of the row, and
 the pages follow. (The spellbook can't move it there itself: the game undoes a script setting
 the slot of something already in the row.)
@@ -140,7 +147,7 @@ Everything uses the game's normal controls. A card in the row stands for one cop
 | Drag a card to another slot of the row | It goes back to its slot as soon as you let go: pages are always in order. |
 | Drag a wand spell into the spell row | It is stored, wherever you drop it (onto a card too: the spellbook's card stays in the spellbook). |
 | Double-click a spell in a wand | It is stored. Only two clicks count: a press dragged more than 3 pixels before it is let go is a drag, so a click and then a drag of the same spell moves it. |
-| Left Shift + click a spell in a wand | The same as a double-click: it is stored. (The game moves it into an empty slot of the row, and it is stored from there. A full page has no empty slot, so while Left Shift is held on one, the spellbook keeps the last card's slot free for it: see below.) Right Shift doesn't do it, as in the game. |
+| Left Shift + click a spell in a wand | The same as a double-click: it is stored. (The game moves it into an empty slot of the row, and it is stored from there; the row's last slot is always open for that.) Right Shift doesn't do it, as in the game. |
 | Press "Store all: Held wand" / "All wands" | Every spell in the wand you hold / in all your wands is stored; always-cast spells stay. |
 | Pick up a spell | It is stored. With the inventory open, the game first puts it in an empty slot of the row. |
 | Right-click a card | Its copies pages open (see [Pages](#pages)). Nothing moves. |
@@ -155,13 +162,6 @@ When a spell is stored, the page it is on is selected, so it stays in view (exce
 all, which stores many at once, and with the setting "Upon storing a spell" set to "Keep the
 currently selected page": then the page shown stays the same). A spell picked up with the inventory closed gives a message
 saying which page it went to.
-
-While Left Shift is held and the page shown fills the row, the last card is taken out of its
-slot and drawn there instead, so it looks the same, and the game has an empty slot to move a
-Shift-clicked wand spell to. This works from any wand, as the game finds the spell under the mouse
-itself. The real card is back in its slot when Shift is let go, and while the mouse is over the
-spell row (so a Shift-click on that card finds it). Nothing is freed on a page with an empty slot
-(a faded spell's slot is empty), or while the search box has the keyboard.
 
 A spell the spellbook stores itself (a double-clicked wand spell on a full page, or a
 Shift-clicked one the game left in its wand) gets what the game gives a spell it moves. The
@@ -420,13 +420,13 @@ The mod was written without access to the game and tested against a stand-in for
 - Items in the spell row (the Sampo): its slot left free on every page, wherever it is dragged
   to (any slot), and the pages following.
 - Page numbers from 0 everywhere (the page list, the page names beside SPELLS, in tooltips and
-  messages); with the Sampo carried, Projectile modifiers' 10 pages are 0 to 9.
+  messages).
 - The page list's cards drawn 2 further left, their frames in line with the search box.
 - Copies pages grouped: one slot per number of uses, with its count.
 - A line with more than 10 pages showing "< 00/10 >", not numbers.
-- Left Shift + click on a full page: the last slot kept free while Shift is held, the game moving
-  the Shift-clicked wand spell into it (from a wand with an always-cast spell), the spell stored,
-  and the slot given back when Shift is let go (seen in the log).
+- The game moving a Shift-clicked wand spell into an empty slot of a row otherwise full, from a
+  wand with an always-cast spell, and the spell being stored from there (seen in the log, when
+  that slot was emptied only while Left Shift was held; the slot is now always open).
 - The wand spell under the mouse found in each of four wands whose pictures are 5, 9, 13 and 17
   high, the third with an always-cast spell of the game's own (seen in the log: each press named
   the spell in the slot pressed). Storing by double-click from such wands hasn't been tried since.
@@ -438,8 +438,10 @@ The mod was written without access to the game and tested against a stand-in for
 
 Not yet confirmed (new behaviour is listed here until it has been seen working in play):
 
-- Left Shift held on a full page: the card drawn in the freed slot looking the same as the real
-  one, and the real card back while the mouse is over the row.
+- The open slot: the row's last slot empty on every page, 15 spells to a page (14 with the
+  Sampo); Left Shift + click and pickups with the inventory open landing there and being stored.
+  (It replaces a slot emptied only while Left Shift was held, with the card drawn in it: the
+  drawn card didn't move as the game's cards do, seen in play.)
 - The log's last lines in the mod settings, under the heading "Log": filled in when the game is
   paused, fitting the menu's width (lines are cut at 300 pixels, a guess at what fits). (Drawn
   over the game with a setting, as it was first, they were readable; that setting has gone.)
@@ -630,12 +632,10 @@ before it define (once running, any of them calls any other through `SB`).
   4. if the page shown still holds what the row was filled with (`SB.row_sig`), empty slots
      that should show a card get one (worked out by slot, since a copies page shows one group in
      several slots); otherwise `SB.update_display` refills the whole row.
-- **A free slot for Shift-clicks** (`SB.free_slot`, in step 4): while Left Shift is held, the
-  page shown fills the row (no slot without a card or an item, other than the free one), the mouse
-  isn't over the row and the search box doesn't have the keyboard, the last of the spellbook's
-  cards is removed (its copy stays counted in its group) and its slot isn't refilled; the drawing
-  shows the card there. The game moves a Shift-clicked wand spell into the slot, and step 3 stores
-  it. When the conditions end, step 4 puts the card back. Emptying the row forgets the slot.
+- **The open slot** (`SB.open_slot`, set by `SB.set_reserved` with the items' slots): the last
+  slot no item is in is left out of every page, like an item's slot (`SB.reserved`), so the row
+  always has an empty slot for the game to put a spell in. Step 3 stores whatever arrives there.
+  Not if that would leave no slot for spells.
 - **Emptying the row** (`SB.empty_row`): a last sync, then the reps are removed (their copies
   are already counted). Done when the inventory closes, when a refresher is picked up with it
   open, and before the row is refilled (`SB.relayout`).
@@ -650,8 +650,8 @@ before it define (once running, any of them calls any other through `SB`).
   spell, found with `SB.wand_card_at` from the measured wand panels. A click is a press let go
   within 3 pixels of where it was made; a second click on the same card within 30 frames is a
   double-click, and a press with Left Shift held is a Shift-click; either is acted on 2 frames
-  after its release if the card is still in a wand (the game moves a Shift-clicked one into an
-  empty slot of the row, which a full page gets from `SB.free_slot`, and it is stored from there).
+  after its release if the card is still in a wand (the game moves a Shift-clicked one into the
+  row's open slot, and it is stored from there).
 - **Right presses**: a right press on a rep opens its spell's copies pages
   (`SB.show_copies`); the row changes once no button is held, like any page change.
 - **Clicks on release**: the game reports letting go of a drag over a button as a click on it
@@ -717,8 +717,6 @@ Measured or confirmed:
 
 Assumed, not confirmed:
 
-- The game moves a Shift-clicked wand spell into a slot of the row that a script emptied (by
-  removing its card) a frame or more before, as it does into a slot that was empty all along.
 - The mod settings menu has its own Lua, which can't read the mod's values: the log's newest
   lines reach it in a hidden mod setting (`log_view`), written when `OnPausedChanged` says the
   game was paused (not by the inventory).
@@ -840,7 +838,7 @@ which counts a spell's copies everywhere (spellbook, wand, ground).
 | `saves.lua` | Loading, the selection saved, a save with the inventory open, spells shown in the row kept over two loads, the refresher. |
 | `debug_log.lua` | The log kept in a saved value unless "Keep a log" is off: capped at 400 lines, carried on from an earlier session, each session starting with the version, the mods enabled and the settings; a press that finds no wand spell saying where and why; a pressed card followed to where the game puts it; the last 30 lines handed to the mod settings when the game is paused, and listed there under the heading "+ Log" (one button, folded to begin with, white, no tooltip), long lines carried on. |
 | `drag_settle.lua` | A card dragged from the row onto a wand: nothing counted, placed or refreshed until it has been in the same place three frames running (the game gives it its wand slot a moment after it is let go), its slot showing the next copy meanwhile; thrown: the same wait; the inventory closed while waiting. |
-| `shift_full_page.lua` | Left Shift held on a full page: the last slot freed, its card drawn there, its copies still counted; the game moving a wand spell into it (from a wand with an always-cast spell), stored once; freed again for the next; the card back with the mouse over the row, when Shift is let go (not while a button is held), and never freed while typing in the search box or on a page with an empty slot. |
+| `open_slot.lua` | The open slot: 15 spells to a page, slot 16 never filled or drawn in; Left Shift held changing nothing; a wand spell the game moves there stored once, the slot open again (also with "Keep the currently selected page"); a pickup with the inventory open landing there and being stored; every copy counted once. |
 | `shortcuts.lua` | Keyboard shortcuts: the mod settings' heading (white, no tooltip, folded to begin with, its lines not drawn until it is clicked), none with a key, a key set by a click and a press (not without the click, not once the mouse has left, not Escape), right-click for none; each shortcut; one page a press however long it is held; not with a mouse button held, the inventory closed (except Store all, the row staying empty) or the search box typing; Search not typing its own key. |
 | `version.lua` | The version: three numbers, the same as the newest heading of `docs/CHANGELOG.md`, the last line of the mod settings; "Keep a log" on to begin with. |
 | `new_player.lua` | A replaced player entity. |

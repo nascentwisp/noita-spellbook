@@ -46,7 +46,7 @@ settings["spellbook.uses_order"] = nil
 
 -- more numbers of uses than a row has slots: a second page (14 more copies, each with its own uses)
 for u = 4, 17 do SB.add("BOMB", u, 1) end; step(4)
-check(SB.layout().by_type[9][2] and #SB.layout().by_type[9][2].entries == 1, "17 groups: two pages (16 and 1)")
+check(SB.layout().by_type[9][2] and #SB.layout().by_type[9][2].entries == 2, "17 groups: two pages (15 and 2: the row's last slot is left open)")
 check(find("button", "1"), "page 2 (shown as 1) listed after Copies")
 
 -- another page selected: the copies pages close
@@ -68,8 +68,8 @@ check(group("ACID_TRAIL", -1).count == 1 and SB.selected == "9:1" and row_str() 
 click = { match = "Projectiles" }; step(4)
 check(not SB.copies_of and not find("button", "Copies"), "another page clicked: closed")
 
--- 400 copies, each with its own uses: 25 pages, too many numbers for one line: "< 00/24 >" instead
-for u = 1, 400 do SB.add("SPLITTER", u, 1) end; step(3)
+-- 375 copies, each with its own uses: 25 pages of 15, too many numbers for one line: "< 00/24 >" instead
+for u = 1, 375 do SB.add("SPLITTER", u, 1) end; step(3)
 local sp_slot; for s, c in pairs(row()) do if c.id == "SPLITTER" then sp_slot = s end end
 right_click(sp_slot)
 local function col(w) return w and w.color and table.concat(w.color, ",") or "none" end

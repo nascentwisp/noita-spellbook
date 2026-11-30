@@ -1,6 +1,6 @@
 -- Spellbook: what is drawn at the vanilla spell row: beside the SPELLS label, the name of the page
 -- shown and "Store all: Held wand / All wands"; over the row, the group counts, the next copy in
--- the slot of a card being dragged or kept free for a Shift-click, and faded icons for spells you don't have (not with "Hide unowned") or
+-- the slot of a card being dragged, and faded icons for spells you don't have (not with "Hide unowned") or
 -- that can't be shown as a card.
 
 local W = SB.widgets
@@ -183,12 +183,6 @@ local function row_overlay(gui, snap)
 		if i <= snap.cap and not en.reserved and not snap.by_slot[i] and (not en.group or SB.unshown[en.group.kind]) then
 			placeholder(gui, snap, i, en)
 		end
-	end
-	-- the slot kept free while Left Shift is held (row.lua): its card, drawn
-	local free = SB.free_slot and entries[SB.free_slot]
-	if free and free.group and not snap.by_slot[SB.free_slot] then
-		local x, y = W.slot_pos(snap, SB.free_slot)
-		drawn_card(gui, W.ID.FREE_BG, x, y, free.group, entry_count(free))
 	end
 	return hovered_card
 end

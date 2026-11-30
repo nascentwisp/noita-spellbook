@@ -83,7 +83,7 @@ click = { match = "[x] Hide unowned" }; step(3)
 check(settings["spellbook.hide_unowned"] == false and find("button", "[ ] Hide unowned") and find("button", "Utility"),
   "Hide unowned unticked: Utility listed too")
 check(col("button", "[ ] Hide unowned") == DIM, "Hide unowned dark grey while unticked")
-check(page_str("0:2") == "P13#-1 P14#-1 P15#-1 P16#-1 P17#-1 P18#-1 P19#-1 P20#-1",
+check(page_str("0:2") == "P12#-1 P13#-1 P14#-1 P15#-1 P16#-1 P17#-1 P18#-1 P19#-1 P20#-1",
   "the spells you don't have get slots too, so the rest moves along: " .. page_str("0:2"))
 click = { match = "[ ] Hide unowned" }; step(3)
 check(settings["spellbook.hide_unowned"] == true and not find("button", "Utility"), "Hide unowned ticked again")

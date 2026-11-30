@@ -6,10 +6,12 @@ start of each session's log. Each release has a heading here, newest first, and 
 
 ## 1.1.0
 
-- Left Shift + click on a wand spell stores it on a full page from any wand. Before, it did nothing
-  on a wand with an always-cast spell, on any wand below one in the inventory, or on a wand with
-  more than 26 slots. While Left Shift is held on a full page, the last card's slot is kept free
-  (the card is drawn there), so the game moves the spell itself.
+- A page holds 15 spells, not 16: the row's last slot is left open on every page, so the game
+  always has an empty slot to put a spell in. Left Shift + click on a wand spell now stores it
+  from any wand, on any page (before, on a full page it did nothing on a wand with an always-cast
+  spell, on any wand below one in the inventory, or on a wand with more than 26 slots), and a
+  spell picked up with the inventory open is stored on a full page too. With the Sampo carried a
+  page holds 14, and Projectile modifiers then takes 11 pages, shown as "< 00/10 >".
 - Double-clicking a wand spell works in wands it missed before: in a wand with an always-cast
   spell (and the wands below it), and in the lower wands when a wand above has a tall picture
   (the game gives such a wand a taller panel; the mod took every panel to be the same height).

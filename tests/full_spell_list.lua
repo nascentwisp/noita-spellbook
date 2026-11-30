@@ -33,8 +33,8 @@ for _, w in ipairs(gui_log) do
   if w[1] == "button" and w[3] >= px then right = math.max(right, w[3] + #w[2] * 5); bottom = math.max(bottom, w[4]) end
 end
 local TYPES = { "Projectiles", "Static projectiles", "Projectile modifiers", "Multicasts", "Materials", "Other", "Utility", "Passives" }
-check(#SB.layout().by_type[0] == 8 and #SB.layout().by_type[2] == 9 and find("button", "8") and not find("button", "9"),
-  "125 projectiles: 8 pages; 140 modifiers: 9 (numbered 0 to 8)")
+check(#SB.layout().by_type[0] == 9 and #SB.layout().by_type[2] == 10 and find("button", "9") and not find("button", "10"),
+  "125 projectiles: 9 pages of 15; 140 modifiers: 10 (numbered 0 to 9)")
 local one_line = true
 for t, l in ipairs(TYPES) do
   local n, y = nums_y(l)
@@ -56,7 +56,7 @@ check(pitch["Projectiles"] == pitch["Projectile modifiers"] and pitch["Static pr
 click = { match = "Projectile modifiers" }; step(3)
 local faded = 0
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == "x.png" and w[5] < 1 then faded = faded + 1 end end
-check(SB.selected == "2:1" and row_str() == "" and faded == 16, "Projectile modifiers 1, with none owned: 16 faded spells")
+check(SB.selected == "2:1" and row_str() == "" and faded == 15, "Projectile modifiers 1, with none owned: 15 faded spells (the last slot is left open)")
 
 -- with the Sampo in the row (15 spells to a page), the modifiers have 10 pages: numbered 0 to 9,
 -- one digit each, still on one line
@@ -65,16 +65,16 @@ add_comp(sampo, "ItemComponent", { uses_remaining = -1, inventory_slot = { 15, 0
 step(4)
 local n, y = nums_y("Projectile modifiers")
 check(#SB.layout().by_type[2] == 10 and find("button", "9") and not find("button", "10") and n == 1 and y == label_y("Projectile modifiers") + 9,
-  "the Sampo in the row: 10 modifier pages, 0 to 9, on one line")
+  "the Sampo in the row: the 140 modifiers still take 10 pages (14 to a page), 0 to 9, on one line")
 
 -- at most 10 pages as numbers (0 to 9, one digit each): an 11th page means "< 00/10 >", even
--- where the numbers would fit (copies pages: 15 groups to a page with the Sampo in the row; copies
--- with 1 to 150 uses, one group each)
-for u = 1, 150 do SB.add("S0_1", u, 1) end; SB.show_copies(PLAYER, "S0_1"); step(4)
+-- where the numbers would fit (copies pages: 14 groups to a page with the Sampo in the row and
+-- the last slot left open; copies with 1 to 140 uses, one group each)
+for u = 1, 140 do SB.add("S0_1", u, 1) end; SB.show_copies(PLAYER, "S0_1"); step(4)
 local cn, cy = nums_y("Copies")
 check(#SB.layout().by_type[9] == 10 and cn == 1 and find("button", "9") and not find("text", "/9"),
   "10 copies pages: numbers 0 to 9 under Copies")
-SB.add("S0_1", 151, 1); step(4)
+SB.add("S0_1", 141, 1); step(4)
 check(#SB.layout().by_type[9] == 11 and not find("button", "10") and find("text", "/10") and find("text", "00"),
   "11 copies pages: \"< 00/10 >\", no numbers")
 print("\nall checks passed")

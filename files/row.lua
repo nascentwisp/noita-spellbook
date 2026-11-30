@@ -30,7 +30,6 @@ SB.unshown   = SB.unshown or {}    -- group kind -> true for groups that can't b
 SB.last_slot = SB.last_slot or {}  -- card entity -> its slot last frame
 SB.left      = SB.left or {}       -- card entity -> { place, n }: one of the spellbook's cards that has
                                    -- left the row, where it is, and for how many frames running
--- SB.free_slot: the slot kept free while Left Shift is held on a full page (see below), or nil.
 -- SB.row_sig: what the row was last filled with (SB.page_sig of that page); SB.ran_full: the last
 -- sync got past the wait for held buttons and settled cards; SB.needs_refresh: the game must be
 -- told to show the row's changes.
@@ -80,21 +79,39 @@ function SB.row_snapshot(player)
 	return snap
 end
 
--- The slots the items in the row are in: kept free on every page (pages.lua), while at least one
--- slot is left for spells.
+-- The slots no page puts a spell in (SB.reserved; pages.lua leaves them free):
+--   * the slots the items in the row are in (the Sampo), so no card is put under one;
+--   * the open slot: the last slot no item is in, kept empty on every page. The game needs an
+--     empty slot in the row to put a spell in: one Shift-clicked in a wand (with none it does
+--     nothing, seen in play), and one picked up with the inventory open. Whatever arrives there is
+--     stored, so it is empty again a moment later.
+-- Only while at least one slot is left for spells.
 SB.reserved, SB.reserved_key = SB.reserved or {}, SB.reserved_key or ""
 function SB.set_reserved(snap)
-	local slots = {}
+	local slots, item_at = {}, {}
 	for _, it in ipairs(snap.items) do
-		if it.slot >= 1 and it.slot <= snap.cap then slots[#slots + 1] = it.slot end
+		if it.slot >= 1 and it.slot <= snap.cap and not item_at[it.slot] then
+			item_at[it.slot] = true
+			slots[#slots + 1] = it.slot
+		end
 	end
-	if #slots >= snap.cap then slots = {} end
+	if #slots >= snap.cap then slots, item_at = {}, {} end
+	local open = nil
+	if snap.cap - #slots >= 2 then
+		for s = snap.cap, 1, -1 do
+			if not item_at[s] then
+				open = s
+				break
+			end
+		end
+		slots[#slots + 1] = open
+	end
 	table.sort(slots)
 	local key = table.concat(slots, ",")
 	if key == SB.reserved_key then return end
-	SB.reserved, SB.reserved_key = {}, key
+	SB.reserved, SB.reserved_key, SB.open_slot = {}, key, open
 	for _, s in ipairs(slots) do SB.reserved[s] = true end
-	SB.log(key == "" and "no items in the spell row" or ("items in the spell row: slot " .. key .. " kept free on every page"))
+	SB.log("slots no page uses: " .. (key == "" and "none" or key) .. (open and (" (the open slot: " .. open .. ")") or ""))
 end
 
 local function forget_rep(e)
@@ -105,7 +122,7 @@ end
 local function forget_row()
 	SB.reps, SB.rep_slot, SB.rep_seen, SB.pressed, SB.unshown, SB.last_slot = {}, {}, {}, {}, {}, {}
 	SB.left = {}
-	SB.row_sig, SB.free_slot = nil, nil
+	SB.row_sig = nil
 end
 
 -- Removes a card from the row (and from the snapshot).
@@ -153,51 +170,6 @@ local function spawn_card(snap, g, slot)
 	SB.needs_refresh = true
 	SB.log(SB.info(g.id).name .. ": card " .. card .. " placed in slot " .. slot)
 	return card
-end
-
--- A free slot for Shift-clicks ------------------------------------------------------------
--- The game moves a Shift-clicked wand spell into an empty slot of the row, and does nothing when
--- there is none (seen in play). So while Left Shift is held and the page shown fills the row, the
--- last card is taken out of its slot (SB.free_slot) and drawn there instead (ui/spell_row.lua), so
--- it looks the same: the game then has a slot to move the spell to, from any wand, wherever its
--- spells are drawn, and it is stored from there like any card put in the row. The card is put back
--- when Shift is let go, and while the mouse is over the row (so a Shift-click on a card of the row
--- finds the real card). Not while the search box has the keyboard (Shift types capitals there).
-
-local function wants_free_slot(snap)
-	if not InputIsKeyDown(SB.KEY_LSHIFT) or SB.ui.search_focus then return false end
-	local W, m = SB.widgets, SB.mouse
-	if not m then return false end
-	if m[1] >= W.ROW_X - 2 and m[1] < W.ROW_X + snap.sx * W.PITCH and m[2] >= W.ROW_Y - 2 and m[2] < W.ROW_Y + snap.sy * W.PITCH then
-		return false
-	end
-	-- only while the row has no other empty slot
-	local taken = {}
-	for _, it in ipairs(snap.items) do taken[it.slot] = true end
-	for s = 1, snap.cap do
-		if s ~= SB.free_slot and not snap.by_slot[s] and not taken[s] then return false end
-	end
-	return true
-end
-
--- Frees the last of the spellbook's cards' slots, or gives the free slot back (the sync then puts
--- the card there again). Called by the sync, so never while a mouse button is held.
-local function update_free_slot(snap)
-	local want = wants_free_slot(snap)
-	if SB.free_slot and not want then
-		SB.log("slot " .. SB.free_slot .. " no longer kept free")
-		SB.free_slot = nil
-	elseif want and not SB.free_slot and next(SB.pressed) == nil then
-		for s = snap.cap, 1, -1 do
-			local c = snap.by_slot[s]
-			if c and not c.dead and SB.reps[c.entity] then
-				SB.log("Left Shift held on a full page: slot " .. s .. " kept free for the game to move a Shift-clicked wand spell to")
-				kill_card(snap, c)
-				SB.free_slot = s
-				return
-			end
-		end
-	end
 end
 
 -- The sync ------------------------------------------------------------------------------
@@ -346,13 +318,12 @@ function SB.reconcile(snap)
 	-- refilled (SB.update_display).
 	local page = SB.page(SB.shown)
 	if SB.shown and SB.page_sig(page) == SB.row_sig then
-		update_free_slot(snap)
 		-- (by slot)
 		local filled = {}
 		for e in pairs(SB.reps) do filled[SB.rep_slot[e]] = true end
 		for i, en in ipairs(page.entries) do
 			local g = en.group
-			if g and i <= snap.cap and i ~= SB.free_slot and not filled[i] and not snap.by_slot[i] then
+			if g and i <= snap.cap and not filled[i] and not snap.by_slot[i] then
 				if spawn_card(snap, g, i) then changed = true end
 			end
 		end

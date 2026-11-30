@@ -5,8 +5,9 @@
 -- "All", in the same order), with one slot per spell (all its groups together), in the game's
 -- spell order, one spell row (SB.capacity slots) to a page. The card shown is the spell's first
 -- group by uses left. A spell you have none of takes a slot too, drawn faded (not with "Hide
--- unowned" ticked). A line with nothing to show has no pages. The slots of the items the game
--- keeps in the row (the Sampo: SB.reserved, row.lua) are left free on every page. No entity code.
+-- unowned" ticked). A line with nothing to show has no pages. Some slots are left free on every
+-- page (SB.reserved, row.lua): those of the items the game keeps in the row (the Sampo), and the
+-- open slot, the last of the others, which stays empty. No entity code.
 --
 -- Two more kinds of page are listed below the spell types (copies, then search results, just
 -- above the search box). They aren't saved, and close when another page is selected:
@@ -47,7 +48,7 @@ function SB.is_special(key) return is_special_type(SB.key_type(key)) end
 -- or page_of. With no pages at all, the one page is an empty one, "none".
 
 local EMPTY = { key = "none", number = 1, name = "No spells", entries = {} }
-SB.RESERVED = { reserved = true }   -- the entry for a slot an item is in
+SB.RESERVED = { reserved = true }   -- the entry for a slot no page uses (an item's, or the open slot)
 
 -- Which spells are unlocked, as a string, while it matters to the pages (unowned spells
 -- shown, Show locked off): a spell unlocked during the run gets its placeholder. Worked out once a frame.

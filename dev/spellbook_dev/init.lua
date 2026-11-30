@@ -5,7 +5,8 @@
 --     changes, so it can be read while the game runs, in the normal game too;
 --   * io/command.lua: Lua to run in the game. It is run once each time the file's text changes
 --     (dev/in_game.ps1 writes it, with a new first line each time), and what it returns, or its
---     error, goes to io/result.txt. The helpers below are there for it to call.
+--     error, goes to io/result.txt. The helpers below are there for it to call. A command can
+--     also set the global on_frame to a function, which is then run every frame.
 -- It runs in its own Lua, like every mod: it sees the game, not Spellbook's own values (SB).
 -- Set up with dev/setup_dev_tools.ps1, which links this folder into the game's mods folder; then
 -- allow unsafe mods and enable "Spellbook dev tools" in the Mods menu.
@@ -143,6 +144,15 @@ local frames = 0
 
 local function tick()
 	frames = frames + 1
+	-- on_frame: a function a command can set (a global), run every frame until it fails or is
+	-- set to nil; for watching or drawing something over time
+	if on_frame then
+		local ok, err = pcall(on_frame, frames)
+		if not ok then
+			on_frame = nil
+			write("result.txt", "on_frame\nerror\n" .. tostring(err) .. "\n")
+		end
+	end
 	if frames % POLL ~= 0 then return end
 	local log = GlobalsGetValue("spellbank2_debug_log", "")
 	if log ~= last_log then

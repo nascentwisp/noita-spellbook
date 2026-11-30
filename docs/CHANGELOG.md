@@ -13,12 +13,12 @@ start of each session's log. Each release has a heading here, newest first, and 
   wands with an always-cast spell, wands below a wand with a tall picture, and wands with more
   than 26 slots. That handling is removed.) A spell picked up with the inventory open is stored
   on a full page too.
-- The SPELLBOOK panel is narrower: 76 pixels with its border, from 106. At the screen's right
+- The SPELLBOOK panel is narrower: 89 pixels with its border, from 106. At the screen's right
   edge it no longer covers the end of a 26-slot wand. For that, three names are shortened in the
   page list ("Proj.", "S. Proj.", "Proj. Mod."), the "Merge categories" box and setting are now
-  "Merge types", and a line's page numbers go on as many rows as it takes beside its card. Every
-  page has a number: the arrows and counter ("« < 00/24 > »") of a line with more than 10 pages
-  are gone.
+  "Merge types", and a line's page numbers go on a second row beside its card when one isn't
+  enough. The arrows and counter ("« < 00/24 > »") are for a line with more pages than fit on
+  two rows (14 or more; they were for more than 10).
 - A spell dragged from the row onto a wand lands in the slot it was dropped on. It could land in
   the wand's slot with the number of its slot in the row (dropped on the first slot from the row's
   seventh, it went to the wand's seventh).

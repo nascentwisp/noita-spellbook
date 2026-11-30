@@ -167,6 +167,7 @@ page (one picked up with the inventory open, or one from a wand: dropped there, 
 Shift-clicked) is drawn flying from that slot to its page's button in the SPELLBOOK panel:
 - the line's first page: the line's card;
 - other pages: the page's number, the card shrinking as it lands;
+- a line with "< 11/62 >": the line's card;
 - the panel collapsed: its title bar.
 
 The page's button then blinks three times in the hover yellow. (If the page shown by then holds
@@ -192,9 +193,9 @@ The page list is in a panel titled SPELLBOOK. Its usual place is at the top, 4 p
 spell row's panel (as the wand panels are 4 below the wands and items panels), with its right
 border at x 512: left of the game's own list of your perks, stains and
 other effects, whose names reach about x 519. The game's first wands have only a few slots, so
-their boxes stay well clear of it (a wand box reaches past it only from 21 slots). The panel is
-76 wide with its border, so dragged to the screen's right edge it is clear of every wand: a
-26-slot wand's last slot ends at x 544, 20 before it.
+their boxes stay well clear of it (a wand box reaches past it only from 20 slots). The panel is
+89 wide with its border, so dragged to the screen's right edge it is clear of every wand: a
+26-slot wand's last slot ends at x 544, 7 before it.
 
 The panel is drawn in front of the inventory, but behind the game's own tooltips, so a spell's
 tooltip is never hidden under it. Its title bar, an amber strip with SPELLBOOK
@@ -222,9 +223,9 @@ under it its page numbers, from 0, so the two lines of text are about as tall as
 picture; a line with only one page has just its name, centred on the card. The lines are 20
 apart (4 between the cards' pictures). The card graphic has a transparent edge 2 wide, so the
 cards are drawn 2 further left than the boxes and the search box: their frames line up with the
-search box's left edge (and the page numbers have 2 more pixels). The panel is as wide as its
-widest text needs, which is the "Hide unowned" box (the names in the list are short for that:
-"Proj.", "S. Proj.", "Proj. Mod."); the search box is as wide as the panel.
+search box's left edge (and the page numbers have 2 more pixels). The panel is as wide as
+"« < 00/28 > »" needs beside a card (see below); the names in the list are short so that
+nothing needs more ("Proj.", "S. Proj.", "Proj. Mod."). The search box is as wide as the panel.
 
 - "Merge types", at the top, then "Hide unowned": see [Pages](#pages). Both are
   unticked to begin with. Each is drawn as "[x]" while ticked and "[ ]" while not, white while ticked, dark grey otherwise, and is the same as the
@@ -238,22 +239,34 @@ widest text needs, which is the "Hide unowned" box (the names in the list are sh
   on one or in its area, and the selected page is gold.
   The name also stands for the whole line: it is gold while any of the line's pages is
   selected, and lights up while any of the line's page buttons is under the mouse (another
-  number); the card and the "0" only for the first page. The page numbers
-  are 3 pixels apart. The numbers go on
-  as many rows as it takes: as many to a row as fit beside the card, the rest on more rows under
-  the first, each starting under the "0", and the line is 9 taller for each. With every spell
-  shown, Projectiles has 6 and 3, Projectile modifiers 6 and 4 (6 and 5 with the Sampo carried),
-  and the All line eight rows. There are no arrows or counter for a line with many pages: every
-  page has its number. The card has a tooltip naming the first page in full
+  number, or an arrow of "< 11/62 >"); the card and the "0" only for the first page. The page numbers
+  are 3 pixels apart. As many go on a row as
+  fit beside the card (seven), and the rest on a second row under the first, starting under the
+  "0"; the line is then 9 taller. With every spell shown, Projectiles has 7 and 2, and Projectile
+  modifiers 7 and 3 (7 and 4 with the Sampo carried). A line with more pages than fit on two
+  rows (14 or more: the All line, copies of a spell you have hundreds of, a big search) shows "« < 11/62 > »"
+  under its name instead: white buttons for the first, previous,
+  next and last page (« and » are single characters of the game's font, two chevrons
+  close together), dark grey (and not buttons) where they would go nowhere, and
+  which page out of the last: the page number gold when one of the line's pages is selected, the
+  "/62" (the last page's number) dark grey (the line's name is gold while any of its pages is
+  selected). The number has as many digits as the last, with leading zeros ("< 00/20 >",
+  "< 000/124 >"), so "/62" and the
+  arrows stay in the same place on every page. Resting the mouse on an arrow or the counter doesn't look at another page (the
+  selected page stays shown), and a press on the counter does nothing.
+  Like a line's last page number, "»" stands for the rest of its row, to the panel's right edge:
+  anywhere there it lights up and a press goes to the last page (a press on "»" itself is the
+  game's click on it, when the press is let go). The arrows have no tooltip (at the screen's edge the game
+  would put it over them). The card has a tooltip naming the first page in full
   ("View page: Projectiles 0"); the names and page numbers have none, as it would cover most of
   the panel (the cards below a name, the numbers along) while the mouse moves over them.
 - Rest the mouse on a line for a moment to look at its first page in the spell row, or on one
   of its other page numbers to look at that page. A whole line stands for its first page: the
   panel's full width and the line's full height, so the lines touch, apart from the areas of the
-  numbers from 1 up. Each page number's area reaches halfway into
+  numbers from 1 up (and the arrows of "< 11/62 >"). Each page number's area reaches halfway into
   the gaps beside it, so the areas touch too, and the last one of a row reaches the panel's right
-  edge, so moving on past it doesn't go back to the first page. The rows of numbers touch as well,
-  and the first number of a lower row reaches the panel's left edge, under the card. The number
+  edge, so moving on past it doesn't go back to the first page. The two rows of numbers touch as
+  well, and the first number of the second row reaches the panel's left edge, under the card. The number
   areas take the lower part of the line, where the numbers are; right of the name above them is
   still the first page. Once a page is shown that way, moving to another
   line or number shows that page at once, so a sweep down the lines or along the numbers shows
@@ -383,7 +396,10 @@ The mod was written without access to the game and tested against a stand-in for
   flying spells) in front of the game's world and UI but behind its tooltips.
 - The page list: the cards at the start of the lines, the names and page numbers beside them,
   the card, name and 1 lighting up together, page numbers spaced the same on every line,
-  looking at a page by resting
+  "« < 12/63 > »" for a line with too many pages (« and » for the first and last pages, close
+  together; » standing for the rest of its row, to the panel's edge; the number with leading
+  zeros, so the arrows stay in the same place on every page; the counter not selecting page 1,
+  which once moved > under the mouse so the release clicked it); looking at a page by resting
   the mouse on its name (a whole line standing for its first page, each number's area reaching
   into the gaps beside it, a sweep down the lines or along the numbers showing each page at
   once, and the selected page again as soon as the mouse leaves the lines), clicking to select
@@ -418,12 +434,13 @@ Not yet confirmed (new behaviour is listed here until it has been seen working i
   and being stored, with nothing of the spellbook's own handling those clicks any more.
   (It replaces a slot emptied only while Left Shift was held, with the card drawn in it: the
   drawn card didn't move as the game's cards do, seen in play.)
-- The narrow panel, 76 wide with its border (it was 106): the names "Proj.", "S. Proj." and
-  "Proj. Mod.", the box "Merge types", and a line's page numbers on as many rows as it takes
-  beside its card (Proj. 6 and 3, Proj. Mod. 6 and 4, or 6 and 5 with the Sampo carried; the All
-  line's 29 pages on eight rows), with the areas of the numbers on the lower rows. It replaces
-  the arrows and counter ("« < 12/63 > »") that a line with more than 10 pages had, which were
-  confirmed in play but are too wide for this panel.
+- The narrow panel, 89 wide with its border (it was 106): the names "Proj.", "S. Proj." and
+  "Proj. Mod.", the box "Merge types", and a line's page numbers on two rows beside its card
+  when one isn't enough (Proj. 7 and 2, Proj. Mod. 7 and 3, or 7 and 4 with the Sampo carried),
+  with the areas of the second row's numbers. The arrows and counter ("« < 12/63 > »") are now
+  for a line with more pages than fit on two rows (14 or more; they were for more than 10).
+  (Tried first at 76 wide, with every page a number on as many rows as it took and no arrows:
+  the user asked for the arrows back, and the panel is as wide as they need.)
 - The log's last lines in the mod settings, under the heading "Log": filled in when the game is
   paused, fitting the menu's width (lines are cut at 300 pixels, a guess at what fits). (Drawn
   over the game with a setting, as it was first, they were readable; that setting has gone.)
@@ -432,8 +449,8 @@ Not yet confirmed (new behaviour is listed here until it has been seen working i
   was covered by the menu's yellow arrow for the line under the mouse, seen in play.)
 - Spells added by other mods. They should get slots in their spell type's pages, after the
   game's own; a spell whose type isn't one of the game's eight goes under Other, so the panel
-  keeps its eight lines however many spells are added (more spells only means more pages, and
-  more rows of page numbers). Not tried with any spell mod yet.
+  keeps its eight lines however many spells are added (more spells only means more pages: a
+  second row of page numbers, then the arrows). Not tried with any spell mod yet.
 - The code reorganised into smaller files (see [Files](#files)), with no change meant except
   one: mouse presses are read once a frame for every part of the mod, so a button already held
   when the inventory opens is never a press. The tests pass; it hasn't been played yet.
@@ -662,8 +679,8 @@ Measured or confirmed:
   the inventory draws wand spells. (It did, for a double-click of its own, from measured wand
   panels; the measurements are in the git history, before 1.1.0's release.)
 - A wand's slots start at x ≈ 26, 20 apart, 18 wide; a 26-slot wand fits on one line, its last
-  slot ending at x 544. The SPELLBOOK panel is 76 wide with its border, so at the screen's right
-  edge it starts 20 after that slot. (It was 106 wide, and covered the slot's last 10 pixels.)
+  slot ending at x 544. The SPELLBOOK panel is 89 wide with its border, so at the screen's right
+  edge it starts 7 after that slot. (It was 106 wide, and covered the slot's last 10 pixels.)
 - The UI is 640 × 360; the first spell slot's box starts at (191, 21), slots are 20 apart and
   18 wide (measured from screenshots). The inventory's
   wands, items and spells panels end at y = 43, and the wand panels' border starts at y = 47. The
@@ -801,7 +818,7 @@ which counts a spell's copies everywhere (spellbook, wand, ground).
 | `row_icons.lua` | The card at the start of each line of the page list: each type's spell and card background, the Copies line's spell, the Search symbol, the spacing, the page numbers under the name from 0, the card, name and 0 as one button (hover, gold, tooltip, click), the name gold with page 2 selected, the search box's width; the cards drawn 2 left of the boxes, their frames in line with the search box. |
 | `panel_collapse.lua` | The title bar's arrow: up, then collapsing the panel to its title bar and pointing down, the tooltips, not dragging it, giving back the search box's keyboard, kept when the inventory is opened again, the collapsed panel still dragged by its title bar, expanding again, the hidden setting. |
 | `panel_position.lua` | The SPELLBOOK panel: its usual place, the title bar, in front of everything, dragged by the title bar (following the mouse, kept where let go, not started by a press elsewhere), kept on the screen, the place kept for later runs and put back when the setting is cleared. |
-| `full_spell_list.lua` | The page list with the game's own number of spells of each type and its text widths, unowned spells shown: the panel 72 wide, clear of a 26-slot wand at the screen's right edge; page numbers on as many rows as it takes (Proj. 6 and 3, Proj. Mod. 6 and 4, with the Sampo 6 and 5), 3 apart, inside the panel, a line 9 taller for each extra row; the areas of a second row's numbers; Merge types: the All line's 31 pages a number each; the list on the screen. |
+| `full_spell_list.lua` | The page list with the game's own number of spells of each type and its text widths, unowned spells shown: the panel 85 wide, clear of a 26-slot wand at the screen's right edge; page numbers on two rows where one isn't enough (Proj. 7 and 2, Proj. Mod. 7 and 3, with the Sampo 7 and 4), 3 apart, inside the panel, such a line 9 taller; the areas of a second row's numbers; Merge types: the All line's 31 pages with "< 00/30 >", its arrows fitting beside the card; the list on the screen. |
 | `saves.lua` | Loading, the selection saved, a save with the inventory open, spells shown in the row kept over two loads, the refresher. |
 | `debug_log.lua` | The log kept in a saved value unless "Keep a log" is off: capped at 400 lines, carried on from an earlier session, each session starting with the version, the mods enabled and the settings; a press in the inventory saying where and whether Left Shift was held; a pressed card followed to where the game puts it; the last 30 lines handed to the mod settings when the game is paused, and listed there under the heading "+ Log" (one button, folded to begin with, white, no tooltip), long lines carried on. |
 | `drag_settle.lua` | A card dragged from the row onto a wand: nothing counted, placed or refreshed until it has been in the same place three frames running (the game gives it its wand slot a moment after it is let go), its slot showing the next copy meanwhile; thrown: the same wait; the inventory closed while waiting. |
@@ -817,10 +834,10 @@ which counts a spell's copies everywhere (spellbook, wand, ground).
 | `edge_unlimited_closed.lua` | The Unlimited spells perk taken with the inventory closed: the row stays empty, a refresher then makes no extra copy. |
 | `edge_player_change.lua` | Polymorph while typing in the search box: the controls come back; a card in a wand at a save not counted twice; a refresher waiting at a save done after loading. |
 | `edge_wand_moves.lua` | A card moved into a wand without its press seen, or with no mouse button (a gamepad): kept there. |
-| `edge_pages.lua` | Storing with copies open: the page with the new copy, or its own page with the copies closed; a search with 25 pages or more: a number for each; a spell unlocked during the run. |
+| `edge_pages.lua` | Storing with copies open: the page with the new copy, or its own page with the copies closed; "<" on a line whose page isn't selected; a spell unlocked during the run. |
 | `edge_panel.lua` | The inventory closed mid-drag of the panel; a screen width with a fraction; a button already held when the inventory opens starting no drag. |
 | `unlimited.lua` | The Unlimited spells perk: limited groups combined into unlimited ones (not while a button is held, once), never_unlimited spells and spells from a disabled mod left alone, later pickups made unlimited, the refresher, saving. |
-| `copies.lua` | Right-click copies pages: one slot per group (same uses) with its count, order, taking and returning copies, two pages, staying (empty) when every copy is taken, 25 pages' numbers on rows under Copies (no arrows; the areas of a lower row's first and last numbers reaching the panel's edges), closing when another page is selected, not saved. |
+| `copies.lua` | Right-click copies pages: one slot per group (same uses) with its count, order, taking and returning copies, two pages, staying (empty) when every copy is taken, "< 00/24 >" for 25 pages (clicking > to the last page with the mouse resting on it shows that page; the counter not the first page's; > and "/24" in the same place on the 12th page and the first; « and » for the first and last pages; » standing for the rest of its row), closing when another page is selected, not saved. |
 | `flights.lua` | With Keep the currently selected page: a wand spell the game moved into the open slot flying from there to its page's card in the panel and the line's name blinking, then dark grey; a spell of another page dropped into the row flying from its slot; none for a spell of the page shown, or with Switch; the inventory closed mid-flight. |
 | `search.lua` | The search page: matches, grouping, unowned spells, no results, clearing, the controls switched off while typing. |
 

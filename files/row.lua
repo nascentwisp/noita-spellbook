@@ -82,8 +82,8 @@ end
 -- The slots no page puts a spell in (SB.reserved; pages.lua leaves them free):
 --   * the slots the items in the row are in (the Sampo), so no card is put under one;
 --   * the open slot: the last slot no item is in, kept empty on every page. The game needs an
---     empty slot in the row to put a spell in: one Shift-clicked in a wand (with none it does
---     nothing, seen in play), and one picked up with the inventory open. Whatever arrives there is
+--     empty slot in the row to put a spell in: one double-clicked or Shift-clicked in a wand
+--     (with none it does nothing, seen in play), and one picked up with the inventory open. Whatever arrives there is
 --     stored, so it is empty again a moment later.
 -- Only while at least one slot is left for spells.
 SB.reserved, SB.reserved_key = SB.reserved or {}, SB.reserved_key or ""
@@ -307,7 +307,7 @@ function SB.reconcile(snap)
 	for _, c in ipairs(arrivals) do
 		if not c.dead then
 			local g = SB.store(c.id, c.uses, "put in the spell row")
-			if not SB.follow_stored() and not SB.shown_slot(g.kind) then SB.fly(g.kind, c.id, { slot = c.slot }) end
+			if not SB.follow_stored() and not SB.shown_slot(g.kind) then SB.fly(g.kind, c.id, c.slot) end
 			kill_card(snap, c)
 			changed = true
 		end

@@ -97,7 +97,7 @@ function SB.message(text) GamePrint("Spellbook: " .. text) end
 
 SB.MOUSE_LEFT, SB.MOUSE_RIGHT = 1, 2
 -- Keys are SDL scancodes, as the game's Input functions take them. Left Shift is the game's key for
--- its Shift-click (Right Shift doesn't do it).
+-- its Shift-click (Right Shift doesn't do it): the log says whether it was held at a press.
 SB.KEY_LSHIFT, SB.KEY_RSHIFT = 225, 229
 
 -- Whether a mouse button is held right now. While one is, the spell row is never changed: the

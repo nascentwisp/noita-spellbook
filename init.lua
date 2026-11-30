@@ -43,7 +43,6 @@ end
 
 local function frame()
 	if gui == nil then gui = GuiCreate() end
-	SB.gui = gui   -- (for asking the game an image's size outside the drawing: wands.lua)
 	GuiStartFrame(gui)
 	SB.read_buttons()
 	run_frame()

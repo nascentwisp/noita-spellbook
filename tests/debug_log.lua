@@ -34,18 +34,16 @@ check(log:find("card " .. card .. " is in the spell row, slot 1\n") and log:find
   "where the pressed card was, and where the game put it")
 check(log:find("bomb: one copy went into a wand, 1 left"), "and what the spellbook did")
 
--- a press that finds no wand spell says where it was and why
-effects.EDIT_WANDS_EVERYWHERE = 1
-comps[EntityGetFirstComponentIncludingDisabled(WAND, "AbilityComponent")].f["gun_config.deck_capacity"] = 27
-hover_none(); mouse_at_ui(26 + 2 * 20 + 9, 81 + 9); step()
+-- a press elsewhere in the inventory (the game's to act on): where, and whether Left Shift was held
+hover_none(); mouse_at_ui(75, 90); step()
 keys_down[225] = true
 mouse_down = true; step(); mouse_down = false; step(4)
 keys_down[225] = nil
-check(globals[KEY]:find("mouse pressed at 75,90, Left Shift held: no wand spell found %(wand 1 has more than 26 slots"),
-  "a press on a wand whose panel isn't known: where, with Shift, and why nothing was found")
-mouse_at_ui(26 + 5 * 20 + 9, 81 + 9 - 200); step()
+check(globals[KEY]:find("mouse pressed at 75,90, Left Shift held\n") and globals[KEY]:find("mouse released at 75,90"),
+  "a press in the inventory with Left Shift held: where, and that Shift was held; and its release")
+mouse_at_ui(135, -110); step()
 mouse_down = true; step(); mouse_down = false; step(4)
-check(globals[KEY]:find("mouse pressed at 135,%-110\n"), "a press away from the wands: just where")
+check(globals[KEY]:find("mouse pressed at 135,%-110\n"), "one without Shift: just where")
 
 for i = 1, 500 do SB.log("line " .. i) end
 step()

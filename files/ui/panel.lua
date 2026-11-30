@@ -40,8 +40,10 @@ local TYPE_ICONS = { [0] = "LIGHT_BULLET", "EXPLOSION", "HOMING", "BURST_2", "MA
 -- spell whose copies are open.
 local SPECIAL_BG = "data/ui_gfx/inventory/full_inventory_box.png"
 local SPECIAL_ICONS = { [SB.SEARCH] = "mods/spellbook/files/search_icon.png" }
-local NUM_GAPS = { 3, 2, 1 }    -- space between page numbers: the widest that fits every line
-local MAX_NUMBERS = 10          -- the most pages a line shows as numbers (0 to 9: one digit each)
+local NUM_GAPS = { 3, 2 }       -- space between page numbers: the widest that fits the lines, one for all
+local TIGHT_GAP = 1             -- but a line whose numbers only fit this close has this, alone
+local MAX_NUMBERS = 11          -- the most pages a line shows as numbers: 0 to 10 (Projectile
+                                -- modifiers with the Sampo carried: 143 spells, 14 to a page)
 local ARROW_TRIM = 2            -- the font reports "<" and ">" 2 wider than it draws them (measured: 6
                                 -- to the number after "<", against 4 from the number to ">"), so
                                 -- what follows them moves 2 closer
@@ -134,11 +136,12 @@ end
 
 -- The page list -----------------------------------------------------------------------------------
 -- A line's first page opens from its card, its name or the "0" under it; the numbers after it
--- (1, 2, ...) are its other pages (the numbers shown start at 0, SB.page_label). The numbers get the widest gap (NUM_GAPS) that fits every
--- line in the list's width. A line with more than MAX_NUMBERS pages (a number of two digits), or
--- whose numbers don't fit even with the narrowest gap (copies of a spell you have hundreds of, a
--- big search), shows "< 11/62 >" instead: buttons for the previous and next page, and which page
--- out of the last.
+-- (1, 2, ...) are its other pages (the numbers shown start at 0, SB.page_label). The numbers get
+-- the widest gap (NUM_GAPS) that fits the lines in the list's width, the same on every line; a
+-- line that only fits with TIGHT_GAP (11 pages) has that, alone. A line with more than
+-- MAX_NUMBERS pages, or whose numbers don't fit even so (copies of a spell you have hundreds of,
+-- a big search), shows "< 11/62 >" instead: buttons for the previous and next page, and which
+-- page out of the last.
 
 -- The two boxes at the top: label and tooltip.
 local MERGE_BOX = { "Merge categories", "Show all spells together instead of by category" }
@@ -156,28 +159,22 @@ end
 
 local function page_rows(gui, L, text_w)
 	local rows = {}
+	local function fits(row, gap) return row.width + gap * (#row.list - 1) <= text_w end
 	for _, t in ipairs(SB.LIST_ORDER) do
 		local list = L.by_type[t] or {}
 		if #list > 0 then
 			local row = { type = t, label = SB.TYPE_NAMES[t], list = list, width = 0 }
 			for k = 1, #list do row.width = row.width + W.text_width(gui, SB.page_label(k)) end
-			row.pager = #list > MAX_NUMBERS or (#list > 1 and row.width + NUM_GAPS[#NUM_GAPS] * (#list - 1) > text_w)
+			row.pager = #list > MAX_NUMBERS or not fits(row, TIGHT_GAP)
 			rows[#rows + 1] = row
 		end
 	end
-	-- one gap for every line with numbers, so the lists look the same: the widest that fits all
-	-- of them
+	-- one gap for every line with numbers, so the lists look the same
 	local gap = NUM_GAPS[1]
 	for _, row in ipairs(rows) do
-		if #row.list > 1 and not row.pager then
-			local fits = NUM_GAPS[#NUM_GAPS]
-			for _, g in ipairs(NUM_GAPS) do
-				if row.width + g * (#row.list - 1) <= text_w then fits = g break end
-			end
-			gap = math.min(gap, fits)
-		end
+		if not row.pager and not fits(row, gap) then gap = NUM_GAPS[2] end
 	end
-	for _, row in ipairs(rows) do row.gap = gap end
+	for _, row in ipairs(rows) do row.gap = fits(row, gap) and gap or TIGHT_GAP end
 	return rows
 end
 

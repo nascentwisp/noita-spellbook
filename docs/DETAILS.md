@@ -71,8 +71,8 @@ Other, Utility, Passives: the game's own names for them, which it shortens to "S
 15 spells to a page: a spell row has 16 slots, and the last is left open (see
 [The spell row](#the-spell-row)). Pages are numbered from 0 ("Projectiles 0", "Projectiles 1",
 ...), so a line's first ten pages have one-digit numbers: Projectile modifiers, the longest with
-143 spells, needs 10 pages, 0 to 9. (With the Sampo carried a page holds 14, and it needs 11: it
-then shows "< 00/10 >" instead of numbers, see [The page list](#the-page-list).)
+143 spells, needs 10 pages, 0 to 9. (With the Sampo carried a page holds 14, and it needs 11:
+the eleventh is "10", see [The page list](#the-page-list).)
 
 With "Merge categories" ticked there is one line of pages instead, "All 0", "All 1", ...: every
 spell, in the same order as the type pages put them one after another (all the projectiles, then
@@ -124,8 +124,8 @@ The spellbook never changes the row while a mouse button is held, so it never in
 drag in progress. It acts once you let go.
 
 The row's last slot is left open on every page: no spell is shown there. The game needs an empty
-slot in the row to put a spell in, when you Left Shift + click a spell in a wand (with no empty
-slot the game does nothing) and when you pick one up with the inventory open. Whatever arrives
+slot in the row to put a spell in, when you double-click or Left Shift + click a spell in a wand
+(with no empty slot the game does nothing) and when you pick one up with the inventory open. Whatever arrives
 there is stored at once, so the slot is empty again. You can also drop a wand spell on it.
 
 Items the game keeps in the spell row (the Sampo) stay where they are, and every page leaves
@@ -146,8 +146,7 @@ Everything uses the game's normal controls. A card in the row stands for one cop
 | Drag a card out of the inventory | One copy is thrown. |
 | Drag a card to another slot of the row | It goes back to its slot as soon as you let go: pages are always in order. |
 | Drag a wand spell into the spell row | It is stored, wherever you drop it (onto a card too: the spellbook's card stays in the spellbook). |
-| Double-click a spell in a wand | It is stored. Only two clicks count: a press dragged more than 3 pixels before it is let go is a drag, so a click and then a drag of the same spell moves it. |
-| Left Shift + click a spell in a wand | The same as a double-click: it is stored. (The game moves it into an empty slot of the row, and it is stored from there; the row's last slot is always open for that.) Right Shift doesn't do it, as in the game. |
+| Double-click, or Left Shift + click, a spell in a wand | It is stored. Both are the game's own: it moves the spell into an empty slot of the row (the row's last slot is always open for that), and it is stored from there. The spellbook does nothing of its own for them. Right Shift doesn't do it, as in the game. |
 | Press "Store all: Held wand" / "All wands" | Every spell in the wand you hold / in all your wands is stored; always-cast spells stay. |
 | Pick up a spell | It is stored. With the inventory open, the game first puts it in an empty slot of the row. |
 | Right-click a card | Its copies pages open (see [Pages](#pages)). Nothing moves. |
@@ -163,36 +162,25 @@ all, which stores many at once, and with the setting "Upon storing a spell" set 
 currently selected page": then the page shown stays the same). A spell picked up with the inventory closed gives a message
 saying which page it went to.
 
-A spell the spellbook stores itself (a double-clicked wand spell on a full page, or a
-Shift-clicked one the game left in its wand) gets what the game gives a spell it moves. The
-game's sound for moving a spell plays (`ui/item_move_success` in `ui.bank`), and the card is drawn
-flying from its wand slot to where it went. That is its slot in the row if the page shown holds
-it; otherwise it is its page's button in the SPELLBOOK panel:
+With "Keep the currently selected page", a spell the game put in the row that belongs to another
+page (one picked up with the inventory open, or one from a wand: dropped there, double-clicked or
+Shift-clicked) is drawn flying from that slot to its page's button in the SPELLBOOK panel:
 - the line's first page: the line's card;
 - other pages: the page's number, the card shrinking as it lands;
 - a line with "< 11/62 >": the line's card;
 - the panel collapsed: its title bar.
 
-The page's button then blinks three times in the hover yellow. With "Keep the currently selected
-page", a spell the game put in the row that belongs to another page flies the same way from that
-slot: one picked up with the inventory open, or one dropped there from a wand. The game has
-already played its sound for that move, so the spellbook adds none. The flight is fast at first
-and slows as it lands, and takes 6 to 16 frames depending on the distance. Store all doesn't fly
-its spells.
+The page's button then blinks three times in the hover yellow. (If the page shown by then holds
+the spell, the flight ends at its slot in the row.) The spellbook plays no sound: the game plays
+its own when it moves a spell. The flight is fast at first and slows as it lands, and takes 6 to
+16 frames depending on the distance. Store all doesn't fly its spells.
 
-Moving spells into or out of wands only works where wands can be edited. For dragging, the game
-itself refuses. The spellbook's own ways (double-click, Store all) check the same thing
-as a level: a Holy Mountain counts 1, each "Tinker with Wands Everywhere" effect (the perk, its
+Moving spells into or out of wands only works where wands can be edited. For dragging,
+double-clicking and Shift-clicking, the game itself refuses (with no message). The spellbook's
+own way (Store all) checks the same thing as a level: a Holy Mountain counts 1, each "Tinker with Wands Everywhere" effect (the perk, its
 potion effect, the meditation cube) adds 1, and each "No wand editing" effect (the perk, or its
 potion effect) takes 1 away. Wands can be edited while the level is above 0, so the two perks
 cancel out: editing only in a Holy Mountain. Picking up spells and throwing them work anywhere.
-
-For a double-click the spellbook finds the spell under the mouse itself, from where the inventory
-draws each wand's slots (worked out from the wands' pictures: a wand with a tall picture has a
-taller panel, which moves the wands below it down). A wand with always-cast spells is drawn like
-any other. A wand with more than 26 slots hasn't been measured, so in such a wand, and any wand
-below it in the inventory, it can't; the log says so when a press finds no spell. Shift-clicking
-works on every wand, as the game moves the spell itself.
 
 One of the spellbook's cards that turns up in a wand is a copy taken out, however it got there
 (with the mouse, or a gamepad), unless a wand spell turned up in its slot of the row at the same
@@ -249,7 +237,9 @@ longest name needs; the search box is as wide as the panel.
   The name also stands for the whole line: it is gold while any of the line's pages is
   selected, and lights up while any of the line's page buttons is under the mouse (another
   number, or an arrow of "< 11/62 >"); the card and the "0" only for the first page. The page numbers
-  are spaced the same on every line: the widest spacing at which every line fits. A line with more than 10 pages (so never a two-digit number), or more
+  are spaced the same on every line, 3 or 2 pixels apart (3 if every line fits so). A line that
+  only fits with its numbers 1 apart has that, alone: 11 pages, 0 to 10 (Projectile modifiers
+  with the Sampo carried). A line with more than 11 pages, or more
   pages than fit (copies of a spell you have hundreds of, a big search), shows "« < 11/62 > »"
   under its name instead: white buttons for the first, previous,
   next and last page (« and » are single characters of the game's font, two chevrons
@@ -311,7 +301,7 @@ The two buttons are white while they can be used; their tooltips say what they d
 When they can't be used (wands can't be edited here, see [Moving spells](#moving-spells); no
 wand selected; nothing to store, e.g. "Your held wand has no spells to store"), they are dark grey and don't light up under the mouse, and the
 tooltip says why under what it does, briefly ("You cannot tinker with wands here"). The
-message when one is used anyway, or a wand spell is double-clicked, says it in full (a Holy
+message when one is used anyway says it in full (a Holy
 Mountain or Tinker With Wands Everywhere needed; or blocked by No Wand Tinkering).
 
 ## Keyboard shortcuts
@@ -378,12 +368,11 @@ The mod was written without access to the game and tested against a stand-in for
   back again every two frames).
 - A wand spell dropped into the row being stored, and its page selected; one dropped onto one
   of the spellbook's cards: that card taken back out of the wand.
-- Double-clicking a wand spell.
-- Left Shift + click on a wand spell, stored on a full page too (where the game's own Shift-click
-  does nothing).
+- Double-clicking, and Left Shift + clicking, a wand spell: stored. (Confirmed while the
+  spellbook had handling of its own for both; that was removed once the row always had an open
+  slot for the game to move the spell to.)
 - The "Upon storing a spell" setting.
-- A spell the spellbook stores from a wand on a full page playing the move sound and flying to
-  its slot in the row, or to its page's button in the panel, which blinks.
+- A stored spell flying to its page's button in the panel, which blinks.
 - "Store all: Held wand / All wands": placement beside SPELLS, greyed out when they can't be
   used, their tooltips.
 - Pickups and their messages; the spell refresher waiting for the mouse button, unlimited groups
@@ -423,13 +412,11 @@ The mod was written without access to the game and tested against a stand-in for
   messages).
 - The page list's cards drawn 2 further left, their frames in line with the search box.
 - Copies pages grouped: one slot per number of uses, with its count.
-- A line with more than 10 pages showing "< 00/10 >", not numbers.
+- A line with too many pages for numbers showing "< 00/10 >" instead (confirmed when that was
+  more than 10 pages; it is now more than 11).
 - The game moving a Shift-clicked wand spell into an empty slot of a row otherwise full, from a
   wand with an always-cast spell, and the spell being stored from there (seen in the log, when
   that slot was emptied only while Left Shift was held; the slot is now always open).
-- The wand spell under the mouse found in each of four wands whose pictures are 5, 9, 13 and 17
-  high, the third with an always-cast spell of the game's own (seen in the log: each press named
-  the spell in the slot pressed). Storing by double-click from such wands hasn't been tried since.
 - The version as the last line of the mod settings.
 - Keyboard shortcuts: setting a key in the mod settings, and using them.
 - A card dragged from the row onto a wand landing in the slot it was dropped on (before the
@@ -439,9 +426,12 @@ The mod was written without access to the game and tested against a stand-in for
 Not yet confirmed (new behaviour is listed here until it has been seen working in play):
 
 - The open slot: the row's last slot empty on every page, 15 spells to a page (14 with the
-  Sampo); Left Shift + click and pickups with the inventory open landing there and being stored.
+  Sampo); double-click, Left Shift + click and pickups with the inventory open landing there
+  and being stored, with nothing of the spellbook's own handling those clicks any more.
   (It replaces a slot emptied only while Left Shift was held, with the card drawn in it: the
   drawn card didn't move as the game's cards do, seen in play.)
+- Eleven pages on a line shown as numbers, 0 to 10, 1 pixel apart on that line (Projectile
+  modifiers with the Sampo carried).
 - The log's last lines in the mod settings, under the heading "Log": filled in when the game is
   paused, fitting the menu's width (lines are cut at 300 pixels, a guess at what fits). (Drawn
   over the game with a setting, as it was first, they were readable; that setting has gone.)
@@ -457,7 +447,7 @@ Not yet confirmed (new behaviour is listed here until it has been seen working i
   when the inventory opens is never a press. The tests pass; it hasn't been played yet.
 - Polymorph (the spellbook taking over the new player entity's row, with the inventory open or
   closed).
-- The Holy Mountain detection for the Store all buttons and double-clicking, and the
+- The Holy Mountain detection for the Store all buttons, and the
   wand-editing level ("No Wand Tinkering" blocking the spellbook's own ways, and cancelling out
   "Tinker With Wands Everywhere").
 - No tooltips on the page numbers or the lines' names.
@@ -469,8 +459,7 @@ Not yet confirmed (new behaviour is listed here until it has been seen working i
 - Fixes from the review (each with a test, in `tests/edge_*.lua`): the Unlimited spells perk
   taken with the inventory closed leaving the row empty; the controls coming back after
   polymorph while typing in the search box; one of the spellbook's cards in a wand at a save or
-  polymorph not counted twice; a click then a drag of a wand spell moving it (not a
-  double-click); a card moved into a wand without its press being seen (or with a gamepad)
+  polymorph not counted twice; a card moved into a wand without its press being seen (or with a gamepad)
   kept there; a refresher still waiting at a save done after loading; storing a spell with
   copies open closing them, or selecting the page with the new copy; "<" dark grey on a line
   whose page isn't selected; a spell unlocked during the run getting its placeholder; the panel
@@ -492,12 +481,11 @@ Not yet confirmed (new behaviour is listed here until it has been seen working i
   is under the panel (a mod can't stop that), so don't leave it over the spell row or a wand.
 - **The SPELLBOOK panel is in the way**: drag it by its title bar somewhere else. "Reset panel
   position" in the mod settings puts it back in its usual place.
-- **Double-clicking a wand spell does nothing, or the Store all buttons stay grey, in a Holy Mountain**: the mod looks for the game's workshop area by
+- **The Store all buttons stay grey in a Holy Mountain**: the mod looks for the game's workshop area by
   tag (`workshop_aabb`, then `workshop`); the tag may be wrong. Send the log.
-- **Double-clicking a spell in one wand does nothing, but works in another**: the wand has more
-  than 26 slots, or is below such a wand in the inventory (see [Moving spells](#moving-spells)).
-  Left Shift + click works on every wand. If it isn't that, send the log: each press's line says
-  where it was and which wand slot the spellbook took it for.
+- **Double-clicking or Shift-clicking a wand spell does nothing**: both are the game's own, and
+  only work where wands can be edited. The game moves the spell into the row's last slot, which
+  the spellbook keeps empty: if that slot isn't empty, or the spell stays in it, send the log.
 - **Something went to the wrong place, or anything else**: see
   [Reporting a problem](#reporting-a-problem).
 
@@ -519,8 +507,8 @@ under the key `spellbank2_debug_log`. (The normal game, `noita.exe`, doesn't wri
 lines to `logger.txt`; `noita_dev.exe` does, starting with `[spellbook]`.)
 
 Each session's lines start with the mod's version, the mods enabled and the spellbook's settings.
-After that the log records mouse presses (where, whether Left Shift was held, and which wand spell
-was found there or why none was), releases, double-clicks, keyboard shortcuts, every card the
+After that the log records mouse presses (where, and whether Left Shift was held), releases,
+keyboard shortcuts, every card the
 spellbook places, and every copy stored or taken out. A card of the row that is pressed on is
 followed for a moment: each change of where it is (the row, which wand and slot, the world) is a
 line, so the log shows where the game put a dragged card and whether that changed afterwards. The version is also the last line of the
@@ -547,15 +535,15 @@ before it define (once running, any of them calls any other through `SB`).
 | `files/pages.lua` | The pages, worked out from the groups (`SB.layout`, `SB.resolve`, `SB.page_sig`): spell types (or All), search results, copies. No entity code. |
 | `files/cards.lua` | Entities: the player's inventory, reading a card, the mark on the spellbook's own cards, removing cards, telling the game to show changes. |
 | `files/row.lua` | Keeping the spell row in line with the spellbook (`SB.reconcile`); emptying and refilling the row; pickups; taking over a new player entity's row. |
-| `files/wands.lua` | Wands: their spells, where those are drawn in the inventory, the wand-editing level, Store all, storing a double-clicked or Shift-clicked wand spell. |
+| `files/wands.lua` | Wands: their spells, the wand-editing level, Store all. |
 | `files/view.lua` | Which page is selected and which one the row shows: storing a spell selects its page; looking at a page by resting the mouse on its name; search and copies pages; the two boxes; the right-click hint. |
 | `files/keys.lua` | Keyboard shortcuts: each one's key (a mod setting) and what it does (`SB.run_shortcuts`). |
-| `files/game.lua` | Each frame's order (`SB.tick`): mouse presses, double-clicks and Shift-clicks, the refresher, the Unlimited spells perk, the sync; loading, and the player entity being replaced. |
+| `files/game.lua` | Each frame's order (`SB.tick`): mouse presses, the refresher, the Unlimited spells perk, the sync; loading, and the player entity being replaced. |
 | `files/ui/widgets.lua` | What the drawing shares: the inventory's measured positions, colours, layers, every widget ID (`W.ID`), and helpers (text, images, buttons, `hit_area`). |
 | `files/ui/spell_row.lua` | At the spell row: the page name and Store all beside SPELLS; over the row, counts, the next copy of a dragged card, faded placeholders. |
 | `files/ui/search.lua` | The search box: typing, and the player's controls switched off while it has the keyboard. |
 | `files/ui/panel.lua` | The SPELLBOOK panel: its place, the title bar and its collapse / expand arrow, the two boxes, the page list. |
-| `files/ui/flights.lua` | Stored spells drawn flying to where they went (their slot in the row, or their page's button in the panel, which then blinks), and the game's sound for moving a spell. |
+| `files/ui/flights.lua` | Stored spells drawn flying to where they went (their page's button in the panel, which then blinks). |
 | `files/ui/draw.lua` | Each frame's drawing in order (`SB.draw_ui`), the mouse position, the right-click hint. |
 | `files/spell_refresh_append.lua` | Appended to the game's spell refresher script; signals a refresh through a global value. |
 | `files/slot_hitbox.png` | An 18×18 transparent image placed over each card to tell where the mouse is. |
@@ -646,12 +634,9 @@ before it define (once running, any of them calls any other through `SB`).
 - **Presses**: a left press on a rep (known from the hitbox under the mouse in the previous
   frame's drawing) goes in `SB.pressed`, kept through 3 syncs that ran to the end after the
   release (the game moves a released card within a few frames; frames waiting for a held
-  button don't count). A press elsewhere that isn't on one of the mod's buttons may be on a wand
-  spell, found with `SB.wand_card_at` from the measured wand panels. A click is a press let go
-  within 3 pixels of where it was made; a second click on the same card within 30 frames is a
-  double-click, and a press with Left Shift held is a Shift-click; either is acted on 2 frames
-  after its release if the card is still in a wand (the game moves a Shift-clicked one into the
-  row's open slot, and it is stored from there).
+  button don't count). A press elsewhere that isn't on one of the mod's buttons is the game's,
+  and only logged: the game moves a double-clicked or Shift-clicked wand spell into the row's
+  open slot itself, and step 3 stores it from there.
 - **Right presses**: a right press on a rep opens its spell's copies pages
   (`SB.show_copies`); the row changes once no button is held, like any page change.
 - **Clicks on release**: the game reports letting go of a drag over a button as a click on it
@@ -679,22 +664,14 @@ before it define (once running, any of them calls any other through `SB`).
 
 Measured or confirmed:
 
-- The inventory's wand panels (from screenshots at 3840 × 2160, 6 screen pixels to one of the
-  UI): one panel per wand in the quickbar, in quickbar order, with no panel for an empty wand
-  slot. A panel has the wand's picture, drawn twice its size, beside two lines of stats, then the
-  row of slots. The first panel's stats start at y 59.2. A panel's slots start 19 below its stats,
-  or twice the picture's height and 7 if that is more (measured with wands whose pictures are 5,
-  9, 13 and 17 high: 19, 25, 33 and 41; the starter wands', 8 high: 23). The next panel's stats
-  start 40 below the slots. So one panel to the next is 61 for most wands (pictures 7 high) and
-  more after a tall one: in 31 older screenshots it was 59, 61, 63 or 65. (The mod first took it
-  as 61 always, so after tall wands it looked for the lower wands' slots too high.) The picture's
-  height is the size the game reports for the wand's `AbilityComponent.sprite_file`.
-  Slots start at x ≈ 26, 20 apart (a slot takes presses from 2 left of its box: a press at x 24
-  picked up the first slot's spell, seen in the log); a 26-slot wand fits on one line. The held
-  wand's panel has a bigger, brighter border, with everything in it in the same place. A wand
-  with an always-cast spell has the same panel as any other: the always-cast spell isn't drawn,
-  and there is a slot for each of the others (a wand of capacity 4 with one showed 3 slots, so
-  `deck_capacity` does count always-cast spells). Not seen: a wand with more than 26 slots.
+- The game moves a double-clicked or Shift-clicked wand spell into an empty slot of the row
+  itself, and does nothing when there is none (Shift-click seen in the log; double-click as the
+  user knows the game). The mod has no handling of its own for either, and doesn't work out where
+  the inventory draws wand spells. (It did, for a double-click of its own, from measured wand
+  panels; the measurements are in the git history, before 1.1.0's release.)
+- A wand's slots start at x ≈ 26, 20 apart, 18 wide; a 26-slot wand fits on one line, its last
+  slot ending at x 544. The SPELLBOOK panel is 106 wide with its border, so at the screen's right
+  edge it covers that slot's last 10 pixels.
 - The UI is 640 × 360; the first spell slot's box starts at (191, 21), slots are 20 apart and
   18 wide (measured from screenshots). The inventory's
   wands, items and spells panels end at y = 43, and the wand panels' border starts at y = 47. The
@@ -824,9 +801,7 @@ which counts a spell's copies everywhere (spellbook, wand, ground).
 | `layout.lua` | Pages worked out from groups: order, one slot per spell (the copy shown, the count of all copies, the next copy showing), uses order, page breaks, pages closing up, unowned spells shown, spells from a disabled mod. |
 | `row_drags.lua` | One copy into a wand or thrown, the next copy showing, a card moved within the row (or two swapped) replaced in its slot, a quick second press. |
 | `wand_to_spellbook.lua` | Wand spells dropped into the row; the two kinds of swap. |
-| `double_click.lua` | Double-clicking a wand spell; clicks too far apart or on different spells; outside a Holy Mountain; the two perks cancelling out. |
-| `shift_click.lua` | Left Shift + click on a wand spell: stored (as on a full page); a click without Shift, Right Shift and a Shift-drag storing nothing; moved into the row by the game, stored once; outside a Holy Mountain. |
-| `follow_stored.lua` | The "Upon storing a spell" setting: "Switch to that spell's page" to begin with; "Keep the currently selected page": a pickup, a spell dropped into the row and a double-click leaving the page shown as it was, the pickup message still naming the spell's page; Switch again. |
+| `follow_stored.lua` | The "Upon storing a spell" setting: "Switch to that spell's page" to begin with; "Keep the currently selected page": a pickup, a spell dropped into the row and one the game moved into the open slot leaving the page shown as it was, the pickup message still naming the spell's page; Switch again. |
 | `store_all.lua` | Store all (Held wand, All wands): everything but always-cast spells, the wand-editing level, greyed out with the reason, empty wands, no wand selected. |
 | `pickups.lua` | Pickups with the inventory closed and open; the page selected. |
 | `page_numbers.lua` | A line's page numbers: their areas reaching into the gaps, a rest before the first page shows, a sweep showing each page at once, the selected page at once off the numbers, a click in a gap; the last number's area reaching the panel's right edge; the rest of a line (its whole width, the lines touching) standing for its first page, not over the 3's area, a click on it. |
@@ -834,9 +809,9 @@ which counts a spell's copies everywhere (spellbook, wand, ground).
 | `row_icons.lua` | The card at the start of each line of the page list: each type's spell and card background, the Copies line's spell, the Search symbol, the spacing, the page numbers under the name from 0, the card, name and 0 as one button (hover, gold, tooltip, click), the name gold with page 2 selected, the search box's width; the cards drawn 2 left of the boxes, their frames in line with the search box. |
 | `panel_collapse.lua` | The title bar's arrow: up, then collapsing the panel to its title bar and pointing down, the tooltips, not dragging it, giving back the search box's keyboard, kept when the inventory is opened again, the collapsed panel still dragged by its title bar, expanding again, the hidden setting. |
 | `panel_position.lua` | The SPELLBOOK panel: its usual place, the title bar, in front of everything, dragged by the title bar (following the mouse, kept where let go, not started by a press elsewhere), kept on the screen, the place kept for later runs and put back when the setting is cleared. |
-| `full_spell_list.lua` | The page list with a spell list the size of the game's, unowned spells shown: it fits. |
+| `full_spell_list.lua` | The page list with the game's own number of spells of each type and its text widths, unowned spells shown: it fits; with the Sampo, Projectile modifiers' 11 pages as numbers 0 to 10, 1 apart, the other lines spaced as before; 12 pages: "< 00/11 >". |
 | `saves.lua` | Loading, the selection saved, a save with the inventory open, spells shown in the row kept over two loads, the refresher. |
-| `debug_log.lua` | The log kept in a saved value unless "Keep a log" is off: capped at 400 lines, carried on from an earlier session, each session starting with the version, the mods enabled and the settings; a press that finds no wand spell saying where and why; a pressed card followed to where the game puts it; the last 30 lines handed to the mod settings when the game is paused, and listed there under the heading "+ Log" (one button, folded to begin with, white, no tooltip), long lines carried on. |
+| `debug_log.lua` | The log kept in a saved value unless "Keep a log" is off: capped at 400 lines, carried on from an earlier session, each session starting with the version, the mods enabled and the settings; a press in the inventory saying where and whether Left Shift was held; a pressed card followed to where the game puts it; the last 30 lines handed to the mod settings when the game is paused, and listed there under the heading "+ Log" (one button, folded to begin with, white, no tooltip), long lines carried on. |
 | `drag_settle.lua` | A card dragged from the row onto a wand: nothing counted, placed or refreshed until it has been in the same place three frames running (the game gives it its wand slot a moment after it is let go), its slot showing the next copy meanwhile; thrown: the same wait; the inventory closed while waiting. |
 | `open_slot.lua` | The open slot: 15 spells to a page, slot 16 never filled or drawn in; Left Shift held changing nothing; a wand spell the game moves there stored once, the slot open again (also with "Keep the currently selected page"); a pickup with the inventory open landing there and being stored; every copy counted once. |
 | `shortcuts.lua` | Keyboard shortcuts: the mod settings' heading (white, no tooltip, folded to begin with, its lines not drawn until it is clicked), none with a key, a key set by a click and a press (not without the click, not once the mouse has left, not Escape), right-click for none; each shortcut; one page a press however long it is held; not with a mouse button held, the inventory closed (except Store all, the row staying empty) or the search box typing; Search not typing its own key. |
@@ -849,12 +824,12 @@ which counts a spell's copies everywhere (spellbook, wand, ground).
 | `merge_categories.lua` | The defaults: a line per type with unowned spells shown, both boxes unticked; Hide unowned ticked; Merge categories ticked: one line, All, every spell in type order, its card, a stored spell selecting it, a second page, Copies and Search as usual, unticking and ticking it, saving the selection; the boxes' order, colours and tooltips, and the settings' order and defaults. (The other tests have Hide unowned ticked.) |
 | `edge_unlimited_closed.lua` | The Unlimited spells perk taken with the inventory closed: the row stays empty, a refresher then makes no extra copy. |
 | `edge_player_change.lua` | Polymorph while typing in the search box: the controls come back; a card in a wand at a save not counted twice; a refresher waiting at a save done after loading. |
-| `edge_wand_moves.lua` | A click then a drag of a wand spell (a move), a drag then a click (no double-click); a card moved into a wand without its press seen, or with no mouse button (a gamepad): kept there; a double-click released on a frame without a player entity. |
+| `edge_wand_moves.lua` | A card moved into a wand without its press seen, or with no mouse button (a gamepad): kept there. |
 | `edge_pages.lua` | Storing with copies open: the page with the new copy, or its own page with the copies closed; "<" on a line whose page isn't selected; a spell unlocked during the run. |
 | `edge_panel.lua` | The inventory closed mid-drag of the panel; a screen width with a fraction; a button already held when the inventory opens starting no drag. |
 | `unlimited.lua` | The Unlimited spells perk: limited groups combined into unlimited ones (not while a button is held, once), never_unlimited spells and spells from a disabled mod left alone, later pickups made unlimited, the refresher, saving. |
 | `copies.lua` | Right-click copies pages: one slot per group (same uses) with its count, order, taking and returning copies, two pages, staying (empty) when every copy is taken, "< 00/24 >" for 25 pages (clicking > to the last page with the mouse resting on it shows that page; the counter not the first page's; > and "/24" in the same place on the 12th page and the first; « and » for the first and last pages; » standing for the rest of its row), closing when another page is selected, not saved. |
-| `flights.lua` | The move sound and the flight from a wand slot for a Shift-click on a full page, ending at its slot in the row; with Keep the currently selected page, a double-click flying to its page's card in the panel and the line's name blinking, then dark grey; a spell of another page dropped into the row flying from its slot, with no sound; none for a spell of the page shown, or with Switch; the inventory closed mid-flight. |
+| `flights.lua` | With Keep the currently selected page: a wand spell the game moved into the open slot flying from there to its page's card in the panel and the line's name blinking, then dark grey; a spell of another page dropped into the row flying from its slot; none for a spell of the page shown, or with Switch; the inventory closed mid-flight. |
 | `search.lua` | The search page: matches, grouping, unowned spells, no results, clearing, the controls switched off while typing. |
 
 The stand-in is a model, so a passing test shows the logic is consistent with the assumptions

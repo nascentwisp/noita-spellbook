@@ -7,7 +7,6 @@ add_comp(WAND, "ItemComponent", { inventory_slot = { 0, 0 } })
 effects.EDIT_WANDS_EVERYWHERE = 1
 dofile(MOD_ROOT .. "init.lua")
 dofile("tests/helpers.lua")
-local function over_wand_slot(slot) hover_none(); mouse_at_ui(26 + (slot - 1) * 20 + 9, 81 + 9) end
 
 -- the setting: on to begin with
 local real_dofile = dofile
@@ -40,10 +39,10 @@ check(group("LIGHT_BULLET", -1) and where("LIGHT_BULLET").total == 1, "Keep: a w
 check(SB.selected == "2:1" and SB.shown == "2:1" and row_str() == "DAMAGE#-1", "and Projectile modifiers 1 stays shown: " .. row_str())
 
 local w3 = in_wand("TELEPORT_PROJECTILE", -1, 3); step()
-over_wand_slot(4); step()
-mouse_down = true; step(); mouse_down = false; step(3)
-mouse_down = true; step(); mouse_down = false; step(4)
-check(ents[w3].dead and group("TELEPORT_PROJECTILE", -1) and SB.selected == "2:1", "Keep: a double-clicked wand spell: stored, the page stays")
+hover_none(); step(); mouse_down = true; step()
+set_parent(w3, INV_FULL); set_slot(w3, 16); mouse_down = false; step(4)
+check(ents[w3].dead and group("TELEPORT_PROJECTILE", -1) and SB.selected == "2:1" and not row()[16],
+  "Keep: a wand spell the game moved into the open slot (double-clicked or Shift-clicked): stored, the page stays")
 
 -- Switch again: storing selects the spell's page
 settings["spellbook.on_store"] = "switch"

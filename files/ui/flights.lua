@@ -1,15 +1,11 @@
 -- Spellbook: spells drawn flying to where they were stored, so a spell that leaves the view can
--- be followed. The game draws a spell it moves flying to its new slot, with a sound; when the
--- spellbook stores a spell itself (a double-clicked or Shift-clicked wand spell on a full page,
--- which the game leaves in the wand), it draws the same and plays the game's sound. And with
--- "Keep the currently selected page", a spell the game put in the row (picked up, or from a wand)
--- that belongs to another page flies from that slot. A flight ends at the spell's slot in the
--- row, if the page shown holds it; otherwise at its page's button in the SPELLBOOK panel, which
--- then blinks (the hover yellow); with the panel collapsed, at its title bar.
+-- be followed. With "Keep the currently selected page", a spell the game put in the row (picked
+-- up, or from a wand) that belongs to another page flies from that slot to its page's button in
+-- the SPELLBOOK panel, which then blinks (the hover yellow); with the panel collapsed, to its
+-- title bar; and to its slot in the row, if the page shown by then holds it.
 
 local W = SB.widgets
 
-local SOUND_BANK, SOUND_MOVE = "data/audio/Desktop/ui.bank", "ui/item_move_success"   -- the game's own
 local SPEED = 24                     -- UI pixels a frame; a short flight takes fewer frames
 local MIN_FRAMES, MAX_FRAMES = 6, 16
 local BLINKS, BLINK_FRAMES = 3, 6    -- a page's button: lit for 6 frames, dark for 6, 3 times
@@ -17,7 +13,7 @@ local CARD, ICON = 20, 16            -- a card's background and its icon, in UI 
 local MAX_FLIGHTS = 40               -- (each has its own widget IDs: W.ID.FLIGHT + 2 * n, + 1)
 local Z = W.Z_PANEL - 50             -- in front of the panel (still behind the game's tooltips)
 
-SB.flights = SB.flights or {}        -- { kind, id, from = { x, y } (a centre) or { slot = n }, start, n }
+SB.flights = SB.flights or {}        -- { kind, id, slot (of the row, where it starts), start, n }
 SB.ui.blinks = SB.ui.blinks or {}    -- page key -> the frame its button started blinking
 local next_n = 0
 
@@ -32,19 +28,12 @@ function SB.shown_slot(kind)
 	return nil
 end
 
--- A stored copy of a group's spell flies from `from`: a point (the centre of a wand slot) or a
--- slot of the row ({ slot = n }).
-function SB.fly(kind, id, from)
+-- A stored copy of a group's spell flies from a slot of the row.
+function SB.fly(kind, id, slot)
 	if #SB.flights >= MAX_FLIGHTS then return end
 	next_n = (next_n + 1) % MAX_FLIGHTS
-	SB.flights[#SB.flights + 1] = { kind = kind, id = id, from = from, start = SB.frame, n = next_n }
+	SB.flights[#SB.flights + 1] = { kind = kind, id = id, slot = slot, start = SB.frame, n = next_n }
 	SB.log(SB.info(id).name .. " flies to where it was stored")
-end
-
--- The game's sound for a spell moved in the inventory.
-function SB.play_move_sound()
-	local cx, cy = GameGetCameraPos()
-	GamePlaySound(SOUND_BANK, SOUND_MOVE, cx, cy)
 end
 
 -- The centre of a slot of the row.
@@ -81,8 +70,7 @@ end
 function SB.draw_flights(gui, snap)
 	local still = {}
 	for _, f in ipairs(SB.flights) do
-		local fx, fy = f.from[1], f.from[2]
-		if f.from.slot then fx, fy = slot_centre(snap, f.from.slot) end
+		local fx, fy = slot_centre(snap, f.slot)
 		local tx, ty, end_scale, key = landing(f, snap)
 		if tx then
 			if not f.frames then

@@ -92,7 +92,8 @@ check(settings["spellbook.hide_unowned"] == true and not find("button", "Utility
 click = { match = "1" }; step(3)
 SB.relayout(PLAYER, function() for i = 1, 20 do SB.change_count(group("P" .. i, -1), -1) end end); step(3)
 check(SB.selected == "0:1" and not find("button", "1"), "Projectiles 2 gone: Projectiles 1 selected")
-check(not find("tooltip", "View page: Projectiles 1"), "no tooltip on the page numbers (it would cover the panel)")
-check(find("tooltip", "View page: Projectiles 0") and find("tooltip", "Hide the placeholders for spells you own no copies of"),
-  "short tooltips: \"View page: Projectiles 1\", and what Hide unowned does")
+local page_tips = 0
+for _, w in ipairs(gui_log) do if w[1] == "tooltip" and w[2]:find("^View page") then page_tips = page_tips + 1 end end
+check(page_tips == 0, "no tooltips in the page list: not on the cards, the names or the numbers (they would cover the panel)")
+check(find("tooltip", "Hide the placeholders for spells you own no copies of"), "a short tooltip on the Hide unowned box, saying what it does")
 print("\nall checks passed")

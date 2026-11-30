@@ -221,7 +221,7 @@ puts the panel back in its usual place, at its usual width.
 At the right end of the title bar is an arrow, grey, white under the mouse (drawn as a small
 triangle, not a character of the font). While the panel is open it points up: click it to
 collapse the panel to just its title bar, and it points down; click it again to expand the panel.
-Their tooltips are "Collapse the panel" and "Expand the panel".
+It has no tooltip.
 Pressing on the arrow doesn't drag the panel; the rest of the title bar still does, collapsed or
 not. The spell row keeps showing the page selected. Collapsing gives back the search box's
 keyboard (and your controls). The panel stays collapsed in later runs (a hidden mod setting).
@@ -248,7 +248,7 @@ search box is as wide as the panel.
   [Pages](#pages)). The numbers under a line's name (0, 1, 2, ...) are its pages; a line with
   only one page has no numbers. The card, the name and the "0" are one button for the first
   page: with the mouse on any of them (or anywhere else on the line, see below) all three light
-  up, for the selected page all three are gold, the card shows the page's tooltip, and a click on
+  up, for the selected page all three are gold, and a click on
   any selects it. The names and numbers are dark grey, the game's hover yellow while the mouse is
   on one or in its area, and the selected page is gold.
   The name also stands for the whole line: it is gold while any of the line's pages is
@@ -272,10 +272,9 @@ search box is as wide as the panel.
   selected page stays shown), and a press on the counter does nothing.
   Like a line's last page number, "»" stands for the rest of its row, to the panel's right edge:
   anywhere there it lights up and a press goes to the last page (a press on "»" itself is the
-  game's click on it, when the press is let go). The arrows have no tooltip (at the screen's edge the game
-  would put it over them). The card has a tooltip naming the first page in full
-  ("View page: Projectiles 0"); the names and page numbers have none, as it would cover most of
-  the panel (the cards below a name, the numbers along) while the mouse moves over them.
+  game's click on it, when the press is let go). Nothing in the page list has a tooltip (the cards, the names, the numbers, the arrows): it
+  would cover most of the panel (the cards below a name, the numbers along) while the mouse
+  moves over them, and the page under the mouse is shown in the spell row anyway.
 - Rest the mouse on a line for a moment to look at its first page in the spell row, or on one
   of its other page numbers to look at that page. A whole line stands for its first page: the
   panel's full width and the line's full height, so the lines touch, apart from the areas of the
@@ -464,6 +463,8 @@ Not yet confirmed (new behaviour is listed here until it has been seen working i
 - Dragging the panel partly off the screen, and back by the part of its title bar left on.
 - The panel's usual place and width as the user set them in play (its area at 390,50, 121 wide):
   a new player seeing it there, and "Reset panel position and size" putting it back there.
+- No tooltip on the cards at the start of the page list's lines, or on the title bar's arrow
+  (both had one: "View page: Projectiles 0", "Collapse the panel" / "Expand the panel").
 - The log's last lines in the mod settings, under the heading "Log": filled in when the game is
   paused, fitting the menu's width (lines are cut at 300 pixels, a guess at what fits). (Drawn
   over the game with a setting, as it was first, they were readable; that setting has gone.)
@@ -841,8 +842,8 @@ own number of spells of each type (both asked in the game).
 | `pickups.lua` | Pickups with the inventory closed and open; the page selected. |
 | `page_numbers.lua` | A line's page numbers: their areas reaching into the gaps, a rest before the first page shows, a sweep showing each page at once, the selected page at once off the numbers, a click in a gap; the last number's area reaching the panel's right edge; the rest of a line (its whole width, the lines touching) standing for its first page, not over the 3's area, a click on it. |
 | `page_list.lua` | Looking by hovering, selecting by clicking, a line's name lit up and gold with its other pages, a release over a name not being a click, Hide unowned, widget IDs, a selected page that goes. |
-| `row_icons.lua` | The card at the start of each line of the page list: each type's spell and card background, the Copies line's spell, the Search symbol, the spacing, the page numbers under the name from 0, the card, name and 0 as one button (hover, gold, tooltip, click), the name gold with page 2 selected, the search box's width; the cards drawn 2 left of the boxes, their frames in line with the search box. |
-| `panel_collapse.lua` | The title bar's arrow: up, then collapsing the panel to its title bar and pointing down, the tooltips, not dragging it, giving back the search box's keyboard, kept when the inventory is opened again, the collapsed panel still dragged by its title bar, expanding again, the hidden setting. |
+| `row_icons.lua` | The card at the start of each line of the page list: each type's spell and card background, the Copies line's spell, the Search symbol, the spacing, the page numbers under the name from 0, the card, name and 0 as one button (hover, gold, no tooltip, click), the name gold with page 2 selected, the search box's width; the cards drawn 2 left of the boxes, their frames in line with the search box. |
+| `panel_collapse.lua` | The title bar's arrow: up, then collapsing the panel to its title bar and pointing down, no tooltip, not dragging it, giving back the search box's keyboard, kept when the inventory is opened again, the collapsed panel still dragged by its title bar, expanding again, the hidden setting. |
 | `panel_position.lua` | The SPELLBOOK panel: its usual place, the title bar, in front of everything, dragged by the title bar (following the mouse, kept where let go, not started by a press elsewhere), partly off the screen as far as leaves 30 of its title bar's width on, the place kept for later runs; "Reset panel position and size" clearing the place and the width. |
 | `panel_resize.lua` | The panel's usual width (121: the names in full, Projectile modifiers' numbers on one row, eleven with the Sampo, 3 apart). Its right edge: lit under the mouse, dragged to make the panel wider (its left edge staying), the width kept; names in full or short and page numbers on one row (3 apart, 2 apart) or two as the width allows; never under its least width or over 140 more; 14 pages on two rows 2 apart, 15 the arrows, and numbers again in a wider panel; not while collapsed. |
 | `full_spell_list.lua` | The page list with the game's own number of spells of each type and its text widths, unowned spells shown, at the panel's least width: 85 wide, clear of a 26-slot wand at the screen's right edge; page numbers on two rows where one isn't enough (Projectiles 7 and 2, Proj. modifiers 7 and 3, with the Sampo 7 and 4), 3 apart, inside the panel, such a line 9 taller; the areas of a second row's numbers; Merge types: the All line's 31 pages with "< 00/30 >", its arrows fitting beside the card; the list on the screen. |

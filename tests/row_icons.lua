@@ -5,7 +5,7 @@
 -- card, the type's name and under it its page numbers, from 0; with only one page, just the name,
 -- centred on the card. The card, the name and the "0"
 -- are one button for the line's first page: any of them under the mouse lights up all three,
--- for the selected page they are gold, each has the page's tooltip, and a click on any selects it.
+-- for the selected page they are gold, none has a tooltip, and a click on any selects it.
 dofile("tests/stubs.lua")
 EXTRA_ACTIONS = {
   { id = "EXPLOSION", name = "Explosion", sprite = "explosion.png", type = 1 },
@@ -92,8 +92,8 @@ hover_name("Projectiles"); step(2)
 nm, one = parts("Projectiles")
 check(col(nm) == WHITE_C and col(one) == VIEW_C, "the name under the mouse: it lights up (the game's yellow over white), and the 1 too")
 hover_none(); step(2)
-local tips = 0; for _, w in ipairs(gui_log) do if w[1] == "tooltip" and w[2] == "View page: Projectiles 0" then tips = tips + 1 end end
-check(tips == 1, "the tooltip on the card only, none on the name (it would cover the cards) or the 1 (" .. tips .. ")")
+local tips = 0; for _, w in ipairs(gui_log) do if w[1] == "tooltip" and w[2]:find("^View page") then tips = tips + 1 end end
+check(tips == 0, "no tooltip on the card, the name or the 1 (" .. tips .. ")")
 click = { match = HB }; step(3)
 nm, one = parts("Projectiles")
 check(SB.selected == "0:1" and col(nm) == GOLD_C and col(one) == GOLD_C, "the card clicked: Projectiles 1 selected, its name and 1 gold")

@@ -30,7 +30,7 @@ local widths, rows = arrow_rows()
 check(widths == "1,3,5,7", "open: the arrow points up (" .. widths .. ")")
 check(rows[4].x >= panel()[2] + panel()[4] - 13 and rows[4].x + 7 <= panel()[2] + panel()[4] and rows[1].y > panel()[3] and rows[4].y < panel()[3] + 13,
   "at the right end of the title bar")
-check(find_tip("Collapse the panel", "^$"), "its tooltip")
+check(not find_tip("Collapse the panel", "") and not find_tip("Expand the panel", ""), "it has no tooltip")
 local x0, y0 = panel()[2], panel()[3]
 
 -- the search box has the keyboard; then the arrow clicked: collapsed
@@ -41,7 +41,7 @@ press_arrow()
 check(settings["spellbook.panel_collapsed"] == true and next_settings["spellbook.panel_collapsed"] == true, "clicked: collapsed (kept in the setting)")
 check(panel()[5] == 14 and panel()[4] > 0 and find("text", "SPELLBOOK") and not find("button", "Projectiles") and not find("input"),
   "only the title bar: no page list, no search box (" .. panel()[5] .. " tall)")
-check(arrow_rows() == "7,5,3,1" and find_tip("Expand the panel", "^$"), "the arrow points down, with its tooltip")
+check(arrow_rows() == "7,5,3,1" and not find_tip("Expand the panel", "") and not find_tip("Collapse the panel", ""), "the arrow points down, still with no tooltip")
 check(panel()[2] == x0 and panel()[3] == y0 and not SB.ui.panel_drag, "the press on the arrow didn't drag it")
 check(SB.ui.search_focus == false and comps[CONTROLS].f.enabled == true, "the search box gave the keyboard back: controls on")
 check(SB.shown == "0:1" and row_str() == "LIGHT_BULLET#-1", "the row still shows the page")

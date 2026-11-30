@@ -153,8 +153,7 @@ SB.set_panel_collapsed = set_panel_collapsed
 local ARROW_W, ARROW_H = 7, 4
 local function collapse_arrow(gui, x, y, collapsed)
 	local box_x = x - TITLE_H
-	local hovered = W.hit_area(gui, W.ID.ARROW_HIT, box_x, y, TITLE_H, TITLE_H, W.Z_PANEL + 18,
-		{ collapsed and "Expand the panel" or "Collapse the panel" })
+	local hovered = W.hit_area(gui, W.ID.ARROW_HIT, box_x, y, TITLE_H, TITLE_H, W.Z_PANEL + 18)
 	if hovered then SB.hover_ui = true end
 	local ax, ay = box_x + math.floor((TITLE_H - ARROW_W) / 2), y + math.floor((TITLE_H - ARROW_H) / 2) + 1
 	for i = 0, ARROW_H - 1 do
@@ -250,8 +249,8 @@ end
 
 -- A page's button: dark grey, the hover yellow under the mouse or while the mouse is in its area
 -- (see number_areas and line_area), gold for the selected page. id and color: for the parts of a
--- line's first page, which share them. No tooltip: on the names and numbers it would cover most
--- of the panel (the cards below, the numbers along) while the mouse moves over them. Returns its
+-- line's first page, which share them. No tooltip (nothing in the page list has one): it would
+-- cover most of the panel (the cards below, the numbers along) while the mouse moves over it. Returns its
 -- width.
 local function page_button(gui, player, x, y, page, label, id, color)
 	local selected = page.key == SB.resolve(SB.selected)
@@ -347,8 +346,8 @@ end
 -- under it (none on a line with "< 11/62 >", and none on a line with only one page, whose name is
 -- then centred on the card). Under the
 -- mouse (or with the mouse on the line, see line_area), any of them lights up all three (the
--- game's hover yellow); for the selected page they are gold. Only the card shows the page's
--- tooltip, and a click on any selects the page. The name also stands for the whole line: it is
+-- game's hover yellow); for the selected page they are gold. None has a tooltip, and a click
+-- on any selects the page. The name also stands for the whole line: it is
 -- gold while any of the line's pages is selected, and lights up while any of its page buttons is
 -- under the mouse (another number, or an arrow of "< 11/62 >"). Returns where the line's other
 -- page numbers start.
@@ -367,7 +366,6 @@ local function first_page_button(gui, player, row, x, y)
 	-- the card: a transparent button over its picture
 	local clicked, hovered = W.hitbox_button(gui, card_id, x + 1, y + 1, W.z - 1)
 	if hovered then SB.hover_target = page.key end
-	GuiTooltip(gui, "View page: " .. page.name, "")
 	if clicked then SB.switch_page(player, page.key) end
 	-- (where a stored spell of this line's pages flies to, see flights.lua: page 1 to the card, the
 	-- others to their numbers, set where those are drawn, or to the card on a line with

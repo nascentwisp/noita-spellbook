@@ -26,6 +26,8 @@ start of each session's log. Each release has a heading here, newest first, and 
 - The panel's usual place and width are new: under the spell row's panel with their right edges
   in line, and 125 pixels wide with its border, enough for eleven page numbers on one row. (At
   89 it clears a 26-slot wand at the screen's right edge.)
+- The cards at the start of the page list's lines and the title bar's arrow have no tooltip any
+  more.
 - The panel can be dragged partly off the screen; enough of its title bar stays on to drag it
   back.
 - A spell dragged from the row onto a wand lands in the slot it was dropped on. It could land in

@@ -441,36 +441,35 @@ The mod was written without access to the game and tested against a stand-in for
 - A card dragged from the row onto a wand landing in the slot it was dropped on (before the
   spellbook waited for it to settle, it landed in the wand's slot with the number of its slot in
   the row; the log shows the game giving it its wand slot one frame after it is let go).
-
-Not yet confirmed (new behaviour is listed here until it has been seen working in play):
-
 - The open slot: the row's last slot empty on every page, 15 spells to a page (14 with the
-  Sampo); double-click, Left Shift + click and pickups with the inventory open landing there
-  and being stored, with nothing of the spellbook's own handling those clicks any more.
-  (It replaces a slot emptied only while Left Shift was held, with the card drawn in it: the
-  drawn card didn't move as the game's cards do, seen in play.)
+  Sampo); a double-clicked or Left Shift + clicked wand spell landing there and being stored,
+  both moved by the game, with nothing of the spellbook's own handling those clicks. (It
+  replaces a slot emptied only while Left Shift was held, with the card drawn in it: the drawn
+  card didn't move as the game's cards do, seen in play.)
 - The narrow panel, 89 wide with its border at the least (it was 106): the box "Merge types",
-  and a line's page numbers on two rows beside its card when one isn't enough (Projectiles 7 and
-  2, Proj. modifiers 7 and 3, or 7 and 4 with the Sampo carried), with the areas of the second
-  row's numbers. The arrows and counter ("« < 12/63 > »") are now for a line with more pages
-  than fit on two rows (they were for more than 10). (Seen in play at 89 wide with the names
-  "Proj.", "S. Proj." and "Proj. Mod.", before the panel could be resized; and first at 76 wide,
-  with every page a number on as many rows as it took and no arrows: the user asked for the
-  arrows back, and the panel is at least as wide as they need.)
+  and a line's page numbers on two rows beside its card when one isn't enough, then the arrows
+  and counter ("« < 12/63 > »") for a line with more pages than fit on two rows (they were for
+  more than 10). (Tried first at 76 wide, with every page a number on as many rows as it took
+  and no arrows: the user asked for the arrows back, and the panel is at least as wide as they
+  need.)
 - Dragging the panel's right edge to resize it: the edge lighting up, the width following the
-  mouse and kept, the names in full and the numbers on one row as it gets wider (2 apart, then
-  3), and back to two rows and the short names ("Static proj.", "Proj. modifiers") at its least.
-- Dragging the panel partly off the screen, and back by the part of its title bar left on.
-- The panel's usual place and width as the user set them in play (its area at 390,50, 121 wide):
-  a new player seeing it there, and "Reset panel position and size" putting it back there.
+  mouse and kept, the names in full and the numbers on one row as it gets wider, and back to
+  two rows and the short names ("Static proj.", "Proj. modifiers") at its least.
+- Dragging the panel partly off the screen, and enough of its title bar staying on to drag it
+  back by.
+- The panel's usual place and width, which the user set in play (its area at 390,50, 121 wide).
 - No tooltip on the cards at the start of the page list's lines, or on the title bar's arrow
   (both had one: "View page: Projectiles 0", "Collapse the panel" / "Expand the panel").
 - The log's last lines in the mod settings, under the heading "Log": filled in when the game is
-  paused, fitting the menu's width (lines are cut at 300 pixels, a guess at what fits). (Drawn
-  over the game with a setting, as it was first, they were readable; that setting has gone.)
+  paused, long lines carried on to fit the menu's width.
 - The headings "+ Keyboard shortcuts" and "+ Log" in the mod settings ("-" while unfolded):
   white, with no tooltip, their lines hidden while folded. (A fold arrow picture beside the name
   was covered by the menu's yellow arrow for the line under the mouse, seen in play.)
+
+Not yet confirmed (new behaviour is listed here until it has been seen working in play):
+
+- A spell picked up with the inventory open while the page shown is full: it should land in the
+  open slot and be stored, as a Shift-clicked wand spell does (not tried on its own).
 - Spells added by other mods. They should get slots in their spell type's pages, after the
   game's own; a spell whose type isn't one of the game's eight goes under Other, so the panel
   keeps its eight lines however many spells are added (more spells only means more pages: a

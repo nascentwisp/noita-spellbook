@@ -170,7 +170,7 @@ SB.show_copies(PLAYER, "S0_1"); step(SETTLE)
 -- the title bar: the marker for moving the panel, centred on the mouse (15 x 15); not on its arrow
 ok(not marker(), "(the mouse off the panel: no marker)")
 hover_label, hover_xy = HB, { x0, y0 }; mouse_at_ui(x0 + 5, y0 + 6); step(2)
-ok(marker() and marker()[2]:find("move.png") and marker()[3] == x0 + 5 - 7 and marker()[4] == y0 + 6 - 7,
+ok(marker() and marker()[2]:find("move.png") and marker()[3] == x0 + 5 - 7.5 and marker()[4] == y0 + 6 - 7.5,
   "the mouse on the title bar: the four-way marker, centred on the mouse")
 hover_xy = { x0 + w0 + 4 - 13, y0 }; mouse_at_ui(x0 + w0 - 5, y0 + 6); step(2)
 ok(not marker(), "on the arrow that collapses the panel: no marker")
@@ -182,7 +182,7 @@ local function bottom_edge() return image(W.ID.RESIZE_EDGE + 1) end
 local function right_edge() return image(W.ID.RESIZE_EDGE) end
 ok(panel()[5] == 218 and panel()[4] == w0 + 4 and not bottom_edge() and not marker(), "(its usual height again, scrolling; the bottom edge isn't lit)")
 mouse_at_ui(x0 + 40, y0 + 218 + 1); step(2)
-ok(bottom_edge() and not right_edge() and marker() and marker()[2]:find("resize_down") and marker()[3] == x0 + 40 - 3 and marker()[4] == y0 + 219 - 6,
+ok(bottom_edge() and not right_edge() and marker() and marker()[2]:find("resize_down") and marker()[3] == x0 + 40 - 3.5 and marker()[4] == y0 + 219 - 6.5,
   "the mouse on the bottom edge: it lights up, with the up-and-down marker centred on the mouse (7 x 13)")
 mouse_down = true; step()
 mouse_at_ui(x0 + 40, y0 + 218 + 1 + 20); step()

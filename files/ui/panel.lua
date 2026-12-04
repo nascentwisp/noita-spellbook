@@ -72,7 +72,8 @@ local Z_AREA, Z_LIST, Z_COVER = W.Z_PANEL + 28, W.Z_PANEL + 22, W.Z_PANEL + 18
 local Z_TITLE, Z_TITLE_HIT, Z_ARROW, Z_ARROW_HIT = W.Z_PANEL + 17, W.Z_PANEL + 15, W.Z_PANEL + 16, W.Z_PANEL + 14
 -- The markers drawn at the mouse where a press would resize the panel (on its edges) or move it
 -- (on its title bar): the mod's own pictures, as the game's cursor can't be changed. Each is
--- centred on the mouse: { picture, width, height }.
+-- centred on the mouse, to the fraction of a pixel, as the game's own cursor is (it is drawn
+-- over the marker, its middle on the marker's): { picture, width, height }.
 local MARKS = {
 	across = { "mods/spellbook/files/resize_across.png", 13, 7 },
 	down = { "mods/spellbook/files/resize_down.png", 7, 13 },
@@ -91,7 +92,7 @@ local FIRST_ARROW, LAST_ARROW = "\194\171", "\194\187"
 local function cursor_mark(gui, kind)
 	local m, mark = SB.mouse, MARKS[kind]
 	if not m then return end
-	W.image(gui, W.ID.CURSOR_MARK, math.floor(m[1]) - (mark[2] - 1) / 2, math.floor(m[2]) - (mark[3] - 1) / 2, mark[1], 1, W.Z_PANEL - 60)
+	W.image(gui, W.ID.CURSOR_MARK, m[1] - mark[2] / 2, m[2] - mark[3] / 2, mark[1], 1, W.Z_PANEL - 60)
 end
 
 -- Where it is -------------------------------------------------------------------------------------

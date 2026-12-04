@@ -12,9 +12,21 @@ local W = SB.widgets
 
 local HINT_FROM_BOTTOM = 24   -- the right-click hint's line, from the bottom of the screen
 
--- The mouse position in UI pixels, worked out as Spell Lab Shugged does: the mouse's position in
--- the world, relative to the camera, scaled from the world view to the UI.
+-- The mouse position in UI pixels (with its fraction): the game's own report of where the mouse
+-- is on the screen, which is in units of a 1280 x 720 screen whatever the window's size (seen
+-- with the dev tools: 1279.67 at the right edge of a window 3840 wide), scaled to the UI's size.
+-- On a build of the game without that function, as Spell Lab Shugged does: the mouse's position
+-- in the world, relative to the camera, scaled from the world view to the UI. That is up to 1.5
+-- off at the screen's top and bottom (the view shown is 240 world pixels tall, not the 242 of
+-- VIRTUAL_RESOLUTION_Y; seen in a screenshot: a marker centred on it sat about 1 below the
+-- game's cursor near the top).
+local SCREEN_W, SCREEN_H = 1280, 720
 local function mouse_ui(gui)
+	if InputGetMousePosOnScreen then
+		local mx, my = InputGetMousePosOnScreen()
+		local sw, sh = GuiGetScreenDimensions(gui)
+		return mx * sw / SCREEN_W, my * sh / SCREEN_H
+	end
 	local wx, wy = DEBUG_GetMouseWorld()
 	local cx, cy = GameGetCameraPos()
 	local sw, sh = GuiGetScreenDimensions(gui)

@@ -162,8 +162,8 @@ function SB.draw_search_box(gui, player, x, y, w)
 		SB.set_controls(player, not focus)
 	end
 	-- A right-click on the box clears it (it keeps the keyboard, if it has it). While it has the
-	-- keyboard, whether the mouse is on the box comes from the mouse's position in the world, for
-	-- the same reason (that does follow the mouse with the controls off, seen in the log).
+	-- keyboard, whether the mouse is on the box comes from the mouse's position (SB.mouse), for
+	-- the same reason.
 	local on_box = hovered
 	if had_focus then
 		local m = SB.mouse

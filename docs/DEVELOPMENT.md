@@ -133,8 +133,9 @@ it define.
   `SB.keep_held_item` puts back the item the player held, which the game changes on a turn of
   the wheel.
 - **Markers at the mouse** (`cursor_mark`): a press on an edge resizes the panel and one on the
-  title bar moves it, so a small picture of arrows is drawn there, centred on the mouse (the
-  user asked for centred: beside the mouse looked wrong).
+  title bar moves it, so a small picture of arrows is drawn there, centred on the mouse to
+  the fraction of a pixel (the user asked for centred: beside the mouse looked wrong, and so
+  did a pixel off).
 - **Where the mouse is** is worked out from its position (`W.mouse_in`) for everything that
   tiles: the lines and numbers of the page list, the scroll bar, the edges that resize. The
   game's own hover is used for buttons and for the transparent areas over cards, the title bar
@@ -190,8 +191,14 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   non-interactive and reads the keys itself with `InputIsKeyDown` (SDL scancodes). Setting
   `ControlsComponent.enabled` to false stops the game's keys while typing; the game's GUI may
   then not follow the mouse, so any left click gives the keyboard back.
-- The mouse position in interface pixels is the mouse's world position relative to the camera,
-  scaled by `VIRTUAL_RESOLUTION_X/Y`.
+- The mouse position in interface pixels is `InputGetMousePosOnScreen()`, which is in units of
+  a 1280 x 720 screen whatever the window's size (seen: 1279.67 at the right edge of a window
+  3840 wide), scaled to `GuiGetScreenDimensions`. The mouse's world position relative to the
+  camera, scaled by `VIRTUAL_RESOLUTION_X/Y`, is up to 1.5 off at the top and bottom (the view
+  is 240 world pixels tall, not 242); it is only the fallback now.
+- The game's cursor (a grey cross with a gap in its middle) is drawn over the mod's drawing,
+  centred on the mouse position to the fraction of a pixel. Steam's screenshots show it only
+  sometimes.
 - Mouse buttons 4 and 5 are the wheel, up and down (`InputIsMouseButtonJustDown`).
 - The game takes a turn of the wheel as "hold the next wand or item", with the inventory open
   too (the user's report). A script can set the held item: `Inventory2Component.mActiveItem`,
@@ -304,7 +311,8 @@ Behaviour stays on this list until it has been seen working in the game.
   lining up with the game's, the title bar), the wheel scrolling only with focus, and the held
   item staying put then; scrolling to a page just selected, and the list staying where it is
   when a line goes; resizing by the bottom edge and the corner; the markers centred on the
-  mouse, and the move marker on the title bar; "Search spells..." staying, where typed text is drawn, until
+  mouse, and the move marker on the title bar; the mouse position from `InputGetMousePosOnScreen` (also while the search box has the keyboard,
+  with the controls off); "Search spells..." staying, where typed text is drawn, until
   something is typed.
 
 ## Ideas not built

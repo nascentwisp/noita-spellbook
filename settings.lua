@@ -167,7 +167,9 @@ mod_settings =
 	{
 		id = "on_store",
 		ui_name = "Upon storing a spell",
-		ui_description = "Whether a stored spell should be made visible in the inventory by automatically switching to its page",
+		-- (short lines: this setting's tooltip starts right of its long button, and the game lets a
+		-- tooltip run off the screen's edge, seen in play)
+		ui_description = "Whether a stored spell should be made visible\nin the inventory by switching to its page",
 		value_default = "switch",
 		values = { { "switch", "Switch to that spell's page" }, { "keep", "Keep the currently selected page" } },
 		scope = MOD_SETTING_SCOPE_RUNTIME,
@@ -236,7 +238,8 @@ mod_settings =
 		-- the spellbook panel's layer (files/ui/widgets.lua: W.read_panel_z); not a whole number: the usual
 		id = "panel_z",
 		ui_name = "Panel layer (z-index)",
-		ui_description = "The layer the spellbook panel is drawn at: a lower number is further in front\nUsually -400: in front of the inventory, and behind the game's tooltips, which cover layers down to about -500\nEmpty, or not a whole number: the usual layer",
+		-- (short lines, as for "Upon storing a spell": the tooltip starts right of the text box)
+		ui_description = "The layer the spellbook panel is drawn at\nLower numbers are further in front\nBelow about -500 it covers tooltips\nNot a whole number: the usual layer, -400",
 		value_default = "-400",
 		text_max_length = 7,
 		allowed_characters = "-0123456789",

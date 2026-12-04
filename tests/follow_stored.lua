@@ -18,6 +18,17 @@ check(found and found.ui_name == "Upon storing a spell" and found.value_default 
   and found.values[1][1] == "switch" and found.values[1][2] == "Switch to that spell's page"
   and found.values[2][1] == "keep" and found.values[2][2] == "Keep the currently selected page", "the setting is there: Switch to that spell's page to begin with")
 
+-- a setting with a long button (a choice) or a text box has its tooltip start far to the right,
+-- and the game lets a tooltip run off the screen (seen in play): its lines are short. (Not the
+-- settings that draw themselves, such as a shortcut's line.)
+for _, st in ipairs(mod_settings) do
+  if not st.hidden and not st.ui_fn and st.ui_description and (st.values or type(st.value_default) == "string") then
+    for line in st.ui_description:gmatch("[^\n]+") do
+      check(#line <= 55, "\"" .. st.ui_name .. "\": a tooltip line of " .. #line .. " characters (55 at most): " .. line)
+    end
+  end
+end
+
 step()
 SB.add("SPLITTER", -1, 1)
 settings["spellbook.on_store"] = "keep"

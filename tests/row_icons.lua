@@ -49,7 +49,7 @@ for t = 0, 7 do
 end
 -- the card graphic has a transparent edge 2 wide, so the cards are drawn 2 left of the boxes' and
 -- the search box's left edge: their frames line up with the search box
-check(image(400)[3] == find("button", "[ ] Merge types")[3] - 2, "the cards drawn 2 left of the boxes, so their frames line up with the search box")
+check(image(400)[3] == find("button", "[ ] Merge chapters")[3] - 2, "the cards drawn 2 left of the boxes, so their frames line up with the search box")
 
 -- the Copies line: the spell whose copies are open; the Search line: a magnifying glass on the
 -- inventory's empty slot box

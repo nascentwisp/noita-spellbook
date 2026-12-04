@@ -1,7 +1,7 @@
 -- Spellbook: the pages, worked out from the groups.
 --
 -- Pages are never stored: SB.layout() is the one place they are worked out. Each spell type has
--- its own pages (with "Merge types" ticked, every spell is on the pages of one line,
+-- its own pages (with "Merge chapters" ticked, every spell is on the pages of one line,
 -- "All", in the same order), with one slot per spell (all its groups together), in the game's
 -- spell order, one spell row (SB.capacity slots) to a page. The card shown is the spell's first
 -- group by uses left. A spell you have none of takes a slot too, drawn faded (not with "Hide

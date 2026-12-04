@@ -7,7 +7,7 @@
 local MEASURED = {
   ["Projectiles"] = 41, ["Static projectiles"] = 67, ["Static proj."] = 45, ["Projectile modifiers"] = 74, ["Proj. modifiers"] = 56,
   ["Multicasts"] = 38, ["Materials"] = 34, ["Other"] = 22, ["Utility"] = 24, ["Passives"] = 31, ["Copies"] = 24, ["Search"] = 26,
-  ["[x] Merge types"] = 64, ["[x] Hide unowned"] = 68,
+  ["[x] Merge chapters"] = 76, ["[ ] Merge chapters"] = 75, ["[x] Hide unowned"] = 68,
   ["\194\171"] = 6, ["\194\187"] = 6, ["<"] = 6, [">"] = 6, ["/14"] = 14, ["/30"] = 18,
 }
 function GuiGetTextDimensions(g, s)

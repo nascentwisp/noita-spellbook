@@ -251,7 +251,7 @@ first; the log usually shows what the game did.
 | `flights.lua` | A stored spell flying to its page's button, which blinks. |
 | `copies.lua` | Copies pages; the arrows and counter for a line with many pages. |
 | `search.lua` | The search page and the search box. |
-| `merge_categories.lua` | The two boxes: Merge types and Hide unowned. |
+| `merge_categories.lua` | The two boxes: Merge chapters and Hide unowned. |
 | `page_list.lua` | Looking by hovering, selecting by clicking, a selected page that goes. |
 | `page_numbers.lua` | The areas of a line's page numbers. |
 | `row_icons.lua` | The card, name and first number of a line as one button. |
@@ -313,7 +313,10 @@ Behaviour stays on this list until it has been seen working in the game.
   item staying put then; scrolling to a page just selected, and the list staying where it is
   when a line goes; resizing by the bottom edge and the corner; the mouse position from
   `InputGetMousePosOnScreen` while the search box has the keyboard (the controls off);
-  "Search spells..." staying, where typed text is drawn, until something is typed.
+  "Search spells..." staying, where typed text is drawn, until something is typed; the least
+  width (85 with the border) and the arrows 2 apart at it; a Store all button's tooltip only
+  while it is grey, and not straight after the click that greyed it, until the mouse has moved
+  off it.
 
 ## Ideas not built
 

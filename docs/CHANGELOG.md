@@ -21,6 +21,9 @@ Not released yet.
   resizes both. A small arrow at the mouse shows which way an edge resizes, and four arrows
   on the title bar show that it moves the panel. "Reset panel position and size" in the mod
   settings resets the height too.
+- The "Merge types" box is called "Merge chapters". The two boxes have no tooltips.
+- The Store all buttons have a tooltip only while they are grey, saying why, and not straight
+  after the click that made them grey.
 - The panel can be made a little narrower (85 pixels with its border, from 89) and as wide as
   the screen (it stopped at 140 more than its narrowest).
 - The search box says "Search spells..." until something is typed, also after it is clicked,

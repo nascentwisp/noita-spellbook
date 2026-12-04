@@ -2,7 +2,8 @@
 -- all the wands; always-cast spells stay. They only work where wands can be edited: the level
 -- (a Holy Mountain counts 1, each EDIT_WANDS_EVERYWHERE effect +1, each NO_WAND_EDITING effect
 -- -1) must be above 0. Otherwise, or with nothing to take, they are grey text, not buttons, and
--- the tooltip says why.
+-- the tooltip says why (only that, and only then; and not straight after the click that greyed
+-- the button out, until the mouse has moved off it).
 dofile("tests/stubs.lua")
 add_tag(WAND, "wand")
 add_comp(WAND, "ItemComponent", { inventory_slot = { 0, 0 } })
@@ -20,12 +21,15 @@ local in2 = make_card("SPLITTER", -1); set_parent(in2, WAND2)
 inventory_open = true; step(3)
 
 local function col(w) return w and w.color and table.concat(w.color, ",") or "none" end
--- the buttons' tooltips: what they do on the first line; why not, under it, while greyed out
-local TIPS = { ["Held wand"] = "Store every spell in your held wand",
-  ["All wands"] = "Store every spell in all your wands" }
+-- the buttons' tooltips: only while greyed out, and only why (one line)
+local function tips(pattern)
+  local n = 0
+  for _, w in ipairs(gui_log) do if w[1] == "tooltip" and w[2]:find(pattern) and w[3] == "" then n = n + 1 end end
+  return n
+end
 local function greyed(label, why)
   local t = find("text", label)
-  return t ~= nil and col(t) == "0.6,0.6,0.6" and not find("button", label) and find_tip(TIPS[label], why) ~= nil
+  return t ~= nil and col(t) == "0.6,0.6,0.6" and not find("button", label) and tips(why) > 0
 end
 local function usable(label) local b = find("button", label); return b ~= nil and col(b) == "1,1,1" end
 
@@ -42,8 +46,8 @@ check(greyed("Held wand", "^You cannot tinker with wands here$"), "both perks, o
 local hm = new_entity("workshop"); add_tag(hm, "workshop_aabb")
 add_comp(hm, "HitboxComponent", { aabb_min_x = -50, aabb_max_x = 50, aabb_min_y = -50, aabb_max_y = 50 })
 step()
-check(usable("Held wand") and usable("All wands") and find_tip(TIPS["Held wand"], "^$") and find_tip(TIPS["All wands"], "^$"),
-  "both perks, in a Holy Mountain: level 1, the buttons work (white); their tooltips one line each")
+check(usable("Held wand") and usable("All wands") and tips("Store every") == 0 and tips("wand") == 0,
+  "both perks, in a Holy Mountain: level 1, the buttons work (white), with no tooltips")
 effects.EDIT_WANDS_EVERYWHERE = nil; step()
 check(greyed("Held wand", "^You cannot tinker with wands here$"), "only No wand editing, in a Holy Mountain: level 0, blocked")
 EntityKill(hm); effects.NO_WAND_EDITING = nil
@@ -61,12 +65,23 @@ check(printed[#printed] == "Spellbook: stored 4 spells from your held wand", "me
 check(SB.selected == "0:1" and row_str() == "LIGHT_BULLET#-1 BOMB#2", "the selected page stays; the row: " .. row_str())
 check(greyed("Held wand", "^Your held wand has no spells to store$") and usable("All wands"), "now the current wand is empty: greyed out; All wands still works")
 
--- All wands
+-- All wands, the mouse on the button: once the click has greyed it out, its tooltip waits until
+-- the mouse has moved off it
 in_wand("ACID_TRAIL", -1, 2); step()
+hover_name("All wands"); step()
 click = { match = "All wands" }; step(3)
 check(group("SPLITTER", -1) and group("ACID_TRAIL", -1) and not EntityGetAllChildren(WAND2), "All wands: every wand's spells stored")
 check(printed[#printed] == "Spellbook: stored 2 spells from your wands", "message: " .. tostring(printed[#printed]))
-check(greyed("All wands", "^Your wands have no spells to store$"), "all empty: greyed out")
+check(col(find("text", "All wands")) == "0.6,0.6,0.6" and tips("^Your wands have no spells to store$") == 0,
+  "all empty: greyed out; the mouse still on it: no tooltip yet")
+check(tips("^Your held wand has no spells to store$") == 1, "(the other button's tooltip is there)")
+step(30)
+check(tips("^Your wands have no spells to store$") == 0, "however long the mouse stays on it")
+hover_none(); step(2)
+check(greyed("All wands", "^Your wands have no spells to store$"), "the mouse moved off it: the tooltip says why it is grey")
+hover_name("All wands"); step(2)
+check(greyed("All wands", "^Your wands have no spells to store$"), "the mouse back on it: the tooltip shows")
+hover_none(); step()
 check(where("LIGHT_BULLET").total == 2 and where("SPLITTER").total == 1, "every copy counted once")
 
 -- no wand selected

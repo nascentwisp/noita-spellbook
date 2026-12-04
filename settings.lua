@@ -137,8 +137,8 @@ mod_settings =
 {
 	{
 		id = "merge_categories",
-		ui_name = "Merge types",
-		ui_description = "Show all spells together instead of by type\nThe same as the 'Merge types' box in the spellbook panel",
+		ui_name = "Merge chapters",
+		ui_description = "Show all spells together instead of by type\nThe same as the 'Merge chapters' box in the spellbook panel",
 		value_default = false,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
@@ -239,7 +239,7 @@ mod_settings =
 	shortcut("page_next", "Next page", "Select the page after the selected one\nAfter a line's last page: the first page of the line below"),
 	shortcut("line_prev", "Previous line", "Select the first page of the line above in the page list"),
 	shortcut("line_next", "Next line", "Select the first page of the line below in the page list"),
-	shortcut("merge_categories", "Merge types", "Tick or untick the 'Merge types' box"),
+	shortcut("merge_categories", "Merge chapters", "Tick or untick the 'Merge chapters' box"),
 	shortcut("hide_unowned", "Hide unowned", "Tick or untick the 'Hide unowned' box"),
 	shortcut("collapse", "Collapse or expand the panel", "The same as the arrow on the spellbook panel's title bar"),
 	shortcut("search", "Search", "Start typing in the search box\nEnter or Escape to stop"),

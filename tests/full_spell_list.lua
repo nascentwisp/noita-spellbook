@@ -65,14 +65,14 @@ mod, mn = nums("Proj. modifiers", "Multicasts")
 check(#SB.layout().by_type[2] == 11 and mod == "0 1 2 3 4 5 6 | 7 8 9 10" and inside(mn),
   "the Sampo in the row: the 143 modifiers take 11 pages (14 to a page): " .. mod)
 
--- "Merge types": one line, All, with 31 pages (14 to a page): too many for two rows of numbers,
+-- "Merge chapters": one line, All, with 31 pages (14 to a page): too many for two rows of numbers,
 -- so it has the arrows and counter instead, which fit beside the card
-click = { match = "[ ] Merge types" }; step(4)
+click = { match = "[ ] Merge chapters" }; step(4)
 pnl = find("panel")
 local FIRST, LAST = "\194\171", "\194\187"
 local first, last, total = find("text", FIRST), find("button", LAST), find("text", "/30")
 check(#SB.layout().by_type[SB.ALL] == 31 and nums("All") == "" and total and find("text", "00") and find("button", ">"),
-  "Merge types: the All line's 31 pages: no numbers, '< 00/30 >' instead")
+  "Merge chapters: the All line's 31 pages: no numbers, '< 00/30 >' instead")
 check(first and last and first[3] == find("button", "All")[3] and last[3] + 6 <= px + pw and last[3] + 6 >= px + pw - 2
   and last[4] == label_y("All") + 9,
   "its arrows under the name, from the name's left edge to the panel's right edge, inside the panel")

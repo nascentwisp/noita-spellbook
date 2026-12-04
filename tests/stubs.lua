@@ -158,7 +158,8 @@ local function take_color() local c = next_color; next_color = nil; return c end
 -- and a z set for the next widget as .z
 local next_z = nil
 local function take_z() local z = next_z; next_z = nil; return z end
-function GuiText(g, x, y, s, scale, font) next_options = {}; table.insert(gui_log, { "text", s, x, y, color = take_color(), font = font, z = take_z() }) end
+-- (a text is the widget GuiGetPreviousWidgetInfo then reports on, as in the game)
+function GuiText(g, x, y, s, scale, font) next_options = {}; last_widget = { "text", s, x, y, color = take_color(), font = font, z = take_z() }; table.insert(gui_log, last_widget) end
 local function clicked(key)
   if click and click.match == key then local c = click; click = nil; return not c.right, c.right == true end
   return false, false

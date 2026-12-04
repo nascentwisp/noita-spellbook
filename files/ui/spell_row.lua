@@ -11,24 +11,34 @@ local DRAG_START = 3        -- how far the mouse moves from a press on a card be
 -- Beside the SPELLS label -------------------------------------------------------------------
 
 -- "Store all: Held wand / All wands": "Store all:" and "/" the grey of SPELLS; the two buttons white while
--- they can be used. Otherwise a button is dark grey plain text (not a button, so the game doesn't
--- light it up under the mouse), and its tooltip says why under what it does.
+-- they can be used, with no tooltip. Otherwise a button is dark grey plain text (not a button, so
+-- the game doesn't light it up under the mouse), and its tooltip says why it can't be used:
+-- only that (the user's choice). A button that a click on it has just greyed out (its wands now
+-- empty) doesn't show that tooltip until the mouse has moved off it (SB.ui.store_clicked: which
+-- one).
 local STORE_PARTS = {
 	"Store all: ",
-	{ id = W.ID.FROM_HELD, which = "held", label = "Held wand", tip = "Store every spell in your held wand" },
+	{ id = W.ID.FROM_HELD, which = "held", label = "Held wand" },
 	" / ",
-	{ id = W.ID.FROM_ALL, which = "all", label = "All wands", tip = "Store every spell in all your wands" },
+	{ id = W.ID.FROM_ALL, which = "all", label = "All wands" },
 }
 
 local function store_button(gui, player, b, x, y)
 	local cards, why = SB.from_wands_cards(player, b.which, true)
+	local hovered
 	if cards then
-		if W.button(gui, b.id, x, y, b.label, W.WHITE) then SB.from_wands(player, b.which) end
-		GuiTooltip(gui, b.tip, "")
+		local clicked
+		clicked, hovered = W.button(gui, b.id, x, y, b.label, W.WHITE)
+		if clicked then
+			SB.from_wands(player, b.which)
+			SB.ui.store_clicked = b.which
+			return
+		end
 	else
-		W.label(gui, x, y, b.label, W.DIM)
-		GuiTooltip(gui, b.tip, why)
+		hovered = W.label(gui, x, y, b.label, W.DIM)
+		if SB.ui.store_clicked ~= b.which then GuiTooltip(gui, why, "") end
 	end
+	if SB.ui.store_clicked == b.which and not hovered then SB.ui.store_clicked = nil end
 end
 
 -- "Page: Projectiles 1", the name gold for the selected page and the hover yellow while looking

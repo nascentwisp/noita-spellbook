@@ -95,5 +95,5 @@ check(SB.selected == "0:1" and not find("button", "1"), "Projectiles 2 gone: Pro
 local page_tips = 0
 for _, w in ipairs(gui_log) do if w[1] == "tooltip" and w[2]:find("^View page") then page_tips = page_tips + 1 end end
 check(page_tips == 0, "no tooltips in the page list: not on the cards, the names or the numbers (they would cover the panel)")
-check(find("tooltip", "Hide the placeholders for spells you own no copies of"), "a short tooltip on the Hide unowned box, saying what it does")
+check(not find("tooltip", "Hide the placeholders for spells you own no copies of"), "none on the Hide unowned box either")
 print("\nall checks passed")

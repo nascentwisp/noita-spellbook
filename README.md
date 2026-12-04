@@ -37,11 +37,11 @@ you want.
 
 ![Searching](docs/media/search.gif)
 
-**Options.** "Hide unowned" shows only the spells you have. "Merge types" puts every spell on
+**Options.** "Hide unowned" shows only the spells you have. "Merge chapters" puts every spell on
 one set of pages. With both ticked, the bar works much like the game's own, without running out
 of room.
 
-![Hide unowned and Merge types](docs/media/options.gif)
+![Hide unowned and Merge chapters](docs/media/options.gif)
 
 **The panel.** Drag it by its title bar, resize it by its right edge, bottom edge or corner, and
 collapse it with the arrow. The page list scrolls when it has more lines than fit.

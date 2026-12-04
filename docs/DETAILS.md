@@ -32,7 +32,7 @@ and pages are numbered from 0 ("Projectiles 0", "Projectiles 1", ...).
   locked spells" setting.
 - With "Hide unowned" ticked, only the spells you have get slots, so the pages close up, and a
   type you have no spells of has no pages.
-- With "Merge types" ticked there is one set of pages instead, "All 0", "All 1", ...: every
+- With "Merge chapters" ticked there is one set of pages instead, "All 0", "All 1", ...: every
   spell, the types one after another.
 - A type has only as many pages as it needs. Projectile modifiers is the longest: 143 spells,
   10 pages.
@@ -101,7 +101,7 @@ it affects become unlimited in the spellbook too, as do ones you store later.
 
 ## The SPELLBOOK panel
 
-The panel lists the pages. From top to bottom: the title bar, the "Merge types" and "Hide
+The panel lists the pages. From top to bottom: the title bar, the "Merge chapters" and "Hide
 unowned" boxes, the page list, and the search box.
 
 **The page list** has a line for each spell type that has pages, then a Copies line and a
@@ -168,8 +168,10 @@ don't have (unless "Hide unowned" is ticked).
 in the wand you hold; "All wands" every spell in all the wands you carry. Always-cast spells
 stay in their wands.
 
-The buttons are grey when they can't be used, and their tooltips say why: wands can't be
-edited here, no wand is held, or there is nothing to store.
+The buttons are grey when they can't be used, and only then have a tooltip, which says why:
+wands can't be edited here, no wand is held, or there is nothing to store. A button you have
+just clicked, now grey because its wands are empty, shows it once the mouse has moved off it
+and back.
 
 ## Keyboard shortcuts
 
@@ -184,7 +186,7 @@ use.
 | Store all: Held wand / All wands | The same as the buttons. These two also work with the inventory closed. |
 | Previous page / Next page | Selects the page before or after the selected one, going on to the next line after a line's last page. |
 | Previous line / Next line | Selects the first page of the line above or below. |
-| Merge types / Hide unowned | Ticks or unticks the box. |
+| Merge chapters / Hide unowned | Ticks or unticks the box. |
 | Collapse or expand the panel | The same as the arrow on the title bar. |
 | Search | Gives the search box the keyboard. |
 
@@ -196,7 +198,7 @@ In the game's Mods menu, under the mod's settings:
 
 | Setting | Default | What it does |
 |---|---|---|
-| Merge types | Off | One set of pages, "All", instead of one per spell type. The same as the box in the panel. |
+| Merge chapters | Off | One set of pages, "All", instead of one per spell type. The same as the box in the panel. |
 | Hide unowned spells | Off | No faded slots for spells you have no copy of. The same as the box in the panel. |
 | Show locked spells | Off | With Hide unowned off, also slots for spells you haven't unlocked. |
 | Show limited-uses spells with | Most uses on top | Which copy of a limited-uses spell its slot shows, and the order of its copies pages. |

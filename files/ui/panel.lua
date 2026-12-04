@@ -1,5 +1,5 @@
 -- Spellbook: the SPELLBOOK panel: a title bar to drag it by (with an arrow that collapses the
--- panel to it), the "Merge types" and "Hide
+-- panel to it), the "Merge chapters" and "Hide
 -- unowned" boxes, the page list (one line per kind of page that has pages: each spell type, or All, then
 -- Copies and Search), and the search box at the bottom.
 --
@@ -350,10 +350,10 @@ end
 --     that fits.
 -- At its least width the panel has room for those arrows, 2 apart, beside a card.
 
--- The two boxes at the top: label and tooltip.
-local MERGE_BOX = { "Merge types", "Show all spells together instead of by type" }
-local HIDE_BOX = { "Hide unowned", "Hide the placeholders for spells you own no copies of" }
-local function box_label(b, on) return (on and "[x] " or "[ ] ") .. b[1] end
+-- The two boxes at the top. They have no tooltips (the user had them removed); the mod settings
+-- of the same names say what they do.
+local MERGE_BOX, HIDE_BOX = "Merge chapters", "Hide unowned"
+local function box_label(name, on) return (on and "[x] " or "[ ] ") .. name end
 
 -- The least width of the page list's text: room for the arrows (LIST_W), for every line's name
 -- at its shortest, and for the boxes, which start at the cards' left edge.
@@ -598,10 +598,8 @@ end
 
 -- A box ("[x]" ticked, "[ ]" not), white while
 -- ticked. Returns whether it was clicked.
-local function box(gui, id, x, y, b, on)
-	local clicked = W.button(gui, id, x, y, box_label(b, on), on and W.WHITE or W.DIM)
-	GuiTooltip(gui, b[2], "")
-	return clicked
+local function box(gui, id, x, y, name, on)
+	return (W.button(gui, id, x, y, box_label(name, on), on and W.WHITE or W.DIM))
 end
 
 -- The panel --------------------------------------------------------------------------------------

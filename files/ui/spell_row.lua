@@ -151,7 +151,7 @@ local function placeholder(gui, snap, i, en)
 	end
 end
 
--- The open slot (row.lua), which every page leaves empty: a bookmark, greyed out, whose tooltip
+-- The open slot (row.lua), which every page leaves empty: a red bookmark, faint, whose tooltip
 -- says that the slot is the Spellbook's and why it is kept empty. Not while a spell is in it (one
 -- the game has just moved there, about to be stored).
 local OPEN_SLOT_ICON = "mods/spellbook/files/bookmark_icon.png"
@@ -164,7 +164,7 @@ local function open_slot_mark(gui, snap)
 	if not slot or slot > snap.cap or snap.by_slot[slot] then return end
 	local x, y = W.slot_pos(snap, slot)
 	GuiZSetForNextWidget(gui, W.Z_HUD)
-	GuiImage(gui, W.ID.OPEN_SLOT, x + 1, y + 1, OPEN_SLOT_ICON, 0.3, 1)
+	GuiImage(gui, W.ID.OPEN_SLOT, x + 1, y + 1, OPEN_SLOT_ICON, 0.55, 1)
 	GuiTooltip(gui, OPEN_SLOT_TIP[1], OPEN_SLOT_TIP[2])
 end
 

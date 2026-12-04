@@ -3,7 +3,7 @@
 -- empty slot the game does nothing, seen in play). The player can't pick a spell up with the
 -- inventory open, but a script or another mod can put one in the inventory then. Whatever arrives
 -- there is stored, so the slot is empty again a moment later. The spellbook never puts a card
--- there; it draws a greyed-out bookmark in it, whose tooltip says why the slot is kept empty.
+-- there; it draws a faint red bookmark in it, whose tooltip says why the slot is kept empty.
 EXTRA_ACTIONS = {}
 for i = 1, 14 do EXTRA_ACTIONS[i] = { id = "P" .. i, name = "p" .. i, description = "", sprite = "p" .. i .. ".png", type = 0 } end
 dofile("tests/stubs.lua")
@@ -26,10 +26,10 @@ local function drawn_in(slot)
   end
   return list
 end
--- only the bookmark, greyed out, where a card's icon would be
+-- only the bookmark, faint, where a card's icon would be
 local function only_bookmark(slot)
   local list, x, y = drawn_in(slot), W.slot_pos(SB.row_snapshot(PLAYER), slot)
-  return #list == 1 and list[1][2] == BOOKMARK and list[1][3] == x + 1 and list[1][4] == y + 1 and list[1][5] == 0.3
+  return #list == 1 and list[1][2] == BOOKMARK and list[1][3] == x + 1 and list[1][4] == y + 1 and list[1][5] == 0.55
 end
 step()
 -- 16 projectiles: 15 on Projectiles 0, the 16th on Projectiles 1
@@ -37,7 +37,7 @@ SB.add("LIGHT_BULLET", -1, 1); SB.add("BOMB", 3, 1)
 for i = 1, 14 do SB.add("P" .. i, -1, 1) end
 inventory_open = true; step(3)
 ok(filled() == 15 and row()[15].id == "P13" and not row()[16] and SB.open_slot == 16, "a page holds 15 spells: slot 16 is left open")
-ok(page_str("0:2") == "P14#-1" and only_bookmark(16), "the 16th spell is on the next page; in the open slot only a greyed-out bookmark is drawn")
+ok(page_str("0:2") == "P14#-1" and only_bookmark(16), "the 16th spell is on the next page; in the open slot only a faint bookmark is drawn")
 ok(find_tip("KEPT EMPTY BY THE SPELLBOOK MOD", "double%-click or Shift%-click in a wand lands in this slot"), "its tooltip says the slot is the Spellbook's, and why it is kept empty")
 
 -- Left Shift held: nothing changes (the real cards stay, so they keep moving as the game moves them)

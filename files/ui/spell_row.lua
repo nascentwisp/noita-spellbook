@@ -167,7 +167,8 @@ end
 local OPEN_SLOT_ICON = "mods/spellbook/files/bookmark_icon.png"
 local OPEN_SLOT_TIP = { "SPELLBOOK BOOKMARK",
 	"This bookmark stops the SPELLS inventory from filling up completely\n"
-	.. "The game can't move a spell into a full inventory, even one organised by a magical spellbook" }
+	.. "The game can't move a spell into a full inventory,\n"
+	.. "even one organised by a magical spellbook" }
 local function open_slot_mark(gui, snap)
 	local slot = SB.open_slot
 	if not slot or slot > snap.cap or snap.by_slot[slot] then return end

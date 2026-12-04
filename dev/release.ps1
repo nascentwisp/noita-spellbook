@@ -11,9 +11,8 @@
 # when the description there isn't empty (tools_modding/READ_ME_FIRST.txt), so the text of
 # dev/workshop_description.txt (made from README.md) is put into workshop.xml while the upload
 # runs, and the file is put back as it was after. Afterwards the page's description is read
-# back from Steam and compared, and the script says whether it is the same. Not yet seen: the
-# first upload this way will show whether the text's line ends survive inside workshop.xml.
-# -NoDescription leaves the page's description as it is.
+# back from Steam and compared, and the script says whether it is the same (seen with 1.2.1:
+# the same, line ends and all). -NoDescription leaves the page's description as it is.
 #
 # Usage: powershell -ExecutionPolicy Bypass -File dev/release.ps1 -Notes "What changed"
 #        (-CheckOnly: just the checks). Push the commit and the tag afterwards:

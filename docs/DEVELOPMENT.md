@@ -330,9 +330,7 @@ The Workshop page's description goes up with it: the game's upload takes it from
 when the description there isn't empty (the game's `tools_modding/READ_ME_FIRST.txt`), so the
 script puts the text of `dev/workshop_description.txt` there while the upload runs and puts the
 file back after. Then it reads the page's description back from Steam and says whether it is
-the same. `-NoDescription` leaves the page's description alone. Not yet seen: the first release
-this way shows whether line ends survive inside `workshop.xml`; if the script says they
-didn't, paste the file into the page by hand.
+the same (it was, with 1.2.1). `-NoDescription` leaves the page's description alone.
 
 ## Not yet tried in play
 

@@ -49,8 +49,18 @@ W.PANEL_BG = { 14 / 255, 13 / 255, 11 / 255 }   -- the inside of the game's pane
 -- here stays behind -500: the panel (down to Z_PANEL - 50, the flying spells) in front of the
 -- spellbook's own drawing over the spell row. W.z is the layer text() and button() draw at when
 -- none is given: Z_PANEL while the panel is drawn.
-W.Z_HUD, W.Z_PANEL = -300, -400
+-- The panel's layer can be changed in the mod settings ("Panel layer (z-index)", for a player
+-- whose other mods draw in front of the panel, or behind it): Z_PANEL is read from it each frame,
+-- and everything of the panel's (and the flying spells) is drawn relative to it.
+W.Z_HUD, W.Z_PANEL_USUAL = -300, -400
+W.Z_PANEL = W.Z_PANEL_USUAL
 W.z = W.Z_HUD
+local Z_LIMIT = 100000   -- the setting's value counts up to this far from 0
+-- Reads the setting: a whole number; anything else (empty, a lone "-") means the usual layer.
+function W.read_panel_z()
+	local z = tonumber(SB.setting("panel_z"))
+	W.Z_PANEL = (z and z == math.floor(z) and math.abs(z) <= Z_LIMIT) and z or W.Z_PANEL_USUAL
+end
 
 -- Widget IDs. The game keys a widget's hover highlight to its ID, so an ID depends only on what
 -- the widget is (a button, a slot, a page), never on how many widgets were drawn before it;

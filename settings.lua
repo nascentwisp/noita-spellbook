@@ -232,6 +232,16 @@ mod_settings =
 			end
 		end,
 	},
+	{
+		-- the spellbook panel's layer (files/ui/widgets.lua: W.read_panel_z); not a whole number: the usual
+		id = "panel_z",
+		ui_name = "Panel layer (z-index)",
+		ui_description = "The layer the spellbook panel is drawn at: a lower number is further in front\nUsually -400: in front of the inventory, and behind the game's tooltips, which cover layers down to about -500\nEmpty, or not a whole number: the usual layer",
+		value_default = "-400",
+		text_max_length = 7,
+		allowed_characters = "-0123456789",
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
 	heading("shortcuts", "Keyboard shortcuts"),
 	shortcut("store_held", "Store all: Held wand", "Store every spell in your held wand\nWith the inventory open or closed, where wands can be edited"),
 	shortcut("store_all", "Store all: All wands", "Store every spell in all your wands\nWith the inventory open or closed, where wands can be edited"),

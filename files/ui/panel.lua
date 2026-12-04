@@ -68,8 +68,13 @@ local WHEEL_STEP = ROW_H         -- a notch of the mouse wheel scrolls the list 
 local SCROLL_EASE = 0.35         -- each frame the list moves this much of the way to where it is going
 -- Layers within the panel (a lower z is in front): the page list is behind the covers that hide
 -- what is scrolled out of it, and those are behind the title bar, the boxes and the search box.
-local Z_AREA, Z_LIST, Z_COVER = W.Z_PANEL + 28, W.Z_PANEL + 22, W.Z_PANEL + 18
-local Z_TITLE, Z_TITLE_HIT, Z_ARROW, Z_ARROW_HIT = W.Z_PANEL + 17, W.Z_PANEL + 15, W.Z_PANEL + 16, W.Z_PANEL + 14
+-- (Worked out each frame from the panel's own layer, W.Z_PANEL, which a mod setting can change.)
+local Z_AREA, Z_LIST, Z_COVER, Z_TITLE, Z_TITLE_HIT, Z_ARROW, Z_ARROW_HIT
+local function set_layers()
+	local z = W.Z_PANEL
+	Z_AREA, Z_LIST, Z_COVER = z + 28, z + 22, z + 18
+	Z_TITLE, Z_TITLE_HIT, Z_ARROW, Z_ARROW_HIT = z + 17, z + 15, z + 16, z + 14
+end
 -- The markers drawn at the mouse where a press would resize the panel (on its edges) or move it
 -- (on its title bar): the mod's own pictures, as the game's cursor can't be changed. Each is
 -- centred on the mouse, to the fraction of a pixel, as the game's own cursor is (it is drawn
@@ -605,6 +610,7 @@ end
 -- The panel --------------------------------------------------------------------------------------
 
 function SB.draw_panel(gui, player, sw, sh)
+	set_layers()
 	local L = SB.layout()
 	-- the title bar, the two boxes, the page list, then the search box
 	local head_h, foot_h = TITLE_H + 1 + PANEL_PAD + LINE_H + (LINE_H + 2), W.SEARCH_H + PANEL_PAD

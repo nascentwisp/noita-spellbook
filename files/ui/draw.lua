@@ -56,6 +56,7 @@ function SB.draw_ui(gui, player)
 	if not snap then return end
 	local sw, sh = GuiGetScreenDimensions(gui)
 	SB.mouse = { mouse_ui(gui) }
+	W.read_panel_z()
 	SB.draw_spell_row(gui, player, snap)
 	SB.draw_panel(gui, player, sw, sh)
 	SB.draw_flights(gui, snap)

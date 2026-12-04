@@ -106,7 +106,9 @@ it define.
 ## Drawing
 
 - **Layers.** Lower z is in front. The spell row's overlays are at -300, the panel at -400,
-  flying spells at -450; the game's tooltips are in front of all of them.
+  flying spells at -450; the game's tooltips are in front of all of them. The panel's layer is
+  `W.Z_PANEL`, read each frame from the setting "Panel layer (z-index)" (`W.read_panel_z`);
+  everything of the panel's, and the flying spells, is drawn relative to it.
 - **The panel** is the game's own panel graphic (`GuiImageNinePiece` with no sprite). Its size
   comes from `panel_size`: the saved width and height, clamped between the least its contents
   need and the screen's size. The least width is what the name "Proj. modifiers" needs beside
@@ -314,7 +316,8 @@ Behaviour stays on this list until it has been seen working in the game.
   when a line goes; resizing by the bottom edge and the corner; the mouse position from
   `InputGetMousePosOnScreen` while the search box has the keyboard (the controls off);
   "Search spells..." staying, where typed text is drawn, until something is typed; the least
-  width (85 with the border) and the arrows 2 apart at it; a Store all button's tooltip only
+  width (85 with the border) and the arrows 2 apart at it; the setting "Panel layer (z-index)"
+  (its text box in the mod settings, and the panel moving in front of or behind other things); a Store all button's tooltip only
   while it is grey, and not straight after the click that greyed it, until the mouse has moved
   off it.
 

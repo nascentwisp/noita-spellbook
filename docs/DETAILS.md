@@ -208,6 +208,7 @@ In the game's Mods menu, under the mod's settings:
 | Upon storing a spell | Switch to that spell's page | Or "Keep the currently selected page". |
 | Show right-click hint | On | The hint about right-clicking a spell to see its copies. Turns itself off the first time you do it. |
 | Reset panel position and size | (a button) | Puts the panel back in its usual place at its usual size. |
+| Panel layer (z-index) | -400 | The layer the panel is drawn at, for when another mod's interface is in front of it or behind it. A lower number is further in front; below about -500 the panel covers the game's tooltips. |
 | + Keyboard shortcuts | (folded) | A key for each button. See [Keyboard shortcuts](#keyboard-shortcuts). |
 | Keep a log | On | Records what the spellbook does, for [reporting a problem](#reporting-a-problem). |
 | + Log | (folded) | The log's last 30 lines, for a screenshot. |

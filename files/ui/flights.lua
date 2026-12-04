@@ -11,7 +11,7 @@ local MIN_FRAMES, MAX_FRAMES = 6, 16
 local BLINKS, BLINK_FRAMES = 3, 6    -- a page's button: lit for 6 frames, dark for 6, 3 times
 local CARD, ICON = 20, 16            -- a card's background and its icon, in UI pixels
 local MAX_FLIGHTS = 40               -- (each has its own widget IDs: W.ID.FLIGHT + 2 * n, + 1)
-local Z = W.Z_PANEL - 50             -- in front of the panel (still behind the game's tooltips)
+local Z_FRONT = 50                   -- this far in front of the panel (still behind the game's tooltips)
 
 SB.flights = SB.flights or {}        -- { kind, id, slot (of the row, where it starts), start, n }
 SB.ui.blinks = SB.ui.blinks or {}    -- page key -> the frame its button started blinking
@@ -61,8 +61,8 @@ end
 
 local function draw_card(gui, n, info, x, y, scale)
 	local bg = W.CARD_BG[info.type] or W.CARD_BG[SB.TYPE_OTHER]
-	W.image(gui, W.ID.FLIGHT + 2 * n, x - CARD / 2 * scale, y - CARD / 2 * scale, bg, 1, Z + 1, nil, scale)
-	W.image(gui, W.ID.FLIGHT + 2 * n + 1, x - ICON / 2 * scale, y - ICON / 2 * scale, info.sprite, 1, Z, nil, scale)
+	W.image(gui, W.ID.FLIGHT + 2 * n, x - CARD / 2 * scale, y - CARD / 2 * scale, bg, 1, W.Z_PANEL - Z_FRONT + 1, nil, scale)
+	W.image(gui, W.ID.FLIGHT + 2 * n + 1, x - ICON / 2 * scale, y - ICON / 2 * scale, info.sprite, 1, W.Z_PANEL - Z_FRONT, nil, scale)
 end
 
 -- Draws the flights (after the panel, so its page buttons' places are known) and lights the

@@ -41,6 +41,24 @@ local frontmost = 0
 for _, w in ipairs(gui_log) do if w.z and w.z < frontmost then frontmost = w.z end end
 check(frontmost > -500, "everything behind the game's tooltips (the frontmost layer used: " .. frontmost .. ")")
 
+-- the mod setting "Panel layer (z-index)": the panel and everything in it move to that layer;
+-- what the spellbook draws over the spell row stays where it is
+local function layers() return panel().z, find("text", "SPELLBOOK").z, find("button", "[x] Hide unowned").z, find("input").z, find("text", "Page:").z end
+local z_panel, z_title, z_box, z_input, z_row = layers()
+check(z_title == -400 and z_panel == -370 and z_row == -300, "(to begin with: the panel at -400, its background 30 behind; the page's name over the row at -300)")
+settings["spellbook.panel_z"] = "-700"; step()
+local p2, t2, b2, i2, r2 = layers()
+check(t2 == -700 and p2 == z_panel - 300 and b2 == z_box - 300 and i2 == z_input - 300, "set to -700: the panel's background, title, boxes and search box are all 300 further in front")
+check(r2 == z_row, "the page's name over the spell row stays at -300")
+settings["spellbook.panel_z"] = "50"; step()
+check(find("text", "SPELLBOOK").z == 50 and panel().z == 80, "set to 50: behind the spell row's drawing")
+for _, bad in ipairs({ "", "-", "--5", "4-0" }) do
+  settings["spellbook.panel_z"] = bad; step()
+  check(find("text", "SPELLBOOK").z == -400, "\"" .. bad .. "\" isn't a whole number: the usual layer, -400")
+end
+settings["spellbook.panel_z"] = nil; step()
+check(find("text", "SPELLBOOK").z == -400, "never set: the usual layer")
+
 -- only the title bar starts a drag: not a press lower in the window (the game takes an
 -- image's height to be its width, so a stretched transparent image over the title bar would
 -- reach down over the window)
@@ -100,7 +118,13 @@ real_dofile("settings.lua")
 dofile = real_dofile
 mod_setting_group_x_offset = 0
 local reset
-for _, st in ipairs(mod_settings) do if st.id == "reset_panel_pos" then reset = st end end
+for _, st in ipairs(mod_settings) do
+  if st.id == "reset_panel_pos" then reset = st end
+  if st.id == "panel_z" then
+    check(st.value_default == "-400" and st.allowed_characters == "-0123456789" and st.scope == MOD_SETTING_SCOPE_RUNTIME and not st.hidden,
+      "the setting \"Panel layer (z-index)\": a number typed in, -400 to begin with, applied at once")
+  end
+end
 gui_log = {}
 click = { match = "Reset panel position and size" }
 reset.ui_fn("spellbook", 1, false, 1, reset)

@@ -25,7 +25,8 @@ Not released yet.
   and the shortcuts "Previous line" and "Next line" are "Previous chapter" and "Next chapter".
   The two boxes have no tooltips.
 - Collapsed, the panel keeps the extra width it has while its page list scrolls.
-- A new setting, "Panel layer (z-index)", sets the layer the panel is drawn at.
+- A new setting, "Panel layer (z-index)", sets the layer the panel is drawn at, with a button
+  to reset it.
 - The mod settings' tooltips are reworded, in full sentences.
 - The Store all buttons have a tooltip only while they are grey, saying why, and not straight
   after the click that made them grey.

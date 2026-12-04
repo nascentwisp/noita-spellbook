@@ -6,6 +6,7 @@ pcall(dofile, "mods/spellbook/files/version.lua")   -- sets SPELLBOOK_VERSION
 
 local mod_id = "spellbook"
 local PANEL_POS, PANEL_WIDTH, PANEL_HEIGHT = "spellbook.panel_pos", "spellbook.panel_width", "spellbook.panel_height"
+local PANEL_Z, PANEL_Z_DEFAULT = "spellbook.panel_z", "-400"
 
 -- Groups ----------------------------------------------------------------------------------------
 -- A group of settings under a heading that folds: one button, "+ Name" while folded and "- Name"
@@ -238,10 +239,30 @@ mod_settings =
 		id = "panel_z",
 		ui_name = "Panel layer (z-index)",
 		ui_description = "Making this number lower causes the SPELLBOOK panel\nto be drawn in front of more things in the UI.\nMaking it higher causes it to be drawn behind more things in the UI.",
-		value_default = "-400",
+		value_default = PANEL_Z_DEFAULT,
 		text_max_length = 7,
 		allowed_characters = "-0123456789",
 		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		id = "reset_panel_z",
+		ui_name = "Reset panel layer (z-index)",
+		ui_description = "This button resets the panel layer (z-index) to the default, " .. PANEL_Z_DEFAULT .. ".",
+		not_setting = true,
+		-- a button while the layer isn't the default; dark grey text otherwise
+		ui_fn = function(_, gui, _, im_id, setting)
+			if ModSettingGetNextValue(PANEL_Z) ~= PANEL_Z_DEFAULT then
+				if GuiButton(gui, im_id, mod_setting_group_x_offset, 0, setting.ui_name) then
+					ModSettingSetNextValue(PANEL_Z, PANEL_Z_DEFAULT, false)
+					ModSettingSet(PANEL_Z, PANEL_Z_DEFAULT)
+				end
+				GuiTooltip(gui, setting.ui_description, "")
+			else
+				GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
+				GuiText(gui, mod_setting_group_x_offset, 0, setting.ui_name)
+				GuiTooltip(gui, setting.ui_description, "(The panel layer is already at its default.)")
+			end
+		end,
 	},
 	heading("shortcuts", "Keyboard shortcuts"),
 	shortcut("store_held", "Store all: Held wand", "Stores every spell in your held wand"),

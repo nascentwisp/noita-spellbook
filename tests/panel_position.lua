@@ -138,4 +138,26 @@ check(not find("button", "Reset panel position and size") and find("text", "Rese
   "in its usual place: the button greyed out (plain grey text), its tooltip saying so")
 step()
 check(at() == "390,50", "back in its usual place")
+
+-- the mod settings button "Reset panel layer (z-index)": puts the layer back to -400; greyed out
+-- while it is there
+local reset_z
+for _, st in ipairs(mod_settings) do if st.id == "reset_panel_z" then reset_z = st end end
+local Z_TIP = "This button resets the panel layer (z-index) to the default, -400."
+settings["spellbook.panel_z"], next_settings["spellbook.panel_z"] = "-400", "-400"
+gui_log = {}; reset_z.ui_fn("spellbook", 1, false, 1, reset_z)
+check(not find("button", "Reset panel layer (z-index)") and find("text", "Reset panel layer (z-index)")
+  and find_tip(Z_TIP, "^%(The panel layer is already at its default%.%)$"), "at -400: greyed out (plain grey text), its tooltip saying so")
+settings["spellbook.panel_z"], next_settings["spellbook.panel_z"] = "-650", "-650"
+gui_log = {}; reset_z.ui_fn("spellbook", 1, false, 1, reset_z)
+check(find("button", "Reset panel layer (z-index)") and find_tip(Z_TIP, "^$"), "at -650: a button")
+step()
+check(find("text", "SPELLBOOK").z == -650, "(the panel is drawn at -650)")
+gui_log = {}; click = { match = "Reset panel layer (z-index)" }; reset_z.ui_fn("spellbook", 1, false, 1, reset_z)
+check(settings["spellbook.panel_z"] == "-400" and next_settings["spellbook.panel_z"] == "-400", "clicked: the setting is -400 again, in the menu too")
+step()
+check(find("text", "SPELLBOOK").z == -400, "and the panel is drawn at -400")
+next_settings["spellbook.panel_z"] = ""
+gui_log = {}; reset_z.ui_fn("spellbook", 1, false, 1, reset_z)
+check(find("button", "Reset panel layer (z-index)"), "the box emptied: a button again (it puts -400 back in the box)")
 print("\nall checks passed")

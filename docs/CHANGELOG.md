@@ -8,8 +8,8 @@ start of each session's log. Each release has a heading here, newest first, and 
 
 Not released yet.
 
-- The row's empty last slot shows a faint red bookmark, whose tooltip says that the slot is the
-  Spellbook's and why it is kept empty.
+- The row's empty last slot shows a faint red bookmark (a new picture: a tag with a gold ring
+  and a string), whose tooltip says that the slot is the Spellbook's and why it is kept empty.
 - The SPELLBOOK panel has a fixed height, with the search box at its bottom. Its usual height has
   room for the eight spell types. With more lines than fit, the page list scrolls smoothly, with
   a scroll bar in a gutter of its own (the panel is 4 wider while it scrolls). It scrolls with

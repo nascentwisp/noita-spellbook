@@ -1,36 +1,41 @@
 # Draws the mod's own small pictures: the bookmark, and the resize and move markers (below).
 # files/bookmark_icon.png: the bookmark shown, faint, in the spell row's open slot.
-# 16 x 16: a red ribbon with a dark outline (as files/search_icon.png has), a fold along its top,
-# a highlight down its left side, a shade down its right, and a small gold diamond.
+# 16 x 16, drawn by hand after a larger picture the user had made (a tall crimson tag, too tall
+# and too fine to scale down): a dark outline, a gold ring near the top with a brown string
+# through it that leaves up and to the right, a lighter left side, darker cracks, a dark lower
+# right, and a notch at the bottom whose right point is the longer one.
 # Usage (from the mod folder): python dev/make_icons.py
 from PIL import Image
 
 COLOURS = {
     ".": (0, 0, 0, 0),
-    "#": (34, 30, 38, 255),      # outline
-    "d": (112, 22, 32, 255),     # the fold along the top
-    "h": (232, 96, 88, 255),     # highlight
-    "r": (192, 42, 48, 255),     # red
-    "s": (142, 28, 38, 255),     # shade
-    "g": (238, 196, 92, 255),    # the diamond
+    "#": (16, 10, 14, 255),      # outline, and the ring's hole
+    "l": (172, 58, 66, 255),     # the lighter left side
+    "r": (140, 40, 52, 255),     # crimson
+    "d": (98, 26, 40, 255),      # cracks and shade
+    "k": (68, 22, 32, 255),      # the dark lower right
+    "g": (232, 176, 90, 255),    # the ring
+    "o": (152, 104, 40, 255),    # the ring's shaded corners
+    "t": (124, 70, 60, 255),     # the string
+    "u": (156, 96, 78, 255),     # the string's lighter twist
 }
 ROWS = [
-    "................",
-    "...##########...",
-    "...#dddddddd#...",
-    "...#hrrrrrrs#...",
-    "...#hrrrrrrs#...",
-    "...#hrrggrrs#...",
-    "...#hrggggrs#...",
-    "...#hrrggrrs#...",
-    "...#hrrrrrrs#...",
-    "...#hrrrrrrs#...",
-    "...#hrrrrrrs#...",
-    "...#hrr##rrs#...",
-    "...#hr#..#rs#...",
-    "...#h#....#s#...",
-    "...##......##...",
-    "................",
+    ".........#t#....",
+    "........#u#.....",
+    ".......#t#......",
+    "...#####u###....",
+    "...#lrotord#....",
+    "...#lrg#grd#....",
+    "...#lrogord#....",
+    "...#lrrrrrd#....",
+    "...#ldrrrdd#....",
+    "...#lrdrrrd#....",
+    "...#llrrdrd#....",
+    "...#lrrrrdd#....",
+    "...#lrr#dkk#....",
+    "...#lr#.#kk#....",
+    "...###...#k#....",
+    "..........##....",
 ]
 
 image = Image.new("RGBA", (16, 16))

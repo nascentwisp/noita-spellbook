@@ -319,7 +319,8 @@ Behaviour stays on this list until it has been seen working in the game.
   width (85 with the border) and the arrows 2 apart at it; the setting "Panel layer (z-index)"
   (its text box in the mod settings, and the panel moving in front of or behind other things); a Store all button's tooltip only
   while it is grey, and not straight after the click that greyed it, until the mouse has moved
-  off it.
+  off it; the bookmark's new picture (a crimson tag with a gold ring and a string), which is
+  darker than the old one and may be too faint at 0.55.
 
 ## Ideas not built
 

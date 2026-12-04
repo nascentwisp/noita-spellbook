@@ -6,8 +6,6 @@ start of each session's log. Each release has a heading here, newest first, and 
 
 ## 1.2.0
 
-Not released yet.
-
 The SPELLBOOK panel:
 
 - It has a fixed height, with the search box at its bottom. Its usual height has room for the
@@ -49,6 +47,7 @@ Wording:
 
 - What players read says "SPELLS inventory" where it said "SPELLS bar".
 - The mod settings' tooltips are reworded, in full sentences.
+- In the Mods menu the mod is "Spellbook Inventory": its full name was too long for the list.
 - The README and the Workshop description are reworded, and the long details file is split into
   a shorter reference for players (docs/DETAILS.md) and notes on the code (docs/DEVELOPMENT.md).
 

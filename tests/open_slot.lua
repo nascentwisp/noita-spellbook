@@ -3,7 +3,7 @@
 -- empty slot the game does nothing, seen in play). The player can't pick a spell up with the
 -- inventory open, but a script or another mod can put one in the inventory then. Whatever arrives
 -- there is stored, so the slot is empty again a moment later. The spellbook never puts a card
--- there; it draws a faint red bookmark in it, whose tooltip says why the slot is kept empty.
+-- there; it draws a faint red bookmark in it, whose tooltip says why (in the user's words).
 EXTRA_ACTIONS = {}
 for i = 1, 14 do EXTRA_ACTIONS[i] = { id = "P" .. i, name = "p" .. i, description = "", sprite = "p" .. i .. ".png", type = 0 } end
 dofile("tests/stubs.lua")
@@ -38,7 +38,8 @@ for i = 1, 14 do SB.add("P" .. i, -1, 1) end
 inventory_open = true; step(3)
 ok(filled() == 15 and row()[15].id == "P13" and not row()[16] and SB.open_slot == 16, "a page holds 15 spells: slot 16 is left open")
 ok(page_str("0:2") == "P14#-1" and only_bookmark(16), "the 16th spell is on the next page; in the open slot only a faint bookmark is drawn")
-ok(find_tip("KEPT EMPTY BY THE SPELLBOOK MOD", "double%-click or Shift%-click in a wand lands in this slot"), "its tooltip says the slot is the Spellbook's, and why it is kept empty")
+ok(find_tip("SPELLBOOK BOOKMARK", "^This bookmark stops the SPELLS inventory from filling up completely\nThe game can't move a spell into a full inventory, even one organised by a magical spellbook$"),
+  "its tooltip: SPELLBOOK BOOKMARK, and the two lines saying why the slot is kept empty")
 
 -- Left Shift held: nothing changes (the real cards stay, so they keep moving as the game moves them)
 local last = row()[15].e

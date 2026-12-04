@@ -46,6 +46,14 @@ check(all_counted(), "every copy still counted once")
 inventory_open = false; step(3); inventory_open = true; step(4)
 check(row()[16] == nil and row()[15] == nil and row_count() == 14, "after closing and opening the inventory, slots 15 and 16 are still free")
 
+-- the Sampo dragged one slot left, to 15, and back onto the bookmark in 16 (seen in play: the
+-- bookmark stayed under the Sampo, as the same two slots were kept free before and after)
+set_slot(sampo, 15); step(5)
+check(SB.open_slot == 16 and row()[15] == nil and row()[16] == nil and row_count() == 14, "the Sampo in slot 15: the open slot is 16 again")
+set_slot(sampo, 16); step(5)
+check(SB.open_slot == 15 and row()[15] == nil and row()[16] == nil and row_count() == 14, "the Sampo dragged onto the bookmark in 16: the open slot is 15")
+check(all_counted(), "every copy counted once")
+
 -- unowned spells shown: nothing drawn in the Sampo's slot either
 settings["spellbook.hide_unowned"] = false; step(4)
 local drawn, bookmark = false, nil

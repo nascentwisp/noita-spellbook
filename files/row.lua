@@ -108,11 +108,14 @@ function SB.set_reserved(snap)
 		slots[#slots + 1] = open
 	end
 	table.sort(slots)
-	local key = table.concat(slots, ",")
+	-- (which of them is the open slot is part of what is compared: an item moved from slot 15 to
+	-- the open slot 16 leaves the same two slots free, with the open slot now 15)
+	local list = table.concat(slots, ",")
+	local key = list .. ":" .. tostring(open)
 	if key == SB.reserved_key then return end
 	SB.reserved, SB.reserved_key, SB.open_slot = {}, key, open
 	for _, s in ipairs(slots) do SB.reserved[s] = true end
-	SB.log("slots no page uses: " .. (key == "" and "none" or key) .. (open and (" (the open slot: " .. open .. ")") or ""))
+	SB.log("slots no page uses: " .. (list == "" and "none" or list) .. (open and (" (the open slot: " .. open .. ")") or ""))
 end
 
 local function forget_rep(e)

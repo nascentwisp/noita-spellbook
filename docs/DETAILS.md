@@ -13,7 +13,7 @@ Contents: [The idea](#the-idea) · [Pages](#pages) · [Copies](#copies) ·
 
 ## The idea
 
-The spell row in the inventory (the SPELLS bar) shows one page of the spellbook at a time. The
+The spell row in the inventory (the SPELLS inventory) shows one page of the spellbook at a time. The
 spellbook holds every spell you have stored, and sorts them into chapters, one for each spell
 type, in the game's own order. The cards in the row are real cards, so you move spells between the spellbook
 and your wands with the game's normal controls.

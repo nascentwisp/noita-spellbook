@@ -1,12 +1,12 @@
-[b]Use the SPELLS bar as usual. Spellbook handles the rest.[/b]
+[b]Use the SPELLS inventory as usual. Spellbook handles the rest.[/b]
 
-Spellbook keeps every spell you store, sorts them into chapters by spell type, and shows one page at a time in the game's own SPELLS bar. Spells you pick up or take out of a wand go to their page, so the bar doesn't fill up.
+Spellbook keeps every spell you store, sorts them into chapters by spell type, and shows one page at a time in the game's own SPELLS inventory. Spells you pick up or take out of a wand go to their page, so it doesn't fill up.
 
 [h2]How it works[/h2]
 [b]Chapters and pages.[/b] Each spell type has a chapter of its own, 15 spells to a page, in the game's order. Every spell has a fixed slot, shown faded while you have no copy of it. The SPELLBOOK panel lists the pages: rest the mouse on one to look at it, and click to stay on it.
 [img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/contents.gif[/img]
 
-[b]Moving spells.[/b] The cards in the bar are real cards. Drag one into a wand to take a copy; drag a spell back, or double-click or Shift-click it in a wand, to store it. Where wands can be edited, "Store all" beside the SPELLS label stores every spell in your held wand, or in all your wands.
+[b]Moving spells.[/b] The cards in the SPELLS inventory are real cards. Drag one into a wand to take a copy; drag a spell back, or double-click or Shift-click it in a wand, to store it. Where wands can be edited, "Store all" beside the SPELLS label stores every spell in your held wand, or in all your wands.
 [img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/store_all.gif[/img]
 
 [b]Copies.[/b] A slot holds every copy of its spell, with a count. When you take one, the next takes its place.
@@ -18,7 +18,7 @@ For a spell with limited uses, right-click it to see its copies by uses left and
 [b]Search.[/b] Type part of a name in the box at the bottom of the panel.
 [img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/search.gif[/img]
 
-[b]Options.[/b] "Hide unowned" shows only the spells you have. "Merge chapters" puts every spell in one chapter. With both ticked, the bar works much like the game's own, without running out of room.
+[b]Options.[/b] "Hide unowned" shows only the spells you have. "Merge chapters" puts every spell in one chapter. With both ticked, the SPELLS inventory works much like the game's own, without running out of room.
 [img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/options.gif[/img]
 
 [b]The panel.[/b] Drag it by its title bar, resize it by its right edge, bottom edge or corner, and collapse it with the arrow. The page list scrolls when it has more chapters than fit.
@@ -26,7 +26,7 @@ For a spell with limited uses, right-click it to see its copies by uses left and
 
 [b]Keyboard shortcuts.[/b] Every button can have a key, set in the mod settings: storing a wand's spells (with the inventory closed too), turning the pages, and the rest. None is set to begin with.
 
-[b]The bookmark.[/b] The bar's last slot is kept empty and marked with a bookmark. The game needs an empty slot to move a spell into when you double-click or Shift-click it in a wand; Spellbook stores it from there.
+[b]The bookmark.[/b] The SPELLS inventory's last slot is kept empty and marked with a bookmark. The game needs an empty slot to move a spell into when you double-click or Shift-click it in a wand; Spellbook stores it from there.
 
 [h2]Other mods[/h2]
 Other inventory mods may not work alongside this one. Spells added by other mods get slots in their type's chapter (or under Other); this hasn't been tried much. A spell that keeps extra data on its own card loses it when stored.

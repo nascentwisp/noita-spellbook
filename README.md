@@ -1,12 +1,12 @@
 # Spellbook Inventory Manager
 
-**Use the SPELLS bar as usual. Spellbook handles the rest.**
+**Use the SPELLS inventory as usual. Spellbook handles the rest.**
 
 ![The spellbook in the inventory](workshop_preview_image.png)
 
 Spellbook is a mod for Noita. It keeps every spell you store, sorts them into chapters by spell
-type, and shows one page at a time in the game's own SPELLS bar. Spells you pick up or take out
-of a wand go to their page, so the bar doesn't fill up.
+type, and shows one page at a time in the game's own SPELLS inventory. Spells you pick up or
+take out of a wand go to their page, so it doesn't fill up.
 
 ## How it works
 
@@ -16,7 +16,7 @@ SPELLBOOK panel lists the pages: rest the mouse on one to look at it, and click 
 
 ![Flicking through the pages](docs/media/contents.gif)
 
-**Moving spells.** The cards in the bar are real cards. Drag one into a wand to take a copy;
+**Moving spells.** The cards in the SPELLS inventory are real cards. Drag one into a wand to take a copy;
 drag a spell back, or double-click or Shift-click it in a wand, to store it. Where wands can be
 edited, "Store all" beside the SPELLS label stores every spell in your held wand, or in all your
 wands.
@@ -38,8 +38,8 @@ you want.
 ![Searching](docs/media/search.gif)
 
 **Options.** "Hide unowned" shows only the spells you have. "Merge chapters" puts every spell in
-one chapter. With both ticked, the bar works much like the game's own, without running out
-of room.
+one chapter. With both ticked, the SPELLS inventory works much like the game's own, without
+running out of room.
 
 ![Hide unowned and Merge chapters](docs/media/options.gif)
 
@@ -52,7 +52,7 @@ collapse it with the arrow. The page list scrolls when it has more chapters than
 spells (with the inventory closed too), turning the pages, and the rest. None is set to begin
 with.
 
-**The bookmark.** The bar's last slot is kept empty and marked with a bookmark. The game needs
+**The bookmark.** The SPELLS inventory's last slot is kept empty and marked with a bookmark. The game needs
 an empty slot to move a spell into when you double-click or Shift-click it in a wand; Spellbook
 stores it from there.
 

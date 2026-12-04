@@ -162,13 +162,12 @@ local function placeholder(gui, snap, i, en)
 end
 
 -- The open slot (row.lua), which every page leaves empty: a red bookmark, faint, whose tooltip
--- says that the slot is the Spellbook's and why it is kept empty. Not while a spell is in it (one
--- the game has just moved there, about to be stored).
+-- says why (the user's own wording, 2026-12-04). Not while a spell is in it (one the game has
+-- just moved there, about to be stored).
 local OPEN_SLOT_ICON = "mods/spellbook/files/bookmark_icon.png"
-local OPEN_SLOT_TIP = { "KEPT EMPTY BY THE SPELLBOOK MOD",
-	"A spell you double-click or Shift-click in a wand lands in this slot\n"
-	.. "The Spellbook stores it from here, so the slot is empty again\n"
-	.. "With no empty slot, the game would leave the spell in its wand" }
+local OPEN_SLOT_TIP = { "SPELLBOOK BOOKMARK",
+	"This bookmark stops the SPELLS inventory from filling up completely\n"
+	.. "The game can't move a spell into a full inventory, even one organised by a magical spellbook" }
 local function open_slot_mark(gui, snap)
 	local slot = SB.open_slot
 	if not slot or slot > snap.cap or snap.by_slot[slot] then return end

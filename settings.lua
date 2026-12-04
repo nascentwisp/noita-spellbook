@@ -148,7 +148,7 @@ mod_settings =
 	{
 		id = "hide_unowned",
 		ui_name = "Hide unowned spells",
-		ui_description = "Hide the placeholders in the SPELLS bar for spells you don't own",
+		ui_description = "Hide the placeholders in the SPELLS inventory for spells you don't own",
 		value_default = false,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
@@ -162,7 +162,7 @@ mod_settings =
 	{
 		id = "uses_order",
 		ui_name = "Show limited-uses spells with",
-		ui_description = "When limited-uses spells are grouped in a single slot of the SPELLS bar,\nthe mod has to decide what order to show them in.\nEither copies with most uses left should be shown on top,\nor copies with least uses left.\n(You can also right click a limited-uses spell to see all its copies,\ngrouped by number of uses left.)",
+		ui_description = "When limited-uses spells are grouped in a single slot of the SPELLS inventory,\nthe mod has to decide what order to show them in.\nEither copies with most uses left should be shown on top,\nor copies with least uses left.\n(You can also right click a limited-uses spell to see all its copies,\ngrouped by number of uses left.)",
 		value_default = "most",
 		values = { { "most", "Most uses on top" }, { "fewest", "Least uses on top" } },
 		scope = MOD_SETTING_SCOPE_RUNTIME,
@@ -170,7 +170,7 @@ mod_settings =
 	{
 		id = "on_store",
 		ui_name = "Upon storing a spell",
-		ui_description = "When a spell is stored, the mod can automatically switch\nto the page it was stored at so it remains visible in the SPELLS bar.\nOr it can stay on the page you currently have selected.",
+		ui_description = "When a spell is stored, the mod can automatically switch\nto the page it was stored at so it remains visible in the SPELLS inventory.\nOr it can stay on the page you currently have selected.",
 		value_default = "switch",
 		values = { { "switch", "Switch to that spell's page" }, { "keep", "Keep the currently selected page" } },
 		scope = MOD_SETTING_SCOPE_RUNTIME,

@@ -232,7 +232,8 @@ replaces the player, keeps the spellbook.
 - Spells added by other mods get slots in their type's chapter, after the game's own. A spell
   whose type isn't one of the game's eight goes under Other. This hasn't been tried much.
 - Entangled Worlds (multiplayer): a spell another player dropped stays in the SPELLS inventory
-  for a moment after you pick it up, until that mod has handed it over; then it is stored.
+  for a moment after you pick it up, until that mod has handed it over; then it is stored. The
+  Store all buttons wait the same way for a wand another player dropped.
 - If a mod that added a spell is turned off, the spell's copies stay in the spellbook, at the
   end of Other, shown faded; they come back when the mod is turned on again.
 - The spellbook remembers a spell by its name and uses, and makes a new card when you take it

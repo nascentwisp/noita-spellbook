@@ -154,6 +154,19 @@ it define.
 
 Seen in play, in the log or in screenshots unless marked otherwise.
 
+**Other mods' entities**
+
+- Entangled Worlds (multiplayer) tags the spells and wands it manages `ew_des`, and takes the
+  tag off once one is in this player's inventory (seen with two games: a frame after a spell's
+  pickup). A tagged card that is removed before that is made again by that mod, so the spell is
+  duplicated. `SB.other_mod_has(entity)` (files/cards.lua, with the list of such tags) says
+  which mod still manages a card: the card or the wand it is in has the tag. Three places use
+  it: `SB.row_snapshot` lists such a card as an item, so it is stored only once the tag is
+  gone; `SB.from_wands_cards` greys Store all out for such a wand; and `SB.remove_card`, the one
+  place the mod removes a spell card, refuses and logs it. A new way of taking cards is covered
+  by the last without doing anything, but should leave such cards out itself, so that nothing
+  is counted for a card that stays.
+
 **The inventory and cards**
 
 - The interface is 640 by 360. The first spell slot's box is at (191, 21); slots are 20 apart
@@ -252,7 +265,7 @@ first; the log usually shows what the game did.
 | `open_slot.lua` | The open slot: 15 to a page, the bookmark, a spell the game moves there stored once. |
 | `items_in_row.lua` | An item in the row (the Sampo): its slot left free, the pages following it. |
 | `pickups.lua` | Pickups with the inventory closed; a spell a script adds while it is open. |
-| `entangled_worlds.lua` | A picked-up spell that Entangled Worlds still manages (tag `ew_des`): left alone until the tag is gone, then stored. |
+| `entangled_worlds.lua` | A picked-up spell that Entangled Worlds still manages (tag `ew_des`): left alone until the tag is gone, then stored. The same for Store all on a wand with the tag, and `SB.remove_card` refusing such a card. |
 | `store_all.lua` | Store all, and where wands can be edited. |
 | `follow_stored.lua` | The "Upon storing a spell" setting. |
 | `flights.lua` | A stored spell flying to its page's button, which blinks. |

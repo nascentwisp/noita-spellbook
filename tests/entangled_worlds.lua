@@ -7,7 +7,14 @@
 -- and killed its card the frame it was picked up, so every pickup duplicated it.
 -- The Spellbook leaves a card with that tag alone, like an item in the row (no card is put in
 -- its slot), and stores it once the tag is gone.
+-- A wand another player dropped has the tag too until that mod has taken it over (seen with two
+-- games: gone by the time the wand was looked at). Store all leaves such a wand alone until then.
+-- The last guard is SB.remove_card, the one place the mod removes a spell card: it never removes
+-- one that has the tag, or whose wand has it.
 dofile("tests/stubs.lua")
+add_tag(WAND, "wand")
+add_comp(WAND, "ItemComponent", { inventory_slot = { 0, 0 } })
+comps[EntityGetFirstComponentIncludingDisabled(PLAYER, "Inventory2Component")].f.mActiveItem = WAND
 dofile(MOD_ROOT .. "init.lua")
 dofile("tests/helpers.lua")
 step()
@@ -45,4 +52,37 @@ step(5)
 r = row()
 check(ents[d].dead and group("BOMB", 3).count == 2 and where("BOMB").total == 2 and r[1] and r[1].id == "LIGHT_BULLET" and r[2] and r[2].id == "BOMB",
   "the tag gone: stored (2 Bombs now), and the page is back in slots 1 and 2: " .. row_str())
+
+-- another player's wand, just picked up: Store all is grey and says why, and does nothing if
+-- used anyway (a shortcut); once the tag is gone it works
+effects.EDIT_WANDS_EVERYWHERE = 1
+local s1 = in_wand("SPLITTER", -1, 0); in_wand("SPLITTER", -1, 1)
+add_tag(WAND, "ew_des")
+step(3)
+local WHY = "^Entangled Worlds has not handed this wand over yet$"
+local function greyed(label, why)
+  local tip = false
+  for _, w in ipairs(gui_log) do if w[1] == "tooltip" and w[2]:find(why) and w[3] == "" then tip = true end end
+  return find("text", label) ~= nil and not find("button", label) and tip
+end
+check(greyed("Held wand", WHY) and greyed("All wands", "^Entangled Worlds has not handed one of your wands over yet$"),
+  "another player's wand, not handed over yet: both Store all buttons are grey text, the tooltip says why")
+SB.from_wands(PLAYER, "held"); step(3)
+check(#(EntityGetAllChildren(WAND) or {}) == 2 and not group("SPLITTER", -1) and printed[#printed]:find("Entangled Worlds"),
+  "Held wand used anyway: nothing taken, a message says why: " .. printed[#printed])
+SB.from_wands(PLAYER, "all"); step(3)
+check(#(EntityGetAllChildren(WAND) or {}) == 2 and not group("SPLITTER", -1), "All wands used anyway: nothing taken")
+
+-- the last guard: the mod's one function that removes a card refuses such a card, whoever asks
+check(SB.other_mod_has(s1) == "Entangled Worlds" and SB.other_mod_has(WAND) == "Entangled Worlds",
+  "a card in another player's wand counts as that mod's, like the wand")
+check(SB.remove_card(s1) == false and not ents[s1].dead and EntityGetParent(s1) == WAND,
+  "SB.remove_card refuses it: the card is alive and still in the wand")
+
+tags[WAND]["ew_des"] = nil
+step(2)
+check(find("button", "Held wand") ~= nil and find("button", "All wands") ~= nil, "the tag gone: both are buttons again")
+click = { match = "Held wand" }; step(3); click = nil
+check(group("SPLITTER", -1).count == 2 and #(EntityGetAllChildren(WAND) or {}) == 0 and where("SPLITTER").total == 2,
+  "Held wand: its two spells are stored, once each")
 print("\nall checks passed")

@@ -98,11 +98,44 @@ function SB.log_watched()
 	end
 end
 
--- Removes a card from the inventory or a wand. (The game removes a killed entity only at the end
--- of the frame.)
+-- Entities another mod hasn't finished with: the Spellbook must not take them (store them, and
+-- so remove their cards) yet. { the mod's tag, the mod's name }.
+-- Entangled Worlds (multiplayer): a spell or wand another player dropped is, on this side, a copy
+-- that mod manages, tagged "ew_des" (the owner's own has the tag too). It checks its entities
+-- every so often; when it finds one in this player's inventory it takes the tag off and tells
+-- the owner to remove the original. A copy that is dead by then it takes for lost and makes
+-- again from the owner's data, so the spell stayed on the ground and every pickup duplicated it
+-- (reported on GitHub for 1.1.0; read in that mod's source,
+-- ewext/src/modules/entity_sync/diff_model.rs). Seen with two games: a picked-up spell lost the
+-- tag a frame later, and was stored then.
+local OTHER_MODS = { { "ew_des", "Entangled Worlds" } }
+
+-- The name of the mod that still manages an entity, or nil: the entity or something it is in
+-- (a card's wand) has that mod's tag.
+function SB.other_mod_has(e)
+	while e and e ~= 0 do
+		for _, m in ipairs(OTHER_MODS) do
+			if EntityHasTag(e, m[1]) then return m[2] end
+		end
+		e = EntityGetParent(e)
+	end
+	return nil
+end
+
+-- Removes a card from the inventory or a wand, and says whether it did. (The game removes a
+-- killed entity only at the end of the frame.) This is the one place the mod removes a spell
+-- card, so it is the last guard: a card another mod still manages is never removed, whatever
+-- asked for it. What lists the cards to take (SB.row_snapshot, SB.from_wands_cards) leaves
+-- those out already, so this should never be reached: the log says so if it is.
 function SB.remove_card(e)
+	local mod = SB.other_mod_has(e)
+	if mod then
+		SB.log("card " .. e .. " NOT removed: " .. mod .. " still manages it")
+		return false
+	end
 	EntityRemoveFromParent(e)
 	EntityKill(e)
+	return true
 end
 
 -- The game's inventory display only shows cards a mod added or removed after a refresh.

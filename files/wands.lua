@@ -91,7 +91,8 @@ end
 
 -- The spells "Store all" would take: from the held wand (which = "held") or from every wand
 -- ("all"). Returns the cards, or nil and why the button can't be used now (short: for its
--- tooltip).
+-- tooltip). A wand another mod hasn't finished with (SB.other_mod_has: one another player
+-- dropped, just picked up) is left alone until that mod has.
 function SB.from_wands_cards(player, which, short)
 	local wands
 	if which == "held" then
@@ -106,7 +107,13 @@ function SB.from_wands_cards(player, which, short)
 	if why then return nil, why end
 	local cards = {}
 	for _, w in ipairs(wands) do
-		for _, c in ipairs(SB.wand_spells(w)) do cards[#cards + 1] = c end
+		for _, c in ipairs(SB.wand_spells(w)) do
+			local mod = SB.other_mod_has(c.entity)
+			if mod then
+				return nil, mod .. " has not handed " .. (which == "held" and "this wand" or "one of your wands") .. " over yet"
+			end
+			cards[#cards + 1] = c
+		end
 	end
 	if #cards == 0 then
 		return nil, which == "held" and "Your held wand has no spells to store" or "Your wands have no spells to store"
@@ -122,8 +129,7 @@ function SB.from_wands(player, which)
 	if not cards then SB.message(why) return end
 	local function store()
 		for _, c in ipairs(cards) do
-			SB.add(c.id, c.uses, 1)
-			SB.remove_card(c.entity)
+			if SB.remove_card(c.entity) then SB.add(c.id, c.uses, 1) end
 		end
 	end
 	if GameIsInventoryOpen() then

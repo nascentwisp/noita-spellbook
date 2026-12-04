@@ -113,10 +113,20 @@ it define.
   card.
 - **A line's layout** (`page_rows`) is chosen for the width: the name in full or short, the
   numbers on one row 3 apart, then 2 apart, then on two rows, then the arrows.
-- **Scrolling** is by whole lines (the game has no way to clip a drawing): the list draws the
-  lines that fit from `SB.ui.list_first`. `list_start` moves it for the wheel and brings the
-  selected page's line into view when the selection or the lines change; `scroll_bar` draws the
-  bar in the panel's right padding and handles dragging it.
+- **Scrolling** is by pixels, and eased: `list_scroll` moves `SB.ui.list_scroll` towards
+  `SB.ui.list_goal`, which the wheel changes (while the panel is in focus), and which is set to
+  bring the selected page's line into view when the selection or the lines change. `scroll_bar`
+  draws the bar in a gutter right of the list (the panel is that much wider while it scrolls)
+  and handles dragging it.
+- **Hiding what is scrolled out.** The game can't clip a drawing, so the list is drawn behind
+  two covers the colour of the panel, over the panel's top part and its bottom part; the title
+  bar, the boxes and the search box are drawn in front of the covers. A part of a line is drawn
+  only while what is out of view fits behind a cover (`shown`). The game still reports clicks on
+  a button's hidden part, so a partly hidden button only acts with the mouse in the list
+  (`acts`).
+- **Focus.** The panel is in focus while the mouse is over it (`SB.ui.panel_focus`). The wheel
+  then scrolls the list, and `SB.keep_held_item` puts back the item the player held, which the
+  game changes on a turn of the wheel.
 - **Where the mouse is** is worked out from its position (`W.mouse_in`) for everything that
   tiles: the lines and numbers of the page list, the scroll bar, the edges that resize. The
   game's own hover is used for buttons and for the transparent areas over cards, the title bar
@@ -174,8 +184,13 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   then not follow the mouse, so any left click gives the keyboard back.
 - The mouse position in interface pixels is the mouse's world position relative to the camera,
   scaled by `VIRTUAL_RESOLUTION_X/Y`.
-- Mouse buttons 4 and 5 are the wheel, up and down (`InputIsMouseButtonJustDown`). Not yet
-  seen in play.
+- Mouse buttons 4 and 5 are the wheel, up and down (`InputIsMouseButtonJustDown`).
+- The game takes a turn of the wheel as "hold the next wand or item", with the inventory open
+  too (the user's report). A script can set the held item: `Inventory2Component.mActiveItem`,
+  with `mActualActiveItem` set to 0 and `mForceRefresh`; the game keeps it (tried with the dev
+  tools).
+- The inside of the game's panel graphic is one solid colour, (14, 13, 11): the same in a
+  screenshot over a bright scene and a dark one. The covers use it.
 - A mod can't change the game's cursor, so the resize markers are drawn beside it.
 - `ModSettingSet` with `ModSettingSetNextValue` changes a setting so the menu keeps it.
 - The mod settings menu can't read the mod's values: the log's last lines reach it in a hidden
@@ -225,7 +240,7 @@ first; the log usually shows what the game did.
 | `full_spell_list.lua` | The panel at its least width with the game's own spells: its width, numbers on two rows, the arrows fitting. |
 | `panel_position.lua` | The panel's usual place, dragging it, partly off the screen, the reset button. |
 | `panel_resize.lua` | The right edge: the width, and each line's layout as it changes. |
-| `panel_height.lua` | The fixed height, scrolling, the bottom edge, the corner, the markers. |
+| `panel_height.lua` | The fixed height; scrolling by pixels, the covers, the gutter, the wheel only in focus and the held item kept; the bottom edge, the corner, the markers. |
 | `panel_collapse.lua` | The title bar's arrow. |
 | `shortcuts.lua` | Keyboard shortcuts: setting a key, and each shortcut. |
 | `hint.lua` | The right-click hint. |
@@ -274,8 +289,10 @@ Behaviour stays on this list until it has been seen working in the game.
 - The Unlimited spells perk.
 - The edge cases in `tests/edge_*.lua`.
 - From 1.2.0: the bookmark's tooltip; the panel's fixed height and the search box at its
-  bottom; the scroll bar, the mouse wheel and scrolling to a page just selected; resizing by
-  the bottom edge and the corner; the markers beside the mouse.
+  bottom; smooth scrolling with lines partly in view (the covers matching the panel, nothing
+  showing past them); the scroll bar in its gutter; the wheel scrolling only with the mouse
+  over the panel, and the held item staying put then; scrolling to a page just selected;
+  resizing by the bottom edge and the corner; the markers beside the mouse.
 
 ## Ideas not built
 

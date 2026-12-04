@@ -11,9 +11,10 @@ Not released yet.
 - The row's empty last slot shows a faint red bookmark, whose tooltip says that the slot is the
   Spellbook's and why it is kept empty.
 - The SPELLBOOK panel has a fixed height, with the search box at its bottom. Its usual height has
-  room for the eight spell types. With more lines than fit, the page list shows the lines that
-  fit and a scroll bar; it scrolls with the bar, with the mouse wheel over the panel, and by
-  itself to the line of a page just selected.
+  room for the eight spell types. With more lines than fit, the page list scrolls smoothly, with
+  a scroll bar in a gutter of its own (the panel is 4 wider while it scrolls). It scrolls with
+  the bar, with the mouse wheel while the mouse is over the panel (the wheel then doesn't change
+  the wand or item you hold), and by itself to the line of a page just selected.
 - The panel's bottom edge resizes its height, and the corner between the right and bottom edges
   resizes both. A small arrow beside the mouse shows which way an edge resizes. "Reset panel
   position and size" in the mod settings resets the height too.

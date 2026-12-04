@@ -55,9 +55,16 @@ local MAX_WIDER = 140            -- the panel can be made this much wider than t
 local RESIZE_W = 4               -- the strips along the panel's right and bottom edges that it is resized by
 local CORNER = 8                 -- this close to the bottom-right corner, either strip resizes both ways
 local MIN_LIST_H = ROW_H + NUM_ROW_H   -- the least height of the page list: one line with two rows of numbers
-local SCROLL_W = 2               -- the scroll bar's width: it is drawn in the panel's right padding
-local SCROLL_GRAB = 4            -- the mouse is on it within this much of the panel's right edge
+local SCROLL_GUTTER = 4          -- the panel is this much wider while the page list scrolls: room for the
+                                 -- scroll bar, right of the list (so the list keeps its width)
+local SCROLL_W = 2               -- the scroll bar's width, in the middle of that
 local SCROLL_MIN = 8             -- the least height of its thumb
+local WHEEL_STEP = ROW_H         -- a notch of the mouse wheel scrolls the list this far
+local SCROLL_EASE = 0.35         -- each frame the list moves this much of the way to where it is going
+-- Layers within the panel (a lower z is in front): the page list is behind the covers that hide
+-- what is scrolled out of it, and those are behind the title bar, the boxes and the search box.
+local Z_AREA, Z_LIST, Z_COVER = W.Z_PANEL + 28, W.Z_PANEL + 22, W.Z_PANEL + 18
+local Z_TITLE, Z_TITLE_HIT, Z_ARROW, Z_ARROW_HIT = W.Z_PANEL + 17, W.Z_PANEL + 15, W.Z_PANEL + 16, W.Z_PANEL + 14
 -- The markers drawn beside the mouse on an edge that resizes the panel (the mod's own pictures;
 -- the game's cursor can't be changed), and where they are drawn from the mouse.
 local RESIZE_MARKS = { across = "mods/spellbook/files/resize_across.png", down = "mods/spellbook/files/resize_down.png",
@@ -139,8 +146,9 @@ end
 -- way the panel will resize. The right edge changes its width, the bottom edge its height, and
 -- either does both within CORNER of the bottom-right corner. A press starts a resize. The
 -- panel's place is kept first, so its top-left corner stays where it is (in its usual place it is
--- set by where its right edge is).
-local function resize_edges(gui, px, py, width, height)
+-- set by where its right edge is). width: as drawn; own_w: without the scroll bar's gutter, which
+-- is the width that is kept.
+local function resize_edges(gui, px, py, width, height, own_w)
 	local r = SB.ui.panel_resize
 	local wide, tall = r and r.wide, r and r.tall
 	if not r and SB.mouse then
@@ -159,14 +167,27 @@ local function resize_edges(gui, px, py, width, height)
 		W.image(gui, W.ID.RESIZE_MARK, math.floor(SB.mouse[1]) + MARK_DX, math.floor(SB.mouse[2]) + MARK_DY, mark, 1, W.Z_PANEL - 60)
 	end
 	if not r and SB.buttons.pressed and not SB.ui.panel_drag then
-		SB.ui.panel_resize = { x = SB.mouse[1], y = SB.mouse[2], w = width, h = height, wide = wide, tall = tall }
+		SB.ui.panel_resize = { x = SB.mouse[1], y = SB.mouse[2], w = own_w, h = height, wide = wide, tall = tall }
 		SB.set_setting("panel_pos", px .. "," .. py)
 	end
 end
 
 -- Scrolling the page list ---------------------------------------------------------------------
--- When its lines don't all fit in the panel's height, the list shows as many whole lines as fit,
--- from SB.ui.list_first on, and a scroll bar is drawn in the panel's right padding.
+-- When its lines don't all fit in the panel's height, the list is scrolled, by pixels: a line can
+-- be partly in view. The game can't clip a drawing, so what is scrolled out of the list is hidden
+-- behind covers the colour of the panel, drawn over the panel's top part (the title bar and the
+-- boxes) and its bottom part (the search box), which are then drawn in front of them. A part of a
+-- line (its card, its name, a number) is only drawn while what is out of view fits behind a cover:
+-- the top part is taller than any of them, the bottom part hides all but the last 3 pixels of a
+-- card. A click on a part that is partly hidden only counts with the mouse in the list.
+
+local view = { top = 0, bottom = 0, left = 0, right = 0, under = 0 }   -- the list's area this frame; under: the bottom cover's height
+local function shown(y, h) return y < view.bottom and y + h > view.top and y + h <= view.bottom + view.under end
+local function mouse_in_view() return W.mouse_in(view.left, view.top, view.right - view.left, view.bottom - view.top) end
+-- Whether the game's click on, or its mouse over, a button at y, h tall, counts: always for one
+-- wholly in view; for one partly hidden, only with the mouse in the list (the game would also
+-- report a click on the part behind a cover).
+local function acts(y, h) return (y >= view.top and y + h <= view.bottom) or mouse_in_view() end
 
 -- The height of the lines before line i.
 local function top_of(rows, i)
@@ -175,25 +196,17 @@ local function top_of(rows, i)
 	return h
 end
 
--- The last line worth starting at: from it on, every line to the end fits in avail.
-local function last_start(rows, avail)
-	local h, first = 0, #rows
-	for i = #rows, 1, -1 do
-		h = h + rows[i].height
-		if h > avail then break end
-		first = i
-	end
-	return first
-end
-
--- The first line to draw this frame. Moved by the mouse wheel over the panel (one line a notch),
--- by the scroll bar being dragged (scroll_bar, below), and by itself, to bring the selected
--- page's line into view, when another line's page is selected or the list's lines change (a
--- Copies or Search line added, a line made taller): so what was just opened is seen.
-local function list_start(rows, avail, over_panel)
-	local last = last_start(rows, avail)
-	local first = math.max(1, math.min(SB.ui.list_first or 1, last))
-	if over_panel then first = first + (SB.buttons.wheel or 0) end
+-- How far the list is scrolled this frame, in pixels (0: its first line at the top). It moves
+-- smoothly towards where it is going (SB.ui.list_goal), which changes:
+--   * by a line for each notch of the mouse wheel, while the panel is in focus (the mouse over it);
+--   * when the scroll bar is dragged (scroll_bar, below: then it is there at once);
+--   * by itself, to bring the selected page's line into view, when another line's page is selected
+--     or the list's lines change (a Copies or Search line added, a line made taller): so what was
+--     just opened is seen.
+local function list_scroll(rows, avail, total, focus)
+	local max = total - avail
+	local goal = SB.ui.list_goal or 0
+	if focus then goal = goal + (SB.buttons.wheel or 0) * WHEEL_STEP end
 	local selected = SB.key_type(SB.resolve(SB.selected))
 	local sig, at = tostring(selected), nil
 	for i, row in ipairs(rows) do
@@ -202,48 +215,46 @@ local function list_start(rows, avail, over_panel)
 	end
 	if sig ~= SB.ui.list_sig then
 		SB.ui.list_sig = sig
-		if at and at < first then
-			first = at
-		elseif at then
-			while first < at and top_of(rows, at + 1) - top_of(rows, first) > avail do first = first + 1 end
+		if at and top_of(rows, at) < goal then
+			goal = top_of(rows, at)
+		elseif at and top_of(rows, at + 1) > goal + avail then
+			goal = top_of(rows, at + 1) - avail
 		end
 	end
-	first = math.max(1, math.min(first, last))
-	SB.ui.list_first = first
-	return first, last
+	goal = math.max(0, math.min(goal, max))
+	local now = SB.ui.list_scroll or 0
+	now = now + (goal - now) * SCROLL_EASE
+	if math.abs(goal - now) < 0.5 then now = goal end
+	SB.ui.list_goal, SB.ui.list_scroll = goal, now
+	return math.floor(now + 0.5)
 end
 
--- The scroll bar: a track down the page list's right edge and a thumb as tall as the part of the
--- list that is shown, lit (the hover yellow) under the mouse and while dragged. A press on the
--- thumb drags it; a press elsewhere on the track brings the thumb's middle there, and drags it.
--- Returns the first line to draw.
-local function scroll_bar(gui, rows, first, last, x, y, avail)
-	local total = top_of(rows, #rows + 1)
+-- The scroll bar, in the gutter right of the list: a track and a thumb as tall as the part of the
+-- list that is in view, lit (the hover yellow) under the mouse and while dragged. A press on the
+-- thumb drags it; a press elsewhere in the gutter brings the thumb's middle there, and drags it.
+-- Returns how far the list is scrolled.
+local function scroll_bar(gui, x, y, avail, total, scroll)
+	local max = total - avail
 	local thumb_h = math.max(SCROLL_MIN, math.floor(avail * avail / total))
-	local travel, range = avail - thumb_h, top_of(rows, last)
-	local function thumb_y(f) return y + (range > 0 and math.floor(travel * top_of(rows, f) / range + 0.5) or 0) end
-	local on_bar = W.mouse_in(x + SCROLL_W - SCROLL_GRAB, y, SCROLL_GRAB, avail)
+	local travel = avail - thumb_h
+	local on_bar = W.mouse_in(x - (SCROLL_GUTTER - SCROLL_W) / 2, y, SCROLL_GUTTER, avail)
 	local m = SB.mouse
 	if on_bar and SB.buttons.pressed and not SB.ui.panel_drag and not SB.ui.panel_resize then
-		local ty = thumb_y(first)
+		local ty = y + travel * scroll / max
 		SB.ui.scroll_drag = (m[2] >= ty and m[2] < ty + thumb_h) and (m[2] - ty) or thumb_h / 2
 	end
 	if SB.ui.scroll_drag and m and SB.buttons.left then
-		-- (the line whose top is nearest to where the thumb is held)
-		local want = range * math.max(0, math.min(m[2] - SB.ui.scroll_drag - y, travel)) / math.max(travel, 1)
-		local best
-		for f = 1, last do
-			if not best or math.abs(top_of(rows, f) - want) < math.abs(top_of(rows, best) - want) then best = f end
-		end
-		first = best
-		SB.ui.list_first = first
+		local to = max * math.max(0, math.min(m[2] - SB.ui.scroll_drag - y, travel)) / math.max(travel, 1)
+		SB.ui.list_goal, SB.ui.list_scroll = to, to
+		scroll = math.floor(to + 0.5)
 	else
 		SB.ui.scroll_drag = nil
 	end
-	if on_bar or SB.ui.scroll_drag then SB.hover_ui = true end
+	local lit = on_bar or SB.ui.scroll_drag
+	if lit then SB.hover_ui = true end
 	W.rect(gui, W.ID.SCROLL_TRACK, x, y, SCROLL_W, avail, 0.25, W.Z_PANEL + 12, W.LABEL)
-	W.rect(gui, W.ID.SCROLL_THUMB, x, thumb_y(first), SCROLL_W, thumb_h, 1, W.Z_PANEL + 11, (on_bar or SB.ui.scroll_drag) and W.VIEW or W.LABEL)
-	return first
+	W.rect(gui, W.ID.SCROLL_THUMB, x, y + math.floor(travel * scroll / max + 0.5), SCROLL_W, thumb_h, 1, W.Z_PANEL + 11, lit and W.VIEW or W.LABEL)
+	return scroll
 end
 
 -- Collapsed: only the title bar is drawn (kept in a hidden mod setting, so it stays so in later
@@ -267,12 +278,12 @@ SB.set_panel_collapsed = set_panel_collapsed
 local ARROW_W, ARROW_H = 7, 4
 local function collapse_arrow(gui, x, y, collapsed)
 	local box_x = x - TITLE_H
-	local hovered = W.hit_area(gui, W.ID.ARROW_HIT, box_x, y, TITLE_H, TITLE_H, W.Z_PANEL + 18)
+	local hovered = W.hit_area(gui, W.ID.ARROW_HIT, box_x, y, TITLE_H, TITLE_H, Z_ARROW_HIT)
 	if hovered then SB.hover_ui = true end
 	local ax, ay = box_x + math.floor((TITLE_H - ARROW_W) / 2), y + math.floor((TITLE_H - ARROW_H) / 2) + 1
 	for i = 0, ARROW_H - 1 do
 		local w = 2 * (collapsed and (ARROW_H - 1 - i) or i) + 1   -- the point at the top (up) or the bottom (down)
-		W.rect(gui, W.ID.ARROW + i, ax + (ARROW_W - w) / 2, ay + i, w, 1, 1, W.Z_PANEL + 24, hovered and W.WHITE or W.LABEL)
+		W.rect(gui, W.ID.ARROW + i, ax + (ARROW_W - w) / 2, ay + i, w, 1, 1, Z_ARROW, hovered and W.WHITE or W.LABEL)
 	end
 	return hovered and SB.buttons.pressed
 end
@@ -280,11 +291,11 @@ end
 -- The title bar: an amber strip with SPELLBOOK in it, stronger under the mouse, and the arrow.
 -- Pressing on it (not on the arrow) starts a drag.
 local function title_bar(gui, player, x, y, width, collapsed)
-	local hovered = W.hit_area(gui, W.ID.TITLE_HIT, x, y, width, TITLE_H, W.Z_PANEL + 19)
+	local hovered = W.hit_area(gui, W.ID.TITLE_HIT, x, y, width, TITLE_H, Z_TITLE_HIT)
 	if hovered then SB.hover_ui = true end
 	local strong = hovered or SB.ui.panel_drag
-	W.rect(gui, W.ID.TITLE_BAR, x, y, width, TITLE_H, strong and 0.4 or 0.22, W.Z_PANEL + 25, W.TITLE_TINT)
-	W.rect(gui, W.ID.TITLE_LINE, x, y + TITLE_H, width, 1, 0.6, W.Z_PANEL + 25, W.TITLE_TINT)
+	W.rect(gui, W.ID.TITLE_BAR, x, y, width, TITLE_H, strong and 0.4 or 0.22, Z_TITLE, W.TITLE_TINT)
+	W.rect(gui, W.ID.TITLE_LINE, x, y + TITLE_H, width, 1, 0.6, Z_TITLE, W.TITLE_TINT)
 	W.text(gui, x + PANEL_PAD_X, y + 2, "SPELLBOOK", W.LABEL)   -- like the inventory's own WANDS, ITEMS and SPELLS
 	if collapse_arrow(gui, x + width, y, collapsed) then
 		set_panel_collapsed(player, not collapsed)
@@ -367,10 +378,11 @@ end
 -- cover most of the panel (the cards below, the numbers along) while the mouse moves over it. Returns its
 -- width.
 local function page_button(gui, player, x, y, page, label, id, color)
+	if not shown(y, LINE_H) then return W.text_width(gui, label) end
 	local selected = page.key == SB.resolve(SB.selected)
 	local clicked, hovered = W.button(gui, id or (W.ID.PAGE + page.type * 1000 + page.number), x, y, label, color or (selected and W.GOLD or W.DIM))
-	if hovered then SB.hover_target = page.key end
-	if clicked then SB.switch_page(player, page.key) end
+	if hovered and acts(y, LINE_H) then SB.hover_target = page.key end
+	if clicked and acts(y, LINE_H) then SB.switch_page(player, page.key) end
 	return W.text_width(gui, label)
 end
 
@@ -391,6 +403,7 @@ end
 -- Returns whether the mouse is on the counter, an arrow or "»"'s area.
 local function pager(gui, player, x, y, row, right_end)
 	local list, cur, here, over = row.list, 1, false, false
+	if not shown(y, LINE_H) then return false end
 	local start = x
 	local selected = SB.resolve(SB.selected)   -- (once: with copies open, working it out walks every group)
 	for k, page in ipairs(list) do
@@ -406,8 +419,8 @@ local function pager(gui, player, x, y, row, right_end)
 			W.text(gui, x, y, label, W.DIM)
 		else
 			local clicked, hovered = W.button(gui, id, x, y, label, W.WHITE)
-			if clicked and not ignore_click then SB.switch_page(player, list[k].key) end
-			if hovered then SB.hover_target, over = SB.resolve(SB.selected), true end
+			if clicked and not ignore_click and acts(y, LINE_H) then SB.switch_page(player, list[k].key) end
+			if hovered and acts(y, LINE_H) then SB.hover_target, over = SB.resolve(SB.selected), true end
 		end
 		-- ("<" and ">" are drawn 2 narrower than the font reports; « and » fill their width)
 		x = x + W.text_width(gui, label) + ARROW_GAP - ((label == "<" or label == ">") and ARROW_TRIM or 0)
@@ -425,7 +438,7 @@ local function pager(gui, player, x, y, row, right_end)
 	arrow(W.ID.PAGE_NEXT + row.type, ">", math.min(cur + 1, #list))
 	local last_id = W.ID.PAGE_LAST + row.type
 	local area_left = x - ARROW_GAP / 2
-	local in_area = W.mouse_in(area_left, y, right_end - area_left, ROW_H - NUMS_IN_ROW)
+	local in_area = mouse_in_view() and W.mouse_in(area_left, y, right_end - area_left, ROW_H - NUMS_IN_ROW)
 	local turn = false
 	if in_area and cur ~= #list then
 		SB.ui.lit_next[last_id] = true
@@ -435,7 +448,7 @@ local function pager(gui, player, x, y, row, right_end)
 	end
 	arrow(last_id, LAST_ARROW, #list, SB.ui.pager_pressed)
 	if turn then SB.switch_page(player, list[#list].key) end
-	if in_area or W.mouse_in(start, y, area_left - start, W.LINE_H) then
+	if in_area or (mouse_in_view() and W.mouse_in(start, y, area_left - start, W.LINE_H)) then
 		SB.hover_ui, SB.hover_target, over = true, SB.resolve(SB.selected), true
 	end
 	return over
@@ -445,6 +458,7 @@ end
 -- background (on the Copies line, the spell whose copies are open), or the Search symbol on the
 -- empty slot box.
 local function row_card(gui, row, x, y)
+	if not shown(y, ROW_H) then return end
 	local bg, sprite = SPECIAL_BG, SPECIAL_ICONS[row.type]
 	if not sprite then
 		local id = row.type == SB.COPIES and SB.copies_of or TYPE_ICONS[row.type]
@@ -478,13 +492,16 @@ local function first_page_button(gui, player, row, x, y)
 	local color = (page.key == selected and W.GOLD) or (first_hot and W.VIEW) or W.DIM
 	local name_color = (SB.key_type(selected) == row.type and W.GOLD) or (line_hot and W.VIEW) or W.DIM
 	-- the card: a transparent button over its picture
-	local clicked, hovered = W.hitbox_button(gui, card_id, x + 1, y + 1, W.z - 1)
-	if hovered then SB.hover_target = page.key end
-	if clicked then SB.switch_page(player, page.key) end
+	if shown(y, ROW_H) then
+		local clicked, hovered = W.hitbox_button(gui, card_id, x + 1, y + 1, W.z - 1)
+		if hovered and acts(y, ROW_H) then SB.hover_target = page.key end
+		if clicked and acts(y, ROW_H) then SB.switch_page(player, page.key) end
+	end
 	-- (where a stored spell of this line's pages flies to, see flights.lua: page 1 to the card, the
 	-- others to their numbers, set where those are drawn, or to the card on a line with
 	-- "< 11/62 >"; and the button that blinks)
-	for k, p in ipairs(row.list) do
+	-- (not for a line whose card is scrolled out of view: its spells fly to the title bar)
+	for k, p in ipairs(shown(y, ROW_H) and row.list or {}) do
 		SB.ui.page_spots[p.key] = { x = x + 10, y = y + 10, scale = 1, lit = k == 1 and name_id or (W.ID.PAGE + p.type * 1000 + k) }
 	end
 	local tx = x + ICON_COL
@@ -506,6 +523,7 @@ end
 -- page's). The rows touch, and the last reaches down to the next line. Returns whether the area
 -- of a number other than 0 is under the mouse.
 local function number_areas(player, row, spots, left_edge, right_edge, top)
+	if not mouse_in_view() then return false end
 	local half, over = row.gap / 2, false
 	local below_card = SB.mouse ~= nil and SB.mouse[2] >= top + ROW_H
 	for k, page in ipairs(row.list) do
@@ -529,7 +547,7 @@ end
 -- parts, shows that page, and takes a click. Acted on after the line is drawn, once it is known
 -- whether one of those is under the mouse.
 local function line_area(player, row, px, y, width, over)
-	if over or not W.mouse_in(px, y, width, row.height) then return end
+	if over or not mouse_in_view() or not W.mouse_in(px, y, width, row.height) then return end
 	local page = row.list[1]
 	SB.hover_ui, SB.hover_target = true, page.key
 	SB.ui.lit_next[W.ID.PAGE + page.type * 1000 + 1] = true
@@ -556,24 +574,32 @@ function SB.draw_panel(gui, player, sw, sh)
 	local rows = page_rows(gui, L, text_w)
 	local collapsed = panel_collapsed()
 	local height = collapsed and (TITLE_H + 1) or full_h
+	-- the page list scrolls when its lines don't all fit; the panel is then wider by the scroll
+	-- bar's gutter, on its right (its place is worked out without it, so the list doesn't move)
+	local avail, total = full_h - head_h - foot_h, top_of(rows, #rows + 1)
+	local scrolling = not collapsed and total > avail
+	local drawn_w = width + (scrolling and SCROLL_GUTTER or 0)
 	local px, py = place_panel(width, sw, sh)
 	W.z = W.Z_PANEL
 
 	-- the background: the game's own panel graphic, behind everything else here
 	GuiZSetForNextWidget(gui, W.Z_PANEL + 30)
-	GuiImageNinePiece(gui, W.ID.PANEL, px, py, width, height)
+	GuiImageNinePiece(gui, W.ID.PANEL, px, py, drawn_w, height)
 	-- a transparent area over the whole panel: a press on it isn't a press in the inventory
 	SB.ui.list_box = { px, py }
 	SB.ui.page_spots = {}
-	SB.ui.title_spot = { px + width / 2, py + TITLE_H / 2 }
-	if W.hit_area(gui, W.ID.LIST_HIT, px, py, width, height, W.Z_PANEL + 20) then SB.hover_ui = true end
+	SB.ui.title_spot = { px + drawn_w / 2, py + TITLE_H / 2 }
+	if W.hit_area(gui, W.ID.LIST_HIT, px, py, drawn_w, height, Z_AREA) then SB.hover_ui = true end
+	-- the panel is in focus while the mouse is over it (its border too): then the mouse wheel is
+	-- its own (it scrolls the page list, and the game's use of it is undone: SB.keep_held_item)
+	SB.ui.panel_focus = W.mouse_in(px - PANEL_BORDER, py - PANEL_BORDER, drawn_w + 2 * PANEL_BORDER, height + 2 * PANEL_BORDER)
 
-	title_bar(gui, player, px, py, width, collapsed)
+	title_bar(gui, player, px, py, drawn_w, collapsed)
 	if collapsed then
 		W.z = W.Z_HUD
 		return
 	end
-	resize_edges(gui, px, py, width, height)
+	resize_edges(gui, px, py, drawn_w, height, width)
 	local x, y = px + PANEL_PAD_X, py + TITLE_H + 1 + PANEL_PAD
 	if SB.buttons.pressed then SB.ui.pager_pressed = nil end   -- (a new press: see pager)
 
@@ -583,47 +609,50 @@ function SB.draw_panel(gui, player, sw, sh)
 	local hidden = not SB.show_unowned()
 	if box(gui, W.ID.HIDE_UNOWNED, x, y, HIDE_BOX, hidden) then SB.set_hide_unowned(player, not hidden) end
 
-	-- the page list: every line if they fit, otherwise the whole lines that fit, from the one
-	-- scrolled to, with the scroll bar (the lines' areas then end short of it)
-	local list_top, avail = py + head_h, height - head_h - foot_h
-	y = list_top
-	if #rows == 0 then W.text(gui, x, y, "No spells yet", W.DIM) end
-	local first, right_edge = 1, px + width
-	if top_of(rows, #rows + 1) > avail then
-		local last
-		first, last = list_start(rows, avail, W.mouse_in(px, py, width, height))
-		first = scroll_bar(gui, rows, first, last, px + width - SCROLL_W, list_top, avail)
-		right_edge = px + width - SCROLL_GRAB
+	-- the page list
+	local list_top = py + head_h
+	view.top, view.bottom, view.left, view.right, view.under = list_top, list_top + avail, px, px + width, foot_h
+	if #rows == 0 then W.text(gui, x, list_top, "No spells yet", W.DIM) end
+	local scroll = 0
+	if scrolling then
+		scroll = list_scroll(rows, avail, total, SB.ui.panel_focus)
+		scroll = scroll_bar(gui, px + width + (SCROLL_GUTTER - SCROLL_W) / 2, list_top, avail, total, scroll)
+		-- (the covers: over the panel's top part and its bottom part)
+		W.rect(gui, W.ID.COVER, px, py, drawn_w, head_h, 1, Z_COVER, W.PANEL_BG)
+		W.rect(gui, W.ID.COVER + 1, px, view.bottom, drawn_w, foot_h, 1, Z_COVER, W.PANEL_BG)
 	else
-		SB.ui.list_first, SB.ui.list_sig, SB.ui.scroll_drag = nil, nil, nil
+		SB.ui.list_goal, SB.ui.list_scroll, SB.ui.list_sig, SB.ui.scroll_drag = nil, nil, nil, nil
 	end
-	local rx = x - CARD_INSET   -- (the lines' left edge)
-	for i = first, #rows do
-		local row = rows[i]
-		if y + row.height > list_top + avail then break end
-		local over = false
-		row_card(gui, row, rx, y)
-		local nx, ny = first_page_button(gui, player, row, rx, y), y + NUMS_IN_ROW
-		if row.pager then
-			over = pager(gui, player, nx, ny, row, right_edge)
-		elseif #row.list > 1 then
-			local tx = rx + ICON_COL
-			local spots = { { x = tx, y = ny } }
-			for k = 2, #row.list do
-				-- (on to the next row of numbers, or along this one)
-				if row.row_of[k] ~= row.row_of[k - 1] then nx, ny = tx, ny + NUM_ROW_H else nx = nx + row.gap end
-				local w = page_button(gui, player, nx, ny, row.list[k], SB.page_label(k))
-				spots[k] = { x = nx, y = ny }
-				local spot = SB.ui.page_spots[row.list[k].key]
-				spot.x, spot.y, spot.scale = nx + w / 2, ny + 5, 0.4
-				nx = nx + w
+	W.z = Z_LIST
+	local rx, right_edge = x - CARD_INSET, px + width   -- (the lines' left edge, and where their areas end)
+	y = list_top - scroll
+	for _, row in ipairs(rows) do
+		if y < view.bottom and y + row.height > view.top then
+			local over = false
+			row_card(gui, row, rx, y)
+			local nx, ny = first_page_button(gui, player, row, rx, y), y + NUMS_IN_ROW
+			if row.pager then
+				over = pager(gui, player, nx, ny, row, right_edge)
+			elseif #row.list > 1 then
+				local tx = rx + ICON_COL
+				local spots = { { x = tx, y = ny } }
+				for k = 2, #row.list do
+					-- (on to the next row of numbers, or along this one)
+					if row.row_of[k] ~= row.row_of[k - 1] then nx, ny = tx, ny + NUM_ROW_H else nx = nx + row.gap end
+					local w = page_button(gui, player, nx, ny, row.list[k], SB.page_label(k))
+					spots[k] = { x = nx, y = ny }
+					local spot = SB.ui.page_spots[row.list[k].key]
+					if spot and shown(ny, LINE_H) then spot.x, spot.y, spot.scale = nx + w / 2, ny + 5, 0.4 end
+					nx = nx + w
+				end
+				over = number_areas(player, row, spots, px, right_edge, y)
 			end
-			over = number_areas(player, row, spots, px, right_edge, y)
+			line_area(player, row, px, y, right_edge - px, over)
 		end
-		line_area(player, row, px, y, right_edge - px, over)
 		y = y + row.height
 	end
 	-- the search box at the panel's bottom, as wide as the panel's inside
-	SB.draw_search_box(gui, player, x, list_top + avail + 2, ICON_COL + text_w)
+	W.z = W.Z_PANEL
+	SB.draw_search_box(gui, player, x, view.bottom + 2, drawn_w - PANEL_PAD_X * 2)
 	W.z = W.Z_HUD
 end

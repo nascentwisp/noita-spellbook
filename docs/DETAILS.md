@@ -129,10 +129,12 @@ mouse shows which way it will resize. The size is kept for later runs.
   Projectile modifiers' page numbers on one row even with the Sampo carried.
 - At its narrowest (89) it can sit at the screen's right edge without covering a 26-slot wand.
 
-**Scrolling.** When the list has more lines than fit in the panel's height, it shows the lines
-that fit and a scroll bar down its right side. Drag the bar, or turn the mouse wheel over the
-panel. The list scrolls by itself to the line of a page you have just selected, so a Copies or
-Search line that appears below the others comes into view.
+**Scrolling.** When the list has more lines than fit in the panel's height, it scrolls, and a
+scroll bar appears down its right side; the panel is 4 wider while it does, so the bar doesn't
+crowd the list. Drag the bar, or turn the mouse wheel with the mouse over the panel. While the
+mouse is over the panel the wheel only scrolls the list: it doesn't change the wand or item you
+hold. The list also scrolls by itself to the line of a page you have just selected, so a Copies
+or Search line that appears below the others comes into view.
 
 **Collapsing it.** The arrow at the right end of the title bar collapses the panel to its
 title bar, and expands it again.

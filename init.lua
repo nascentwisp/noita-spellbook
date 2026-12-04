@@ -33,6 +33,7 @@ local function run_frame()
 	local open = GameIsInventoryOpen()
 	SB.tick(player, open, inventory_was_open)
 	SB.run_shortcuts(player, open)
+	SB.keep_held_item(player, open)
 	if open then
 		SB.draw_ui(gui, player)
 	elseif inventory_was_open then

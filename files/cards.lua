@@ -111,6 +111,36 @@ function SB.force_refresh(player)
 	if inv2 then ComponentSetValue2(inv2, "mForceRefresh", true) end
 end
 
+-- The mouse wheel and the held item. The game takes a turn of the wheel as "hold the next wand
+-- or item", with the inventory open too. While the SPELLBOOK panel is in focus (the mouse over it:
+-- SB.ui.panel_focus, from the drawing) the wheel scrolls its page list instead, so what the game
+-- did with it is undone: the item held before the wheel turned is held again. Seen in play: a
+-- script setting Inventory2Component.mActiveItem (with a refresh) changes the held item, and the
+-- game keeps it. For a few frames after each notch, as the game may change the item a frame late.
+local WHEEL_FRAMES = 3
+function SB.keep_held_item(player, open)
+	local inv2 = SB.inventory2(player)
+	if not (inv2 and open and SB.ui.panel_focus) then
+		SB.kept = nil
+		return
+	end
+	local now = ComponentGetValue2(inv2, "mActiveItem")
+	local k = SB.kept
+	if not k then
+		SB.kept = { item = now, last = -100 }
+		return
+	end
+	if (SB.buttons.wheel or 0) ~= 0 then k.last = SB.frame end
+	if SB.frame - k.last > WHEEL_FRAMES then
+		k.item = now   -- (changed some other way: a number key, an item picked up)
+	elseif now ~= k.item and k.item and k.item ~= 0 and EntityGetIsAlive(k.item) and not SB.button_held() then
+		ComponentSetValue2(inv2, "mActiveItem", k.item)
+		ComponentSetValue2(inv2, "mActualActiveItem", 0)
+		ComponentSetValue2(inv2, "mForceRefresh", true)
+		SB.log("mouse wheel over the panel: the game held another item; the one held before is held again")
+	end
+end
+
 -- After cards are added to or removed from a wand, the game also needs to reload the wand.
 function SB.refresh_wands(player)
 	local inv2 = SB.inventory2(player)

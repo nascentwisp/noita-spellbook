@@ -41,6 +41,8 @@ W.VIEW  = { 1, 1, 0.7 }        -- the game's own yellow for a button under the m
 W.LABEL = { 0.8, 0.8, 0.8 }    -- the grey of the inventory's own WANDS, ITEMS and SPELLS (measured: 200 of 255)
 W.WHITE = { 1, 1, 1 }
 W.TITLE_TINT = { 0.85, 0.6, 0.25 }   -- the panel's title bar: amber (a muted gold)
+W.PANEL_BG = { 14 / 255, 13 / 255, 11 / 255 }   -- the inside of the game's panel graphic: one solid colour
+                                                 -- (measured in a screenshot: the same over a bright or a dark scene)
 
 -- Layers: lower z is drawn in front; negative values sit above the vanilla inventory. The game's
 -- own tooltips are in front of layers down to -500 and behind -1000 (seen in play), so everything
@@ -59,6 +61,7 @@ W.ID = {
 	RESIZE_EDGE = 240,                  -- + 0..1: the panel's right and bottom edges, lit while the mouse is on them
 	RESIZE_MARK = 242,                  -- the marker beside the mouse on an edge that resizes the panel
 	SCROLL_TRACK = 244, SCROLL_THUMB = 245,   -- the page list's scroll bar
+	COVER = 246,                        -- + 0..1: what hides the lines scrolled out of the page list
 	ARROW_HIT = 206, ARROW = 230,       -- + 0..3: the title bar's arrow, its rows
 	PAGE_PREV = 300, PAGE_NEXT = 320,   -- + type: the "<" and ">" of a line with too many pages
 	SEARCH_FRAME = 340,                 -- + 1..4: the white frame around the search box

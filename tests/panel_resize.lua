@@ -11,6 +11,7 @@ print = function() end
 local function ok(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local W = SB.widgets
 settings["spellbook.hide_unowned"] = false
+settings["spellbook.panel_height"] = "300"   -- (tall enough for every line: the list doesn't scroll)
 step(); inventory_open = true; step(3)
 local function panel() return find("panel") end
 local function edge() for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == W.ID.RESIZE_EDGE then return w end end end

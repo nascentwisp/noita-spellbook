@@ -1,8 +1,11 @@
 -- The panel has a fixed height: its usual height has room for the eight spell types' lines, and
--- the search box stays at its bottom. With more lines than fit, the page list shows the whole
--- lines that fit and a scroll bar, and scrolls by itself to the line whose page was just
--- selected; the mouse wheel and the scroll bar's thumb scroll it too. The bottom edge resizes
--- the panel's height, and the corner both its width and height, with a marker beside the mouse.
+-- the search box stays at its bottom. With more lines than fit, the page list scrolls, smoothly
+-- and by pixels: lines can be partly in view, what is out of view hidden behind covers the
+-- colour of the panel. The panel is then wider by a gutter for the scroll bar. The list scrolls
+-- by itself to the line of a page just selected; the scroll bar's thumb scrolls it, and so does
+-- the mouse wheel while the panel is in focus (the mouse over it), when the wheel doesn't change
+-- the item held. The bottom edge resizes the panel's height, and the corner both its width and
+-- height, with a marker beside the mouse.
 dofile("tests/stubs.lua")
 dofile("tests/game_sizes.lua")
 dofile(MOD_ROOT .. "init.lua")
@@ -22,12 +25,15 @@ local function shown()   -- which lines' names are drawn, as "1-8"
   for i, l in ipairs(LINES) do if find("button", l) then first = first or i; last = i end end
   return tostring(first) .. "-" .. tostring(last)
 end
+local function scroll_to(n) SB.ui.list_goal, SB.ui.list_scroll = n, n; step() end
+local SETTLE = 16   -- frames for a scroll to arrive
 
 -- its usual height: the eight lines fit exactly, with no scroll bar; the search box at the bottom
 local p = panel()
 local x0, y0, w0 = p[2], p[3], p[4]
-ok(p[5] == 41 + 8 * 20 + 17 and shown() == "1-8" and not thumb(), "its usual height, 218: the eight lines fit, with no scroll bar")
-ok(label_y("Projectiles") == y0 + 41 and label_y("Passives") == y0 + 41 + 7 * 20 + 5 and search_y() == y0 + 218 - 17 + 3,
+local top = y0 + 41
+ok(p[5] == 41 + 8 * 20 + 17 and shown() == "1-8" and not thumb() and not image(W.ID.COVER), "its usual height, 218: the eight lines fit, with no scroll bar")
+ok(label_y("Projectiles") == top and label_y("Passives") == top + 7 * 20 + 5 and search_y() == y0 + 218 - 17 + 3,
   "the list starts under the two boxes, and the search box is at the panel's bottom")
 
 -- fewer lines: the panel is as tall, the search box where it was
@@ -35,58 +41,114 @@ settings["spellbook.hide_unowned"] = true; SB.add("S0_1", -1, 1); step(4)
 ok(panel()[5] == 218 and shown() == "1-1" and search_y() == y0 + 218 - 17 + 3, "with one line: as tall, the search box in the same place")
 settings["spellbook.hide_unowned"] = false; step(4)
 
--- a ninth line (the copies of a spell): the list scrolls to it, with a scroll bar
-SB.show_copies(PLAYER, "S0_1"); step(4)
+-- a ninth line (the copies of a spell): the list scrolls to it, smoothly, with a scroll bar in
+-- a gutter of its own
+SB.show_copies(PLAYER, "S0_1"); step()
+ok(label_y("Projectiles") == top - 7, "copies opened: nine lines don't fit: the list starts to move (7 of 20 after a frame)")
+step(SETTLE)
+p = panel()
+ok(p[5] == 218 and shown() == "2-9" and SB.selected == "9:1" and label_y("Static projectiles") == top,
+  "then it has scrolled a line down: the Copies line is in view, the first line out of it")
+ok(p[4] == w0 + 4 and p[2] == x0 and find("panel")[2] == x0, "the panel is 4 wider, on its right, for the scroll bar")
 local t = thumb()
-ok(panel()[5] == 218 and shown() == "2-9" and SB.selected == "9:1", "copies opened: nine lines don't fit: the list has scrolled down to the Copies line")
-ok(t and image(W.ID.SCROLL_TRACK) and t[3] == x0 + w0 - 2 and t[4] + 160 * 160 / 180 >= y0 + 41 + 160 - 2,
-  "a scroll bar in the panel's right padding, its thumb at the bottom")
-ok(label_y("Static projectiles") == y0 + 41, "the first line shown starts where the list starts")
+ok(t and image(W.ID.SCROLL_TRACK) and t[3] == x0 + w0 + 1 and t[4] == top + 18,
+  "the scroll bar in that gutter, clear of the list, its thumb at the bottom")
 
--- the mouse wheel over the panel scrolls a line a notch; off the panel it doesn't
-hover_none(); mouse_at_ui(x0 + 30, y0 + 100); step()
-wheel = -1; step(); wheel = 0; step()
-ok(shown() == "1-8" and thumb()[4] == y0 + 41, "a notch up over the panel: back to the first line, the thumb at the top")
-wheel = -1; step(); wheel = 0; step()
-ok(shown() == "1-8", "another notch up: it stays at the first line")
+-- part of a line in view: what is out of view is behind a cover the colour of the panel
+scroll_to(10)
+local name, cover, cover2 = find("button", "Projectiles"), image(W.ID.COVER), image(W.ID.COVER + 1)
+ok(name and name[4] == top - 10, "scrolled 10: the first line is half in view, drawn 10 above the list's top")
+ok(cover and cover[3] == x0 and cover[4] == y0 and cover[5] == 1 and cover.color[1] == W.PANEL_BG[1] and cover.z < name.z,
+  "a cover over the panel's top part, the panel's colour, in front of the list")
+ok(cover2 and cover2[4] == top + 160 and find("text", "SPELLBOOK").z < cover.z and find("text", "Search...").z < cover2.z,
+  "another over its bottom part; the title and the search box are in front of them")
+ok(image(W.ID.ROW_CARD + 9) and image(W.ID.ROW_CARD + 9)[4] == top + 150, "the last line half in view too")
+scroll_to(1)
+ok(not image(W.ID.ROW_CARD + 9) and not find("button", "Copies"), "scrolled 1: the last line's card would show past the cover, so it isn't drawn yet")
+scroll_to(3)
+ok(image(W.ID.ROW_CARD + 9) and not find("button", "Copies"), "scrolled 3: its card is drawn (what is out of view fits behind the cover), its name not yet in view")
+
+-- a button partly hidden is only clicked with the mouse in the list
+scroll_to(15)
+local one = find("button", "1")
+ok(one[4] == top - 6, "(scrolled 15: the first line's numbers are half hidden)")
+hover_none(); mouse_at_ui(one[3] + 2, top - 3); click = { match = "1" }; step()
+ok(SB.selected == "9:1", "a click on the hidden part of a number does nothing")
+click = nil; mouse_at_ui(one[3] + 2, top + 2); click = { match = "1" }; step(4)
+ok(SB.selected == "0:2", "a click on the part in view selects its page")
+mouse_at_ui(50, 300); step(SETTLE)
+ok(shown() == "1-8" and not thumb() and panel()[4] == w0, "(the copies closed: eight lines again, no scroll bar, the panel its own width)")
+
+-- the mouse wheel scrolls the list while the panel is in focus (the mouse over it), a line a notch
+SB.show_copies(PLAYER, "S0_1"); step(SETTLE)
+ok(shown() == "2-9", "(copies opened again: scrolled to the Copies line)")
+mouse_at_ui(x0 + 30, y0 + 100); step()
+wheel = -1; step(); wheel = 0; step(SETTLE)
+ok(shown() == "1-8" and thumb()[4] == top, "a notch up with the mouse over the panel: back to the first line, the thumb at the top")
+wheel = -1; step(); wheel = 0; step(SETTLE)
+ok(shown() == "1-8" and label_y("Projectiles") == top, "another notch up: it stays there")
 mouse_at_ui(50, 300); step()
-wheel = 1; step(); wheel = 0; step()
+wheel = 1; step(); wheel = 0; step(SETTLE)
 ok(shown() == "1-8", "a notch down with the mouse off the panel: nothing")
 
--- selecting a page whose line isn't shown brings it into view
-mouse_at_ui(x0 + 30, y0 + 100); step(); wheel = 1; step(); wheel = 0; step()
-ok(shown() == "2-9", "(a notch down: scrolled to the end)")
-mouse_at_ui(50, 300); step()
-SB.switch_page(PLAYER, "0:1"); step(4)
-ok(shown() == "1-8" and SB.copies_of == nil or shown() == "1-8", "Projectiles 0 selected: its line is in view again")
-SB.show_copies(PLAYER, "S0_1"); step(4)
-ok(shown() == "2-9", "(copies opened again: scrolled to the Copies line)")
+-- in focus, the wheel doesn't change the item held: what the game did with it is undone
+local inv2 = comps[INV2].f
+local flask = new_entity("flask", nil)
+inv2.mActiveItem = WAND
+mouse_at_ui(x0 + 30, y0 + 100); step(2)
+wheel = 1; step(); wheel = 0
+inv2.mActiveItem = flask   -- (the game holds the next item)
+step()
+ok(inv2.mActiveItem == WAND and inv2.mActualActiveItem == 0, "a notch over the panel, and the game held another item: the one held before is held again")
+step(SETTLE)
+inv2.mActiveItem = flask; step(3)
+ok(inv2.mActiveItem == flask, "the held item changed with no turn of the wheel (a number key): left alone")
+mouse_at_ui(50, 300); step(2)
+inv2.mActiveItem = WAND
+wheel = 1; step(); wheel = 0; inv2.mActiveItem = flask; step(3)
+ok(inv2.mActiveItem == flask, "the wheel with the mouse off the panel: the game's change stays")
 
--- the thumb dragged up: the list follows; the bar lights up under the mouse
+-- selecting a page whose line isn't in view brings it into view (a shorter panel: six lines fit)
+SB.switch_page(PLAYER, "0:1"); step(4)   -- (the copies close)
+SB.set_setting("panel_height", tostring(41 + 120 + 17)); step(SETTLE)
+ok(panel()[5] == 178 and shown() == "1-6" and thumb(), "(178 tall: six of the eight lines fit)")
+SB.switch_page(PLAYER, "7:1"); step()
+ok(label_y("Static projectiles") == top + 20 - 14, "Passives selected: the list is on its way down (14 of 40 after a frame)")
+step(SETTLE)
+ok(shown() == "3-8" and label_y("Passives") == top + 120 - 20 + 5, "then the Passives line is in view, at the bottom")
+SB.switch_page(PLAYER, "1:1"); step(SETTLE)
+ok(shown() == "2-7" and label_y("Static projectiles") == top, "Static projectiles selected: scrolled up just far enough")
+
+-- the thumb dragged: the list follows at once; the bar lights up under the mouse
 t = thumb()
-mouse_at_ui(x0 + w0 - 1, t[4] + 3); step(2)
+mouse_at_ui(x0 + w0 + 2, t[4] + 3); step(2)
 ok(thumb().color and thumb().color[3] == W.VIEW[3] and SB.hover_ui == true, "the mouse on the scroll bar: the thumb lights up")
 mouse_down = true; step()
-mouse_at_ui(x0 + w0 - 1, y0 + 41 - 30); step()
-ok(shown() == "1-8" and thumb()[4] == y0 + 41, "the thumb dragged to the top: the first line shown")
-mouse_at_ui(x0 + w0 - 1, y0 + 41 + 300); step()
-ok(shown() == "2-9", "dragged to the bottom: the last line shown")
+mouse_at_ui(x0 + w0 + 2, top - 30); step()
+ok(shown() == "1-6" and thumb()[4] == top and label_y("Projectiles") == top, "the thumb dragged to the top: the first line at the top, at once")
+mouse_at_ui(x0 + w0 + 2, top + 300); step()
+ok(shown() == "3-8" and label_y("Passives") == top + 105, "dragged to the bottom: the last line at the bottom")
+mouse_at_ui(x0 + w0 + 2, top + 16); step()   -- (the thumb, held 3 below its top, 13 down its 30 of travel)
+local half = label_y("Projectile modifiers")
+ok(half and half ~= top and (half - top) % 20 ~= 0, "dragged part of the way: the lines stop wherever the thumb is, not on a whole line")
 mouse_down = false; step(2)
 mouse_at_ui(50, 300); step(2)
-ok(shown() == "2-9" and SB.selected == "9:1", "let go: it stays there, and no page was selected by the drag")
+ok(label_y("Projectile modifiers") == half and SB.selected == "1:1", "let go: it stays there, and no page was selected by the drag")
+settings["spellbook.panel_height"] = nil; settings["spellbook.panel_pos"] = nil
+SB.show_copies(PLAYER, "S0_1"); step(SETTLE)
 
 -- the bottom edge: lit under the mouse, with a marker beside the mouse; dragged down, the panel
 -- is taller and the nine lines fit
 local function bottom_edge() return image(W.ID.RESIZE_EDGE + 1) end
 local function right_edge() return image(W.ID.RESIZE_EDGE) end
 local function marker() return image(W.ID.RESIZE_MARK) end
-ok(not bottom_edge() and not marker(), "the bottom edge isn't lit")
+ok(panel()[5] == 218 and panel()[4] == w0 + 4 and not bottom_edge() and not marker(), "(its usual height again, scrolling; the bottom edge isn't lit)")
 mouse_at_ui(x0 + 40, y0 + 218 + 1); step(2)
 ok(bottom_edge() and not right_edge() and marker() and marker()[2]:find("resize_down") and marker()[3] == x0 + 40 + 7 and marker()[4] == y0 + 219 + 9,
   "the mouse on the bottom edge: it lights up, with the up-and-down marker beside the mouse")
 mouse_down = true; step()
 mouse_at_ui(x0 + 40, y0 + 218 + 1 + 20); step()
-ok(panel()[5] == 238 and panel()[4] == w0 and shown() == "1-9" and not thumb(), "dragged 20 down: 238 tall, as wide: the nine lines fit, no scroll bar")
+ok(panel()[5] == 238 and panel()[4] == w0 and shown() == "1-9" and not thumb(), "dragged 20 down: 238 tall: the nine lines fit, no scroll bar, the panel its own width")
 ok(search_y() == y0 + 238 - 17 + 3 and settings["spellbook.panel_height"] == nil, "the search box at the new bottom; not kept while the button is held")
 mouse_down = false; step()
 ok(settings["spellbook.panel_height"] == "238" and settings["spellbook.panel_pos"] == x0 .. "," .. y0 and settings["spellbook.panel_width"] == nil,
@@ -106,19 +168,19 @@ mouse_at_ui(x0 + w0 - 3, y0 + 238 + 1); step(2)
 ok(right_edge() and bottom_edge() and marker()[2]:find("resize_both"), "the bottom edge near the corner: the same")
 mouse_down = true; step()
 mouse_at_ui(x0 + w0 - 3 + 10, y0 + 238 + 1 - 30); step()
-ok(panel()[4] == w0 + 10 and panel()[5] == 208, "dragged 10 right and 30 up: 10 wider, 30 shorter")
+ok(panel()[4] == w0 + 10 + 4 and panel()[5] == 208 and thumb(), "dragged 10 right and 30 up: 10 wider (and the gutter, as the list scrolls again), 30 shorter")
 mouse_at_ui(x0 + w0 - 3 + 10, y0 - 500); step()
 ok(panel()[5] == 41 + 29 + 17, "dragged far up: it stops at its least height (one line with two rows of numbers)")
 mouse_at_ui(x0 + w0 - 3 + 10, y0 + 3000); step()
 ok(panel()[5] == 360 - 4, "dragged far down: at most the screen's height")
 mouse_at_ui(x0 + w0 - 3 + 10, y0 + 238 + 1 - 30); step()
 mouse_down = false; step()
-ok(settings["spellbook.panel_width"] == tostring(w0 + 10) and settings["spellbook.panel_height"] == "208", "let go: both are kept")
+ok(settings["spellbook.panel_width"] == tostring(w0 + 10) and settings["spellbook.panel_height"] == "208", "let go: both are kept, the width without the gutter")
 mouse_at_ui(50, 300); step(2)
 
 -- collapsed: only the title bar, whatever the height; expanded again, as tall as before
 SB.set_panel_collapsed(PLAYER, true); step(2)
-ok(panel()[5] == 14, "collapsed: just the title bar")
+ok(panel()[5] == 14 and panel()[4] == w0 + 10, "collapsed: just the title bar, without the gutter")
 mouse_at_ui(x0 + 40, y0 + 14 + 1); step(2)
 ok(not bottom_edge() and not marker(), "and its bottom edge doesn't light up")
 SB.set_panel_collapsed(PLAYER, false); step(2)

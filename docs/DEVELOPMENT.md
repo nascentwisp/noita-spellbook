@@ -327,12 +327,6 @@ From before 1.2.0:
 - [ ] The Unlimited spells perk.
 - [ ] The edge cases in `tests/edge_*.lua`.
 
-From 1.2.1:
-
-- [ ] With Entangled Worlds, picking up a wand another player dropped, and Store all on it
-  straight away: each spell stored once, and the wand empty for both players (two games on one
-  computer: `dev/ew_two_players.ps1`).
-
 From 1.2.0, the panel:
 
 - [ ] Its fixed height, with the search box at its bottom.

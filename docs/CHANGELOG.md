@@ -4,6 +4,22 @@ The version is in `files/version.lua`. It is shown at the bottom of the mod's se
 start of each session's log. Each release has a heading here, newest first, and a git tag
 (`v1.1.0`); its Workshop change note starts with the version.
 
+## 1.2.0
+
+Not released yet.
+
+- The row's empty last slot shows a faint red bookmark, whose tooltip says that the slot is the
+  Spellbook's and why it is kept empty.
+- The SPELLBOOK panel has a fixed height, with the search box at its bottom. Its usual height has
+  room for the eight spell types. With more lines than fit, the page list shows the lines that
+  fit and a scroll bar; it scrolls with the bar, with the mouse wheel over the panel, and by
+  itself to the line of a page just selected.
+- The panel's bottom edge resizes its height, and the corner between the right and bottom edges
+  resizes both. A small arrow beside the mouse shows which way an edge resizes. "Reset panel
+  position and size" in the mod settings resets the height too.
+- The README and the Workshop description are reworded, and the long details file is split into
+  a shorter reference for players (docs/DETAILS.md) and notes on the code (docs/DEVELOPMENT.md).
+
 ## 1.1.0
 
 - A page holds 15 spells, not 16: the row's last slot is left open on every page, so the game

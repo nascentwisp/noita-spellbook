@@ -1,56 +1,60 @@
 # Spellbook Inventory Manager
 
-**A simple and effective inventory manager for Noita's SPELLS bar.**
+**Use the SPELLS bar as usual. Spellbook handles the rest.**
 
 ![The spellbook in the inventory](workshop_preview_image.png)
 
-Store/collect/hoard spells as usual, Spellbook does the organizing for you.
+Spellbook is a mod for Noita. It keeps every spell you store, sorts them onto pages by spell
+type, and shows one page at a time in the game's own SPELLS bar. Spells you pick up or take out
+of a wand go to their page, so the bar doesn't fill up.
 
-## Features
+## How it works
 
-**Use the SPELLS bar as usual.** Drag spells in and out, double-click, shift-click. All spells
-have a dedicated slot in some page of the Spellbook so you'll never run out of storage.
-
-![Storing and taking spells](docs/media/storage.gif)
-
-**A table of contents.** The SPELLBOOK panel lists every page by spell type. Sweep the mouse down
-it to flick through the pages, and click one to stay there.
+**Pages.** Each spell type has its own pages, 15 spells to a page, in the game's order. Every
+spell has a fixed slot, shown faded while you have no copy of it. The SPELLBOOK panel lists the
+pages: rest the mouse on one to look at it, and click to stay on it.
 
 ![Flicking through the pages](docs/media/contents.gif)
 
-**Copies stack.** Each spell takes one slot, with a count. Take one and the next copy steps into
-its place.
-
-![Taking copies from a stack](docs/media/stacks.gif)
-
-**Pick the exact copy.** Right-click a limited-use spell to see every copy, sorted by uses left.
-
-![Every copy of a spell](docs/media/copies.gif)
-
-**Search.** Type part of a name to find any spell.
-
-![Searching](docs/media/search.gif)
-
-**See it your way.** Tick "Hide unowned" to see only the spells you have, or "Merge types"
-to put every spell on one list. Ticking both in the early game gives you a basic inventory
-experience back + infinite storage.
-
-![Hide unowned and Merge types](docs/media/options.gif)
-
-**Put the panel anywhere.** Drag the SPELLBOOK panel by its title bar (partly off the screen if
-you like), drag its right edge to make it wider, and collapse it with the arrow when you want it
-out of the way.
-
-![Moving and collapsing the panel](docs/media/panel.gif)
-
-**Empty a wand in one click.** In a Holy Mountain, "Store all" stores every spell in your held
-wand, or in all your wands.
+**Moving spells.** The cards in the bar are real cards. Drag one into a wand to take a copy;
+drag a spell back, or double-click or Shift-click it in a wand, to store it. Where wands can be
+edited, "Store all" beside the SPELLS label stores every spell in your held wand, or in all your
+wands.
 
 ![Storing a whole wand](docs/media/store_all.gif)
 
-**Keyboard shortcuts.** Give any of the Spellbook's buttons a key in the mod settings: store a
-wand's spells (with the inventory closed too), turn the pages, and the rest. No key is set to
-begin with.
+**Copies.** A slot holds every copy of its spell, with a count. When you take one, the next
+takes its place.
+
+![Taking copies from a stack](docs/media/stacks.gif)
+
+For a spell with limited uses, right-click it to see its copies by uses left and take the one
+you want.
+
+![Every copy of a spell](docs/media/copies.gif)
+
+**Search.** Type part of a name in the box at the bottom of the panel.
+
+![Searching](docs/media/search.gif)
+
+**Options.** "Hide unowned" shows only the spells you have. "Merge types" puts every spell on
+one set of pages. With both ticked, the bar works much like the game's own, without running out
+of room.
+
+![Hide unowned and Merge types](docs/media/options.gif)
+
+**The panel.** Drag it by its title bar, resize it by its right edge, bottom edge or corner, and
+collapse it with the arrow. The page list scrolls when it has more lines than fit.
+
+![Moving and collapsing the panel](docs/media/panel.gif)
+
+**Keyboard shortcuts.** Every button can have a key, set in the mod settings: storing a wand's
+spells (with the inventory closed too), turning the pages, and the rest. None is set to begin
+with.
+
+**The bookmark.** The bar's last slot is kept empty and marked with a bookmark. The game needs
+an empty slot to move a spell into when you double-click or Shift-click it in a wand; Spellbook
+stores it from there.
 
 ## Install
 
@@ -58,8 +62,11 @@ begin with.
 - **By hand:** download this repository and put it in Noita's `mods` folder as a folder named
   **`spellbook`** (the name matters). Then enable "Spellbook Inventory Manager" in the Mods menu.
 
-May not work seamlessly with other inventory mods. Spells added by other mods should appear in
-their spell type's pages (or under Other), but this hasn't been tested yet.
+## Other mods
+
+Other inventory mods may not work alongside this one. Spells added by other mods get slots on
+their type's pages (or under Other); this hasn't been tried much. A spell that keeps extra data
+on its own card loses it when stored.
 
 ## Reporting a problem
 
@@ -69,8 +76,10 @@ GitHub issue). The mod's version is shown there too.
 
 ## More
 
-Every detail, the settings, troubleshooting and how the code works:
-[docs/DETAILS.md](docs/DETAILS.md). What changed in each version: [docs/CHANGELOG.md](docs/CHANGELOG.md).
+- [docs/DETAILS.md](docs/DETAILS.md): what the mod does in each situation, the settings, and
+  troubleshooting.
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): how the code works, and how to test it.
+- [docs/CHANGELOG.md](docs/CHANGELOG.md): what changed in each version.
 
 ## Credits
 

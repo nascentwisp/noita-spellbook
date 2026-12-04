@@ -1,0 +1,285 @@
+# Spellbook: development
+
+How the code works, what it relies on about the game, and how to test and release it. What the
+mod does for a player is in [DETAILS.md](DETAILS.md).
+
+Contents: [Files](#files) · [Data model](#data-model) · [The sync](#the-sync) ·
+[Drawing](#drawing) · [What the code relies on](#what-the-code-relies-on) · [Tests](#tests) ·
+[Dev tools](#dev-tools) · [Versions and releases](#versions-and-releases) ·
+[Not yet tried in play](#not-yet-tried-in-play) · [Ideas not built](#ideas-not-built)
+
+## Files
+
+Every Lua file starts with a comment saying what it holds. They share one global table, `SB`.
+`init.lua` loads them in the order below; while loading, a file only uses what the files before
+it define.
+
+| File | What it holds |
+|---|---|
+| `init.lua` | Entry point: loads the files, and runs the spellbook every frame (also while the inventory pauses the game). |
+| `settings.lua` | The mod settings, and the menu's own drawing: the folding headings, a shortcut's line taking a key, the log's last lines. It runs in the menu's own Lua and can't see `SB`. |
+| `files/version.lua` | The version (`SPELLBOOK_VERSION`). |
+| `files/core.lua` | Shared: settings (`SB.setting`, `SB.set_setting`), the log (`SB.log`), messages, the mouse buttons and wheel (`SB.buttons`). |
+| `files/spells.lua` | The game's spell list (`SB.actions`, `SB.info`), locked spells, the Unlimited spells perk. |
+| `files/groups.lua` | What the spellbook holds, as groups; the refresher and the perk changing them; saving and loading. No entity code. |
+| `files/pages.lua` | The pages, worked out from the groups (`SB.layout`). No entity code. |
+| `files/cards.lua` | Entities: the inventory, reading a card, the mark on the spellbook's own cards, removing cards, refreshing the inventory. |
+| `files/row.lua` | Keeping the spell row in line with the spellbook (`SB.reconcile`); emptying and refilling it; pickups. |
+| `files/wands.lua` | Wands: their spells, where wands can be edited, Store all. |
+| `files/view.lua` | Which page is selected and which the row shows; search and copies pages; the two boxes. |
+| `files/keys.lua` | Keyboard shortcuts. |
+| `files/game.lua` | Each frame's order (`SB.tick`); loading; the player entity being replaced. |
+| `files/ui/widgets.lua` | Shared by the drawing: the inventory's positions, colours, layers, every widget ID (`W.ID`), helpers. |
+| `files/ui/spell_row.lua` | At the spell row: the page name and Store all; counts, the next copy of a dragged card, faded slots, the bookmark. |
+| `files/ui/search.lua` | The search box. |
+| `files/ui/panel.lua` | The SPELLBOOK panel: place and size, title bar, resizing, the page list and its scrolling. |
+| `files/ui/flights.lua` | Stored spells drawn flying to their page's button. |
+| `files/ui/draw.lua` | Each frame's drawing in order (`SB.draw_ui`), the mouse position, the right-click hint. |
+| `files/spell_refresh_append.lua` | Appended to the game's spell refresher script; signals a refresh through a global value. |
+| `files/*.png` | The mod's own pictures: a transparent 18 x 18 hit area, the search and bookmark icons, the three resize markers. `dev/make_icons.py` draws the bookmark and the markers. |
+| `workshop.xml`, `workshop_preview_image.png` | For the Workshop upload: name, tags, the folders left out (`tests`, `dev`, `docs`), the preview picture. The description is set on the Workshop page. |
+| `dev/` | Scripts: restarting the game, releasing, the dev tools mod, the title picture, the Workshop description's text. |
+| `tests/` | The stand-in for the Noita API and the tests. |
+
+## Data model
+
+- **Groups.** `SB.groups` maps a kind (`"ID#uses"`) to `{ kind, id, uses, count }`: every copy of
+  one spell with one number of uses left (-1 for unlimited). Groups are made and removed only
+  by `SB.add` and `SB.change_count`, which raise `SB.version`.
+- **Pages aren't stored.** `SB.layout()` works them out from the groups and keeps the result
+  until something it depends on changes (the version, the settings, which spells are unlocked,
+  the row's size and reserved slots, the search text, the spell whose copies are open). It
+  returns `pages`, `by_key`, `by_type` and `page_of[kind]`.
+- **A page** is `{ key = "type:number", type, number, name, entries }`. Keys and `number` count
+  from 1 (they are saved); the numbers shown count from 0 (`SB.page_label`). An entry is
+  `{ id, group, groups }`: one per spell, `groups` all its groups by uses left, `group` the
+  first (the card shown); neither for a faded spell. Entry n is always slot n: a slot no page
+  uses (`SB.reserved`) holds `SB.RESERVED`.
+- **Page types.** 0 to 7 are the spell types; 10 (`SB.ALL`) is the All line; 8 (`SB.SEARCH`) and
+  9 (`SB.COPIES`) exist while there is search text or a spell's copies are open, and aren't in
+  `pages` or `page_of` (`SB.is_special`). Copies entries are one group each. `SB.LIST_ORDER` is
+  the order of the page list's lines.
+- **Selection.** `SB.selected` is the selected page's key, `SB.home` the last spell type page
+  (what is saved). `SB.resolve(key)` gives the nearest page that exists. `SB.page_sig(page)` is
+  what a page holds as one string; the row is refilled when it changes.
+- **Saved** in the run's global values: `spellbank2_stacks` (`ID#uses=count;...`),
+  `spellbank2_selected`, and the log, `spellbank2_debug_log`. The keys keep the mod's old name
+  so older runs still load.
+
+## The sync
+
+- **Reps** are the cards the spellbook puts in the row, each standing for one copy of a group.
+  They are made with `CreateItemActionEntity` and `GamePickUpInventoryItem`, given a slot, and
+  marked with a `VariableStorageComponent` named `spellbank_rep`. `SB.reps` maps card entity to
+  group kind.
+- **`SB.reconcile(snap)`** runs every frame while the inventory is open. It waits while a mouse
+  button is held, until every card in the row has reported the same slot two frames running,
+  and until each rep that has left the row has been in the same place three frames running
+  (`SB.left`). Then, in order:
+  1. Reps no longer in the row: one copy comes off their group (into a wand, or thrown). A rep
+     in a wand that wasn't pressed, with a wand spell now in its slot, was swapped by the game
+     and is taken back out.
+  2. Reps still in the row: removed if their group has gone, stored again if their uses
+     changed, replaced if they moved.
+  3. Cards the spellbook didn't place (from a wand, or added by a script) are stored with
+     `SB.store`, which also selects their page.
+  4. If the page shown still holds what the row was filled with, empty slots that should show a
+     card get one. Otherwise `SB.update_display` refills the whole row.
+- **Reserved slots** (`SB.set_reserved`): the slots of items in the row (the Sampo), and the
+  open slot, which is the last slot no item is in. No page puts a spell there. The open slot
+  gives the game somewhere to move a double-clicked or Shift-clicked wand spell; step 3 stores
+  what arrives.
+- **What the row shows** (`SB.update_display`): the selected page, or the page whose button the
+  mouse has rested on for 8 frames (`SB.hover_target`, set by the drawing). It only changes the
+  row when `SB.row_quiet()`.
+- **The inventory closed**: the row is emptied (`SB.empty_row`), and any card that appears in
+  it is a pickup, stored at once (`SB.store_pickups`).
+- **The game changing the player's spells**: a refresher (`SB.refresh_uses`) or the Unlimited
+  spells perk (`SB.make_unlimited`) changes the groups; the row's cards get their group's uses
+  back first (`SB.reset_row_uses`) and are then replaced.
+- **The player entity replaced** (polymorph): the record of reps is dropped and the new row is
+  taken over as at load (`SB.take_over_row`).
+- **Mouse.** Buttons and the wheel are read once a frame into `SB.buttons`. A left press on a
+  rep is remembered through three syncs after its release (`SB.pressed`). A press elsewhere in
+  the inventory is the game's and is only logged.
+
+## Drawing
+
+- **Layers.** Lower z is in front. The spell row's overlays are at -300, the panel at -400,
+  flying spells at -450; the game's tooltips are in front of all of them.
+- **The panel** is the game's own panel graphic (`GuiImageNinePiece` with no sprite). Its size
+  comes from `panel_size`: the saved width and height, clamped between the least its contents
+  need and the most allowed. The least width is what the arrows "« < 00/28 > »" need beside a
+  card.
+- **A line's layout** (`page_rows`) is chosen for the width: the name in full or short, the
+  numbers on one row 3 apart, then 2 apart, then on two rows, then the arrows.
+- **Scrolling** is by whole lines (the game has no way to clip a drawing): the list draws the
+  lines that fit from `SB.ui.list_first`. `list_start` moves it for the wheel and brings the
+  selected page's line into view when the selection or the lines change; `scroll_bar` draws the
+  bar in the panel's right padding and handles dragging it.
+- **Where the mouse is** is worked out from its position (`W.mouse_in`) for everything that
+  tiles: the lines and numbers of the page list, the scroll bar, the edges that resize. The
+  game's own hover is used for buttons and for the transparent areas over cards, the title bar
+  and the search box (`W.hit_area`).
+- **Widget IDs** are all in `W.ID`. The game keys a widget's hover highlight to its ID, so an
+  ID depends only on what the widget is.
+
+## What the code relies on
+
+Seen in play, in the log or in screenshots unless marked otherwise.
+
+**The inventory and cards**
+
+- The interface is 640 by 360. The first spell slot's box is at (191, 21); slots are 20 apart
+  and 18 wide. A wand's slots start at x 26; a 26-slot wand's last slot ends at x 544.
+- The spell row is one line of 16. Changing its size runs it off the screen or hides a row.
+- A dragged card stays in the row until the mouse is released. The game lifts a pressed card
+  only once the mouse moves.
+- A card dropped into the row from a wand reports its old slot for a frame. A card dropped on a
+  wand is in the wand at once but gets its wand slot a frame later; refreshing the inventory in
+  between leaves it in the wrong slot.
+- The game keeps its own record of where each card in the row is: setting the slot of a card
+  already there is undone. A new card takes the slot it is given.
+- The game moves a double-clicked or Shift-clicked wand spell into an empty slot of the row,
+  and does nothing when there is none. Right Shift doesn't do it.
+- The player can't pick a spell up with the inventory open. A script can add one then; it goes
+  into the row's first empty slot.
+- A card dropped onto an occupied slot swaps with the card there.
+- The game only shows cards a mod adds after `Inventory2Component.mForceRefresh` is set; wands
+  are reloaded by also setting `mActualActiveItem` to 0.
+- `EntityKill` removes an entity at the end of the frame; until then `EntityGetWithTag` still
+  lists it.
+- The Sampo is an item with `preferred_inventory="FULL"` and no `ItemActionComponent`, so it
+  goes in the spell row and can be dragged within it. Other items like it are treated the same.
+- Polymorph replaces the player entity; the new one's row holds copies of the old row's cards.
+- The Unlimited spells perk makes the cards the player carries unlimited
+  (`GameRegenItemActionsInPlayer`), except spells marked `never_unlimited`.
+- Wands can be edited while a level is above 0: a Holy Mountain (an entity tagged
+  `workshop_aabb` with a `HitboxComponent`) counts 1, each `EDIT_WANDS_EVERYWHERE` effect adds 1
+  and each `NO_WAND_EDITING` takes 1 away. (How the game combines them is the user's
+  understanding, not seen in its data.)
+
+**The GUI**
+
+- Mod widgets don't block the inventory's own mouse input.
+- Letting go of a dragged card over a mod's button counts as a click on it, so the buttons
+  ignore clicks for two frames after such a release.
+- The game counts an image as under the mouse within a square as wide as it is drawn, whatever
+  its height. So `W.hit_area` builds areas from squares.
+- The game's hover report is unreliable for transparent areas that touch or sit behind buttons,
+  which is why the page list uses the mouse's position.
+- `GuiTextInput` takes typing whenever the mouse is over it, so the search box draws it
+  non-interactive and reads the keys itself with `InputIsKeyDown` (SDL scancodes). Setting
+  `ControlsComponent.enabled` to false stops the game's keys while typing; the game's GUI may
+  then not follow the mouse, so any left click gives the keyboard back.
+- The mouse position in interface pixels is the mouse's world position relative to the camera,
+  scaled by `VIRTUAL_RESOLUTION_X/Y`.
+- Mouse buttons 4 and 5 are the wheel, up and down (`InputIsMouseButtonJustDown`). Not yet
+  seen in play.
+- A mod can't change the game's cursor, so the resize markers are drawn beside it.
+- `ModSettingSet` with `ModSettingSetNextValue` changes a setting so the menu keeps it.
+- The mod settings menu can't read the mod's values: the log's last lines reach it in a hidden
+  setting, written when the game is paused.
+- The game has no clipboard function, and text can't be copied out of a text box.
+- `noita.exe` doesn't write a mod's `print` lines to `logger.txt`.
+
+## Tests
+
+The tests run the mod's own files against a stand-in for the Noita API (`tests/stubs.lua`) with
+LuaJIT, the Lua that Noita uses:
+
+```
+sh tests/run.sh
+```
+
+A test sets up groups, acts out what the game would do (moving a card with `set_parent` or
+`set_slot`), steps frames, and checks the spellbook's state. GUI calls are recorded in
+`gui_log`. `tests/helpers.lua` has the shared helpers. `tests/game_sizes.lua` gives a test the
+panel as the game lays it out: the game's own text widths and its number of spells of each
+type.
+
+The stand-in is a model. A passing test shows the logic agrees with what is listed above, not
+that the game behaves that way. When something goes wrong in play, reproduce it as a test
+first; the log usually shows what the game did.
+
+| Test | Covers |
+|---|---|
+| `layout.lua` | Pages worked out from groups: order, one slot per spell, page breaks, unowned spells, spells from a disabled mod. |
+| `grouping.lua` | Copies joining their group however they arrive; a copy whose uses changed moving group. |
+| `row_drags.lua` | One copy into a wand or thrown, the next copy showing, a card moved within the row. |
+| `drag_settle.lua` | A card dragged onto a wand left alone until it has settled. |
+| `drag_view.lua` | The next copy drawn in a dragged card's slot. |
+| `wand_to_spellbook.lua` | Wand spells dropped into the row; the two kinds of swap. |
+| `open_slot.lua` | The open slot: 15 to a page, the bookmark, a spell the game moves there stored once. |
+| `items_in_row.lua` | An item in the row (the Sampo): its slot left free, the pages following it. |
+| `pickups.lua` | Pickups with the inventory closed; a spell a script adds while it is open. |
+| `store_all.lua` | Store all, and where wands can be edited. |
+| `follow_stored.lua` | The "Upon storing a spell" setting. |
+| `flights.lua` | A stored spell flying to its page's button, which blinks. |
+| `copies.lua` | Copies pages; the arrows and counter for a line with many pages. |
+| `search.lua` | The search page and the search box. |
+| `merge_categories.lua` | The two boxes: Merge types and Hide unowned. |
+| `page_list.lua` | Looking by hovering, selecting by clicking, a selected page that goes. |
+| `page_numbers.lua` | The areas of a line's page numbers. |
+| `row_icons.lua` | The card, name and first number of a line as one button. |
+| `full_spell_list.lua` | The panel at its least width with the game's own spells: its width, numbers on two rows, the arrows fitting. |
+| `panel_position.lua` | The panel's usual place, dragging it, partly off the screen, the reset button. |
+| `panel_resize.lua` | The right edge: the width, and each line's layout as it changes. |
+| `panel_height.lua` | The fixed height, scrolling, the bottom edge, the corner, the markers. |
+| `panel_collapse.lua` | The title bar's arrow. |
+| `shortcuts.lua` | Keyboard shortcuts: setting a key, and each shortcut. |
+| `hint.lua` | The right-click hint. |
+| `saves.lua` | Loading, a save with the inventory open, the refresher. |
+| `unlimited.lua` | The Unlimited spells perk. |
+| `new_player.lua` | A replaced player entity. |
+| `debug_log.lua` | The log: kept, capped, shown in the settings. |
+| `version.lua` | The version agreeing with the changelog and the settings. |
+| `edge_*.lua` | Edge cases found in review: the perk with the inventory closed, polymorph while typing, moves without a press seen, storing with copies open, the panel during a closed drag. |
+
+## Dev tools
+
+- `dev/restart_game.ps1` closes the game the way its window's X does (which saves the run) and
+  starts it straight into the run, so it loads the mod's latest files.
+- `dev/spellbook_dev` is a second mod, "Spellbook dev tools", linked into the game's mods folder
+  by `dev/setup_dev_tools.ps1`. It needs unsafe mods. While it is on, Spellbook's log is written
+  to `dev/spellbook_dev/io/log.txt` as it grows, and `dev/in_game.ps1 -File script.lua` runs Lua
+  in the game and prints what it returns. It sees the game, not `SB`.
+- `noita_dev.exe` has its own save, key bindings and mod list. Only the Workshop upload needs
+  it.
+
+## Versions and releases
+
+The version is in `files/version.lua`. It is shown at the bottom of the mod's settings and at
+the start of each session's log. `docs/CHANGELOG.md` has a heading for each version;
+`tests/version.lua` fails if its newest heading isn't the version in the file.
+
+To release: raise the version, add its heading to the changelog, commit, close the game, then
+
+```
+powershell -ExecutionPolicy Bypass -File dev/release.ps1 -Notes "What changed"
+```
+
+It checks the changelog, that no tag exists for the version, that everything is committed, that
+the tests pass and that the game isn't running. Then it uploads to the Workshop with the note
+"<version>: <notes>" and tags the commit. `-CheckOnly` runs the checks alone. Push the commit
+and the tag afterwards, and paste `dev/workshop_description.txt` into the Workshop page.
+
+## Not yet tried in play
+
+Behaviour stays on this list until it has been seen working in the game.
+
+- Spells added by other mods.
+- Polymorph, with the inventory open or closed.
+- No Wand Tinkering cancelling Tinker With Wands Everywhere for the Store all buttons.
+- The Unlimited spells perk.
+- The edge cases in `tests/edge_*.lua`.
+- From 1.2.0: the bookmark's tooltip; the panel's fixed height and the search box at its
+  bottom; the scroll bar, the mouse wheel and scrolling to a page just selected; resizing by
+  the bottom edge and the corner; the markers beside the mouse.
+
+## Ideas not built
+
+- Favourites: a way to mark spells and keep them together.
+- Keeping what a spell from another mod stores on its own card.
+- Putting a saved wand layout back into a wand.
+- Undoing an accidental throw.

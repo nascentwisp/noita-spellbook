@@ -1,41 +1,40 @@
-[b]A simple and effective inventory manager for Noita's SPELLS bar.[/b]
+[b]Use the SPELLS bar as usual. Spellbook handles the rest.[/b]
 
-Store/collect/hoard spells as usual, Spellbook does the organizing for you.
+Spellbook keeps every spell you store, sorts them onto pages by spell type, and shows one page at a time in the game's own SPELLS bar. Spells you pick up or take out of a wand go to their page, so the bar doesn't fill up.
 
-[h2]Features[/h2]
-[b]Use the SPELLS bar as usual.[/b] Drag spells in and out, double-click, shift-click. All spells have a dedicated slot in some page of the Spellbook so you'll never run out of storage.
-[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/storage.gif[/img]
-
-[b]A table of contents.[/b] The SPELLBOOK panel lists every page by spell type. Sweep the mouse down it to flick through the pages, and click one to stay there.
+[h2]How it works[/h2]
+[b]Pages.[/b] Each spell type has its own pages, 15 spells to a page, in the game's order. Every spell has a fixed slot, shown faded while you have no copy of it. The SPELLBOOK panel lists the pages: rest the mouse on one to look at it, and click to stay on it.
 [img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/contents.gif[/img]
 
-[b]Copies stack.[/b] Each spell takes one slot, with a count. Take one and the next copy steps into its place.
-[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/stacks.gif[/img]
-
-[b]Pick the exact copy.[/b] Right-click a limited-use spell to see every copy, sorted by uses left.
-[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/copies.gif[/img]
-
-[b]Search.[/b] Type part of a name to find any spell.
-[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/search.gif[/img]
-
-[b]See it your way.[/b] Tick "Hide unowned" to see only the spells you have, or "Merge types" to put every spell on one list. Ticking both in the early game gives you a basic inventory experience back + infinite storage.
-[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/options.gif[/img]
-
-[b]Put the panel anywhere.[/b] Drag the SPELLBOOK panel by its title bar (partly off the screen if you like), drag its right edge to make it wider, and collapse it with the arrow when you want it out of the way.
-[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/panel.gif[/img]
-
-[b]Empty a wand in one click.[/b] In a Holy Mountain, "Store all" stores every spell in your held wand, or in all your wands.
+[b]Moving spells.[/b] The cards in the bar are real cards. Drag one into a wand to take a copy; drag a spell back, or double-click or Shift-click it in a wand, to store it. Where wands can be edited, "Store all" beside the SPELLS label stores every spell in your held wand, or in all your wands.
 [img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/store_all.gif[/img]
 
-[b]Keyboard shortcuts.[/b] Give any of the Spellbook's buttons a key in the mod settings: store a wand's spells (with the inventory closed too), turn the pages, and the rest. No key is set to begin with.
+[b]Copies.[/b] A slot holds every copy of its spell, with a count. When you take one, the next takes its place.
+[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/stacks.gif[/img]
 
-[h2]Notes[/h2]
-May not work seamlessly with other inventory mods. Spells added by other mods should appear in their spell type's pages (or under Other), but this hasn't been tested yet.
+For a spell with limited uses, right-click it to see its copies by uses left and take the one you want.
+[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/copies.gif[/img]
+
+[b]Search.[/b] Type part of a name in the box at the bottom of the panel.
+[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/search.gif[/img]
+
+[b]Options.[/b] "Hide unowned" shows only the spells you have. "Merge types" puts every spell on one set of pages. With both ticked, the bar works much like the game's own, without running out of room.
+[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/options.gif[/img]
+
+[b]The panel.[/b] Drag it by its title bar, resize it by its right edge, bottom edge or corner, and collapse it with the arrow. The page list scrolls when it has more lines than fit.
+[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/panel.gif[/img]
+
+[b]Keyboard shortcuts.[/b] Every button can have a key, set in the mod settings: storing a wand's spells (with the inventory closed too), turning the pages, and the rest. None is set to begin with.
+
+[b]The bookmark.[/b] The bar's last slot is kept empty and marked with a bookmark. The game needs an empty slot to move a spell into when you double-click or Shift-click it in a wand; Spellbook stores it from there.
+
+[h2]Other mods[/h2]
+Other inventory mods may not work alongside this one. Spells added by other mods get slots on their type's pages (or under Other); this hasn't been tried much. A spell that keeps extra data on its own card loses it when stored.
 
 [h2]Reporting a problem[/h2]
 Spellbook keeps a log of what it does. Pause the game, open the mod's settings, click "+ Log" near the bottom, and post a screenshot of the lines here with what went wrong. The mod's version is shown there too.
 
-Every detail, the settings, troubleshooting and the source code: [url=https://github.com/nascentwisp/noita-spellbook]github.com/nascentwisp/noita-spellbook[/url]
+More detail, the settings, troubleshooting and the source code: [url=https://github.com/nascentwisp/noita-spellbook]github.com/nascentwisp/noita-spellbook[/url]
 
 [h2]Credits[/h2]
 The title copies the Noita logo's letters, and takes the others from the [url=https://www.reddit.com/r/noita/comments/jp56ub/a_while_ago_i_made_noita_blackletter_this_is_now/]Noita Blackletter[/url] font by u/Viowlet, shaded in the logo's style.

@@ -14,8 +14,8 @@ Contents: [The idea](#the-idea) · [Pages](#pages) · [Copies](#copies) ·
 ## The idea
 
 The spell row in the inventory (the SPELLS bar) shows one page of the spellbook at a time. The
-spellbook holds every spell you have stored, and sorts them onto pages by spell type, in the
-game's own order. The cards in the row are real cards, so you move spells between the spellbook
+spellbook holds every spell you have stored, and sorts them into chapters, one for each spell
+type, in the game's own order. The cards in the row are real cards, so you move spells between the spellbook
 and your wands with the game's normal controls.
 
 While the inventory is closed the row is kept empty, so a spell you pick up always has room; it
@@ -23,24 +23,26 @@ goes straight into the spellbook, and a message says which page it went to.
 
 ## Pages
 
-Each spell type has its own pages: Projectiles, Static projectiles, Projectile modifiers,
-Multicasts, Materials, Other, Utility and Passives. A page holds 15 spells, one slot per spell,
-and pages are numbered from 0 ("Projectiles 0", "Projectiles 1", ...).
+Each spell type has a chapter of its own: Projectiles, Static projectiles, Projectile
+modifiers, Multicasts, Materials, Other, Utility and Passives. A chapter is a set of pages. A
+page holds 15 spells, one slot per spell, and a chapter's pages are numbered from 0
+("Projectiles 0", "Projectiles 1", ...).
 
 - Every spell you have unlocked has a slot, shown faded while you have no copy of it, so a
   spell is always in the same place. Spells you haven't unlocked get slots too with the "Show
   locked spells" setting.
 - With "Hide unowned" ticked, only the spells you have get slots, so the pages close up, and a
-  type you have no spells of has no pages.
-- With "Merge chapters" ticked there is one set of pages instead, "All 0", "All 1", ...: every
+  chapter you have no spells of isn't there.
+- With "Merge chapters" ticked there is one chapter instead, All ("All 0", "All 1", ...): every
   spell, the types one after another.
-- A type has only as many pages as it needs. Projectile modifiers is the longest: 143 spells,
-  10 pages.
-- If the page you are on stops existing (its last spell left), the last page of that type is
+- A chapter has only as many pages as it needs. Projectile modifiers is the longest: 143
+  spells, 10 pages.
+- If the page you are on stops existing (its last spell left), the last page of its chapter is
   selected.
 
-Two more kinds of page exist while you use them: [search results](#search) and a spell's
-[copies](#copies). They aren't saved: a run loads on the type page you were last on.
+Two more chapters exist while you use them: [Search](#search) (its results) and
+[Copies](#copies) (one spell's copies). They aren't saved: a run loads on the page of a spell
+type's chapter you were last on.
 
 ## Copies
 
@@ -104,9 +106,9 @@ it affects become unlimited in the spellbook too, as do ones you store later.
 The panel lists the pages. From top to bottom: the title bar, the "Merge chapters" and "Hide
 unowned" boxes, the page list, and the search box.
 
-**The page list** has a line for each spell type that has pages, then a Copies line and a
-Search line while those pages exist. A line starts with a card showing a spell typical of the
-type, then the type's name, and under the name its page numbers.
+**The page list** has a line for each chapter: the spell types' that have pages, then Copies
+and Search while those exist. A line starts with a card showing a spell typical of the chapter,
+then the chapter's name, and under the name its page numbers.
 
 - Rest the mouse on a line to look at its first page in the spell row, or on a number to look
   at that page. Once one is showing, moving to another shows it at once, so sweeping the mouse
@@ -130,12 +132,13 @@ enough of the title bar stays on to drag it back.
 corner between them for both. The edge lights up under the mouse, and a small arrow at the
 mouse shows which way it will resize. The size is kept for later runs.
 
-- At its usual size (125 by 222 with its border) it has room for the eight spell types, with
+- At its usual size (125 by 222 with its border) it has room for the eight spell types'
+  chapters, with
   Projectile modifiers' page numbers on one row even with the Sampo carried.
 - At its narrowest (85) it can sit at the screen's right edge without covering a 26-slot wand.
   It can be made as wide and as tall as the screen.
 
-**Scrolling.** When the list has more lines than fit in the panel's height, it scrolls, and a
+**Scrolling.** When the list has more chapters than fit in the panel's height, it scrolls, and a
 scroll bar appears down its right side; the panel is 4 wider while it does, so the bar doesn't
 crowd the list. Drag the bar, or turn the mouse wheel while the panel has focus. The list also
 scrolls by itself to the line of a page you have just selected, so a Copies or Search line that
@@ -143,7 +146,7 @@ appears below the others comes into view. When such a line goes away again, the 
 where it is.
 
 **Collapsing it.** The arrow at the right end of the title bar collapses the panel to its
-title bar, and expands it again.
+title bar, and expands it again. Collapsed, it is as wide as it was.
 
 "Reset panel position and size" in the mod settings puts the panel back in its usual place at
 its usual size.
@@ -184,8 +187,8 @@ use.
 | Shortcut | What it does |
 |---|---|
 | Store all: Held wand / All wands | The same as the buttons. These two also work with the inventory closed. |
-| Previous page / Next page | Selects the page before or after the selected one, going on to the next line after a line's last page. |
-| Previous line / Next line | Selects the first page of the line above or below. |
+| Previous page / Next page | Selects the page before or after the selected one, going on to the next chapter after a chapter's last page. |
+| Previous chapter / Next chapter | Selects the first page of the chapter above or below in the page list. |
 | Merge chapters / Hide unowned | Ticks or unticks the box. |
 | Collapse or expand the panel | The same as the arrow on the title bar. |
 | Search | Gives the search box the keyboard. |
@@ -198,7 +201,7 @@ In the game's Mods menu, under the mod's settings:
 
 | Setting | Default | What it does |
 |---|---|---|
-| Merge chapters | Off | One set of pages, "All", instead of one per spell type. The same as the box in the panel. |
+| Merge chapters | Off | One chapter, "All", instead of one for each spell type. The same as the box in the panel. |
 | Hide unowned spells | Off | No faded slots for spells you have no copy of. The same as the box in the panel. |
 | Show locked spells | Off | With Hide unowned off, also slots for spells you haven't unlocked. |
 | Show limited-uses spells with | Most uses on top | Which copy of a limited-uses spell its slot shows, and the order of its copies pages. |
@@ -219,7 +222,7 @@ replaces the player, keeps the spellbook.
 ## Other mods
 
 - Other inventory mods may not work alongside this one. Turn them off if something goes wrong.
-- Spells added by other mods get slots on their type's pages, after the game's own. A spell
+- Spells added by other mods get slots in their type's chapter, after the game's own. A spell
   whose type isn't one of the game's eight goes under Other. This hasn't been tried much.
 - If a mod that added a spell is turned off, the spell's copies stay in the spellbook, at the
   end of Other, shown faded; they come back when the mod is turned on again.

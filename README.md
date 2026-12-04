@@ -4,15 +4,15 @@
 
 ![The spellbook in the inventory](workshop_preview_image.png)
 
-Spellbook is a mod for Noita. It keeps every spell you store, sorts them onto pages by spell
+Spellbook is a mod for Noita. It keeps every spell you store, sorts them into chapters by spell
 type, and shows one page at a time in the game's own SPELLS bar. Spells you pick up or take out
 of a wand go to their page, so the bar doesn't fill up.
 
 ## How it works
 
-**Pages.** Each spell type has its own pages, 15 spells to a page, in the game's order. Every
-spell has a fixed slot, shown faded while you have no copy of it. The SPELLBOOK panel lists the
-pages: rest the mouse on one to look at it, and click to stay on it.
+**Chapters and pages.** Each spell type has a chapter of its own, 15 spells to a page, in the
+game's order. Every spell has a fixed slot, shown faded while you have no copy of it. The
+SPELLBOOK panel lists the pages: rest the mouse on one to look at it, and click to stay on it.
 
 ![Flicking through the pages](docs/media/contents.gif)
 
@@ -37,14 +37,14 @@ you want.
 
 ![Searching](docs/media/search.gif)
 
-**Options.** "Hide unowned" shows only the spells you have. "Merge chapters" puts every spell on
-one set of pages. With both ticked, the bar works much like the game's own, without running out
+**Options.** "Hide unowned" shows only the spells you have. "Merge chapters" puts every spell in
+one chapter. With both ticked, the bar works much like the game's own, without running out
 of room.
 
 ![Hide unowned and Merge chapters](docs/media/options.gif)
 
 **The panel.** Drag it by its title bar, resize it by its right edge, bottom edge or corner, and
-collapse it with the arrow. The page list scrolls when it has more lines than fit.
+collapse it with the arrow. The page list scrolls when it has more chapters than fit.
 
 ![Moving and collapsing the panel](docs/media/panel.gif)
 
@@ -64,8 +64,8 @@ stores it from there.
 
 ## Other mods
 
-Other inventory mods may not work alongside this one. Spells added by other mods get slots on
-their type's pages (or under Other); this hasn't been tried much. A spell that keeps extra data
+Other inventory mods may not work alongside this one. Spells added by other mods get slots in
+their type's chapter (or under Other); this hasn't been tried much. A spell that keeps extra data
 on its own card loses it when stored.
 
 ## Reporting a problem

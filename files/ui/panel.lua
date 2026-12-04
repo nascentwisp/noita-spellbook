@@ -615,9 +615,10 @@ function SB.draw_panel(gui, player, sw, sh)
 	local collapsed = panel_collapsed()
 	local height = collapsed and (TITLE_H + 1) or full_h
 	-- the page list scrolls when its lines don't all fit; the panel is then wider by the scroll
-	-- bar's gutter, on its right (its place is worked out without it, so the list doesn't move)
+	-- bar's gutter, on its right (its place is worked out without it, so the list doesn't move).
+	-- Collapsed too, so the title bar is as wide as the panel it opens to (the user asked for this)
 	local avail, total = full_h - head_h - foot_h, top_of(rows, #rows + 1)
-	local scrolling = not collapsed and total > avail
+	local scrolling = total > avail
 	local drawn_w = width + (scrolling and SCROLL_GUTTER or 0)
 	local px, py = place_panel(width, sw, sh)
 	W.z = W.Z_PANEL

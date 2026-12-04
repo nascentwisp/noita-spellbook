@@ -21,7 +21,10 @@ Not released yet.
   resizes both. A small arrow at the mouse shows which way an edge resizes, and four arrows
   on the title bar show that it moves the panel. "Reset panel position and size" in the mod
   settings resets the height too.
-- The "Merge types" box is called "Merge chapters". The two boxes have no tooltips.
+- A spell type's set of pages is called a chapter: the "Merge types" box is "Merge chapters",
+  and the shortcuts "Previous line" and "Next line" are "Previous chapter" and "Next chapter".
+  The two boxes have no tooltips.
+- Collapsed, the panel keeps the extra width it has while its page list scrolls.
 - The Store all buttons have a tooltip only while they are grey, saying why, and not straight
   after the click that made them grey.
 - The panel can be made a little narrower (85 pixels with its border, from 89) and as wide as

@@ -28,7 +28,7 @@ local collapse, hide = find("button", "[ ] Merge chapters"), find("button", "[ ]
 check(collapse and hide and collapse[3] == hide[3] and collapse[4] < hide[4]
   and table.concat(collapse.color, ",") == "0.6,0.6,0.6" and table.concat(hide.color, ",") == "0.6,0.6,0.6",
   "\"[ ] Merge chapters\" above \"[ ] Hide unowned\", both unticked, dark grey")
-check(not find("tooltip", "Show all spells together instead of by type") and not find("tooltip", "Hide the placeholders for spells you own no copies of"),
+check(not find_text("^Show all spells") and not find("tooltip", "Hide the placeholders for spells you own no copies of"),
   "they have no tooltips")
 local title = find("text", "SPELLBOOK")
 check(collapse[4] > title[4], "under the title bar")

@@ -130,7 +130,8 @@ enough of the title bar stays on to drag it back.
 
 **Resizing it.** Drag its right edge for the width, its bottom edge for the height, or the
 corner between them for both. The edge lights up under the mouse, and a small arrow at the
-mouse shows which way it will resize. The size is kept for later runs.
+mouse shows which way it will resize. The size is kept for later runs. At its shortest, the
+list shows its first chapter and no more.
 
 - At its usual size (125 by 222 with its border) it has room for the eight spell types'
   chapters, with

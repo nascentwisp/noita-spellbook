@@ -59,7 +59,6 @@ local LIST_W = 56                -- the least width of the page list's text: as 
                                  -- them (the numbers and arrows have CARD_INSET more than the text)
 local RESIZE_W = 4               -- the strips along the panel's right and bottom edges that it is resized by
 local CORNER = 8                 -- this close to the bottom-right corner, either strip resizes both ways
-local MIN_LIST_H = ROW_H + NUM_ROW_H   -- the least height of the page list: one line with two rows of numbers
 local SCROLL_GUTTER = 4          -- the panel is this much wider while the page list scrolls: room for the
                                  -- scroll bar, right of the list (so the list keeps its width)
 local SCROLL_W = 2               -- the scroll bar's width, in the middle of that
@@ -139,22 +138,24 @@ local function place_panel(width, sw, sh)
 end
 
 -- The panel's size: its usual size, or what its right and bottom edges were dragged to: from the
--- least its contents need (min_w, min_h) up to the screen's width and height (max_w, max_h).
+-- least its contents need (min_w, and min_h_at(w): the least height at the width w) up to the
+-- screen's width and height (max_w, max_h).
 -- Kept in hidden mod settings, so it stays so in later runs. While an edge is dragged
 -- (SB.ui.panel_resize: the mouse and the size at the press, and which of the two it changes) the
 -- size follows the mouse; what it is when the edge is let go is kept.
-local function panel_size(min_w, min_h, usual_h, max_w, max_h)
+local function panel_size(min_w, min_h_at, usual_h, max_w, max_h)
 	local function fit_w(w) return math.max(min_w, math.min(w, math.max(min_w, max_w))) end
-	local function fit_h(h) return math.max(min_h, math.min(h, math.max(min_h, max_h))) end
+	local function fit_h(h, min_h) return math.max(min_h, math.min(h, math.max(min_h, max_h))) end
 	local w = fit_w(tonumber(SB.setting("panel_width")) or PANEL_W)
-	local h = fit_h(tonumber(SB.setting("panel_height")) or usual_h)
 	local r = SB.ui.panel_resize
 	if not (r and SB.mouse) then
 		SB.ui.panel_resize = nil
-		return w, h
+		return w, fit_h(tonumber(SB.setting("panel_height")) or usual_h, min_h_at(w))
 	end
 	if r.wide then w = fit_w(r.w + math.floor(SB.mouse[1] - r.x + 0.5)) end
-	if r.tall then h = fit_h(r.h + math.floor(SB.mouse[2] - r.y + 0.5)) end
+	local min_h = min_h_at(w)
+	local h = fit_h(tonumber(SB.setting("panel_height")) or usual_h, min_h)
+	if r.tall then h = fit_h(r.h + math.floor(SB.mouse[2] - r.y + 0.5), min_h) end
 	if not SB.buttons.left then
 		SB.ui.panel_resize = nil
 		if r.wide then SB.set_setting("panel_width", tostring(w)) end
@@ -614,10 +615,15 @@ function SB.draw_panel(gui, player, sw, sh)
 	local L = SB.layout()
 	-- the title bar, the two boxes, the page list, then the search box
 	local head_h, foot_h = TITLE_H + 1 + PANEL_PAD + LINE_H + (LINE_H + 2), W.SEARCH_H + PANEL_PAD
-	local width, full_h = panel_size(ICON_COL + min_text_width(gui) + PANEL_PAD_X * 2, head_h + MIN_LIST_H + foot_h,
+	-- (at its least height the list shows its first line and no more: the user's choice. A line's
+	-- height depends on the panel's width, as its numbers take one row or two)
+	local rows
+	local function min_h_at(w)
+		rows = page_rows(gui, L, w - ICON_COL - PANEL_PAD_X * 2)
+		return head_h + (rows[1] and rows[1].height or ROW_H) + foot_h
+	end
+	local width, full_h = panel_size(ICON_COL + min_text_width(gui) + PANEL_PAD_X * 2, min_h_at,
 		head_h + PANEL_LINES * ROW_H + foot_h, math.floor(sw) - 2 * PANEL_BORDER, sh - 2 * PANEL_BORDER)
-	local text_w = width - ICON_COL - PANEL_PAD_X * 2
-	local rows = page_rows(gui, L, text_w)
 	local collapsed = panel_collapsed()
 	local height = collapsed and (TITLE_H + 1) or full_h
 	-- the page list scrolls when its lines don't all fit; the panel is then wider by the scroll

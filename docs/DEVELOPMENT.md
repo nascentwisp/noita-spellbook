@@ -113,7 +113,8 @@ it define.
   comes from `panel_size`: the saved width and height, clamped between the least its contents
   need and the screen's size. The least width is what the name "Proj. modifiers" needs beside
   a card (the user's choice); the arrows "« < 00/28 > »" fit in that with their parts 2 apart,
-  and are 3 apart when there is room.
+  and are 3 apart when there is room. The least height has room in the list for its first line
+  and no more (the user's choice): that line's own height, which depends on the width.
 - **A line's layout** (`page_rows`) is chosen for the width: the name in full or short, the
   numbers on one row 3 apart, then 2 apart, then on two rows, then the arrows.
 - **Scrolling** is by pixels, and eased: `list_scroll` moves `SB.ui.list_scroll` towards
@@ -320,8 +321,9 @@ Behaviour stays on this list until it has been seen working in the game.
   (its text box in the mod settings, and the panel moving in front of or behind other things); a Store all button's tooltip only
   while it is grey, and not straight after the click that greyed it, until the mouse has moved
   off it; an item (the Sampo) dragged onto the bookmark from the slot beside it, the bookmark
-  moving to the slot it left; the bookmark's tooltip staying on the screen (its second line is
-  long, and the slot is near the right edge).
+  moving to the slot it left; the bookmark's tooltip staying on the screen (its lines are
+  long, and the slot is near the right edge); the panel's least height (the list's first line
+  and no more); a wand spell double-clicked with the page otherwise full.
 
 ## Ideas not built
 

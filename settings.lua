@@ -162,7 +162,7 @@ mod_settings =
 	{
 		id = "uses_order",
 		ui_name = "Show limited-uses spells with",
-		ui_description = "When limited-uses spells are grouped in a single slot of the SPELLS inventory,\nthe mod has to decide what order to show them in.\nEither copies with most uses left should be shown on top,\nor copies with least uses left.\n(You can also right click a limited-uses spell to see all its copies,\ngrouped by number of uses left.)",
+		ui_description = "When limited-uses spells are grouped in a single slot of the SPELLS\ninventory, the mod has to decide what order to show them in.\nEither copies with most uses left should be shown on top,\nor copies with least uses left.\n(You can also right click a limited-uses spell to see all its copies,\ngrouped by number of uses left.)",
 		value_default = "most",
 		values = { { "most", "Most uses on top" }, { "fewest", "Least uses on top" } },
 		scope = MOD_SETTING_SCOPE_RUNTIME,

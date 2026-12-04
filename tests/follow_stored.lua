@@ -23,12 +23,12 @@ check(found.ui_description == "When a spell is stored, the mod can automatically
 
 -- a setting with a long button (a choice) or a text box has its tooltip start far to the right,
 -- and the game lets a tooltip run off the screen (seen in play: a line of 101 characters did):
--- its lines are short. The user's own wording has lines of up to 78 ("SPELLS inventory" where
--- it said "SPELLS bar"). (Not the settings that draw themselves, such as a shortcut's line.)
+-- its lines are short. The user's own wording has lines of up to 74. (Not the settings that
+-- draw themselves, such as a shortcut's line.)
 for _, st in ipairs(mod_settings) do
   if not st.hidden and not st.ui_fn and st.ui_description and (st.values or type(st.value_default) == "string") then
     for line in st.ui_description:gmatch("[^\n]+") do
-      check(#line <= 80, "\"" .. st.ui_name .. "\": a tooltip line of " .. #line .. " characters (80 at most): " .. line)
+      check(#line <= 75, "\"" .. st.ui_name .. "\": a tooltip line of " .. #line .. " characters (75 at most): " .. line)
     end
   end
 end

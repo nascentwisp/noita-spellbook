@@ -59,9 +59,10 @@ W.ID = {
 	HIDE_UNOWNED = 102, FROM_HELD = 103, FROM_ALL = 104, SEARCH = 105, MERGE = 106,
 	PANEL = 201, TITLE_BAR = 202, TITLE_LINE = 204,
 	RESIZE_EDGE = 240,                  -- + 0..1: the panel's right and bottom edges, lit while the mouse is on them
-	RESIZE_MARK = 242,                  -- the marker beside the mouse on an edge that resizes the panel
+	CURSOR_MARK = 242,                  -- the marker at the mouse where a press resizes or moves the panel
 	SCROLL_TRACK = 244, SCROLL_THUMB = 245,   -- the page list's scroll bar
 	COVER = 246,                        -- + 0..1: what hides the lines scrolled out of the page list
+	FOCUS_EDGE = 248,                   -- + 0..3: the panel's border, brighter while it has focus
 	ARROW_HIT = 206, ARROW = 230,       -- + 0..3: the title bar's arrow, its rows
 	PAGE_PREV = 300, PAGE_NEXT = 320,   -- + type: the "<" and ">" of a line with too many pages
 	SEARCH_FRAME = 340,                 -- + 1..4: the white frame around the search box

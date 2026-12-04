@@ -1,4 +1,4 @@
-# Draws the mod's own small pictures: the bookmark and the resize markers (below).
+# Draws the mod's own small pictures: the bookmark, and the resize and move markers (below).
 # files/bookmark_icon.png: the bookmark shown, faint, in the spell row's open slot.
 # 16 x 16: a red ribbon with a dark outline (as files/search_icon.png has), a fold along its top,
 # a highlight down its left side, a shade down its right, and a small gold diamond.
@@ -41,9 +41,10 @@ for y, row in enumerate(ROWS):
 image.save("files/bookmark_icon.png")
 print("files/bookmark_icon.png written")
 
-# The markers drawn beside the mouse while it is on an edge of the SPELLBOOK panel that resizes it
+# The markers drawn at the mouse while it is on an edge of the SPELLBOOK panel that resizes it
 # (the game's own cursor can't be changed): a white double arrow with a dark outline, across for
-# the right edge, up and down for the bottom edge, slanted for the corner.
+# the right edge, up and down for the bottom edge, slanted for the corner; and arrows all four
+# ways for the title bar, which moves the panel. Their sizes are in files/ui/panel.lua (MARKS).
 WHITE, DARK = (255, 255, 255, 255), (34, 30, 38, 255)
 ACROSS = [
     "..w.....w..",
@@ -62,6 +63,21 @@ SLANTED = [
     "......w.w",
     ".......ww",
     ".....wwww",
+]
+MOVE = [
+    "......w......",
+    ".....www.....",
+    "....wwwww....",
+    "......w......",
+    "..w...w...w..",
+    ".ww...w...ww.",
+    "wwwwwwwwwwwww",
+    ".ww...w...ww.",
+    "..w...w...w..",
+    "......w......",
+    "....wwwww....",
+    ".....www.....",
+    "......w......",
 ]
 
 
@@ -82,3 +98,4 @@ def marker(rows, name):
 marker(ACROSS, "resize_across.png")
 marker(["".join(row[i] for row in ACROSS) for i in range(len(ACROSS[0]))], "resize_down.png")
 marker(SLANTED, "resize_both.png")
+marker(MOVE, "move.png")

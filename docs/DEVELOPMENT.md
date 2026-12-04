@@ -36,7 +36,7 @@ it define.
 | `files/ui/flights.lua` | Stored spells drawn flying to their page's button. |
 | `files/ui/draw.lua` | Each frame's drawing in order (`SB.draw_ui`), the mouse position, the right-click hint. |
 | `files/spell_refresh_append.lua` | Appended to the game's spell refresher script; signals a refresh through a global value. |
-| `files/*.png` | The mod's own pictures: a transparent 18 x 18 hit area, the search and bookmark icons, the three resize markers. `dev/make_icons.py` draws the bookmark and the markers. |
+| `files/*.png` | The mod's own pictures: a transparent 18 x 18 hit area, the search and bookmark icons, the three resize markers and the move marker. `dev/make_icons.py` draws the bookmark and the markers. |
 | `workshop.xml`, `workshop_preview_image.png` | For the Workshop upload: name, tags, the folders left out (`tests`, `dev`, `docs`), the preview picture. The description is set on the Workshop page. |
 | `dev/` | Scripts: restarting the game, releasing, the dev tools mod, the title picture, the Workshop description's text. |
 | `tests/` | The stand-in for the Noita API and the tests. |
@@ -114,8 +114,10 @@ it define.
 - **A line's layout** (`page_rows`) is chosen for the width: the name in full or short, the
   numbers on one row 3 apart, then 2 apart, then on two rows, then the arrows.
 - **Scrolling** is by pixels, and eased: `list_scroll` moves `SB.ui.list_scroll` towards
-  `SB.ui.list_goal`, which the wheel changes (while the panel is in focus), and which is set to
-  bring the selected page's line into view when the selection or the lines change. `scroll_bar`
+  `SB.ui.list_goal`, which the wheel changes (while the panel has focus), and which is set to
+  bring the selected page's line into view when another line's page is selected, a line is
+  added or one gets taller; not when a line has gone, when the list stays where it is (the
+  user's rule: after a search is cleared it doesn't jump back). `scroll_bar`
   draws the bar in a gutter right of the list (the panel is that much wider while it scrolls)
   and handles dragging it.
 - **Hiding what is scrolled out.** The game can't clip a drawing, so the list is drawn behind
@@ -124,9 +126,15 @@ it define.
   only while what is out of view fits behind a cover (`shown`). The game still reports clicks on
   a button's hidden part, so a partly hidden button only acts with the mouse in the list
   (`acts`).
-- **Focus.** The panel is in focus while the mouse is over it (`SB.ui.panel_focus`). The wheel
-  then scrolls the list, and `SB.keep_held_item` puts back the item the player held, which the
-  game changes on a turn of the wheel.
+- **Focus.** The panel has focus (`SB.ui.panel_focus`) from a press of either mouse button on
+  it until a press anywhere else, or the inventory closing; the Search shortcut gives it too.
+  With focus a brighter line is drawn over its border (`focus_frame`), its title bar is
+  stronger and its title white; the wheel scrolls the list, wherever the mouse is, and
+  `SB.keep_held_item` puts back the item the player held, which the game changes on a turn of
+  the wheel.
+- **Markers at the mouse** (`cursor_mark`): a press on an edge resizes the panel and one on the
+  title bar moves it, so a small picture of arrows is drawn there, centred on the mouse (the
+  user asked for centred: beside the mouse looked wrong).
 - **Where the mouse is** is worked out from its position (`W.mouse_in`) for everything that
   tiles: the lines and numbers of the page list, the scroll bar, the edges that resize. The
   game's own hover is used for buttons and for the transparent areas over cards, the title bar
@@ -191,7 +199,9 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   tools).
 - The inside of the game's panel graphic is one solid colour, (14, 13, 11): the same in a
   screenshot over a bright scene and a dark one. The covers use it.
-- A mod can't change the game's cursor, so the resize markers are drawn beside it.
+- A mod can't change the game's cursor, so the resize and move markers are drawn at it.
+- The game's panel graphic draws its border's tan line (149, 128, 100) 2 outside the area given,
+  on every side, with a dark line between it and the area (measured in a screenshot).
 - `ModSettingSet` with `ModSettingSetNextValue` changes a setting so the menu keeps it.
 - The mod settings menu can't read the mod's values: the log's last lines reach it in a hidden
   setting, written when the game is paused.
@@ -240,7 +250,7 @@ first; the log usually shows what the game did.
 | `full_spell_list.lua` | The panel at its least width with the game's own spells: its width, numbers on two rows, the arrows fitting. |
 | `panel_position.lua` | The panel's usual place, dragging it, partly off the screen, the reset button. |
 | `panel_resize.lua` | The right edge: the width, and each line's layout as it changes. |
-| `panel_height.lua` | The fixed height; scrolling by pixels, the covers, the gutter, the wheel only in focus and the held item kept; the bottom edge, the corner, the markers. |
+| `panel_height.lua` | The fixed height; scrolling by pixels, the covers, the gutter, focus from a click (the brighter border and title bar, the wheel, the held item kept); the list staying put when a line goes; the bottom edge, the corner, the markers. |
 | `panel_collapse.lua` | The title bar's arrow. |
 | `shortcuts.lua` | Keyboard shortcuts: setting a key, and each shortcut. |
 | `hint.lua` | The right-click hint. |
@@ -290,9 +300,12 @@ Behaviour stays on this list until it has been seen working in the game.
 - The edge cases in `tests/edge_*.lua`.
 - From 1.2.0: the bookmark's tooltip; the panel's fixed height and the search box at its
   bottom; smooth scrolling with lines partly in view (the covers matching the panel, nothing
-  showing past them); the scroll bar in its gutter; the wheel scrolling only with the mouse
-  over the panel, and the held item staying put then; scrolling to a page just selected;
-  resizing by the bottom edge and the corner; the markers beside the mouse.
+  showing past them); the scroll bar in its gutter; focus from a click (the brighter border
+  lining up with the game's, the title bar), the wheel scrolling only with focus, and the held
+  item staying put then; scrolling to a page just selected, and the list staying where it is
+  when a line goes; resizing by the bottom edge and the corner; the markers centred on the
+  mouse, and the move marker on the title bar; "Search..." staying, after the cursor, until
+  something is typed.
 
 ## Ideas not built
 

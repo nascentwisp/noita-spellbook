@@ -112,8 +112,8 @@ function SB.force_refresh(player)
 end
 
 -- The mouse wheel and the held item. The game takes a turn of the wheel as "hold the next wand
--- or item", with the inventory open too. While the SPELLBOOK panel is in focus (the mouse over it:
--- SB.ui.panel_focus, from the drawing) the wheel scrolls its page list instead, so what the game
+-- or item", with the inventory open too. While the SPELLBOOK panel has focus (clicked on, and
+-- nothing else since: SB.ui.panel_focus, from the drawing) the wheel is the panel's, so what the game
 -- did with it is undone: the item held before the wheel turned is held again. Seen in play: a
 -- script setting Inventory2Component.mActiveItem (with a refresh) changes the held item, and the
 -- game keeps it. For a few frames after each notch, as the game may change the item a frame late.
@@ -137,7 +137,7 @@ function SB.keep_held_item(player, open)
 		ComponentSetValue2(inv2, "mActiveItem", k.item)
 		ComponentSetValue2(inv2, "mActualActiveItem", 0)
 		ComponentSetValue2(inv2, "mForceRefresh", true)
-		SB.log("mouse wheel over the panel: the game held another item; the one held before is held again")
+		SB.log("mouse wheel while the panel has focus: the game held another item; the one held before is held again")
 	end
 end
 

@@ -2,10 +2,11 @@
 -- the search box stays at its bottom. With more lines than fit, the page list scrolls, smoothly
 -- and by pixels: lines can be partly in view, what is out of view hidden behind covers the
 -- colour of the panel. The panel is then wider by a gutter for the scroll bar. The list scrolls
--- by itself to the line of a page just selected; the scroll bar's thumb scrolls it, and so does
--- the mouse wheel while the panel is in focus (the mouse over it), when the wheel doesn't change
--- the item held. The bottom edge resizes the panel's height, and the corner both its width and
--- height, with a marker beside the mouse.
+-- by itself to the line of a page just selected (and stays where it is when a line goes away);
+-- the scroll bar's thumb scrolls it, and so does the mouse wheel while the panel has focus (from
+-- a press on it until a press elsewhere; its border and title bar are then brighter), when the
+-- wheel doesn't change the item held. The bottom edge resizes the panel's height, and the corner
+-- both its width and height, and the title bar moves it, each with a marker centred on the mouse.
 dofile("tests/stubs.lua")
 dofile("tests/game_sizes.lua")
 dofile(MOD_ROOT .. "init.lua")
@@ -27,6 +28,8 @@ local function shown()   -- which lines' names are drawn, as "1-8"
 end
 local function scroll_to(n) SB.ui.list_goal, SB.ui.list_scroll = n, n; step() end
 local SETTLE = 16   -- frames for a scroll to arrive
+local function press(x, y) mouse_at_ui(x, y); step(); mouse_down = true; step(); mouse_down = false; step() end
+local function marker() return image(W.ID.CURSOR_MARK) end
 
 -- its usual height: the eight lines fit exactly, with no scroll bar; the search box at the bottom
 local p = panel()
@@ -79,34 +82,53 @@ ok(SB.selected == "0:2", "a click on the part in view selects its page")
 mouse_at_ui(50, 300); step(SETTLE)
 ok(shown() == "1-8" and not thumb() and panel()[4] == w0, "(the copies closed: eight lines again, no scroll bar, the panel its own width)")
 
--- the mouse wheel scrolls the list while the panel is in focus (the mouse over it), a line a notch
+-- focus: a press on the panel gives it, a press anywhere else takes it away. With it the
+-- panel's border and title bar are brighter, and the mouse wheel scrolls the list, a line a notch
+local function title() return image(W.ID.TITLE_BAR) end
+local function edges() local n = 0; for i = 0, 3 do if image(W.ID.FOCUS_EDGE + i) then n = n + 1 end end return n end
 SB.show_copies(PLAYER, "S0_1"); step(SETTLE)
 ok(shown() == "2-9", "(copies opened again: scrolled to the Copies line)")
-mouse_at_ui(x0 + 30, y0 + 100); step()
+mouse_at_ui(x0 + 100, y0 + 20); step(2)
+ok(not SB.ui.panel_focus and edges() == 0 and title()[5] == 0.22 and find("text", "SPELLBOOK").color[1] == 0.8,
+  "the mouse over the panel, no press: no focus; its border and title bar as usual")
 wheel = -1; step(); wheel = 0; step(SETTLE)
-ok(shown() == "1-8" and thumb()[4] == top, "a notch up with the mouse over the panel: back to the first line, the thumb at the top")
+ok(shown() == "2-9", "a notch up without focus, the mouse over the panel: nothing")
+press(x0 + 100, y0 + 20)   -- (beside the boxes: on no button)
+local e = image(W.ID.FOCUS_EDGE)
+ok(SB.ui.panel_focus == true and edges() == 4 and e[3] == x0 - 2 and e[4] == y0 - 2 and e.color[1] == 0.95,
+  "a press on the panel: it has focus, and a brighter line is drawn over its border")
+ok(title()[5] == 0.45 and find("text", "SPELLBOOK").color[1] == 1 and image(W.ID.TITLE_LINE)[5] == 1, "its title bar is stronger, the title white")
+mouse_at_ui(50, 300); step()
+ok(SB.ui.panel_focus == true and edges() == 4, "the mouse moved off the panel: it keeps focus")
+wheel = -1; step(); wheel = 0; step(SETTLE)
+ok(shown() == "1-8" and thumb()[4] == top, "a notch up with focus, wherever the mouse is: back to the first line, the thumb at the top")
 wheel = -1; step(); wheel = 0; step(SETTLE)
 ok(shown() == "1-8" and label_y("Projectiles") == top, "another notch up: it stays there")
-mouse_at_ui(50, 300); step()
+press(50, 300)
+ok(not SB.ui.panel_focus and edges() == 0 and title()[5] == 0.22, "a press elsewhere: no focus, the border and title bar as usual again")
 wheel = 1; step(); wheel = 0; step(SETTLE)
-ok(shown() == "1-8", "a notch down with the mouse off the panel: nothing")
+ok(shown() == "1-8", "a notch down without focus: nothing")
+right_down = true; mouse_at_ui(x0 + 100, y0 + 20); step(); right_down = false; step()
+ok(SB.ui.panel_focus == true, "a press of the right button on the panel gives focus too")
+inventory_open = false; step(2); inventory_open = true; step(3)
+ok(not SB.ui.panel_focus and edges() == 0, "the inventory closed and opened: no focus")
 
--- in focus, the wheel doesn't change the item held: what the game did with it is undone
+-- with focus, the wheel doesn't change the item held: what the game did with it is undone
 local inv2 = comps[INV2].f
 local flask = new_entity("flask", nil)
 inv2.mActiveItem = WAND
-mouse_at_ui(x0 + 30, y0 + 100); step(2)
+press(x0 + 100, y0 + 20); step()
 wheel = 1; step(); wheel = 0
 inv2.mActiveItem = flask   -- (the game holds the next item)
 step()
-ok(inv2.mActiveItem == WAND and inv2.mActualActiveItem == 0, "a notch over the panel, and the game held another item: the one held before is held again")
+ok(inv2.mActiveItem == WAND and inv2.mActualActiveItem == 0, "a notch with focus, and the game held another item: the one held before is held again")
 step(SETTLE)
 inv2.mActiveItem = flask; step(3)
 ok(inv2.mActiveItem == flask, "the held item changed with no turn of the wheel (a number key): left alone")
-mouse_at_ui(50, 300); step(2)
+press(50, 300); step()
 inv2.mActiveItem = WAND
 wheel = 1; step(); wheel = 0; inv2.mActiveItem = flask; step(3)
-ok(inv2.mActiveItem == flask, "the wheel with the mouse off the panel: the game's change stays")
+ok(inv2.mActiveItem == flask, "the wheel without focus: the game's change stays")
 
 -- selecting a page whose line isn't in view brings it into view (a shorter panel: six lines fit)
 SB.switch_page(PLAYER, "0:1"); step(4)   -- (the copies close)
@@ -118,6 +140,14 @@ step(SETTLE)
 ok(shown() == "3-8" and label_y("Passives") == top + 120 - 20 + 5, "then the Passives line is in view, at the bottom")
 SB.switch_page(PLAYER, "1:1"); step(SETTLE)
 ok(shown() == "2-7" and label_y("Static projectiles") == top, "Static projectiles selected: scrolled up just far enough")
+
+-- a line that goes away leaves the list where it is: at its end, if it was scrolled there to
+-- show that line (not back up to the selected page's line)
+SB.show_copies(PLAYER, "S0_1"); step(SETTLE)
+ok(shown() == "4-9", "(copies opened: scrolled to the end, to the Copies line)")
+SB.switch_page(PLAYER, "1:1"); step(SETTLE)
+ok(shown() == "3-8" and label_y("Passives") == top + 105 and SB.selected == "1:1",
+  "the copies closed, Static projectiles selected again: the list stays at its end, that line out of view")
 
 -- the thumb dragged: the list follows at once; the bar lights up under the mouse
 t = thumb()
@@ -137,15 +167,23 @@ ok(label_y("Projectile modifiers") == half and SB.selected == "1:1", "let go: it
 settings["spellbook.panel_height"] = nil; settings["spellbook.panel_pos"] = nil
 SB.show_copies(PLAYER, "S0_1"); step(SETTLE)
 
--- the bottom edge: lit under the mouse, with a marker beside the mouse; dragged down, the panel
--- is taller and the nine lines fit
+-- the title bar: the marker for moving the panel, centred on the mouse (15 x 15); not on its arrow
+ok(not marker(), "(the mouse off the panel: no marker)")
+hover_label, hover_xy = HB, { x0, y0 }; mouse_at_ui(x0 + 5, y0 + 6); step(2)
+ok(marker() and marker()[2]:find("move.png") and marker()[3] == x0 + 5 - 7 and marker()[4] == y0 + 6 - 7,
+  "the mouse on the title bar: the four-way marker, centred on the mouse")
+hover_xy = { x0 + w0 + 4 - 13, y0 }; mouse_at_ui(x0 + w0 - 5, y0 + 6); step(2)
+ok(not marker(), "on the arrow that collapses the panel: no marker")
+hover_none(); mouse_at_ui(50, 300); step(2)
+
+-- the bottom edge: lit under the mouse, with a marker centred on the mouse; dragged down, the
+-- panel is taller and the nine lines fit
 local function bottom_edge() return image(W.ID.RESIZE_EDGE + 1) end
 local function right_edge() return image(W.ID.RESIZE_EDGE) end
-local function marker() return image(W.ID.RESIZE_MARK) end
 ok(panel()[5] == 218 and panel()[4] == w0 + 4 and not bottom_edge() and not marker(), "(its usual height again, scrolling; the bottom edge isn't lit)")
 mouse_at_ui(x0 + 40, y0 + 218 + 1); step(2)
-ok(bottom_edge() and not right_edge() and marker() and marker()[2]:find("resize_down") and marker()[3] == x0 + 40 + 7 and marker()[4] == y0 + 219 + 9,
-  "the mouse on the bottom edge: it lights up, with the up-and-down marker beside the mouse")
+ok(bottom_edge() and not right_edge() and marker() and marker()[2]:find("resize_down") and marker()[3] == x0 + 40 - 3 and marker()[4] == y0 + 219 - 6,
+  "the mouse on the bottom edge: it lights up, with the up-and-down marker centred on the mouse (7 x 13)")
 mouse_down = true; step()
 mouse_at_ui(x0 + 40, y0 + 218 + 1 + 20); step()
 ok(panel()[5] == 238 and panel()[4] == w0 and shown() == "1-9" and not thumb(), "dragged 20 down: 238 tall: the nine lines fit, no scroll bar, the panel its own width")

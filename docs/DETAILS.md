@@ -118,11 +118,16 @@ type, then the type's name, and under the name its page numbers.
   next and last page).
 - Nothing in the list has a tooltip: it would cover the list while you sweep over it.
 
-**Moving it.** Drag it by the title bar. It stays where you leave it, in later runs too, and
-can go partly off the screen; enough of the title bar stays on to drag it back.
+**Focus.** Click anywhere on the panel and it has focus, until you click somewhere else or
+close the inventory. Its border and title bar are brighter while it does. The mouse wheel is
+then the panel's: it scrolls the page list, and doesn't change the wand or item you hold.
+
+**Moving it.** Drag it by the title bar; four small arrows at the mouse show that it can be
+moved there. It stays where you leave it, in later runs too, and can go partly off the screen;
+enough of the title bar stays on to drag it back.
 
 **Resizing it.** Drag its right edge for the width, its bottom edge for the height, or the
-corner between them for both. The edge lights up under the mouse, and a small arrow beside the
+corner between them for both. The edge lights up under the mouse, and a small arrow at the
 mouse shows which way it will resize. The size is kept for later runs.
 
 - At its usual size (125 by 222 with its border) it has room for the eight spell types, with
@@ -131,10 +136,10 @@ mouse shows which way it will resize. The size is kept for later runs.
 
 **Scrolling.** When the list has more lines than fit in the panel's height, it scrolls, and a
 scroll bar appears down its right side; the panel is 4 wider while it does, so the bar doesn't
-crowd the list. Drag the bar, or turn the mouse wheel with the mouse over the panel. While the
-mouse is over the panel the wheel only scrolls the list: it doesn't change the wand or item you
-hold. The list also scrolls by itself to the line of a page you have just selected, so a Copies
-or Search line that appears below the others comes into view.
+crowd the list. Drag the bar, or turn the mouse wheel while the panel has focus. The list also
+scrolls by itself to the line of a page you have just selected, so a Copies or Search line that
+appears below the others comes into view. When such a line goes away again, the list stays
+where it is.
 
 **Collapsing it.** The arrow at the right end of the title bar collapses the panel to its
 title bar, and expands it again.

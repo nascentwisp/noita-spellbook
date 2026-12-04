@@ -2,6 +2,11 @@
 -- panel to it), the "Merge types" and "Hide
 -- unowned" boxes, the page list (one line per kind of page that has pages: each spell type, or All, then
 -- Copies and Search), and the search box at the bottom.
+--
+-- The panel has focus (SB.ui.panel_focus) from a press of a mouse button on it until a press
+-- anywhere else, or the inventory closing. With focus its border and title bar are brighter, and
+-- the mouse wheel is its own: it scrolls the page list, and doesn't change the item held
+-- (SB.keep_held_item).
 
 local W = SB.widgets
 
@@ -65,17 +70,29 @@ local SCROLL_EASE = 0.35         -- each frame the list moves this much of the w
 -- what is scrolled out of it, and those are behind the title bar, the boxes and the search box.
 local Z_AREA, Z_LIST, Z_COVER = W.Z_PANEL + 28, W.Z_PANEL + 22, W.Z_PANEL + 18
 local Z_TITLE, Z_TITLE_HIT, Z_ARROW, Z_ARROW_HIT = W.Z_PANEL + 17, W.Z_PANEL + 15, W.Z_PANEL + 16, W.Z_PANEL + 14
--- The markers drawn beside the mouse on an edge that resizes the panel (the mod's own pictures;
--- the game's cursor can't be changed), and where they are drawn from the mouse.
-local RESIZE_MARKS = { across = "mods/spellbook/files/resize_across.png", down = "mods/spellbook/files/resize_down.png",
-	both = "mods/spellbook/files/resize_both.png" }
-local MARK_DX, MARK_DY = 7, 9
+-- The markers drawn at the mouse where a press would resize the panel (on its edges) or move it
+-- (on its title bar): the mod's own pictures, as the game's cursor can't be changed. Each is
+-- centred on the mouse: { picture, width, height }.
+local MARKS = {
+	across = { "mods/spellbook/files/resize_across.png", 13, 7 },
+	down = { "mods/spellbook/files/resize_down.png", 7, 13 },
+	both = { "mods/spellbook/files/resize_both.png", 11, 11 },
+	move = { "mods/spellbook/files/move.png", 15, 15 },
+}
+local FOCUS_EDGE = { 0.95, 0.83, 0.65 }   -- the border's line while the panel has focus: the game's
+                                          -- tan (measured: 149, 128, 100), brighter
 local KEEP_ON_SCREEN = 30        -- this much of the title bar's width always stays on the screen
 local ARROW_TRIM = 2             -- the font reports "<" and ">" 2 wider than it draws them (measured: 6
                                  -- to the number after "<", against 4 from the number to ">"), so
                                  -- what follows them moves 2 closer
 -- "«" and "»" (UTF-8): the font draws each as two chevrons 2 apart, filling its width
 local FIRST_ARROW, LAST_ARROW = "\194\171", "\194\187"
+
+local function cursor_mark(gui, kind)
+	local m, mark = SB.mouse, MARKS[kind]
+	if not m then return end
+	W.image(gui, W.ID.CURSOR_MARK, math.floor(m[1]) - (mark[2] - 1) / 2, math.floor(m[2]) - (mark[3] - 1) / 2, mark[1], 1, W.Z_PANEL - 60)
+end
 
 -- Where it is -------------------------------------------------------------------------------------
 -- Its usual place, or where it was last dragged to (kept in a hidden mod setting, "x,y", so it
@@ -142,7 +159,7 @@ local function panel_size(min_w, min_h, usual_h, max_h)
 end
 
 -- The panel's right and bottom edges: strips RESIZE_W wide over its border, lit (the hover
--- yellow) under the mouse and while they are dragged, with a marker beside the mouse saying which
+-- yellow) under the mouse and while they are dragged, with a marker at the mouse saying which
 -- way the panel will resize. The right edge changes its width, the bottom edge its height, and
 -- either does both within CORNER of the bottom-right corner. A press starts a resize. The
 -- panel's place is kept first, so its top-left corner stays where it is (in its usual place it is
@@ -162,10 +179,7 @@ local function resize_edges(gui, px, py, width, height, own_w)
 	local z = W.Z_PANEL + 10
 	if wide then W.rect(gui, W.ID.RESIZE_EDGE, px + width, py - PANEL_BORDER, PANEL_BORDER, height + 2 * PANEL_BORDER, 1, z, W.VIEW) end
 	if tall then W.rect(gui, W.ID.RESIZE_EDGE + 1, px - PANEL_BORDER, py + height, width + 2 * PANEL_BORDER, PANEL_BORDER, 1, z, W.VIEW) end
-	if SB.mouse then
-		local mark = (wide and tall) and RESIZE_MARKS.both or (wide and RESIZE_MARKS.across or RESIZE_MARKS.down)
-		W.image(gui, W.ID.RESIZE_MARK, math.floor(SB.mouse[1]) + MARK_DX, math.floor(SB.mouse[2]) + MARK_DY, mark, 1, W.Z_PANEL - 60)
-	end
+	cursor_mark(gui, (wide and tall) and "both" or (wide and "across" or "down"))
 	if not r and SB.buttons.pressed and not SB.ui.panel_drag then
 		SB.ui.panel_resize = { x = SB.mouse[1], y = SB.mouse[2], w = own_w, h = height, wide = wide, tall = tall }
 		SB.set_setting("panel_pos", px .. "," .. py)
@@ -198,26 +212,31 @@ end
 
 -- How far the list is scrolled this frame, in pixels (0: its first line at the top). It moves
 -- smoothly towards where it is going (SB.ui.list_goal), which changes:
---   * by a line for each notch of the mouse wheel, while the panel is in focus (the mouse over it);
+--   * by a line for each notch of the mouse wheel, while the panel has focus;
 --   * when the scroll bar is dragged (scroll_bar, below: then it is there at once);
---   * by itself, to bring the selected page's line into view, when another line's page is selected
---     or the list's lines change (a Copies or Search line added, a line made taller): so what was
---     just opened is seen.
+--   * by itself, to bring the selected page's line into view, when another line's page is selected,
+--     a line is added (Copies, Search) or one is made taller: so what was just opened is seen.
+--     Not when a line has gone (a search cleared, the copies closed): the list then stays where it
+--     is, at its end if it was scrolled there to show that line (the user asked for this).
+-- SB.ui.list_lines: the selected line and each line's height, as they were the frame before.
 local function list_scroll(rows, avail, total, focus)
 	local max = total - avail
 	local goal = SB.ui.list_goal or 0
 	if focus then goal = goal + (SB.buttons.wheel or 0) * WHEEL_STEP end
 	local selected = SB.key_type(SB.resolve(SB.selected))
-	local sig, at = tostring(selected), nil
+	local was = SB.ui.list_lines
+	local heights, at, more, gone = {}, nil, was == nil or was.selected ~= selected, false
 	for i, row in ipairs(rows) do
-		sig = sig .. "," .. row.type .. ":" .. row.height
+		heights[row.type] = row.height
 		if row.type == selected then at = i end
+		if was and row.height > (was.heights[row.type] or 0) then more = true end
 	end
-	if sig ~= SB.ui.list_sig then
-		SB.ui.list_sig = sig
-		if at and top_of(rows, at) < goal then
+	for t in pairs(was and was.heights or {}) do gone = gone or heights[t] == nil end
+	SB.ui.list_lines = { selected = selected, heights = heights }
+	if more and not gone and at then
+		if top_of(rows, at) < goal then
 			goal = top_of(rows, at)
-		elseif at and top_of(rows, at + 1) > goal + avail then
+		elseif top_of(rows, at + 1) > goal + avail then
 			goal = top_of(rows, at + 1) - avail
 		end
 	end
@@ -274,7 +293,8 @@ SB.set_panel_collapsed = set_panel_collapsed
 
 -- The arrow at the right end of the title bar: up while the panel is open, down while it is
 -- collapsed; the title grey, white under the mouse. A triangle 7 wide and 4 tall made of 1-pixel
--- rows, in a square as tall as the title bar. Returns whether it was pressed.
+-- rows, in a square as tall as the title bar. Returns whether it was pressed, and whether the
+-- mouse is on it.
 local ARROW_W, ARROW_H = 7, 4
 local function collapse_arrow(gui, x, y, collapsed)
 	local box_x = x - TITLE_H
@@ -285,23 +305,36 @@ local function collapse_arrow(gui, x, y, collapsed)
 		local w = 2 * (collapsed and (ARROW_H - 1 - i) or i) + 1   -- the point at the top (up) or the bottom (down)
 		W.rect(gui, W.ID.ARROW + i, ax + (ARROW_W - w) / 2, ay + i, w, 1, 1, Z_ARROW, hovered and W.WHITE or W.LABEL)
 	end
-	return hovered and SB.buttons.pressed
+	return hovered and SB.buttons.pressed, hovered
 end
 
--- The title bar: an amber strip with SPELLBOOK in it, stronger under the mouse, and the arrow.
--- Pressing on it (not on the arrow) starts a drag.
-local function title_bar(gui, player, x, y, width, collapsed)
+-- The title bar: an amber strip with SPELLBOOK in it, and the arrow. The strip is stronger under
+-- the mouse, and stronger still, with the title white, while the panel has focus. Pressing on
+-- it (not on the arrow) starts a drag; the marker for that is drawn at the mouse while it is on
+-- the bar (not on the arrow) and while the panel is dragged.
+local function title_bar(gui, player, x, y, width, collapsed, focus)
 	local hovered = W.hit_area(gui, W.ID.TITLE_HIT, x, y, width, TITLE_H, Z_TITLE_HIT)
 	if hovered then SB.hover_ui = true end
 	local strong = hovered or SB.ui.panel_drag
-	W.rect(gui, W.ID.TITLE_BAR, x, y, width, TITLE_H, strong and 0.4 or 0.22, Z_TITLE, W.TITLE_TINT)
-	W.rect(gui, W.ID.TITLE_LINE, x, y + TITLE_H, width, 1, 0.6, Z_TITLE, W.TITLE_TINT)
-	W.text(gui, x + PANEL_PAD_X, y + 2, "SPELLBOOK", W.LABEL)   -- like the inventory's own WANDS, ITEMS and SPELLS
-	if collapse_arrow(gui, x + width, y, collapsed) then
+	W.rect(gui, W.ID.TITLE_BAR, x, y, width, TITLE_H, (focus and 0.45 or 0.22) + (strong and 0.18 or 0), Z_TITLE, W.TITLE_TINT)
+	W.rect(gui, W.ID.TITLE_LINE, x, y + TITLE_H, width, 1, focus and 1 or 0.6, Z_TITLE, W.TITLE_TINT)
+	-- (unfocused: the grey of the inventory's own WANDS, ITEMS and SPELLS)
+	W.text(gui, x + PANEL_PAD_X, y + 2, "SPELLBOOK", focus and W.WHITE or W.LABEL)
+	local pressed, on_arrow = collapse_arrow(gui, x + width, y, collapsed)
+	if pressed then
 		set_panel_collapsed(player, not collapsed)
 	elseif hovered and SB.buttons.pressed and not SB.ui.panel_drag and SB.mouse then
 		SB.ui.panel_drag = { SB.mouse[1] - x, SB.mouse[2] - y }
 	end
+	if SB.ui.panel_drag or (hovered and not on_arrow and not SB.ui.panel_resize) then cursor_mark(gui, "move") end
+end
+
+-- With focus, the border's line is brighter: a 1-pixel frame over the game's own (which is drawn
+-- 2 outside the panel's area: measured in a screenshot).
+local function focus_frame(gui, px, py, w, h)
+	local x, y, fw, fh = px - PANEL_BORDER, py - PANEL_BORDER, w + 2 * PANEL_BORDER, h + 2 * PANEL_BORDER
+	local lines = { { x, y, fw, 1 }, { x, y + fh - 1, fw, 1 }, { x, y, 1, fh }, { x + fw - 1, y, 1, fh } }
+	for i, l in ipairs(lines) do W.rect(gui, W.ID.FOCUS_EDGE + i - 1, l[1], l[2], l[3], l[4], 1, W.Z_PANEL + 29, FOCUS_EDGE) end
 end
 
 -- The page list -----------------------------------------------------------------------------------
@@ -590,11 +623,17 @@ function SB.draw_panel(gui, player, sw, sh)
 	SB.ui.page_spots = {}
 	SB.ui.title_spot = { px + drawn_w / 2, py + TITLE_H / 2 }
 	if W.hit_area(gui, W.ID.LIST_HIT, px, py, drawn_w, height, Z_AREA) then SB.hover_ui = true end
-	-- the panel is in focus while the mouse is over it (its border too): then the mouse wheel is
-	-- its own (it scrolls the page list, and the game's use of it is undone: SB.keep_held_item)
-	SB.ui.panel_focus = W.mouse_in(px - PANEL_BORDER, py - PANEL_BORDER, drawn_w + 2 * PANEL_BORDER, height + 2 * PANEL_BORDER)
+	-- focus: from a press on the panel (its border and the strips that resize it too) until a
+	-- press anywhere else
+	if SB.buttons.pressed or SB.buttons.right_pressed then
+		local on_panel = W.mouse_in(px - PANEL_BORDER, py - PANEL_BORDER, drawn_w + PANEL_BORDER + RESIZE_W, height + PANEL_BORDER + RESIZE_W)
+		if on_panel ~= (SB.ui.panel_focus == true) then SB.log("spellbook panel " .. (on_panel and "has focus" or "lost focus")) end
+		SB.ui.panel_focus = on_panel
+	end
+	local focus = SB.ui.panel_focus == true
+	if focus then focus_frame(gui, px, py, drawn_w, height) end
 
-	title_bar(gui, player, px, py, drawn_w, collapsed)
+	title_bar(gui, player, px, py, drawn_w, collapsed, focus)
 	if collapsed then
 		W.z = W.Z_HUD
 		return
@@ -615,13 +654,13 @@ function SB.draw_panel(gui, player, sw, sh)
 	if #rows == 0 then W.text(gui, x, list_top, "No spells yet", W.DIM) end
 	local scroll = 0
 	if scrolling then
-		scroll = list_scroll(rows, avail, total, SB.ui.panel_focus)
+		scroll = list_scroll(rows, avail, total, focus)
 		scroll = scroll_bar(gui, px + width + (SCROLL_GUTTER - SCROLL_W) / 2, list_top, avail, total, scroll)
 		-- (the covers: over the panel's top part and its bottom part)
 		W.rect(gui, W.ID.COVER, px, py, drawn_w, head_h, 1, Z_COVER, W.PANEL_BG)
 		W.rect(gui, W.ID.COVER + 1, px, view.bottom, drawn_w, foot_h, 1, Z_COVER, W.PANEL_BG)
 	else
-		SB.ui.list_goal, SB.ui.list_scroll, SB.ui.list_sig, SB.ui.scroll_drag = nil, nil, nil, nil
+		SB.ui.list_goal, SB.ui.list_scroll, SB.ui.list_lines, SB.ui.scroll_drag = nil, nil, nil, nil
 	end
 	W.z = Z_LIST
 	local rx, right_edge = x - CARD_INSET, px + width   -- (the lines' left edge, and where their areas end)

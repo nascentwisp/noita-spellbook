@@ -3,7 +3,8 @@
 --
 -- Clicking the box gives it the keyboard; clicking again (anywhere), Enter or Escape gives the
 -- keyboard back, and so does closing the inventory. A right-click on it clears it. While it is
--- empty and doesn't have the keyboard, it says "Search...".
+-- empty it says "Search...", until something is typed: with the keyboard too, then after the
+-- cursor (the user asked for this).
 -- The game's text box only takes typing while the mouse is over it, and then even without a click
 -- (seen in play: running left with the mouse over it typed "aaaa"; with the mouse off it,
 -- nothing). So the game's box only shows the text (drawn non-interactive), and while it has the
@@ -91,6 +92,7 @@ function SB.focus_search(player, code)
 	if SB.ui.search_focus then return end
 	if SB.panel_collapsed() then SB.set_panel_collapsed(player, false) end
 	SB.ui.search_focus = true
+	SB.ui.panel_focus = true   -- (as a click on the box would give the panel)
 	SB.ui.backspace_since = nil
 	SB.ui.keys_was = SB.ui.keys_was or {}
 	if code then SB.ui.keys_was[code] = true end
@@ -170,6 +172,7 @@ function SB.draw_search_box(gui, player, x, y, w)
 		SB.log("search box: cleared (right-click)")
 	end
 	if typed ~= SB.search_text then SB.set_search(player, typed) end
-	if SB.search_text == "" and not focus then W.text(gui, x + 2, y + 1, "Search...", W.DIM, W.z - 1) end
+	-- (with the keyboard: 2 further right, clear of the cursor, which is where the text starts)
+	if SB.search_text == "" then W.text(gui, x + 2 + (focus and 2 or 0), y + 1, "Search...", W.DIM, W.z - 1) end
 	if focus then draw_focus(gui, x, by, w, bh) end
 end

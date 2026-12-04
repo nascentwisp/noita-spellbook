@@ -430,13 +430,17 @@ end
 -- "« < 11/62 > »" after a line's name, for a line with too many pages for numbers (page_rows): the first, previous,
 -- next and last pages. « and » are single characters of the game's font, two chevrons close
 -- together ("<<" looked like two separate buttons). The arrows are white; the
--- number is the selected page's (gold) if it is one of this line's pages, or 0 (dark grey); the
+-- number is the selected page's (gold) if it is one of this line's pages; otherwise it is the page
+-- of this line that was selected last (SB.line_page, see view.lua; page 1 if none was), dark
+-- grey and a button that selects that page again, and the arrows count from it (the user asked
+-- for this: a line with the arrows doesn't lose its page when another line's page is clicked). The
 -- "/62" (the last page's number) is dark grey. The number has as many digits as the last
 -- ("< 00/20 >", "< 000/124 >"),
 -- and is right-aligned in the width of the widest (the font's digits may differ in width), so "/63"
 -- and the arrows never move (seen in play: from page 12, page 1's narrower "1" moved > under the
 -- mouse between a press and its release, which then clicked it; the numbers then counted from 1). The counter isn't page 1's: the
--- mouse on it (or an arrow) keeps the selected page shown, and a press on it does nothing.
+-- mouse on an arrow, or on the selected page's counter, keeps the selected page shown; on the
+-- counter of a line whose page isn't selected it shows that line's page, as on a page number.
 -- "»" stands for the rest of its row, to the panel's right edge (right_end), like a line's last
 -- page number: in that area it lights up, and a press goes to the last page. A press on "»"
 -- itself is left to the game's click on it (when the press is let go); after a press elsewhere in
@@ -450,6 +454,7 @@ local function pager(gui, player, x, y, row, right_end)
 	for k, page in ipairs(list) do
 		if page.key == selected then cur, here = k, true end
 	end
+	if not here then cur = math.max(1, math.min(SB.line_page[row.type] or 1, #list)) end
 	local digits = #SB.page_label(#list)
 	local function padded(k) return string.format("%0" .. digits .. "d", k - 1) end
 	local num, total = padded(cur), "/" .. SB.page_label(#list)
@@ -462,8 +467,8 @@ local function pager(gui, player, x, y, row, right_end)
 	for i = #ARROW_GAPS, 1, -1 do
 		if x + parts + 4 * ARROW_GAPS[i] <= right_end - PANEL_PAD_X then gap = ARROW_GAPS[i] end
 	end
-	-- An arrow that would go nowhere (on the first or last page, and page 1 too on a line whose page
-	-- isn't selected) is dark grey plain text, not a button, so it doesn't light up under the mouse.
+	-- An arrow that would go nowhere (on the first or last page, the line's page selected or not)
+	-- is dark grey plain text, not a button, so it doesn't light up under the mouse.
 	-- Resting on an arrow doesn't look at the page it leads to (confusing for an arrow): the
 	-- selected page is shown (worked out after a click, so it is the newly selected page). No
 	-- tooltip either: at the screen's right edge the game moves it over the arrow.
@@ -480,7 +485,15 @@ local function pager(gui, player, x, y, row, right_end)
 	end
 	arrow(W.ID.PAGE_FIRST + row.type, FIRST_ARROW, 1)
 	arrow(W.ID.PAGE_PREV + row.type, "<", math.max(cur - 1, 1))
-	W.text(gui, x + num_w - W.text_width(gui, num), y, num, here and W.GOLD or W.DIM)
+	local count_hot = false
+	if here then
+		W.text(gui, x + num_w - W.text_width(gui, num), y, num, W.GOLD)
+	else
+		local clicked
+		clicked, count_hot = W.button(gui, W.ID.PAGE_COUNT + row.type, x + num_w - W.text_width(gui, num), y, num, W.DIM)
+		count_hot = count_hot and acts(y, LINE_H)
+		if clicked and acts(y, LINE_H) then SB.switch_page(player, list[cur].key) end
+	end
 	W.text(gui, x + num_w, y, total, W.DIM)
 	x = x + num_w + W.text_width(gui, total) + gap
 	arrow(W.ID.PAGE_NEXT + row.type, ">", math.min(cur + 1, #list))
@@ -499,6 +512,7 @@ local function pager(gui, player, x, y, row, right_end)
 	if in_area or (mouse_in_view() and W.mouse_in(start, y, area_left - start, W.LINE_H)) then
 		SB.hover_ui, SB.hover_target, over = true, SB.resolve(SB.selected), true
 	end
+	if count_hot then SB.hover_target, over = list[cur].key, true end
 	return over
 end
 
@@ -535,7 +549,7 @@ local function first_page_button(gui, player, row, x, y)
 	local selected = SB.resolve(SB.selected)
 	local first_hot = on(name_id) or on(num_id) or on(card_id)
 	local line_hot = first_hot or on(W.ID.PAGE_PREV + row.type) or on(W.ID.PAGE_NEXT + row.type)
-		or on(W.ID.PAGE_FIRST + row.type) or on(W.ID.PAGE_LAST + row.type)
+		or on(W.ID.PAGE_FIRST + row.type) or on(W.ID.PAGE_LAST + row.type) or on(W.ID.PAGE_COUNT + row.type)
 	for k = 2, #row.list do line_hot = line_hot or on(W.ID.PAGE + page.type * 1000 + k) end
 	local color = (page.key == selected and W.GOLD) or (first_hot and W.VIEW) or W.DIM
 	local name_color = (SB.key_type(selected) == row.type and W.GOLD) or (line_hot and W.VIEW) or W.DIM
@@ -613,6 +627,7 @@ end
 function SB.draw_panel(gui, player, sw, sh)
 	set_layers()
 	local L = SB.layout()
+	SB.keep_line_page()
 	-- the title bar, the two boxes, the page list, then the search box
 	local head_h, foot_h = TITLE_H + 1 + PANEL_PAD + LINE_H + (LINE_H + 2), W.SEARCH_H + PANEL_PAD
 	-- (at its least height the list shows its first line and no more: the user's choice. A line's

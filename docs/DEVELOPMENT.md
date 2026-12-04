@@ -60,10 +60,13 @@ it define.
   `pages` or `page_of` (`SB.is_special`). Copies entries are one group each. `SB.LIST_ORDER` is
   the order of the page list's lines.
 - **Selection.** `SB.selected` is the selected page's key, `SB.home` the last spell type page
-  (what is saved). `SB.resolve(key)` gives the nearest page that exists. `SB.page_sig(page)` is
+  (what is saved). `SB.line_page[type]` is the number of each line's page that was selected
+  last (`SB.keep_line_page`), kept for every line however it is drawn; a line with the arrows
+  shows it and goes back to it. `SB.resolve(key)` gives the nearest page that exists. `SB.page_sig(page)` is
   what a page holds as one string; the row is refilled when it changes.
 - **Saved** in the run's global values: `spellbank2_stacks` (`ID#uses=count;...`),
-  `spellbank2_selected`, and the log, `spellbank2_debug_log`. The keys keep the mod's old name
+  `spellbank2_selected`, `spellbank2_line_pages` (`type:number;...`), and the log,
+  `spellbank2_debug_log`. The keys keep the mod's old name
   so older runs still load.
 
 ## The sync
@@ -323,7 +326,9 @@ Behaviour stays on this list until it has been seen working in the game.
   off it; an item (the Sampo) dragged onto the bookmark from the slot beside it, the bookmark
   moving to the slot it left; the bookmark's tooltip staying on the screen (its lines are
   long, and the slot is near the right edge); the panel's least height (the list's first line
-  and no more); a wand spell double-clicked with the page otherwise full.
+  and no more); a wand spell double-clicked with the page otherwise full; a line with the
+  arrows keeping its page while another line's page is selected (its counter grey, a click on
+  it going back to that page, the mouse on it showing the page), also after save and quit.
 
 ## Ideas not built
 

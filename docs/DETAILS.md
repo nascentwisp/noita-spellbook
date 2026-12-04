@@ -118,6 +118,9 @@ then the chapter's name, and under the name its page numbers.
   ("Static proj.", "Proj. modifiers"). Its numbers go on one row, or on two; with more pages
   than fit on two rows it shows arrows and a counter instead ("« < 03/28 > »": first, previous,
   next and last page).
+- Each chapter remembers the page of its that was selected last. A chapter with the arrows
+  keeps showing that page's number, in grey, while another chapter's page is selected: click
+  the number to go back to that page; the arrows count from it.
 - Nothing in the list has a tooltip: it would cover the list while you sweep over it.
 
 **Focus.** Click anywhere on the panel and it has focus, until you click somewhere else or
@@ -218,7 +221,8 @@ In the game's Mods menu, under the mod's settings:
 
 ## Saving
 
-The spellbook is saved with the run. It survives save and quit, and a new game starts empty.
+The spellbook is saved with the run, with the selected page and the page each chapter was last
+on. It survives save and quit, and a new game starts empty.
 Saving with the inventory open doesn't count the cards in the row twice. Polymorph, which
 replaces the player, keeps the spellbook.
 

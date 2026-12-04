@@ -90,11 +90,12 @@ function SB.make_unlimited()
 end
 
 -- Saving ---------------------------------------------------------------------------------
--- In the run's global values: the groups, "ID#uses=count;...", and the selected page,
--- "type:number". The keys keep the mod's old name, Spell Bank, so existing runs still load
--- ("stacks" is an old name for groups).
+-- In the run's global values: the groups, "ID#uses=count;...", the selected page,
+-- "type:number", and each line's page selected last (SB.line_page), "type:number;...". The keys
+-- keep the mod's old name, Spell Bank, so existing runs still load ("stacks" is an old name for
+-- groups).
 
-local K_GROUPS, K_SELECTED = "spellbank2_stacks", "spellbank2_selected"
+local K_GROUPS, K_SELECTED, K_LINE_PAGES = "spellbank2_stacks", "spellbank2_selected", "spellbank2_line_pages"
 
 function SB.save()
 	local parts = {}
@@ -105,6 +106,14 @@ function SB.save()
 	GlobalsSetValue(K_GROUPS, table.concat(parts, ";"))
 	-- search and copies pages aren't kept: the last spell type page is saved instead
 	GlobalsSetValue(K_SELECTED, (SB.is_special(SB.selected) and SB.home or SB.selected) or "")
+	SB.keep_line_page()
+	local kept = {}
+	for t, n in pairs(SB.line_page) do
+		local key = SB.page_key(t, n)
+		if not SB.is_special(key) then kept[#kept + 1] = key end
+	end
+	table.sort(kept)
+	GlobalsSetValue(K_LINE_PAGES, table.concat(kept, ";"))
 end
 
 function SB.load()
@@ -117,4 +126,8 @@ function SB.load()
 	SB.selected = GlobalsGetValue(K_SELECTED, "")
 	if SB.selected == "" or SB.is_special(SB.selected) then SB.selected = SB.FIRST_PAGE end
 	SB.home = SB.selected
+	SB.line_page = {}
+	for t, n in string.gmatch(GlobalsGetValue(K_LINE_PAGES, ""), "(%d+):(%d+)") do
+		SB.line_page[tonumber(t)] = tonumber(n)
+	end
 end

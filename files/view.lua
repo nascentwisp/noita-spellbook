@@ -8,6 +8,18 @@ SB.search_text = SB.search_text or ""          -- the search box's text (a searc
 -- SB.copies_of: the spell whose copies pages are open, or nil. SB.shown: the page the row shows
 -- (nil: none yet). SB.preview: the page shown because the mouse rests on its name, or nil.
 
+-- Each line's page that was selected last: SB.line_page[type] is its number. Kept for every
+-- line, however it is drawn (the user's rule: resizing the panel, which changes a line between
+-- numbers and arrows, must not lose it), and saved with the run for the spell types' lines
+-- (SB.save). A line with the arrows shows it and goes back to it (the panel's pager).
+-- SB.keep_line_page notes the selected page; it is called before the pages are saved and before
+-- the panel is drawn.
+SB.line_page = SB.line_page or {}
+function SB.keep_line_page()
+	local t, n = string.match(SB.selected or "", "^(%d+):(%d+)$")
+	if t then SB.line_page[tonumber(t)] = tonumber(n) end
+end
+
 -- Stores one copy of a spell, and selects the page it is on, so it stays in view (unless the
 -- setting "Upon storing a spell" is "Keep the currently selected page"). Returns its group and the key of the page it
 -- went to.

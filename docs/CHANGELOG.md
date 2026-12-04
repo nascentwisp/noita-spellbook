@@ -12,6 +12,9 @@ Not released yet.
   and a string), whose tooltip, "SPELLBOOK BOOKMARK", says why it is kept empty.
 - What players read says "SPELLS inventory" where it said "SPELLS bar".
 - At its least height the panel's page list shows its first chapter and no more.
+- Each chapter remembers its last selected page, saved with the run. A chapter with the arrows
+  keeps showing that page's number while another chapter is selected; click the number to go
+  back to it.
 - Fixed: an item (the Sampo) dragged from the slot beside the bookmark onto the bookmark was
   drawn over it; the bookmark now moves to the slot the item left.
 - The SPELLBOOK panel has a fixed height, with the search box at its bottom. Its usual height has

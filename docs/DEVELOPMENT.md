@@ -305,30 +305,51 @@ and the tag afterwards, and paste `dev/workshop_description.txt` into the Worksh
 
 ## Not yet tried in play
 
-Behaviour stays on this list until it has been seen working in the game.
+Behaviour stays on this list until it has been seen working in the game. An item is deleted
+when the user confirms it.
 
-- Spells added by other mods.
-- Polymorph, with the inventory open or closed.
-- No Wand Tinkering cancelling Tinker With Wands Everywhere for the Store all buttons.
-- The Unlimited spells perk.
-- The edge cases in `tests/edge_*.lua`.
-- From 1.2.0: the bookmark's tooltip; the panel's fixed height and the search box at its
-  bottom; smooth scrolling with lines partly in view (the covers matching the panel, nothing
-  showing past them); the scroll bar in its gutter; focus from a click (the brighter border
-  lining up with the game's, the title bar), the wheel scrolling only with focus, and the held
-  item staying put then; scrolling to a page just selected, and the list staying where it is
-  when a line goes; resizing by the bottom edge and the corner; the mouse position from
-  `InputGetMousePosOnScreen` while the search box has the keyboard (the controls off);
-  "Search spells..." staying, where typed text is drawn, until something is typed; the least
-  width (85 with the border) and the arrows 2 apart at it; the setting "Panel layer (z-index)"
-  (its text box in the mod settings, and the panel moving in front of or behind other things); a Store all button's tooltip only
-  while it is grey, and not straight after the click that greyed it, until the mouse has moved
-  off it; an item (the Sampo) dragged onto the bookmark from the slot beside it, the bookmark
-  moving to the slot it left; the bookmark's tooltip staying on the screen (its lines are
-  long, and the slot is near the right edge); the panel's least height (the list's first line
-  and no more); a wand spell double-clicked with the page otherwise full; a line with the
-  arrows keeping its page while another line's page is selected (its counter grey, a click on
-  it going back to that page, the mouse on it showing the page), also after save and quit.
+From before 1.2.0:
+
+- [ ] Spells added by other mods.
+- [ ] Polymorph, with the inventory open or closed.
+- [ ] No Wand Tinkering cancelling Tinker With Wands Everywhere for the Store all buttons.
+- [ ] The Unlimited spells perk.
+- [ ] The edge cases in `tests/edge_*.lua`.
+
+From 1.2.0, the panel:
+
+- [ ] Its fixed height, with the search box at its bottom.
+- [ ] Smooth scrolling with lines partly in view: the covers match the panel, nothing shows
+  past them, and the scroll bar is in its gutter.
+- [ ] Focus from a click: the brighter border lines up with the game's, and the title bar is
+  brighter.
+- [ ] The wheel scrolls the list only with focus, and the held wand or item stays put then.
+- [ ] The list scrolls to a page just selected, and stays where it is when a line goes (a
+  search cleared).
+- [ ] Resizing by the bottom edge and the corner; at its least height the list shows its first
+  line and no more.
+- [ ] The least width (85 with the border), with the arrows 2 apart at it.
+- [ ] Collapsed while the list scrolls: the title bar is as wide as the panel was.
+- [ ] The setting "Panel layer (z-index)": its text box and reset button in the mod settings,
+  and the panel moving in front of or behind other things.
+
+From 1.2.0, the page list:
+
+- [ ] A line with the arrows keeps its page while another line's page is selected: its counter
+  is grey, a click on it goes back to that page, the mouse on it shows the page; also after
+  save and quit.
+- [ ] The shortcuts "Previous page" and "Next page" going round within the chapter.
+
+From 1.2.0, the spell row and the search box:
+
+- [ ] A wand spell double-clicked or Shift-clicked with the page otherwise full.
+- [ ] The Sampo dragged onto the bookmark from the slot beside it: the bookmark moves to the
+  slot it left.
+- [ ] A Store all button's tooltip only while it is grey, and not straight after the click that
+  greyed it, until the mouse has moved off it.
+- [ ] "Search spells..." staying, where typed text is drawn, until something is typed.
+- [ ] The mouse position (`InputGetMousePosOnScreen`) while the search box has the keyboard
+  and the controls are off: the markers still centred, clicks landing where the mouse is.
 
 ## Ideas not built
 

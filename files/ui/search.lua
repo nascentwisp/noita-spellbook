@@ -150,9 +150,6 @@ function SB.draw_search_box(gui, player, x, y, w)
 	-- with the player's controls off, the game's GUI may not follow the mouse (seen in play: a
 	-- click elsewhere wasn't seen as elsewhere), so where the click was can't be trusted.
 	if SB.buttons.pressed then
-		SB.log("search box: left click, over the box (as the GUI sees it): " .. tostring(hovered)
-			.. ", mouse at " .. (SB.mouse and (math.floor(SB.mouse[1]) .. "," .. math.floor(SB.mouse[2])) or "?")
-			.. ", had the keyboard: " .. tostring(had_focus))
 		if had_focus then focus = false else focus = hovered == true end
 	end
 	if InputIsKeyDown(KEY_RETURN) or InputIsKeyDown(KEY_KP_ENTER) or InputIsKeyDown(KEY_ESCAPE) then focus = false end

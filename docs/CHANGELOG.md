@@ -8,39 +8,47 @@ start of each session's log. Each release has a heading here, newest first, and 
 
 Not released yet.
 
-- The row's empty last slot shows a faint red bookmark (a new picture: a tag with a gold ring
-  and a string), whose tooltip, "SPELLBOOK BOOKMARK", says why it is kept empty.
-- What players read says "SPELLS inventory" where it said "SPELLS bar".
-- At its least height the panel's page list shows its first chapter and no more.
-- Each chapter remembers its last selected page, saved with the run. A chapter with the arrows
-  keeps showing that page's number while another chapter is selected; click the number to go
-  back to it.
-- Fixed: an item (the Sampo) dragged from the slot beside the bookmark onto the bookmark was
-  drawn over it; the bookmark now moves to the slot the item left.
-- The SPELLBOOK panel has a fixed height, with the search box at its bottom. Its usual height has
-  room for the eight spell types. With more lines than fit, the page list scrolls smoothly, with
-  a scroll bar in a gutter of its own (the panel is 4 wider while it scrolls). It scrolls with
-  the bar, with the mouse wheel while the panel has focus, and by itself to the line of a page
-  just selected.
-- The panel has focus from a click on it until a click elsewhere: its border and title bar are
+The SPELLBOOK panel:
+
+- It has a fixed height, with the search box at its bottom. Its usual height has room for the
+  eight spell types. With more chapters than fit, the page list scrolls smoothly, with a scroll
+  bar beside it: drag the bar, turn the mouse wheel while the panel has focus, or select a page
+  and the list scrolls to it.
+- It has focus from a click on it until a click elsewhere: its border and title bar are
   brighter, and the mouse wheel scrolls its list and doesn't change the wand or item you hold.
-- The panel's bottom edge resizes its height, and the corner between the right and bottom edges
-  resizes both. A small arrow at the mouse shows which way an edge resizes, and four arrows
-  on the title bar show that it moves the panel. "Reset panel position and size" in the mod
-  settings resets the height too.
+- Its bottom edge resizes its height, down to one chapter, and the corner between the right and
+  bottom edges resizes both. A small arrow at the mouse shows which way an edge resizes, and
+  four arrows on the title bar show that it moves the panel. "Reset panel position and size" in
+  the mod settings resets the height too.
+- It can be made a little narrower (85 pixels with its border, from 89) and as wide as the
+  screen (it stopped at 140 more than its narrowest).
+- A new setting, "Panel layer (z-index)", sets the layer the panel is drawn at, with a button
+  to reset it.
+
+The page list:
+
 - A spell type's set of pages is called a chapter: the "Merge types" box is "Merge chapters",
   and the shortcuts "Previous line" and "Next line" are "Previous chapter" and "Next chapter".
   The two boxes have no tooltips.
-- Collapsed, the panel keeps the extra width it has while its page list scrolls.
-- A new setting, "Panel layer (z-index)", sets the layer the panel is drawn at, with a button
-  to reset it.
-- The mod settings' tooltips are reworded, in full sentences.
+- Each chapter remembers its last selected page, saved with the run. A chapter with the arrows
+  keeps showing that page's number while another chapter is selected; click the number to go
+  back to it.
+- The shortcuts "Previous page" and "Next page" stay in the selected chapter, going round from
+  its last page to its first and back (they went on into the next chapter).
+
+The SPELLS inventory:
+
+- Its empty last slot shows a faint red bookmark, whose tooltip says why the slot is kept
+  empty.
 - The Store all buttons have a tooltip only while they are grey, saying why, and not straight
   after the click that made them grey.
-- The panel can be made a little narrower (85 pixels with its border, from 89) and as wide as
-  the screen (it stopped at 140 more than its narrowest).
-- The search box says "Search spells..." until something is typed, also after it is clicked,
-  exactly where typed text appears. It has no tooltip any more (it covered the box).
+- The search box says "Search spells..." until something is typed, also after it is clicked.
+  It has no tooltip any more (it covered the box).
+
+Wording:
+
+- What players read says "SPELLS inventory" where it said "SPELLS bar".
+- The mod settings' tooltips are reworded, in full sentences.
 - The README and the Workshop description are reworded, and the long details file is split into
   a shorter reference for players (docs/DETAILS.md) and notes on the code (docs/DEVELOPMENT.md).
 

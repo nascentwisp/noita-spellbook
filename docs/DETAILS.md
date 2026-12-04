@@ -191,7 +191,7 @@ use.
 | Shortcut | What it does |
 |---|---|
 | Store all: Held wand / All wands | The same as the buttons. These two also work with the inventory closed. |
-| Previous page / Next page | Selects the page before or after the selected one, going on to the next chapter after a chapter's last page. |
+| Previous page / Next page | Selects the page before or after the selected one in its chapter, going round from the chapter's last page to its first and back. |
 | Previous chapter / Next chapter | Selects the first page of the chapter above or below in the page list. |
 | Merge chapters / Hide unowned | Ticks or unticks the box. |
 | Collapse or expand the panel | The same as the arrow on the title bar. |

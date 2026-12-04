@@ -31,9 +31,9 @@ local function lines()
 	return out
 end
 
--- Selects another page. by "page": the next or previous page in the page list's order, on to the
--- next line after a line's last page, and round from the last page to the first. by "line": the
--- first page of the next or previous line, round the same way.
+-- Selects another page. by "page": the next or previous page of the selected page's line, round
+-- from its last page to its first and back (the user's choice: these stay in the line). by
+-- "line": the first page of the next or previous line, round from the last line to the first.
 local function turn(player, by, step)
 	local all = lines()
 	if #all == 0 then return end
@@ -50,15 +50,7 @@ local function turn(player, by, step)
 	elseif by == "line" then
 		target = all[(li - 1 + step) % #all + 1][1]
 	else
-		pi = pi + step
-		if pi > #all[li] then
-			li = li % #all + 1
-			pi = 1
-		elseif pi < 1 then
-			li = (li - 2) % #all + 1
-			pi = #all[li]
-		end
-		target = all[li][pi]
+		target = all[li][(pi - 1 + step) % #all[li] + 1]
 	end
 	SB.switch_page(player, target.key)
 end

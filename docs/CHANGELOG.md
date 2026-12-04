@@ -6,12 +6,10 @@ start of each session's log. Each release has a heading here, newest first, and 
 
 ## 1.2.1
 
-Not released yet.
-
 - Fixed, with the multiplayer mod Entangled Worlds: a spell another player dropped was stored
   when you picked it up but also stayed on the ground, so it could be picked up again and
   again. The Spellbook now waits until Entangled Worlds has handed the spell over before it
-  stores it.
+  stores it, and the Store all buttons wait the same way for a wand another player dropped.
 - The mod is named "Spellbook Inventory" everywhere: on the Workshop, in the README and in the
   mod settings, as it already was in the Mods menu.
 

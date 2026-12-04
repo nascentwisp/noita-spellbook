@@ -18,13 +18,17 @@ check(found and found.ui_name == "Upon storing a spell" and found.value_default 
   and found.values[1][1] == "switch" and found.values[1][2] == "Switch to that spell's page"
   and found.values[2][1] == "keep" and found.values[2][2] == "Keep the currently selected page", "the setting is there: Switch to that spell's page to begin with")
 
+-- the tooltip, in the user's own words
+check(found.ui_description == "When a spell is stored, the mod can automatically switch\nto the page it was stored at so it remains visible in the SPELLS bar.\nOr it can stay on the page you currently have selected.", "its tooltip")
+
 -- a setting with a long button (a choice) or a text box has its tooltip start far to the right,
--- and the game lets a tooltip run off the screen (seen in play): its lines are short. (Not the
--- settings that draw themselves, such as a shortcut's line.)
+-- and the game lets a tooltip run off the screen (seen in play: a line of 101 characters did):
+-- its lines are short. The user's own wording has lines of up to 72. (Not the settings that
+-- draw themselves, such as a shortcut's line.)
 for _, st in ipairs(mod_settings) do
   if not st.hidden and not st.ui_fn and st.ui_description and (st.values or type(st.value_default) == "string") then
     for line in st.ui_description:gmatch("[^\n]+") do
-      check(#line <= 55, "\"" .. st.ui_name .. "\": a tooltip line of " .. #line .. " characters (55 at most): " .. line)
+      check(#line <= 75, "\"" .. st.ui_name .. "\": a tooltip line of " .. #line .. " characters (75 at most): " .. line)
     end
   end
 end

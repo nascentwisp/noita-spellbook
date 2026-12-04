@@ -134,7 +134,7 @@ check(settings["spellbook.panel_pos"] == "" and next_settings["spellbook.panel_p
 gui_log = {}
 reset.ui_fn("spellbook", 1, false, 1, reset)
 check(not find("button", "Reset panel position and size") and find("text", "Reset panel position and size")
-  and find_tip("Move the spellbook panel back to its usual place and size", "^Already in its usual place and size\nDrag the panel by its title bar to move it\nDrag its right or bottom edge, or their corner, to resize it$"),
+  and find_tip("The SPELLBOOK panel can be dragged around by its title bar,\nand resized by dragging the bottom right edges and corner.\nThis button resets the size and position to the default.", "^%(The panel is already at its default size and position%.%)$"),
   "in its usual place: the button greyed out (plain grey text), its tooltip saying so")
 step()
 check(at() == "390,50", "back in its usual place")

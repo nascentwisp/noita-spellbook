@@ -26,6 +26,7 @@ Not released yet.
   The two boxes have no tooltips.
 - Collapsed, the panel keeps the extra width it has while its page list scrolls.
 - A new setting, "Panel layer (z-index)", sets the layer the panel is drawn at.
+- The mod settings' tooltips are reworded, in full sentences.
 - The Store all buttons have a tooltip only while they are grey, saying why, and not straight
   after the click that made them grey.
 - The panel can be made a little narrower (85 pixels with its border, from 89) and as wide as

@@ -47,6 +47,16 @@ local st = by_id.key_store_held
 local function draw() gui_log = {}; st.ui_fn("spellbook", 1, false, 7, st) end
 draw()
 check(find("button", "Store all: Held wand: none"), "its line says it has none")
+check(find_tip("Stores every spell in your held wand", "^Left%-click, then press a key%. Right%-click to unbind$"),
+  "its tooltip: what it does, then how to set its key")
+for _, id in ipairs(SB.SHORTCUTS) do
+  local one = by_id["key_" .. id]
+  gui_log = {}; one.ui_fn("spellbook", 1, false, 7, one)
+  local tip = find("tooltip", one.ui_description)
+  check(tip and not one.ui_description:find("\n") and tip[3] == "Left-click, then press a key. Right-click to unbind",
+    one.ui_name .. ": one line saying what it does, and the same second line")
+end
+draw()
 hover_label = "Store all: Held wand: none"; click = { match = hover_label }; draw()
 hover_label = "Store all: Held wand: press a key..."; draw()
 check(find("button", "Store all: Held wand: press a key..."), "clicked: it waits for a key")

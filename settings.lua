@@ -62,7 +62,7 @@ local function shortcut_ui(_, gui, _, im_id, setting)
 	local shown = waiting and "press a key..." or (code and key_name(code) or "none")
 	local clicked, right_clicked = GuiButton(gui, im_id, mod_setting_group_x_offset + GROUP_INDENT, 0, setting.ui_name .. ": " .. shown)
 	local _, _, hovered = GuiGetPreviousWidgetInfo(gui)
-	GuiTooltip(gui, setting.ui_description, "Click, then press a key\nRight-click for none\nThe game's own keys still do what they do")
+	GuiTooltip(gui, setting.ui_description, "Left-click, then press a key. Right-click to unbind")
 	local function set(value)
 		ModSettingSetNextValue(key, value, false)
 		ModSettingSet(key, value)
@@ -132,34 +132,36 @@ local function shortcut(id, name, description)
 	return { id = "key_" .. id, ui_name = name, ui_description = description, value_default = "",
 		scope = MOD_SETTING_SCOPE_RUNTIME, ui_fn = shortcut_ui }
 end
+-- The settings' tooltips (ui_description, and a shortcut's first line) are the user's own
+-- wording and line breaks (2026-12-04): full sentences. Don't reword them.
 mod_settings_version = 5
 mod_settings =
 {
 	{
 		id = "merge_categories",
 		ui_name = "Merge chapters",
-		ui_description = "Show all spells in one chapter instead of a chapter for each spell type\nThe same as the 'Merge chapters' box in the spellbook panel",
+		ui_description = "Merge chapters for each spell type in the SPELLBOOK panel,\ninto a single chapter for all spells",
 		value_default = false,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
 		id = "hide_unowned",
 		ui_name = "Hide unowned spells",
-		ui_description = "Hide the placeholders for spells you own no copies of\nThe same as the 'Hide unowned' box in the spellbook panel",
+		ui_description = "Hide the placeholders in the SPELLS bar for spells you don't own",
 		value_default = false,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
 		id = "show_locked",
 		ui_name = "Show locked spells",
-		ui_description = "With 'Hide unowned' off, also show spells you haven't unlocked yet",
+		ui_description = "Show spells you haven't unlocked yet in the SPELLBOOK panel",
 		value_default = false,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
 		id = "uses_order",
 		ui_name = "Show limited-uses spells with",
-		ui_description = "Which copy of a limited-uses spell its slot shows\nRight-click a limited-uses spell to see all its copies",
+		ui_description = "When limited-uses spells are grouped in a single slot of the SPELLS bar,\nthe mod has to decide what order to show them in.\nEither copies with most uses left should be shown on top,\nor copies with least uses left.\n(You can also right click a limited-uses spell to see all its copies,\ngrouped by number of uses left.)",
 		value_default = "most",
 		values = { { "most", "Most uses on top" }, { "fewest", "Least uses on top" } },
 		scope = MOD_SETTING_SCOPE_RUNTIME,
@@ -167,9 +169,7 @@ mod_settings =
 	{
 		id = "on_store",
 		ui_name = "Upon storing a spell",
-		-- (short lines: this setting's tooltip starts right of its long button, and the game lets a
-		-- tooltip run off the screen's edge, seen in play)
-		ui_description = "Whether a stored spell should be made visible\nin the inventory by switching to its page",
+		ui_description = "When a spell is stored, the mod can automatically switch\nto the page it was stored at so it remains visible in the SPELLS bar.\nOr it can stay on the page you currently have selected.",
 		value_default = "switch",
 		values = { { "switch", "Switch to that spell's page" }, { "keep", "Keep the currently selected page" } },
 		scope = MOD_SETTING_SCOPE_RUNTIME,
@@ -178,7 +178,7 @@ mod_settings =
 		-- turned off by the spellbook the first time a card is right-clicked
 		id = "show_copies_hint",
 		ui_name = "Show right-click hint",
-		ui_description = "A hint about right-clicking a limited-uses spell\nTurns off once you've done it",
+		ui_description = "The right-click hint displays a message to prompt users\nto right click a limited-uses spell, that they have multiple\ncopies of, with different numbers of uses.\nOnce you've done it, the hint gets disabled,\nbut you can re-enable or disable it here too.",
 		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
@@ -213,12 +213,11 @@ mod_settings =
 	{
 		id = "reset_panel_pos",
 		ui_name = "Reset panel position and size",
-		ui_description = "Move the spellbook panel back to its usual place and size",
+		ui_description = "The SPELLBOOK panel can be dragged around by its title bar,\nand resized by dragging the bottom right edges and corner.\nThis button resets the size and position to the default.",
 		not_setting = true,
 		-- a button while the panel has been moved or resized; dark grey text otherwise
 		ui_fn = function(_, gui, _, im_id, setting)
 			local function set(key) local v = ModSettingGetNextValue(key) return v ~= nil and v ~= "" end
-			local how = "Drag the panel by its title bar to move it\nDrag its right or bottom edge, or their corner, to resize it"
 			if set(PANEL_POS) or set(PANEL_WIDTH) or set(PANEL_HEIGHT) then
 				if GuiButton(gui, im_id, mod_setting_group_x_offset, 0, setting.ui_name) then
 					for _, key in ipairs({ PANEL_POS, PANEL_WIDTH, PANEL_HEIGHT }) do
@@ -226,11 +225,11 @@ mod_settings =
 						ModSettingSet(key, "")
 					end
 				end
-				GuiTooltip(gui, setting.ui_description, how)
+				GuiTooltip(gui, setting.ui_description, "")
 			else
 				GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
 				GuiText(gui, mod_setting_group_x_offset, 0, setting.ui_name)
-				GuiTooltip(gui, setting.ui_description, "Already in its usual place and size\n" .. how)
+				GuiTooltip(gui, setting.ui_description, "(The panel is already at its default size and position.)")
 			end
 		end,
 	},
@@ -238,28 +237,27 @@ mod_settings =
 		-- the spellbook panel's layer (files/ui/widgets.lua: W.read_panel_z); not a whole number: the usual
 		id = "panel_z",
 		ui_name = "Panel layer (z-index)",
-		-- (short lines, as for "Upon storing a spell": the tooltip starts right of the text box)
-		ui_description = "The layer the spellbook panel is drawn at\nLower numbers are further in front\nBelow about -500 it covers tooltips\nNot a whole number: the usual layer, -400",
+		ui_description = "Making this number lower causes the SPELLBOOK panel\nto be drawn in front of more things in the UI.\nMaking it higher causes it to be drawn behind more things in the UI.",
 		value_default = "-400",
 		text_max_length = 7,
 		allowed_characters = "-0123456789",
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	heading("shortcuts", "Keyboard shortcuts"),
-	shortcut("store_held", "Store all: Held wand", "Store every spell in your held wand\nWith the inventory open or closed, where wands can be edited"),
-	shortcut("store_all", "Store all: All wands", "Store every spell in all your wands\nWith the inventory open or closed, where wands can be edited"),
-	shortcut("page_prev", "Previous page", "Select the page before the selected one\nBefore a chapter's first page: the last page of the chapter above"),
-	shortcut("page_next", "Next page", "Select the page after the selected one\nAfter a chapter's last page: the first page of the chapter below"),
-	shortcut("line_prev", "Previous chapter", "Select the first page of the chapter above in the page list"),
-	shortcut("line_next", "Next chapter", "Select the first page of the chapter below in the page list"),
-	shortcut("merge_categories", "Merge chapters", "Tick or untick the 'Merge chapters' box"),
-	shortcut("hide_unowned", "Hide unowned", "Tick or untick the 'Hide unowned' box"),
-	shortcut("collapse", "Collapse or expand the panel", "The same as the arrow on the spellbook panel's title bar"),
-	shortcut("search", "Search", "Start typing in the search box\nEnter or Escape to stop"),
+	shortcut("store_held", "Store all: Held wand", "Stores every spell in your held wand"),
+	shortcut("store_all", "Store all: All wands", "Stores every spell in all your wands"),
+	shortcut("page_prev", "Previous page", "Switches to the previous page in the current chapter"),
+	shortcut("page_next", "Next page", "Switches to the next page in the current chapter"),
+	shortcut("line_prev", "Previous chapter", "Switches to the first page of the previous chapter"),
+	shortcut("line_next", "Next chapter", "Switches to the first page of the next chapter"),
+	shortcut("merge_categories", "Merge chapters", "Triggers 'Merge chapters' setting above"),
+	shortcut("hide_unowned", "Hide unowned", "Triggers 'Hide unowned' setting above"),
+	shortcut("collapse", "Collapse or expand the panel", "Collapses/expands the panel"),
+	shortcut("search", "Search", "Focuses the search bar"),
 	{
 		id = "keep_log",
 		ui_name = "Keep a log",
-		ui_description = "Records what the spellbook does (its last 400 lines), for reporting a problem\nIts last lines are under 'Log', just below",
+		ui_description = "Keep a log of the mod's behaviour, for debugging and reporting issues.",
 		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},

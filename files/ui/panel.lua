@@ -8,14 +8,16 @@ local W = SB.widgets
 -- The panel's usual place and width are where the user put it in play (2026-11-30): under the
 -- spell row's panel, its right edge in line with that panel's right edge (the panel's area from
 -- x 390 to 511, its top at y 50), and wide enough for eleven page numbers on one row, 3 apart
--- (Projectile modifiers with every spell shown and the Sampo carried). That is left of the
+-- (Projectile modifiers with every spell shown and the Sampo carried). Its usual height has room
+-- for the eight spell types' lines; with more lines than fit, the page list scrolls. That is left of the
 -- game's list of perks and effects down the right edge (their names reach about x 519, seen in
 -- screenshots). The game's first wands have only a few slots, so their panels stay well left of
--- it; it can be dragged anywhere else by its title bar, partly off the screen too, and made
--- wider or narrower by its right edge.
+-- it; it can be dragged anywhere else by its title bar, partly off the screen too, and resized
+-- by its right edge, its bottom edge, or both at their corner.
 local PANEL_RIGHT = 513    -- the right end of its border, in its usual place
 local PANEL_TOP = 50       -- its top, in its usual place (its border is drawn 2 above)
 local PANEL_W = 121        -- its usual width
+local PANEL_LINES = 8      -- its usual height: room for this many lines of the page list
 local PANEL_BORDER = 2     -- the game's panel graphic draws its border 2 outside the area given (seen in screenshots)
 local TITLE_H = 13         -- the title bar's height
 local PANEL_PAD = 3        -- space inside the panel above and below the title and page list
@@ -50,7 +52,17 @@ local LIST_W = 60                -- the least width of the page list's text: roo
                                  -- "« < 00/28 > »", 62 wide as the game reports its parts (the
                                  -- numbers and arrows have CARD_INSET more than the text)
 local MAX_WIDER = 140            -- the panel can be made this much wider than the least it needs
-local RESIZE_W = 4               -- the strip along the panel's right edge that it is resized by
+local RESIZE_W = 4               -- the strips along the panel's right and bottom edges that it is resized by
+local CORNER = 8                 -- this close to the bottom-right corner, either strip resizes both ways
+local MIN_LIST_H = ROW_H + NUM_ROW_H   -- the least height of the page list: one line with two rows of numbers
+local SCROLL_W = 2               -- the scroll bar's width: it is drawn in the panel's right padding
+local SCROLL_GRAB = 4            -- the mouse is on it within this much of the panel's right edge
+local SCROLL_MIN = 8             -- the least height of its thumb
+-- The markers drawn beside the mouse on an edge that resizes the panel (the mod's own pictures;
+-- the game's cursor can't be changed), and where they are drawn from the mouse.
+local RESIZE_MARKS = { across = "mods/spellbook/files/resize_across.png", down = "mods/spellbook/files/resize_down.png",
+	both = "mods/spellbook/files/resize_both.png" }
+local MARK_DX, MARK_DY = 7, 9
 local KEEP_ON_SCREEN = 30        -- this much of the title bar's width always stays on the screen
 local ARROW_TRIM = 2             -- the font reports "<" and ">" 2 wider than it draws them (measured: 6
                                  -- to the number after "<", against 4 from the number to ">"), so
@@ -96,40 +108,142 @@ local function place_panel(width, sw, sh)
 	return px, py
 end
 
--- The panel's width: its usual width (PANEL_W), or what its right edge was dragged to, from the
--- least its contents need (min_w) up to MAX_WIDER more (kept in a hidden mod setting, so it
--- stays so in later runs). While the edge is dragged
--- (SB.ui.panel_resize: the mouse's x and the width at the press) the width follows the mouse;
--- what it is when the edge is let go is kept.
-local function panel_width(min_w)
-	local function fit(w) return math.max(min_w, math.min(w, min_w + MAX_WIDER)) end
+-- The panel's size: its usual size, or what its right and bottom edges were dragged to: from the
+-- least its contents need (min_w, min_h) up to MAX_WIDER more and the screen's height (max_h).
+-- Kept in hidden mod settings, so it stays so in later runs. While an edge is dragged
+-- (SB.ui.panel_resize: the mouse and the size at the press, and which of the two it changes) the
+-- size follows the mouse; what it is when the edge is let go is kept.
+local function panel_size(min_w, min_h, usual_h, max_h)
+	local function fit_w(w) return math.max(min_w, math.min(w, min_w + MAX_WIDER)) end
+	local function fit_h(h) return math.max(min_h, math.min(h, math.max(min_h, max_h))) end
+	local w = fit_w(tonumber(SB.setting("panel_width")) or PANEL_W)
+	local h = fit_h(tonumber(SB.setting("panel_height")) or usual_h)
 	local r = SB.ui.panel_resize
 	if not (r and SB.mouse) then
 		SB.ui.panel_resize = nil
-		return fit(tonumber(SB.setting("panel_width")) or PANEL_W)
+		return w, h
 	end
-	local w = fit(r[2] + math.floor(SB.mouse[1] - r[1] + 0.5))
+	if r.wide then w = fit_w(r.w + math.floor(SB.mouse[1] - r.x + 0.5)) end
+	if r.tall then h = fit_h(r.h + math.floor(SB.mouse[2] - r.y + 0.5)) end
 	if not SB.buttons.left then
 		SB.ui.panel_resize = nil
-		SB.set_setting("panel_width", tostring(w))
-		SB.log("spellbook panel made " .. w .. " wide")
+		if r.wide then SB.set_setting("panel_width", tostring(w)) end
+		if r.tall then SB.set_setting("panel_height", tostring(h)) end
+		SB.log("spellbook panel made " .. w .. " wide, " .. h .. " tall")
 	end
-	return w
+	return w, h
 end
 
--- The panel's right edge: a strip RESIZE_W wide over its border, lit (the hover yellow) under the
--- mouse and while it is dragged. A press on it starts a resize. The panel's place is kept first,
--- so its left edge stays where it is (in its usual place it is set by where its right edge is).
-local function resize_edge(gui, px, py, width, height)
-	local top, h = py - PANEL_BORDER, height + 2 * PANEL_BORDER
-	local on_edge = W.mouse_in(px + width, top, RESIZE_W, h)
-	if not (on_edge or SB.ui.panel_resize) then return end
+-- The panel's right and bottom edges: strips RESIZE_W wide over its border, lit (the hover
+-- yellow) under the mouse and while they are dragged, with a marker beside the mouse saying which
+-- way the panel will resize. The right edge changes its width, the bottom edge its height, and
+-- either does both within CORNER of the bottom-right corner. A press starts a resize. The
+-- panel's place is kept first, so its top-left corner stays where it is (in its usual place it is
+-- set by where its right edge is).
+local function resize_edges(gui, px, py, width, height)
+	local r = SB.ui.panel_resize
+	local wide, tall = r and r.wide, r and r.tall
+	if not r and SB.mouse then
+		local right = W.mouse_in(px + width, py - PANEL_BORDER, RESIZE_W, height + PANEL_BORDER + RESIZE_W)
+		local bottom = W.mouse_in(px - PANEL_BORDER, py + height, width + PANEL_BORDER + RESIZE_W, RESIZE_W)
+		wide = right or (bottom and SB.mouse[1] >= px + width - CORNER)
+		tall = bottom or (right and SB.mouse[2] >= py + height - CORNER)
+	end
+	if not (wide or tall) then return end
 	SB.hover_ui = true
-	W.rect(gui, W.ID.RESIZE_EDGE, px + width, top, PANEL_BORDER, h, 1, W.Z_PANEL + 10, W.VIEW)
-	if on_edge and SB.buttons.pressed and not SB.ui.panel_resize and not SB.ui.panel_drag then
-		SB.ui.panel_resize = { SB.mouse[1], width }
+	local z = W.Z_PANEL + 10
+	if wide then W.rect(gui, W.ID.RESIZE_EDGE, px + width, py - PANEL_BORDER, PANEL_BORDER, height + 2 * PANEL_BORDER, 1, z, W.VIEW) end
+	if tall then W.rect(gui, W.ID.RESIZE_EDGE + 1, px - PANEL_BORDER, py + height, width + 2 * PANEL_BORDER, PANEL_BORDER, 1, z, W.VIEW) end
+	if SB.mouse then
+		local mark = (wide and tall) and RESIZE_MARKS.both or (wide and RESIZE_MARKS.across or RESIZE_MARKS.down)
+		W.image(gui, W.ID.RESIZE_MARK, math.floor(SB.mouse[1]) + MARK_DX, math.floor(SB.mouse[2]) + MARK_DY, mark, 1, W.Z_PANEL - 60)
+	end
+	if not r and SB.buttons.pressed and not SB.ui.panel_drag then
+		SB.ui.panel_resize = { x = SB.mouse[1], y = SB.mouse[2], w = width, h = height, wide = wide, tall = tall }
 		SB.set_setting("panel_pos", px .. "," .. py)
 	end
+end
+
+-- Scrolling the page list ---------------------------------------------------------------------
+-- When its lines don't all fit in the panel's height, the list shows as many whole lines as fit,
+-- from SB.ui.list_first on, and a scroll bar is drawn in the panel's right padding.
+
+-- The height of the lines before line i.
+local function top_of(rows, i)
+	local h = 0
+	for k = 1, i - 1 do h = h + rows[k].height end
+	return h
+end
+
+-- The last line worth starting at: from it on, every line to the end fits in avail.
+local function last_start(rows, avail)
+	local h, first = 0, #rows
+	for i = #rows, 1, -1 do
+		h = h + rows[i].height
+		if h > avail then break end
+		first = i
+	end
+	return first
+end
+
+-- The first line to draw this frame. Moved by the mouse wheel over the panel (one line a notch),
+-- by the scroll bar being dragged (scroll_bar, below), and by itself, to bring the selected
+-- page's line into view, when another line's page is selected or the list's lines change (a
+-- Copies or Search line added, a line made taller): so what was just opened is seen.
+local function list_start(rows, avail, over_panel)
+	local last = last_start(rows, avail)
+	local first = math.max(1, math.min(SB.ui.list_first or 1, last))
+	if over_panel then first = first + (SB.buttons.wheel or 0) end
+	local selected = SB.key_type(SB.resolve(SB.selected))
+	local sig, at = tostring(selected), nil
+	for i, row in ipairs(rows) do
+		sig = sig .. "," .. row.type .. ":" .. row.height
+		if row.type == selected then at = i end
+	end
+	if sig ~= SB.ui.list_sig then
+		SB.ui.list_sig = sig
+		if at and at < first then
+			first = at
+		elseif at then
+			while first < at and top_of(rows, at + 1) - top_of(rows, first) > avail do first = first + 1 end
+		end
+	end
+	first = math.max(1, math.min(first, last))
+	SB.ui.list_first = first
+	return first, last
+end
+
+-- The scroll bar: a track down the page list's right edge and a thumb as tall as the part of the
+-- list that is shown, lit (the hover yellow) under the mouse and while dragged. A press on the
+-- thumb drags it; a press elsewhere on the track brings the thumb's middle there, and drags it.
+-- Returns the first line to draw.
+local function scroll_bar(gui, rows, first, last, x, y, avail)
+	local total = top_of(rows, #rows + 1)
+	local thumb_h = math.max(SCROLL_MIN, math.floor(avail * avail / total))
+	local travel, range = avail - thumb_h, top_of(rows, last)
+	local function thumb_y(f) return y + (range > 0 and math.floor(travel * top_of(rows, f) / range + 0.5) or 0) end
+	local on_bar = W.mouse_in(x + SCROLL_W - SCROLL_GRAB, y, SCROLL_GRAB, avail)
+	local m = SB.mouse
+	if on_bar and SB.buttons.pressed and not SB.ui.panel_drag and not SB.ui.panel_resize then
+		local ty = thumb_y(first)
+		SB.ui.scroll_drag = (m[2] >= ty and m[2] < ty + thumb_h) and (m[2] - ty) or thumb_h / 2
+	end
+	if SB.ui.scroll_drag and m and SB.buttons.left then
+		-- (the line whose top is nearest to where the thumb is held)
+		local want = range * math.max(0, math.min(m[2] - SB.ui.scroll_drag - y, travel)) / math.max(travel, 1)
+		local best
+		for f = 1, last do
+			if not best or math.abs(top_of(rows, f) - want) < math.abs(top_of(rows, best) - want) then best = f end
+		end
+		first = best
+		SB.ui.list_first = first
+	else
+		SB.ui.scroll_drag = nil
+	end
+	if on_bar or SB.ui.scroll_drag then SB.hover_ui = true end
+	W.rect(gui, W.ID.SCROLL_TRACK, x, y, SCROLL_W, avail, 0.25, W.Z_PANEL + 12, W.LABEL)
+	W.rect(gui, W.ID.SCROLL_THUMB, x, thumb_y(first), SCROLL_W, thumb_h, 1, W.Z_PANEL + 11, (on_bar or SB.ui.scroll_drag) and W.VIEW or W.LABEL)
+	return first
 end
 
 -- Collapsed: only the title bar is drawn (kept in a hidden mod setting, so it stays so in later
@@ -434,15 +548,14 @@ end
 
 function SB.draw_panel(gui, player, sw, sh)
 	local L = SB.layout()
-	local width = panel_width(ICON_COL + min_text_width(gui) + PANEL_PAD_X * 2)
+	-- the title bar, the two boxes, the page list, then the search box
+	local head_h, foot_h = TITLE_H + 1 + PANEL_PAD + LINE_H + (LINE_H + 2), W.SEARCH_H + PANEL_PAD
+	local width, full_h = panel_size(ICON_COL + min_text_width(gui) + PANEL_PAD_X * 2, head_h + MIN_LIST_H + foot_h,
+		head_h + PANEL_LINES * ROW_H + foot_h, sh - 2 * PANEL_BORDER)
 	local text_w = width - ICON_COL - PANEL_PAD_X * 2
 	local rows = page_rows(gui, L, text_w)
-	-- the title bar, the two boxes, the page list, then the search box
 	local collapsed = panel_collapsed()
-	local list_h = #rows > 0 and 0 or LINE_H   -- (with no lines: "No spells yet")
-	for _, row in ipairs(rows) do list_h = list_h + row.height end
-	local height = collapsed and (TITLE_H + 1)
-		or (TITLE_H + 1 + PANEL_PAD * 2 + LINE_H + (LINE_H + 2) + W.SEARCH_H + list_h)
+	local height = collapsed and (TITLE_H + 1) or full_h
 	local px, py = place_panel(width, sw, sh)
 	W.z = W.Z_PANEL
 
@@ -460,7 +573,7 @@ function SB.draw_panel(gui, player, sw, sh)
 		W.z = W.Z_HUD
 		return
 	end
-	resize_edge(gui, px, py, width, height)
+	resize_edges(gui, px, py, width, height)
 	local x, y = px + PANEL_PAD_X, py + TITLE_H + 1 + PANEL_PAD
 	if SB.buttons.pressed then SB.ui.pager_pressed = nil end   -- (a new press: see pager)
 
@@ -469,19 +582,30 @@ function SB.draw_panel(gui, player, sw, sh)
 	y = y + LINE_H
 	local hidden = not SB.show_unowned()
 	if box(gui, W.ID.HIDE_UNOWNED, x, y, HIDE_BOX, hidden) then SB.set_hide_unowned(player, not hidden) end
-	y = y + LINE_H + 2
 
-	if #rows == 0 then
-		W.text(gui, x, y, "No spells yet", W.DIM)
-		y = y + LINE_H
+	-- the page list: every line if they fit, otherwise the whole lines that fit, from the one
+	-- scrolled to, with the scroll bar (the lines' areas then end short of it)
+	local list_top, avail = py + head_h, height - head_h - foot_h
+	y = list_top
+	if #rows == 0 then W.text(gui, x, y, "No spells yet", W.DIM) end
+	local first, right_edge = 1, px + width
+	if top_of(rows, #rows + 1) > avail then
+		local last
+		first, last = list_start(rows, avail, W.mouse_in(px, py, width, height))
+		first = scroll_bar(gui, rows, first, last, px + width - SCROLL_W, list_top, avail)
+		right_edge = px + width - SCROLL_GRAB
+	else
+		SB.ui.list_first, SB.ui.list_sig, SB.ui.scroll_drag = nil, nil, nil
 	end
 	local rx = x - CARD_INSET   -- (the lines' left edge)
-	for _, row in ipairs(rows) do
+	for i = first, #rows do
+		local row = rows[i]
+		if y + row.height > list_top + avail then break end
 		local over = false
 		row_card(gui, row, rx, y)
 		local nx, ny = first_page_button(gui, player, row, rx, y), y + NUMS_IN_ROW
 		if row.pager then
-			over = pager(gui, player, nx, ny, row, px + width)
+			over = pager(gui, player, nx, ny, row, right_edge)
 		elseif #row.list > 1 then
 			local tx = rx + ICON_COL
 			local spots = { { x = tx, y = ny } }
@@ -494,12 +618,12 @@ function SB.draw_panel(gui, player, sw, sh)
 				spot.x, spot.y, spot.scale = nx + w / 2, ny + 5, 0.4
 				nx = nx + w
 			end
-			over = number_areas(player, row, spots, px, px + width, y)
+			over = number_areas(player, row, spots, px, right_edge, y)
 		end
-		line_area(player, row, px, y, width, over)
+		line_area(player, row, px, y, right_edge - px, over)
 		y = y + row.height
 	end
-	-- the search box at the bottom, under the Copies and Search lines, as wide as the panel's inside
-	SB.draw_search_box(gui, player, x, y + 2, ICON_COL + text_w)
+	-- the search box at the panel's bottom, as wide as the panel's inside
+	SB.draw_search_box(gui, player, x, list_top + avail + 2, ICON_COL + text_w)
 	W.z = W.Z_HUD
 end

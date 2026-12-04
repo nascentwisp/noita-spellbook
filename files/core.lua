@@ -95,7 +95,7 @@ function SB.message(text) GamePrint("Spellbook: " .. text) end
 
 -- Mouse buttons --------------------------------------------------------------------------
 
-SB.MOUSE_LEFT, SB.MOUSE_RIGHT = 1, 2
+SB.MOUSE_LEFT, SB.MOUSE_RIGHT, SB.MOUSE_WHEEL_UP, SB.MOUSE_WHEEL_DOWN = 1, 2, 4, 5
 -- Keys are SDL scancodes, as the game's Input functions take them. Left Shift is the game's key for
 -- its Shift-click (Right Shift doesn't do it): the log says whether it was held at a press.
 SB.KEY_LSHIFT, SB.KEY_RSHIFT = 225, 229
@@ -107,7 +107,7 @@ function SB.button_held()
 end
 
 -- The buttons this frame, and which went down or up since the frame before, as
--- SB.buttons = { left, right, pressed, released, right_pressed }. Read once a frame, before
+-- SB.buttons = { left, right, pressed, released, right_pressed, wheel }. Read once a frame, before
 -- anything else (init.lua), so every part of the mod sees the same press. A button already held
 -- when the inventory is opened is not a press.
 function SB.read_buttons()
@@ -118,5 +118,7 @@ function SB.read_buttons()
 		pressed = left and not last.left,
 		released = last.left == true and not left,
 		right_pressed = right and not last.right,
+		-- (the mouse wheel this frame: 1 a notch down, -1 a notch up)
+		wheel = (InputIsMouseButtonJustDown(SB.MOUSE_WHEEL_DOWN) and 1 or 0) - (InputIsMouseButtonJustDown(SB.MOUSE_WHEEL_UP) and 1 or 0),
 	}
 end

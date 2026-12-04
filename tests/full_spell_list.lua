@@ -8,7 +8,8 @@ dofile("tests/game_sizes.lua")   -- (the game's text widths and spell counts; la
 dofile(MOD_ROOT .. "init.lua")
 dofile("tests/helpers.lua")
 settings["spellbook.hide_unowned"] = false
-settings["spellbook.panel_width"] = "0"   -- (dragged to its least width)
+settings["spellbook.panel_width"] = "0"     -- (dragged to its least width)
+settings["spellbook.panel_height"] = "280"  -- (and tall enough for every line: the list doesn't scroll)
 step(); inventory_open = true; step(3)
 local pnl = find("panel")
 local px, pw = pnl[2], pnl[4]

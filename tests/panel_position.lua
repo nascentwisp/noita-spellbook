@@ -93,7 +93,7 @@ check(at() == "610,345", "inventory closed and opened again: still there, partly
 
 -- the mod settings button "Reset panel position and size": puts it back, at its least width;
 -- greyed out while it is there
-SB.set_setting("panel_width", "120")
+SB.set_setting("panel_width", "120"); SB.set_setting("panel_height", "150")
 local real_dofile = dofile
 dofile = function(p) if p:match("mod_settings") then return end return real_dofile(p) end
 real_dofile("settings.lua")
@@ -105,11 +105,12 @@ gui_log = {}
 click = { match = "Reset panel position and size" }
 reset.ui_fn("spellbook", 1, false, 1, reset)
 check(settings["spellbook.panel_pos"] == "" and next_settings["spellbook.panel_pos"] == ""
-  and settings["spellbook.panel_width"] == "" and next_settings["spellbook.panel_width"] == "", "the button: the place and the width cleared")
+  and settings["spellbook.panel_width"] == "" and next_settings["spellbook.panel_width"] == ""
+  and settings["spellbook.panel_height"] == "" and next_settings["spellbook.panel_height"] == "", "the button: the place, the width and the height cleared")
 gui_log = {}
 reset.ui_fn("spellbook", 1, false, 1, reset)
 check(not find("button", "Reset panel position and size") and find("text", "Reset panel position and size")
-  and find_tip("Move the spellbook panel back to its usual place and width", "^Already in its usual place and width\nDrag the panel by its title bar to move it\nDrag its right edge to resize it$"),
+  and find_tip("Move the spellbook panel back to its usual place and size", "^Already in its usual place and size\nDrag the panel by its title bar to move it\nDrag its right or bottom edge, or their corner, to resize it$"),
   "in its usual place: the button greyed out (plain grey text), its tooltip saying so")
 step()
 check(at() == "390,50", "back in its usual place")

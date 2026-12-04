@@ -73,6 +73,9 @@ function EntityGetComponentIncludingDisabled(e, t) local o = {} for _, c in ipai
 mouse_down = false
 right_down = false
 function InputIsMouseButtonDown(b) if b == 1 then return mouse_down end if b == 2 then return right_down end return false end
+-- the mouse wheel: wheel = 1 for a notch down this frame, -1 for a notch up (buttons 5 and 4)
+wheel = 0
+function InputIsMouseButtonJustDown(b) return (b == 5 and wheel == 1) or (b == 4 and wheel == -1) end
 function set_parent(e, p)
   EntityRemoveFromParent(e)
   if p and p ~= 0 then ents[e].parent = p; table.insert(ents[p].children, e) end

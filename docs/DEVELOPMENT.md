@@ -287,6 +287,14 @@ first; the log usually shows what the game did.
   in the game and prints what it returns. It sees the game, not `SB`.
 - `noita_dev.exe` has its own save, key bindings and mod list. Only the Workshop upload needs
   it.
+- `dev/ew_two_players.ps1` starts two Entangled Worlds proxies, so two copies of the game play
+  together on one computer (its first comment has the details: the save folder is copied first,
+  and Discord's overlay has to be off). With the dev tools on, a command from `dev/in_game.ps1`
+  runs in both games and only the last answer is printed, so a script picks its game with
+  `os.getenv("NP_NOITA_ADDR")` (`127.0.0.1:21251` in the first game, the host's, and
+  `127.0.0.1:21252` in the second) and writes what it finds to a file of its own. A spell or wand made by a script in one
+  game is, for the other, one that another player dropped. Entangled Worlds removes a wand-editing
+  effect added directly; give the perk with the game's `perk_spawn` and `perk_pickup`.
 
 ## Versions and releases
 
@@ -321,9 +329,9 @@ From before 1.2.0:
 
 From 1.2.1:
 
-- [ ] With Entangled Worlds, picking up a spell another player dropped: stored once, and gone
-  from the ground for both players (needs two players; the reporter of the GitHub issue can
-  try it). Also a wand another player dropped, and Store all on it straight away.
+- [ ] With Entangled Worlds, picking up a wand another player dropped, and Store all on it
+  straight away: each spell stored once, and the wand empty for both players (two games on one
+  computer: `dev/ew_two_players.ps1`).
 
 From 1.2.0, the panel:
 

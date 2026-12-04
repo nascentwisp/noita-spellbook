@@ -19,7 +19,7 @@ step(); inventory_open = true; step(3)
 local function panel() return find("panel") end
 local function image(id) for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == id then return w end end end
 local function thumb() return image(W.ID.SCROLL_THUMB) end
-local function search_y() return find("text", "Search...")[4] end
+local function search_y() return find("text", "Search spells...")[4] end
 local LINES = { "Projectiles", "Static projectiles", "Projectile modifiers", "Multicasts", "Materials", "Other", "Utility", "Passives", "Copies" }
 local function shown()   -- which lines' names are drawn, as "1-8"
   local first, last
@@ -36,12 +36,12 @@ local p = panel()
 local x0, y0, w0 = p[2], p[3], p[4]
 local top = y0 + 41
 ok(p[5] == 41 + 8 * 20 + 17 and shown() == "1-8" and not thumb() and not image(W.ID.COVER), "its usual height, 218: the eight lines fit, with no scroll bar")
-ok(label_y("Projectiles") == top and label_y("Passives") == top + 7 * 20 + 5 and search_y() == y0 + 218 - 17 + 3,
+ok(label_y("Projectiles") == top and label_y("Passives") == top + 7 * 20 + 5 and search_y() == y0 + 218 - 17 + 2,
   "the list starts under the two boxes, and the search box is at the panel's bottom")
 
 -- fewer lines: the panel is as tall, the search box where it was
 settings["spellbook.hide_unowned"] = true; SB.add("S0_1", -1, 1); step(4)
-ok(panel()[5] == 218 and shown() == "1-1" and search_y() == y0 + 218 - 17 + 3, "with one line: as tall, the search box in the same place")
+ok(panel()[5] == 218 and shown() == "1-1" and search_y() == y0 + 218 - 17 + 2, "with one line: as tall, the search box in the same place")
 settings["spellbook.hide_unowned"] = false; step(4)
 
 -- a ninth line (the copies of a spell): the list scrolls to it, smoothly, with a scroll bar in
@@ -63,7 +63,7 @@ local name, cover, cover2 = find("button", "Projectiles"), image(W.ID.COVER), im
 ok(name and name[4] == top - 10, "scrolled 10: the first line is half in view, drawn 10 above the list's top")
 ok(cover and cover[3] == x0 and cover[4] == y0 and cover[5] == 1 and cover.color[1] == W.PANEL_BG[1] and cover.z < name.z,
   "a cover over the panel's top part, the panel's colour, in front of the list")
-ok(cover2 and cover2[4] == top + 160 and find("text", "SPELLBOOK").z < cover.z and find("text", "Search...").z < cover2.z,
+ok(cover2 and cover2[4] == top + 160 and find("text", "SPELLBOOK").z < cover.z and find("text", "Search spells...").z < cover2.z,
   "another over its bottom part; the title and the search box are in front of them")
 ok(image(W.ID.ROW_CARD + 9) and image(W.ID.ROW_CARD + 9)[4] == top + 150, "the last line half in view too")
 scroll_to(1)
@@ -187,7 +187,7 @@ ok(bottom_edge() and not right_edge() and marker() and marker()[2]:find("resize_
 mouse_down = true; step()
 mouse_at_ui(x0 + 40, y0 + 218 + 1 + 20); step()
 ok(panel()[5] == 238 and panel()[4] == w0 and shown() == "1-9" and not thumb(), "dragged 20 down: 238 tall: the nine lines fit, no scroll bar, the panel its own width")
-ok(search_y() == y0 + 238 - 17 + 3 and settings["spellbook.panel_height"] == nil, "the search box at the new bottom; not kept while the button is held")
+ok(search_y() == y0 + 238 - 17 + 2 and settings["spellbook.panel_height"] == nil, "the search box at the new bottom; not kept while the button is held")
 mouse_down = false; step()
 ok(settings["spellbook.panel_height"] == "238" and settings["spellbook.panel_pos"] == x0 .. "," .. y0 and settings["spellbook.panel_width"] == nil,
   "let go: the height is kept, and the panel's place; the width isn't touched")

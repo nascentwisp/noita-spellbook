@@ -11,7 +11,10 @@ step()
 SB.add("LIGHT_BULLET", -1, 1); SB.add("BOMB", 3, 2); SB.add("BOMB", 1, 1); SB.add("DAMAGE", -1, 1)
 inventory_open = true; step(3)
 SB.switch_page(PLAYER, "2:1"); step(3)
-check(find("input") and find_text("^Search%.%.%.$"), "an empty search box, saying Search...")
+local hint = find_text("^Search spells%.%.%.$")
+check(find("input") and hint and hint[3] == find("input").x + 2 and hint[4] == find("input").y,
+  "an empty search box, saying Search spells..., where typed text is drawn")
+for _, w in ipairs(gui_log) do check(not (w[1] == "tooltip" and tostring(w[2]):find("Search")), "the box has no tooltip (it would cover the box)") end
 
 -- the mouse over the box (the transparent image over it)
 local function over_box() local b = find("input"); hover_label, hover_xy = HB, { b.x, b.y } end
@@ -37,7 +40,7 @@ hover_none(); step()
 type_text("BoM")
 check(SB.selected == "8:1" and SB.shown == "8:1" and row_str() == "BOMB#3", "\"BoM\": its search page, one slot per spell as usual: " .. row_str())
 check(find("text", "Search 'BoM' 0") and find("button", "Search") and find_count("^3$"), "\"Page: Search 'BoM' 1\", listed as Search; the count shown (3)")
-check(not find_text("^Search%.%.%.$"), "no Search... while there is text")
+check(not find_text("^Search spells%.%.%.$"), "no Search spells... while there is text")
 
 -- copies taken from a search page are counted as from any page
 local card = row()[1].e
@@ -84,8 +87,8 @@ hover_none(); mouse_at_ui(b.x + 300, b.y + 5); step(); right_down = true; step()
 check(SB.search_text == "bomb", "a right-click elsewhere while it has the keyboard: not cleared")
 mouse_at_ui(b.x + 10, b.y + 5); step(); right_down = true; step(); right_down = false; step(2)
 check(SB.search_text == "" and SB.ui.search_focus, "a right-click on the box while it has the keyboard: cleared, and it keeps the keyboard")
-local hint = find_text("^Search%.%.%.$")
-check(hint and hint[3] == b.x + 4, "empty with the keyboard: it still says Search..., after the cursor, until something is typed")
+hint = find_text("^Search spells%.%.%.$")
+check(hint and hint[3] == b.x + 2 and hint[4] == b.y, "empty with the keyboard: it still says Search spells..., in the same place, until something is typed")
 tap(CODES.d)
 check(SB.search_text == "d", "so typing can start again straight away: " .. SB.search_text)
 mouse_down = true; step(); mouse_down = false; step(); type_text(""); mouse_down = true; step(); mouse_down = false; step(2)

@@ -3,8 +3,10 @@
 --
 -- Clicking the box gives it the keyboard; clicking again (anywhere), Enter or Escape gives the
 -- keyboard back, and so does closing the inventory. A right-click on it clears it. While it is
--- empty it says "Search...", until something is typed: with the keyboard too, then after the
--- cursor (the user asked for this).
+-- empty it says "Search spells...", until something is typed, with the keyboard too (the user
+-- asked for this), exactly where typed text is drawn (measured in screenshots: the same left
+-- edge, the text's top at the box's top). It has no tooltip: one would cover the box (the
+-- user had it removed).
 -- The game's text box only takes typing while the mouse is over it, and then even without a click
 -- (seen in play: running left with the mouse over it typed "aaaa"; with the mouse off it,
 -- nothing). So the game's box only shows the text (drawn non-interactive), and while it has the
@@ -138,7 +140,7 @@ function SB.draw_search_box(gui, player, x, y, w)
 	GuiOptionsAddForNextWidget(gui, W.NON_INTERACTIVE)
 	GuiTextInput(gui, W.ID.SEARCH, x, y, SB.search_text, w, SEARCH_MAX)
 	local by, bh = box_top_and_height(gui, y)
-	local hovered = W.hit_area(gui, W.ID.SEARCH_HIT, x, by, w, bh, W.z - 3, { "Search spells by name (case-insensitive)", "Right-click to clear" })
+	local hovered = W.hit_area(gui, W.ID.SEARCH_HIT, x, by, w, bh, W.z - 3)
 	if hovered then SB.hover_ui = true end
 
 	local typed = type_keys(SB.search_text, had_focus)
@@ -172,7 +174,6 @@ function SB.draw_search_box(gui, player, x, y, w)
 		SB.log("search box: cleared (right-click)")
 	end
 	if typed ~= SB.search_text then SB.set_search(player, typed) end
-	-- (with the keyboard: 2 further right, clear of the cursor, which is where the text starts)
-	if SB.search_text == "" then W.text(gui, x + 2 + (focus and 2 or 0), y + 1, "Search...", W.DIM, W.z - 1) end
+	if SB.search_text == "" then W.text(gui, x + 2, by, "Search spells...", W.DIM, W.z - 1) end
 	if focus then draw_focus(gui, x, by, w, bh) end
 end

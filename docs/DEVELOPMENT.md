@@ -304,7 +304,7 @@ Behaviour stays on this list until it has been seen working in the game.
   lining up with the game's, the title bar), the wheel scrolling only with focus, and the held
   item staying put then; scrolling to a page just selected, and the list staying where it is
   when a line goes; resizing by the bottom edge and the corner; the markers centred on the
-  mouse, and the move marker on the title bar; "Search..." staying, after the cursor, until
+  mouse, and the move marker on the title bar; "Search spells..." staying, where typed text is drawn, until
   something is typed.
 
 ## Ideas not built

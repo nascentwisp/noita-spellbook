@@ -1,14 +1,18 @@
 -- Makes dev/workshop_description.txt, the Workshop page's description in Steam's BBCode, from
 -- README.md, so the two can't drift apart. Usage (from the mod folder):
 --   luajit dev/workshop_description.lua
--- then paste the file into the Workshop page (the upload doesn't set the description).
+-- dev/release.ps1 uploads the file's text with the mod: the game's upload takes the description
+-- from workshop.xml when it isn't empty there, so the script puts it in for the upload.
 -- tests/workshop_text.lua checks that the file is what this makes from the README.
 --
 -- What is left out of the Workshop page: the title (the page has its own), the preview picture
 -- (Steam shows it beside the description), and the sections in SKIP: Install (the reader is
 -- already on the Workshop), the AI disclosure (the user's choice) and the License.
 -- What is changed: links and pictures inside the repository point at GitHub; lines wrapped in
--- the README are joined, as Steam breaks a line at every line end.
+-- the README are joined, as Steam breaks a line at every line end; "quoted" becomes 'quoted',
+-- as the text is uploaded inside double quotes (an attribute in workshop.xml; the game's XML
+-- isn't known to have a way to write one inside), and for the same reason the characters <, >
+-- and & are refused.
 -- The README's Markdown this knows: "# " and "## " headings, paragraphs, "- " lists (an item's
 -- further lines indented), a picture on a line of its own, and **bold**, `code` and [links](url)
 -- inside text. Anything else comes out as it is written.
@@ -88,7 +92,10 @@ local function convert(markdown)
 		end
 	end
 	finish()
-	return table.concat(out) .. "\n"
+	local text = (table.concat(out) .. "\n"):gsub('"', "'")
+	local bad = text:match("[<>&]")
+	if bad then error("the Workshop text can't have the character " .. bad .. " in it: it is uploaded inside workshop.xml") end
+	return text
 end
 
 local function read(path)

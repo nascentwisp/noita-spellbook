@@ -37,7 +37,7 @@ it define.
 | `files/ui/draw.lua` | Each frame's drawing in order (`SB.draw_ui`), the mouse position, the right-click hint. |
 | `files/spell_refresh_append.lua` | Appended to the game's spell refresher script; signals a refresh through a global value. |
 | `files/*.png` | The mod's own pictures: a transparent 18 x 18 hit area, the search and bookmark icons, the three resize markers and the move marker. `dev/make_icons.py` draws the bookmark and the markers. |
-| `workshop.xml`, `workshop_preview_image.png` | For the Workshop upload: name, tags, the folders left out (`tests`, `dev`, `docs`), the preview picture. The description is set on the Workshop page: `dev/workshop_description.txt`, which `luajit dev/workshop_description.lua` makes from README.md (Steam's BBCode; without the title, the preview picture, Install, the AI disclosure and the License). |
+| `workshop.xml`, `workshop_preview_image.png` | For the Workshop upload: name, tags, the folders left out (`tests`, `dev`, `docs`), the preview picture. Its description is empty in the repository: the release puts the text of `dev/workshop_description.txt` there for the upload, which `luajit dev/workshop_description.lua` makes from README.md (Steam's BBCode; without the title, the preview picture, Install, the AI disclosure and the License; double quotes made single, as the text goes inside an XML attribute). |
 | `dev/` | Scripts: restarting the game, releasing, the dev tools mod, the title picture, the Workshop description's text. |
 | `tests/` | The stand-in for the Noita API and the tests. |
 
@@ -324,8 +324,15 @@ powershell -ExecutionPolicy Bypass -File dev/release.ps1 -Notes "What changed"
 It checks the changelog, that no tag exists for the version, that everything is committed, that
 the tests pass and that the game isn't running. Then it uploads to the Workshop with the note
 "<version>: <notes>" and tags the commit. `-CheckOnly` runs the checks alone. Push the commit
-and the tag afterwards, and paste `dev/workshop_description.txt` into the Workshop page if the
-README changed (it is made from the README, and the tests fail while the two are out of step).
+and the tag afterwards.
+
+The Workshop page's description goes up with it: the game's upload takes it from `workshop.xml`
+when the description there isn't empty (the game's `tools_modding/READ_ME_FIRST.txt`), so the
+script puts the text of `dev/workshop_description.txt` there while the upload runs and puts the
+file back after. Then it reads the page's description back from Steam and says whether it is
+the same. `-NoDescription` leaves the page's description alone. Not yet seen: the first release
+this way shows whether line ends survive inside `workshop.xml`; if the script says they
+didn't, paste the file into the page by hand.
 
 ## Not yet tried in play
 

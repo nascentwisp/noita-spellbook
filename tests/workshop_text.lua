@@ -1,7 +1,8 @@
 -- dev/workshop_description.txt (the Workshop page's description, in Steam's BBCode) is made
 -- from README.md by dev/workshop_description.lua. This checks how that turns Markdown into
 -- BBCode, and that the file is what it makes from the README as it is now: after a change to
--- the README, run `luajit dev/workshop_description.lua` and paste the file into the Workshop page.
+-- the README, run `luajit dev/workshop_description.lua`; dev/release.ps1 uploads the text with
+-- the mod, inside workshop.xml, so it must not have a double quote, <, > or & in it.
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end print("ok  " .. msg) end
 local M = dofile("dev/workshop_description.lua")
 
@@ -22,7 +23,7 @@ local made = M.convert(table.concat({
   "",
   "![A picture](docs/media/contents.gif)",
   "",
-  "**Search.** More text.",
+  "**Search.** More text, with \"a name\" in it.",
   "",
   "## Install",
   "",
@@ -51,7 +52,7 @@ local want = table.concat({
   "[b]Pages.[/b] Some text on two lines.",
   "[img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/contents.gif[/img]",
   "",
-  "[b]Search.[/b] More text.",
+  "[b]Search.[/b] More text, with 'a name' in it.",
   "",
   "[h2]More[/h2]",
   "[list]",
@@ -61,13 +62,15 @@ local want = table.concat({
   "",
 }, "\n")
 check(made == want, "Markdown to BBCode: the title, the preview picture and the Install, AI disclosure and License sections left out;"
-  .. " wrapped lines joined; bold, links, pictures and lists turned; links and pictures in the repository pointed at GitHub:\n" .. made)
+  .. " wrapped lines joined; bold, links, pictures and lists turned; double quotes made single; links and pictures in the repository pointed at GitHub:\n" .. made)
 
 -- the file, and the README it is made from (line ends as git checks them out don't count)
 local function unix(s) return (s:gsub("\r\n", "\n")) end
 local now = unix(M.convert(M.read(M.README)))
 check(unix(M.read(M.OUT)) == now, M.OUT .. " is what dev/workshop_description.lua makes from " .. M.README
-  .. " (if not: run `luajit dev/workshop_description.lua`, and paste the file into the Workshop page)")
+  .. " (if not: run `luajit dev/workshop_description.lua`)")
+check(not now:find('["<>&]'), "it has no double quote, <, > or &, so it can go inside workshop.xml for the upload")
+check(not pcall(M.convert, "Less < more"), "text with one of those characters is refused")
 check(not now:find("AI disclosure") and not now:find("%[h2%]Install") and not now:find("workshop_preview_image")
   and now:find("%[h2%]How it works%[/h2%]") and now:find("%[h2%]Credits%[/h2%]"), "the Workshop text has the README's sections, but for those left out")
 check(not now:find("%*%*") and not now:find("`") and not now:find("%]%(") and not now:find("\n#"), "no Markdown is left in it")

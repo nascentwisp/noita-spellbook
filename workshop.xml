@@ -1,5 +1,5 @@
 <Mod
-	name="Spellbook Inventory Manager"
+	name="Spellbook Inventory"
 	description=""
 	tags="quality of life,spells,gameplay"
 	dont_upload_folders="tests|dev|docs"

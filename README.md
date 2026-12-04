@@ -1,4 +1,4 @@
-# Spellbook Inventory Manager
+# Spellbook Inventory
 
 **Use the SPELLS inventory as usual. Spellbook handles the rest.**
 

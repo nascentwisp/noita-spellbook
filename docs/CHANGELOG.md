@@ -4,6 +4,13 @@ The version is in `files/version.lua`. It is shown at the bottom of the mod's se
 start of each session's log. Each release has a heading here, newest first, and a git tag
 (`v1.1.0`); its Workshop change note starts with the version.
 
+## 1.2.1
+
+Not released yet.
+
+- The mod is named "Spellbook Inventory" everywhere: on the Workshop, in the README and in the
+  mod settings, as it already was in the Mods menu.
+
 ## 1.2.0
 
 The SPELLBOOK panel:

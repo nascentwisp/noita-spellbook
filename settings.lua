@@ -294,7 +294,7 @@ mod_settings =
 	{
 		id = "version",
 		ui_name = "Version " .. tostring(SPELLBOOK_VERSION or "?"),
-		ui_description = "The version of Spellbook Inventory Manager you have\nPlease give it when reporting a problem",
+		ui_description = "The version of Spellbook Inventory you have\nPlease give it when reporting a problem",
 		not_setting = true,
 		ui_fn = function(_, gui, _, _, setting)
 			GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)

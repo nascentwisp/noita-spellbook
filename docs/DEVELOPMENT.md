@@ -252,6 +252,7 @@ first; the log usually shows what the game did.
 | `open_slot.lua` | The open slot: 15 to a page, the bookmark, a spell the game moves there stored once. |
 | `items_in_row.lua` | An item in the row (the Sampo): its slot left free, the pages following it. |
 | `pickups.lua` | Pickups with the inventory closed; a spell a script adds while it is open. |
+| `entangled_worlds.lua` | A picked-up spell that Entangled Worlds still manages (tag `ew_des`): left alone until the tag is gone, then stored. |
 | `store_all.lua` | Store all, and where wands can be edited. |
 | `follow_stored.lua` | The "Upon storing a spell" setting. |
 | `flights.lua` | A stored spell flying to its page's button, which blinks. |
@@ -317,6 +318,12 @@ From before 1.2.0:
 - [ ] No Wand Tinkering cancelling Tinker With Wands Everywhere for the Store all buttons.
 - [ ] The Unlimited spells perk.
 - [ ] The edge cases in `tests/edge_*.lua`.
+
+From 1.2.1:
+
+- [ ] With Entangled Worlds, picking up a spell another player dropped: stored once, and gone
+  from the ground for both players (needs two players; the reporter of the GitHub issue can
+  try it). Also a wand another player dropped, and Store all on it straight away.
 
 From 1.2.0, the panel:
 

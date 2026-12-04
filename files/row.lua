@@ -48,10 +48,30 @@ local LEFT_SETTLE = 3
 
 function SB.card_pressed(e) SB.pressed[e] = PRESS_RUNS end
 
+-- A spell card another mod hasn't finished with: it must not be stored (and so killed) yet.
+-- Entangled Worlds (multiplayer): a spell another player dropped is, on this side, a copy that
+-- mod manages, tagged "ew_des". It checks its copies every so often (a few frames late at times);
+-- when it finds one in this player's inventory it takes the tag off and tells the owner to remove
+-- the original. A copy that is dead by then it takes for lost and makes again from the owner's
+-- data, so the spell stayed on the ground and every pickup duplicated it (reported on GitHub for
+-- 1.1.0; read in that mod's source, ewext/src/modules/entity_sync/diff_model.rs). Not seen in
+-- play here: it needs two players.
+local OTHER_MODS_TAGS = { "ew_des" }
+local waiting = {}   -- such cards in the row, as last seen: entity -> true (for the log)
+local function other_mod_has(e)
+	for _, tag in ipairs(OTHER_MODS_TAGS) do
+		if EntityHasTag(e, tag) then return true end
+	end
+	return false
+end
+
 -- What is in the spell row right now: { player, full, sx, sy, cap, cards, by_entity, by_slot,
 -- items }, each card { entity, id, uses, slot } (slots from 1). Items are the other things the
 -- game keeps in the row (the Sampo), { entity, slot }: the pages leave their slots free
--- (SB.reserved), so a card is never put under one. nil without an inventory.
+-- (SB.reserved), so a card is never put under one. A spell card another mod hasn't finished
+-- with (other_mod_has) is an item too while that lasts: it is left where it is, alive and not
+-- counted, and is a card like any other, to be stored, once that mod lets go of it.
+-- nil without an inventory.
 function SB.row_snapshot(player)
 	local full = SB.inventory_full(player)
 	local inv2 = SB.inventory2(player)
@@ -59,13 +79,20 @@ function SB.row_snapshot(player)
 	local sx = ComponentGetValue2(inv2, "full_inventory_slots_x")
 	local sy = ComponentGetValue2(inv2, "full_inventory_slots_y")
 	local snap = { player = player, full = full, sx = sx, sy = sy, cap = sx * sy, cards = {}, by_entity = {}, by_slot = {}, items = {} }
+	local still = {}
 	for _, child in ipairs(EntityGetAllChildren(full) or {}) do
 		local id, uses = SB.card_spell(child)
 		local ic = EntityGetFirstComponentIncludingDisabled(child, "ItemComponent")
 		local x, y = 0, 0
 		if ic then x, y = ComponentGetValue2(ic, "inventory_slot") end
 		local slot = (y or 0) * sx + (x or 0) + 1
-		if id then
+		if id and other_mod_has(child) then
+			if not waiting[child] then
+				SB.log(SB.info(id).name .. " in slot " .. slot .. ": left alone until Entangled Worlds has taken it over (it is another player's)")
+			end
+			still[child] = true
+			snap.items[#snap.items + 1] = { entity = child, slot = slot }
+		elseif id then
 			local card = { entity = child, id = id, uses = uses, slot = slot }
 			snap.cards[#snap.cards + 1] = card
 			snap.by_entity[child] = card
@@ -74,6 +101,7 @@ function SB.row_snapshot(player)
 			snap.items[#snap.items + 1] = { entity = child, slot = slot }
 		end
 	end
+	waiting = still
 	SB.capacity = snap.cap
 	SB.set_reserved(snap)
 	return snap

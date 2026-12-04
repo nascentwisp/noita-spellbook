@@ -310,10 +310,9 @@ Behaviour stays on this list until it has been seen working in the game.
   showing past them); the scroll bar in its gutter; focus from a click (the brighter border
   lining up with the game's, the title bar), the wheel scrolling only with focus, and the held
   item staying put then; scrolling to a page just selected, and the list staying where it is
-  when a line goes; resizing by the bottom edge and the corner; the markers centred on the
-  mouse, and the move marker on the title bar; the mouse position from `InputGetMousePosOnScreen` (also while the search box has the keyboard,
-  with the controls off); "Search spells..." staying, where typed text is drawn, until
-  something is typed.
+  when a line goes; resizing by the bottom edge and the corner; the mouse position from
+  `InputGetMousePosOnScreen` while the search box has the keyboard (the controls off);
+  "Search spells..." staying, where typed text is drawn, until something is typed.
 
 ## Ideas not built
 

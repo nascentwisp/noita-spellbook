@@ -1,7 +1,7 @@
 -- Spellbook: what is drawn at the vanilla spell row: beside the SPELLS label, the name of the page
 -- shown and "Store all: Held wand / All wands"; over the row, the group counts, the next copy in
--- the slot of a card being dragged, and faded icons for spells you don't have (not with "Hide unowned") or
--- that can't be shown as a card.
+-- the slot of a card being dragged, faded icons for spells you don't have (not with "Hide unowned") or
+-- that can't be shown as a card, and a bookmark in the open slot.
 
 local W = SB.widgets
 
@@ -151,6 +151,23 @@ local function placeholder(gui, snap, i, en)
 	end
 end
 
+-- The open slot (row.lua), which every page leaves empty: a bookmark, greyed out, whose tooltip
+-- says that the slot is the Spellbook's and why it is kept empty. Not while a spell is in it (one
+-- the game has just moved there, about to be stored).
+local OPEN_SLOT_ICON = "mods/spellbook/files/bookmark_icon.png"
+local OPEN_SLOT_TIP = { "KEPT EMPTY BY THE SPELLBOOK MOD",
+	"A spell you double-click or Shift-click in a wand lands in this slot\n"
+	.. "The Spellbook stores it from here, so the slot is empty again\n"
+	.. "With no empty slot, the game would leave the spell in its wand" }
+local function open_slot_mark(gui, snap)
+	local slot = SB.open_slot
+	if not slot or slot > snap.cap or snap.by_slot[slot] then return end
+	local x, y = W.slot_pos(snap, slot)
+	GuiZSetForNextWidget(gui, W.Z_HUD)
+	GuiImage(gui, W.ID.OPEN_SLOT, x + 1, y + 1, OPEN_SLOT_ICON, 0.3, 1)
+	GuiTooltip(gui, OPEN_SLOT_TIP[1], OPEN_SLOT_TIP[2])
+end
+
 -- Draws over the row. Returns the spellbook's card under the mouse, if any.
 local function row_overlay(gui, snap)
 	local lifted = card_lifted()
@@ -184,6 +201,7 @@ local function row_overlay(gui, snap)
 			placeholder(gui, snap, i, en)
 		end
 	end
+	open_slot_mark(gui, snap)
 	return hovered_card
 end
 

@@ -61,6 +61,7 @@ W.ID = {
 	PAGE_PREV = 300, PAGE_NEXT = 320,   -- + type: the "<" and ">" of a line with too many pages
 	SEARCH_FRAME = 340,                 -- + 1..4: the white frame around the search box
 	SEARCH_CURSOR = 346,
+	OPEN_SLOT = 364,                    -- the bookmark in the spell row's open slot
 	DRAG_BG = 360, DRAG_ICON = 361,     -- the next copy drawn in the slot of a card being dragged
 	PAGE_FIRST = 370, PAGE_LAST = 385,  -- + type: the "<<" and ">>" of a line with too many pages
 	ROW_CARD = 400, ROW_ICON = 420,     -- + type: the card at the start of a line of the page list

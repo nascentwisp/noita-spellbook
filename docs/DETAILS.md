@@ -132,7 +132,8 @@ mouse shows which way it will resize. The size is kept for later runs.
 
 - At its usual size (125 by 222 with its border) it has room for the eight spell types, with
   Projectile modifiers' page numbers on one row even with the Sampo carried.
-- At its narrowest (89) it can sit at the screen's right edge without covering a 26-slot wand.
+- At its narrowest (85) it can sit at the screen's right edge without covering a 26-slot wand.
+  It can be made as wide and as tall as the screen.
 
 **Scrolling.** When the list has more lines than fit in the panel's height, it scrolls, and a
 scroll bar appears down its right side; the panel is 4 wider while it does, so the bar doesn't

@@ -21,6 +21,8 @@ Not released yet.
   resizes both. A small arrow at the mouse shows which way an edge resizes, and four arrows
   on the title bar show that it moves the panel. "Reset panel position and size" in the mod
   settings resets the height too.
+- The panel can be made a little narrower (85 pixels with its border, from 89) and as wide as
+  the screen (it stopped at 140 more than its narrowest).
 - The search box says "Search spells..." until something is typed, also after it is clicked,
   exactly where typed text appears. It has no tooltip any more (it covered the box).
 - The README and the Workshop description are reworded, and the long details file is split into

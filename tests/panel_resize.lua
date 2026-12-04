@@ -1,5 +1,5 @@
 -- The panel's right edge can be dragged to make the panel wider or narrower (never narrower than
--- its least width, or more than 140 wider than that), and the width is kept. Its usual width
+-- its least width, or wider than the screen), and the width is kept. Its usual width
 -- has room for eleven page numbers on one row. Each line of the page list takes the
 -- fullest layout that fits: its name in full or short; its numbers on one row 3 apart, then 2
 -- apart, then on two rows 3 apart, then 2 apart; with more pages than that, the arrows.
@@ -35,21 +35,21 @@ ok(#SB.layout().by_type[2] == 10, "(the Sampo gone again: ten pages)")
 SB.set_setting("panel_width", "0"); step(2)
 p = panel()
 local x0, y0 = p[2], p[3]
-ok(p[4] == 85 and find("button", "Projectiles") and find("button", "Static proj.") and find("button", "Proj. modifiers"),
-  "at its least width, 85: the two longest names short")
+ok(p[4] == 81 and find("button", "Projectiles") and find("button", "Static proj.") and find("button", "Proj. modifiers"),
+  "at its least width, 81 (as wide as Proj. modifiers needs): the two longest names short")
 ok(page_numbers("Projectiles", "Static proj.") == "0 1 2 3 4 5 6 | 7 8" and page_numbers("Proj. modifiers", "Multicasts") == "0 1 2 3 4 5 6 | 7 8 9",
   "Projectiles' and Proj. modifiers' numbers on two rows")
 
 -- the mouse on its right edge: the edge lights up, and a press there isn't one in the inventory
 ok(not edge(), "the edge isn't lit")
-hover_none(); mouse_at_ui(x0 + 85 + 1, y0 + 60); step(2)
-ok(edge() and edge()[3] == x0 + 85 and SB.hover_ui == true, "the mouse on the right edge: it lights up")
+hover_none(); mouse_at_ui(x0 + 81 + 1, y0 + 60); step(2)
+ok(edge() and edge()[3] == x0 + 81 and SB.hover_ui == true, "the mouse on the right edge: it lights up")
 
--- dragged 14 to the right: 99 wide, the left edge where it was
+-- dragged 18 to the right: 99 wide, the left edge where it was
 mouse_down = true; step()
-mouse_at_ui(x0 + 85 + 1 + 14, y0 + 60); step()
+mouse_at_ui(x0 + 81 + 1 + 18, y0 + 60); step()
 p = panel()
-ok(p[4] == 99 and p[2] == x0 and p[3] == y0, "dragged 14 right: 99 wide, its left edge where it was")
+ok(p[4] == 99 and p[2] == x0 and p[3] == y0, "dragged 18 right: 99 wide, its left edge where it was")
 ok(find("button", "Static projectiles") and find("button", "Projectile modifiers") and not find("button", "Proj. modifiers"), "the names in full")
 local mod, mn = page_numbers("Projectile modifiers", "Multicasts")
 local proj, pn = page_numbers("Projectiles", "Static projectiles")
@@ -58,7 +58,7 @@ ok(proj == "0 1 2 3 4 5 6 7 8" and pn[3][3] - pn[2][3] == 6 + 3, "Projectiles' n
 ok(settings["spellbook.panel_width"] == "0" and edge(), "not kept while the button is held; the edge stays lit")
 
 -- 9 more: 108, where the ten numbers fit 3 apart
-mouse_at_ui(x0 + 85 + 1 + 23, y0 + 60); step()
+mouse_at_ui(x0 + 81 + 1 + 27, y0 + 60); step()
 mod, mn = page_numbers("Projectile modifiers", "Multicasts")
 ok(panel()[4] == 108 and mod == "0 1 2 3 4 5 6 7 8 9" and mn[3][3] - mn[2][3] == 6 + 3, "at 108 wide: 3 apart")
 mouse_down = false; step()
@@ -69,29 +69,31 @@ ok(panel()[4] == 108 and panel()[2] == x0 and not edge(), "the mouse away: it st
 inventory_open = false; step(2); inventory_open = true; step(3)
 ok(panel()[4] == 108, "inventory closed and opened: still 108 wide")
 
--- dragged far left: it stops at its least width; far right: at 140 more
+-- dragged far left: it stops at its least width; far right: at the screen's width
 mouse_at_ui(x0 + 108 + 2, y0 + 30); step(2); mouse_down = true; step()
 mouse_at_ui(x0 + 20, y0 + 30); step()
-ok(panel()[4] == 85 and find("button", "Proj. modifiers") and page_numbers("Proj. modifiers", "Multicasts") == "0 1 2 3 4 5 6 | 7 8 9",
-  "dragged left past its least width: 85, as to begin with")
+ok(panel()[4] == 81 and find("button", "Proj. modifiers") and page_numbers("Proj. modifiers", "Multicasts") == "0 1 2 3 4 5 6 | 7 8 9",
+  "dragged left past its least width: 81, as to begin with")
 mouse_at_ui(x0 + 2000, y0 + 30); step()
-ok(panel()[4] == 85 + 140, "dragged far right: 140 wider at most")
-mouse_at_ui(x0 + 85 + 2, y0 + 30); step()
+ok(panel()[4] == 640 - 4, "dragged far right: as wide as the screen at most")
+mouse_at_ui(x0 + 81 + 2, y0 + 30); step()
 mouse_down = false; step()
-ok(settings["spellbook.panel_width"] == "85" and panel()[4] == 85, "let go at 85: kept")
+ok(settings["spellbook.panel_width"] == "81" and panel()[4] == 81, "let go at 81: kept")
 mouse_at_ui(100, 300); step(2)
 
 -- a line with more pages: two rows 2 apart, then the arrows; a wider panel has room for numbers
-for u = 1, 210 do SB.add("S0_1", u, 1) end; SB.show_copies(PLAYER, "S0_1"); step(4)
+for u = 1, 195 do SB.add("S0_1", u, 1) end; SB.show_copies(PLAYER, "S0_1"); step(4)
 local cop, cn = page_numbers("Copies")
-ok(#SB.layout().by_type[9] == 14 and cop == "0 1 2 3 4 5 6 7 | 8 9 10 11 12 13" and cn[3][3] - cn[2][3] == 6 + 2,
-  "14 copies pages at 85 wide: two rows, 2 apart: " .. cop)
-SB.add("S0_1", 211, 1); step(4)
-ok(#SB.layout().by_type[9] == 15 and page_numbers("Copies") == "" and find("button", ">") and find("text", "/14"),
-  "15 pages: too many for two rows: the arrows")
+ok(#SB.layout().by_type[9] == 13 and cop == "0 1 2 3 4 5 6 | 7 8 9 10 11 12" and cn[3][3] - cn[2][3] == 6 + 2,
+  "13 copies pages at 81 wide: two rows, 2 apart: " .. cop)
+SB.add("S0_1", 196, 1); step(4)
+ok(#SB.layout().by_type[9] == 14 and page_numbers("Copies") == "" and find("button", ">") and find("text", "/13"),
+  "14 pages: too many for two rows: the arrows")
+local last = find("button", "\194\187")
+ok(last and last[3] + 6 <= x0 + 81 - 2, "they end inside the panel")
 SB.set_setting("panel_width", "225"); step(2)
 cop = page_numbers("Copies")
-ok(panel()[4] == 225 and cop == "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14" and not find("button", ">"), "at 225 wide: its numbers on one row")
+ok(panel()[4] == 225 and cop == "0 1 2 3 4 5 6 7 8 9 10 11 12 13" and not find("button", ">"), "at 225 wide: its numbers on one row")
 
 -- collapsed: the edge can't be dragged
 SB.set_panel_collapsed(PLAYER, true); step(2)

@@ -109,8 +109,9 @@ it define.
   flying spells at -450; the game's tooltips are in front of all of them.
 - **The panel** is the game's own panel graphic (`GuiImageNinePiece` with no sprite). Its size
   comes from `panel_size`: the saved width and height, clamped between the least its contents
-  need and the most allowed. The least width is what the arrows "« < 00/28 > »" need beside a
-  card.
+  need and the screen's size. The least width is what the name "Proj. modifiers" needs beside
+  a card (the user's choice); the arrows "« < 00/28 > »" fit in that with their parts 2 apart,
+  and are 3 apart when there is room.
 - **A line's layout** (`page_rows`) is chosen for the width: the name in full or short, the
   numbers on one row 3 apart, then 2 apart, then on two rows, then the arrows.
 - **Scrolling** is by pixels, and eased: `list_scroll` moves `SB.ui.list_scroll` towards

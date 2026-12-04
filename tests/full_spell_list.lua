@@ -13,8 +13,8 @@ settings["spellbook.panel_height"] = "280"  -- (and tall enough for every line: 
 step(); inventory_open = true; step(3)
 local pnl = find("panel")
 local px, pw = pnl[2], pnl[4]
-check(pw == 85 and 640 - 2 - pw - 2 == 544 + 7,
-  "at its least the panel is 85 wide (89 with its border): at the screen's right edge its border starts 7 after a 26-slot wand's last slot (which ends at x 544)")
+check(pw == 81 and 640 - 2 - pw - 2 == 544 + 11,
+  "at its least the panel is 81 wide (85 with its border): at the screen's right edge its border starts 11 after a 26-slot wand's last slot (which ends at x 544)")
 
 local nums = page_numbers
 local function inside(by_n)
@@ -76,5 +76,9 @@ check(#SB.layout().by_type[SB.ALL] == 31 and nums("All") == "" and total and fin
 check(first and last and first[3] == find("button", "All")[3] and last[3] + 6 <= px + pw and last[3] + 6 >= px + pw - 2
   and last[4] == label_y("All") + 9,
   "its arrows under the name, from the name's left edge to the panel's right edge, inside the panel")
+check(find("text", "<")[3] - first[3] == 6 + 2, "at this width their parts are 2 apart (3 apart would not fit)")
+settings["spellbook.panel_width"] = "85"; step(2)
+check(find("text", "<")[3] - find("text", FIRST)[3] == 6 + 3 and find("button", LAST)[3] + 6 <= px + 85 - 2, "4 wider: 3 apart")
+settings["spellbook.panel_width"] = "0"; step(2)
 check(pnl[4] == pw and pnl[3] + pnl[5] <= 358, "the panel as wide as before, and on the screen")
 print("\nall checks passed")

@@ -50,13 +50,13 @@ local TYPE_ICONS = { [0] = "LIGHT_BULLET", "EXPLOSION", "HOMING", "BURST_2", "MA
 local SPECIAL_BG = "data/ui_gfx/inventory/full_inventory_box.png"
 local SPECIAL_ICONS = { [SB.SEARCH] = "mods/spellbook/files/search_icon.png" }
 local NUM_GAPS = { 3, 2 }        -- space between a line's page numbers: the first that fits
-local ARROW_GAP = 3              -- space between the parts of "« < 11/62 > »"
+local ARROW_GAPS = { 3, 2 }      -- space between the parts of "« < 11/62 > »": the first that fits
 local NUM_ROW_H = 9              -- from one row of a line's page numbers to the next
 local MAX_NUM_ROWS = 2           -- a line whose numbers would take more rows has "« < 11/62 > »" instead
-local LIST_W = 60                -- the least width of the page list's text: room beside the card for
-                                 -- "« < 00/28 > »", 62 wide as the game reports its parts (the
-                                 -- numbers and arrows have CARD_INSET more than the text)
-local MAX_WIDER = 140            -- the panel can be made this much wider than the least it needs
+local LIST_W = 56                -- the least width of the page list's text: as wide as "Proj. modifiers"
+                                 -- (the user's choice), which leaves room beside the card for
+                                 -- "« < 00/28 > »" with its parts 2 apart: 58 wide as the game reports
+                                 -- them (the numbers and arrows have CARD_INSET more than the text)
 local RESIZE_W = 4               -- the strips along the panel's right and bottom edges that it is resized by
 local CORNER = 8                 -- this close to the bottom-right corner, either strip resizes both ways
 local MIN_LIST_H = ROW_H + NUM_ROW_H   -- the least height of the page list: one line with two rows of numbers
@@ -134,12 +134,12 @@ local function place_panel(width, sw, sh)
 end
 
 -- The panel's size: its usual size, or what its right and bottom edges were dragged to: from the
--- least its contents need (min_w, min_h) up to MAX_WIDER more and the screen's height (max_h).
+-- least its contents need (min_w, min_h) up to the screen's width and height (max_w, max_h).
 -- Kept in hidden mod settings, so it stays so in later runs. While an edge is dragged
 -- (SB.ui.panel_resize: the mouse and the size at the press, and which of the two it changes) the
 -- size follows the mouse; what it is when the edge is let go is kept.
-local function panel_size(min_w, min_h, usual_h, max_h)
-	local function fit_w(w) return math.max(min_w, math.min(w, min_w + MAX_WIDER)) end
+local function panel_size(min_w, min_h, usual_h, max_w, max_h)
+	local function fit_w(w) return math.max(min_w, math.min(w, math.max(min_w, max_w))) end
 	local function fit_h(h) return math.max(min_h, math.min(h, math.max(min_h, max_h))) end
 	local w = fit_w(tonumber(SB.setting("panel_width")) or PANEL_W)
 	local h = fit_h(tonumber(SB.setting("panel_height")) or usual_h)
@@ -346,8 +346,9 @@ end
 --   * its numbers on one row, 3 apart, then 2 apart; then on two rows (as many on the first as
 --     fit, the rest under them, the line that much taller), 3 apart, then 2;
 --   * with more pages than that, "« < 11/62 > »" instead: buttons for the first, previous, next
---     and last page, and which page out of the last.
--- At its least width the panel has room for those arrows beside a card.
+--     and last page, and which page out of the last; its parts 3 apart, or 2 if that is all
+--     that fits.
+-- At its least width the panel has room for those arrows, 2 apart, beside a card.
 
 -- The two boxes at the top: label and tooltip.
 local MERGE_BOX = { "Merge types", "Show all spells together instead of by type" }
@@ -443,6 +444,18 @@ local function pager(gui, player, x, y, row, right_end)
 	for k, page in ipairs(list) do
 		if page.key == selected then cur, here = k, true end
 	end
+	local digits = #SB.page_label(#list)
+	local function padded(k) return string.format("%0" .. digits .. "d", k - 1) end
+	local num, total = padded(cur), "/" .. SB.page_label(#list)
+	local num_w = 0   -- the widest number
+	for k = 1, #list do num_w = math.max(num_w, W.text_width(gui, padded(k))) end
+	-- the space between its parts: the widest that fits inside the panel
+	local parts = W.text_width(gui, FIRST_ARROW) + W.text_width(gui, "<") + num_w + W.text_width(gui, total)
+		+ W.text_width(gui, ">") + W.text_width(gui, LAST_ARROW) - 2 * ARROW_TRIM
+	local gap = ARROW_GAPS[#ARROW_GAPS]
+	for i = #ARROW_GAPS, 1, -1 do
+		if x + parts + 4 * ARROW_GAPS[i] <= right_end - PANEL_PAD_X then gap = ARROW_GAPS[i] end
+	end
 	-- An arrow that would go nowhere (on the first or last page, and page 1 too on a line whose page
 	-- isn't selected) is dark grey plain text, not a button, so it doesn't light up under the mouse.
 	-- Resting on an arrow doesn't look at the page it leads to (confusing for an arrow): the
@@ -457,21 +470,16 @@ local function pager(gui, player, x, y, row, right_end)
 			if hovered and acts(y, LINE_H) then SB.hover_target, over = SB.resolve(SB.selected), true end
 		end
 		-- ("<" and ">" are drawn 2 narrower than the font reports; « and » fill their width)
-		x = x + W.text_width(gui, label) + ARROW_GAP - ((label == "<" or label == ">") and ARROW_TRIM or 0)
+		x = x + W.text_width(gui, label) + gap - ((label == "<" or label == ">") and ARROW_TRIM or 0)
 	end
 	arrow(W.ID.PAGE_FIRST + row.type, FIRST_ARROW, 1)
 	arrow(W.ID.PAGE_PREV + row.type, "<", math.max(cur - 1, 1))
-	local digits = #SB.page_label(#list)
-	local function padded(k) return string.format("%0" .. digits .. "d", k - 1) end
-	local num, total = padded(cur), "/" .. SB.page_label(#list)
-	local num_w = 0   -- the widest number
-	for k = 1, #list do num_w = math.max(num_w, W.text_width(gui, padded(k))) end
 	W.text(gui, x + num_w - W.text_width(gui, num), y, num, here and W.GOLD or W.DIM)
 	W.text(gui, x + num_w, y, total, W.DIM)
-	x = x + num_w + W.text_width(gui, total) + ARROW_GAP
+	x = x + num_w + W.text_width(gui, total) + gap
 	arrow(W.ID.PAGE_NEXT + row.type, ">", math.min(cur + 1, #list))
 	local last_id = W.ID.PAGE_LAST + row.type
-	local area_left = x - ARROW_GAP / 2
+	local area_left = x - gap / 2
 	local in_area = mouse_in_view() and W.mouse_in(area_left, y, right_end - area_left, ROW_H - NUMS_IN_ROW)
 	local turn = false
 	if in_area and cur ~= #list then
@@ -603,7 +611,7 @@ function SB.draw_panel(gui, player, sw, sh)
 	-- the title bar, the two boxes, the page list, then the search box
 	local head_h, foot_h = TITLE_H + 1 + PANEL_PAD + LINE_H + (LINE_H + 2), W.SEARCH_H + PANEL_PAD
 	local width, full_h = panel_size(ICON_COL + min_text_width(gui) + PANEL_PAD_X * 2, head_h + MIN_LIST_H + foot_h,
-		head_h + PANEL_LINES * ROW_H + foot_h, sh - 2 * PANEL_BORDER)
+		head_h + PANEL_LINES * ROW_H + foot_h, math.floor(sw) - 2 * PANEL_BORDER, sh - 2 * PANEL_BORDER)
 	local text_w = width - ICON_COL - PANEL_PAD_X * 2
 	local rows = page_rows(gui, L, text_w)
 	local collapsed = panel_collapsed()

@@ -1,6 +1,6 @@
 [b]Use the SPELLS inventory as usual. Spellbook handles the rest.[/b]
 
-Spellbook keeps every spell you store, sorts them into chapters by spell type, and shows one page at a time in the game's own SPELLS inventory. Spells you pick up or take out of a wand go to their page, so it doesn't fill up.
+Spellbook is a mod for Noita. It keeps every spell you store, sorts them into chapters by spell type, and shows one page at a time in the game's own SPELLS inventory. Spells you pick up or take out of a wand go to their page, so it doesn't fill up.
 
 [h2]How it works[/h2]
 [b]Chapters and pages.[/b] Each spell type has a chapter of its own, 15 spells to a page, in the game's order. Every spell has a fixed slot, shown faded while you have no copy of it. The SPELLBOOK panel lists the pages: rest the mouse on one to look at it, and click to stay on it.
@@ -32,9 +32,14 @@ For a spell with limited uses, right-click it to see its copies by uses left and
 Other inventory mods may not work alongside this one. Spells added by other mods get slots in their type's chapter (or under Other); this hasn't been tried much. A spell that keeps extra data on its own card loses it when stored.
 
 [h2]Reporting a problem[/h2]
-Spellbook keeps a log of what it does. Pause the game, open the mod's settings, click "+ Log" near the bottom, and post a screenshot of the lines here with what went wrong. The mod's version is shown there too.
+Spellbook keeps a log of what it does. Pause the game, open the mod's settings, click "+ Log" near the bottom, and post a screenshot of the lines with what went wrong (in the Workshop comments or a GitHub issue). The mod's version is shown there too.
 
-More detail, the settings, troubleshooting and the source code: [url=https://github.com/nascentwisp/noita-spellbook]github.com/nascentwisp/noita-spellbook[/url]
+[h2]More[/h2]
+[list]
+[*][url=https://github.com/nascentwisp/noita-spellbook/blob/main/docs/DETAILS.md]docs/DETAILS.md[/url]: what the mod does in each situation, the settings, and troubleshooting.
+[*][url=https://github.com/nascentwisp/noita-spellbook/blob/main/docs/DEVELOPMENT.md]docs/DEVELOPMENT.md[/url]: how the code works, and how to test it.
+[*][url=https://github.com/nascentwisp/noita-spellbook/blob/main/docs/CHANGELOG.md]docs/CHANGELOG.md[/url]: what changed in each version.
+[/list]
 
 [h2]Credits[/h2]
 The title copies the Noita logo's letters, and takes the others from the [url=https://www.reddit.com/r/noita/comments/jp56ub/a_while_ago_i_made_noita_blackletter_this_is_now/]Noita Blackletter[/url] font by u/Viowlet, shaded in the logo's style.

@@ -19,7 +19,7 @@ check(found and found.ui_name == "Upon storing a spell" and found.value_default 
   and found.values[2][1] == "keep" and found.values[2][2] == "Keep the currently selected page", "the setting is there: Switch to that spell's page to begin with")
 
 -- the tooltip, in the user's own words
-check(found.ui_description == "When a spell is stored, the mod can automatically switch\nto the page it was stored at so it remains visible in the SPELLS inventory.\nOr it can stay on the page you currently have selected.", "its tooltip")
+check(found.ui_description == "When a spell is stored, the mod can automatically switch to the\npage it was stored at so it remains visible in the SPELLS inventory.\nOr it can stay on the page you currently have selected.", "its tooltip")
 
 -- a setting with a long button (a choice) or a text box has its tooltip start far to the right,
 -- and the game lets a tooltip run off the screen (seen in play: a line of 101 characters did):

@@ -170,7 +170,7 @@ mod_settings =
 	{
 		id = "on_store",
 		ui_name = "Upon storing a spell",
-		ui_description = "When a spell is stored, the mod can automatically switch\nto the page it was stored at so it remains visible in the SPELLS inventory.\nOr it can stay on the page you currently have selected.",
+		ui_description = "When a spell is stored, the mod can automatically switch to the\npage it was stored at so it remains visible in the SPELLS inventory.\nOr it can stay on the page you currently have selected.",
 		value_default = "switch",
 		values = { { "switch", "Switch to that spell's page" }, { "keep", "Keep the currently selected page" } },
 		scope = MOD_SETTING_SCOPE_RUNTIME,

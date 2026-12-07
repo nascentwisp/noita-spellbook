@@ -24,20 +24,32 @@ local PANEL_TOP = 50       -- its top, in its usual place (its border is drawn 2
 local PANEL_W = 121        -- its usual width
 local PANEL_LINES = 8      -- its usual height: room for this many lines of the page list
 local PANEL_BORDER = 2     -- the game's panel graphic draws its border 2 outside the area given (seen in screenshots)
-local TITLE_H = 13         -- the title bar's height
-local PANEL_PAD = 3        -- space inside the panel above and below the title and page list
-local PANEL_PAD_X = 2      -- and to their left and right
+-- One measure, PAD, is both the space around what each part of the panel holds (the title bar,
+-- the boxes, the page list, the search box) and the space between the things in it, as a web
+-- page's padding and gap would be (the user's choice). It is measured to what is seen (a
+-- letter, a card's frame, the search box's frame), from the border's line or a divider.
+local PAD = 3
+local TEXT_TOP, TEXT_INK = 2, 6   -- a line of text: its letters start 2 below its top and are 6 tall
+                                  -- (measured in a screenshot; g and p reach 1 lower)
+local TEXT_PITCH = TEXT_INK + PAD -- from one line of text to the next
+local INSIDE = PANEL_BORDER - 1   -- the panel's inside reaches this far outside its area: to the border's line
+local TITLE_H = PAD + TEXT_INK + PAD   -- the title bar's height: from the border's line down
+local PANEL_PAD_X = PAD - INSIDE  -- from the area's left edge to what the panel holds; the same on its right
 local LINE_H = W.LINE_H
 
 -- Each line of the page list starts with a card, drawn as the inventory draws one (20 x 20, its
 -- picture 16 x 16, 2 in from its edges): the icon of a spell typical of the line's type on the
 -- type's card background. Beside it the line's name, and under that its page numbers; with only
 -- one page, just the name, centred on the card.
-local ROW_H = 20              -- height of a line: 4 between the cards' pictures
-local ICON_COL = 21           -- from the card's left edge to the text: 3 after its picture
 local CARD_INSET = 2          -- the card graphic's transparent edge: the lines are drawn this much
                               -- further left, so the cards' frames line up with the search box (and
                               -- the page numbers have that much more room)
+local CARD_SEEN = 16          -- a card's frame, as seen
+local ROW_H = CARD_SEEN + PAD -- height of a line: PAD between the cards' frames
+local ICON_COL = CARD_INSET + CARD_SEEN + PAD   -- from the card's left edge to the text: PAD after its frame
+-- The list's lines start this far under its top and end this far above its bottom, so the first
+-- card's frame is PAD under the divider above the list and the last one's PAD above the one below
+local LIST_PAD_TOP, LIST_PAD_BOTTOM = PAD - CARD_INSET, PAD - (ROW_H - CARD_INSET - CARD_SEEN)
 local NAME_IN_ROW = 0         -- the name's top below the card's (the font's letters start about 2
                               -- below a text's top and are about 6 tall)
 local NUMS_IN_ROW = 9         -- the page numbers' top below the card's
@@ -51,7 +63,7 @@ local SPECIAL_BG = "data/ui_gfx/inventory/full_inventory_box.png"
 local SPECIAL_ICONS = { [SB.SEARCH] = "mods/spellbook/files/search_icon.png" }
 local NUM_GAPS = { 3, 2 }        -- space between a line's page numbers: the first that fits
 local ARROW_GAPS = { 3, 2 }      -- space between the parts of "« < 11/62 > »": the first that fits
-local NUM_ROW_H = 9              -- from one row of a line's page numbers to the next
+local NUM_ROW_H = TEXT_PITCH     -- from one row of a line's page numbers to the next
 local MAX_NUM_ROWS = 2           -- a line whose numbers would take more rows has "« < 11/62 > »" instead
 local LIST_W = 56                -- the least width of the page list's text: as wide as "Proj. modifiers"
                                  -- (the user's choice), which leaves room beside the card for
@@ -64,9 +76,10 @@ local LIST_W = 56                -- the least width of the page list's text: as 
 local PANEL_PICTURE = "mods/spellbook/files/panel.png"
 local RESIZE_W = 4               -- the strips along the panel's right and bottom edges that it is resized by
 local CORNER = 8                 -- this close to the bottom-right corner, either strip resizes both ways
-local SCROLL_GUTTER = 4          -- the panel is this much wider while the page list scrolls: room for the
-                                 -- scroll bar, right of the list (so the list keeps its width)
-local SCROLL_W = 2               -- the scroll bar's width, in the middle of that
+local SCROLL_W = 2               -- the scroll bar's width
+local SCROLL_GUTTER = SCROLL_W + PAD   -- the panel is this much wider while the page list scrolls: room for
+                                 -- the scroll bar, PAD right of the list (which keeps its width) and PAD
+                                 -- from the border's line
 local SCROLL_MIN = 8             -- the least height of its thumb
 local WHEEL_STEP = ROW_H         -- a notch of the mouse wheel scrolls the list this far
 local SCROLL_EASE = 0.35         -- each frame the list moves this much of the way to where it is going
@@ -207,8 +220,8 @@ end
 -- thin divider on each, at the list's edge, shows where the list's part ends: the user's choice.)
 -- A part of a
 -- line (its card, its name, a number) is only drawn while what is out of view fits behind a cover:
--- the top part is taller than any of them, the bottom part hides all but the last 3 pixels of a
--- card. A click on a part that is partly hidden only counts with the mouse in the list.
+-- the top part is taller than any of them, and the bottom part as tall as a card's frame and
+-- the space under it. A click on a part that is partly hidden only counts with the mouse in the list.
 
 local view = { top = 0, bottom = 0, left = 0, right = 0, under = 0 }   -- the list's area this frame; under: the bottom cover's height
 local function shown(y, h) return y < view.bottom and y + h > view.top and y + h <= view.bottom + view.under end
@@ -230,7 +243,8 @@ end
 --   * by a line for each notch of the mouse wheel, while the panel has focus;
 --   * when the scroll bar is dragged (scroll_bar, below: then it is there at once);
 --   * by itself, to bring the selected page's line into view, when another line's page is selected,
---     a line is added (Copies, Search) or one is made taller: so what was just opened is seen.
+--     a line is added (Copies, Search) or one is made taller: so what was just opened is seen
+--     (with the space above the first line, or below the last, when it is one of those).
 --     Not when a line has gone (a search cleared, the copies closed): the list then stays where it
 --     is, at its end if it was scrolled there to show that line (the user asked for this).
 -- SB.ui.list_lines: the selected line and each line's height, as they were the frame before.
@@ -251,8 +265,8 @@ local function list_scroll(rows, avail, total, focus)
 	if more and not gone and at then
 		if top_of(rows, at) < goal then
 			goal = top_of(rows, at)
-		elseif top_of(rows, at + 1) > goal + avail then
-			goal = top_of(rows, at + 1) - avail
+		elseif top_of(rows, at + 1) + LIST_PAD_TOP + LIST_PAD_BOTTOM > goal + avail then
+			goal = top_of(rows, at + 1) + LIST_PAD_TOP + LIST_PAD_BOTTOM - avail
 		end
 	end
 	goal = math.max(0, math.min(goal, max))
@@ -263,16 +277,18 @@ local function list_scroll(rows, avail, total, focus)
 	return math.floor(now + 0.5)
 end
 
--- The scroll bar, in the gutter right of the list: a track and a thumb as tall as the part of the
--- list that is in view, lit (the hover yellow) under the mouse and while dragged. A press on the
+-- The scroll bar, in the gutter right of the list (x: the bar's left; top, avail: the list's top
+-- and height): a track, PAD from the dividers above and below the list, and a thumb as tall as
+-- the part of the list that is in view, lit (the hover yellow) under the mouse and while dragged. A press on the
 -- thumb drags it; a press elsewhere in the gutter brings the thumb's middle there, and drags it
 -- (the mouse held by "scroll": at, how far below the thumb's top the mouse holds it).
 -- Returns how far the list is scrolled.
-local function scroll_bar(gui, x, y, avail, total, scroll)
+local function scroll_bar(gui, x, top, avail, total, scroll)
 	local max = total - avail
-	local thumb_h = math.max(SCROLL_MIN, math.floor(avail * avail / total))
-	local travel = avail - thumb_h
-	local on_bar = W.mouse_in(x - (SCROLL_GUTTER - SCROLL_W) / 2, y, SCROLL_GUTTER, avail)
+	local y, len = top + PAD, avail - 2 * PAD
+	local thumb_h = math.max(SCROLL_MIN, math.floor(len * avail / total))
+	local travel = len - thumb_h
+	local on_bar = W.mouse_in(x - (PAD - PANEL_PAD_X), top, SCROLL_GUTTER, avail)
 	local m = SB.mouse
 	if on_bar and SB.buttons.pressed then
 		local ty = y + travel * scroll / max
@@ -289,7 +305,7 @@ local function scroll_bar(gui, x, y, avail, total, scroll)
 	end
 	local lit = on_bar or drag
 	if lit then SB.hover_ui = true end
-	W.rect(gui, W.ID.SCROLL_TRACK, x, y, SCROLL_W, avail, 0.25, W.Z_PANEL + 12, W.LABEL)
+	W.rect(gui, W.ID.SCROLL_TRACK, x, y, SCROLL_W, len, 0.25, W.Z_PANEL + 12, W.LABEL)
 	W.rect(gui, W.ID.SCROLL_THUMB, x, y + math.floor(travel * scroll / max + 0.5), SCROLL_W, thumb_h, 1, W.Z_PANEL + 11, lit and W.VIEW or W.LABEL)
 	return scroll
 end
@@ -311,14 +327,15 @@ SB.set_panel_collapsed = set_panel_collapsed
 
 -- The arrow at the right end of the title bar: up while the panel is open, down while it is
 -- collapsed; the title grey, white under the mouse. A triangle 7 wide and 4 tall made of 1-pixel
--- rows, in a square as tall as the title bar. Returns whether it was pressed, and whether the
--- mouse is on it.
+-- rows: PAD from the border's line on its right, and level with the middle of the title's
+-- letters. The mouse is on it in a square as tall as the title bar, at the bar's right end
+-- (right: the end of the panel's area; top: the bar's). Returns whether it was pressed, and
+-- whether the mouse is on it.
 local ARROW_W, ARROW_H = 7, 4
-local function collapse_arrow(gui, x, y, collapsed)
-	local box_x = x - TITLE_H
-	local hovered = W.hit_area(gui, W.ID.ARROW_HIT, box_x, y, TITLE_H, TITLE_H, Z_ARROW_HIT)
+local function collapse_arrow(gui, right, top, collapsed)
+	local hovered = W.hit_area(gui, W.ID.ARROW_HIT, right - TITLE_H, top, TITLE_H, TITLE_H, Z_ARROW_HIT)
 	if hovered then SB.hover_ui = true end
-	local ax, ay = box_x + math.floor((TITLE_H - ARROW_W) / 2), y + math.floor((TITLE_H - ARROW_H) / 2) + 1
+	local ax, ay = right + INSIDE - PAD - ARROW_W, top + PAD + math.floor((TEXT_INK - ARROW_H) / 2)
 	for i = 0, ARROW_H - 1 do
 		local w = 2 * (collapsed and (ARROW_H - 1 - i) or i) + 1   -- the point at the top (up) or the bottom (down)
 		W.rect(gui, W.ID.ARROW + i, ax + (ARROW_W - w) / 2, ay + i, w, 1, 1, Z_ARROW, hovered and W.WHITE or W.LABEL)
@@ -326,19 +343,22 @@ local function collapse_arrow(gui, x, y, collapsed)
 	return hovered and SB.buttons.pressed, hovered
 end
 
--- The title bar: an amber strip with SPELLBOOK in it, and the arrow. The strip is stronger under
+-- The title bar: an amber strip from the border's line at the panel's top and sides, with
+-- SPELLBOOK in it, PAD from its edges, and the arrow; under it a line, unless the panel is
+-- collapsed (the border is there then). x, y: the panel's area. The strip is stronger under
 -- the mouse, and stronger still, with the title white, while the panel has focus. Pressing on
 -- it (not on the arrow) starts a drag; the marker for that is drawn at the mouse while it is on
 -- the bar (not on the arrow) and while the panel is dragged.
 local function title_bar(gui, player, x, y, width, collapsed, focus)
-	local hovered = W.hit_area(gui, W.ID.TITLE_HIT, x, y, width, TITLE_H, Z_TITLE_HIT)
+	local top, left, across = y - INSIDE, x - INSIDE, width + 2 * INSIDE
+	local hovered = W.hit_area(gui, W.ID.TITLE_HIT, x, top, width, TITLE_H, Z_TITLE_HIT)
 	if hovered then SB.hover_ui = true end
 	local strong = hovered or W.grabbed("move")
-	W.rect(gui, W.ID.TITLE_BAR, x, y, width, TITLE_H, (focus and 0.45 or 0.22) + (strong and 0.18 or 0), Z_TITLE, W.TITLE_TINT)
-	W.rect(gui, W.ID.TITLE_LINE, x, y + TITLE_H, width, 1, focus and 1 or 0.6, Z_TITLE, W.TITLE_TINT)
+	W.rect(gui, W.ID.TITLE_BAR, left, top, across, TITLE_H, (focus and 0.45 or 0.22) + (strong and 0.18 or 0), Z_TITLE, W.TITLE_TINT)
+	if not collapsed then W.rect(gui, W.ID.TITLE_LINE, left, top + TITLE_H, across, 1, focus and 1 or 0.6, Z_TITLE, W.TITLE_TINT) end
 	-- (unfocused: the grey of the inventory's own WANDS, ITEMS and SPELLS)
-	W.text(gui, x + PANEL_PAD_X, y + 2, "SPELLBOOK", focus and W.WHITE or W.LABEL)
-	local pressed, on_arrow = collapse_arrow(gui, x + width, y, collapsed)
+	W.text(gui, x + PANEL_PAD_X, top + PAD - TEXT_TOP, "SPELLBOOK", focus and W.WHITE or W.LABEL)
+	local pressed, on_arrow = collapse_arrow(gui, x + width, top, collapsed)
 	if pressed then
 		set_panel_collapsed(player, not collapsed)
 	elseif hovered and SB.buttons.pressed and SB.mouse then
@@ -414,7 +434,9 @@ local function page_rows(gui, L, text_w)
 				for _, gap in ipairs(NUM_GAPS) do
 					local row_of, r = wrap(gui, #list, text_w + CARD_INSET, gap)
 					if row.pager and r <= most_rows then
-						row.pager, row.row_of, row.gap, row.height = false, row_of, gap, ROW_H + (r - 1) * NUM_ROW_H
+						-- (with a second row of numbers the line is taller: PAD under them to the next card's frame)
+						local under = NUMS_IN_ROW + (r - 1) * NUM_ROW_H + TEXT_TOP + TEXT_INK + PAD - CARD_INSET
+						row.pager, row.row_of, row.gap, row.height = false, row_of, gap, math.max(ROW_H, under)
 					end
 				end
 			end
@@ -629,8 +651,12 @@ end
 
 -- A box ("[x]" ticked, "[ ]" not), white while
 -- ticked. Returns whether it was clicked.
-local function box(gui, id, x, y, name, on)
-	return (W.button(gui, id, x, y, box_label(name, on), on and W.WHITE or W.DIM))
+-- rows: how many rows are its own, from its top; the game takes a line of text to be taller than
+-- the lines are apart, so with the mouse lower than that the click is the next box's.
+local function box(gui, id, x, y, name, on, rows)
+	local clicked = W.button(gui, id, x, y, box_label(name, on), on and W.WHITE or W.DIM)
+	if rows and SB.mouse and SB.mouse[2] >= y + rows then return false end
+	return clicked
 end
 
 -- The panel --------------------------------------------------------------------------------------
@@ -639,23 +665,27 @@ function SB.draw_panel(gui, player, sw, sh)
 	set_layers()
 	local L = SB.layout()
 	SB.keep_line_page()
-	-- the title bar, the two boxes, the page list, then the search box
-	local head_h, foot_h = TITLE_H + 1 + PANEL_PAD + LINE_H + (LINE_H + 2), W.SEARCH_H + PANEL_PAD
+	-- the title bar, the two boxes, the page list, then the search box. Its top part, within its
+	-- area: the title bar and the line under it, PAD, the two boxes' letters PAD apart, PAD, the
+	-- divider. Its bottom part: the divider, PAD, the search box, PAD to the border's line
+	local head_h = (TITLE_H - INSIDE) + 1 + PAD + 2 * TEXT_PITCH + 1
+	local foot_h = 1 + PAD + LINE_H + PAD - INSIDE
+	local list_pad = LIST_PAD_TOP + LIST_PAD_BOTTOM
 	-- (at its least height the list shows its first line and no more: the user's choice. A line's
 	-- height depends on the panel's width, as its numbers take one row or two)
 	local rows
 	local function min_h_at(w)
 		rows = page_rows(gui, L, w - ICON_COL - PANEL_PAD_X * 2)
-		return head_h + (rows[1] and rows[1].height or ROW_H) + foot_h
+		return head_h + (rows[1] and rows[1].height or ROW_H) + list_pad + foot_h
 	end
 	local width, full_h = panel_size(ICON_COL + min_text_width(gui) + PANEL_PAD_X * 2, min_h_at,
-		head_h + PANEL_LINES * ROW_H + foot_h, math.floor(sw) - 2 * PANEL_BORDER, sh - 2 * PANEL_BORDER)
+		head_h + PANEL_LINES * ROW_H + list_pad + foot_h, math.floor(sw) - 2 * PANEL_BORDER, sh - 2 * PANEL_BORDER)
 	local collapsed = panel_collapsed()
-	local height = collapsed and (TITLE_H + 1) or full_h
+	local height = collapsed and (TITLE_H - PANEL_BORDER) or full_h   -- (collapsed: the title bar, from border to border)
 	-- the page list scrolls when its lines don't all fit; the panel is then wider by the scroll
 	-- bar's gutter, on its right (its place is worked out without it, so the list doesn't move).
 	-- Collapsed too, so the title bar is as wide as the panel it opens to (the user asked for this)
-	local avail, total = full_h - head_h - foot_h, top_of(rows, #rows + 1)
+	local avail, total = full_h - head_h - foot_h, top_of(rows, #rows + 1) + list_pad
 	local scrolling = total > avail
 	local drawn_w = width + (scrolling and SCROLL_GUTTER or 0)
 	local px, py = place_panel(width, sw, sh)
@@ -679,7 +709,7 @@ function SB.draw_panel(gui, player, sw, sh)
 	-- a transparent area over the whole panel: a press on it isn't a press in the inventory
 	SB.ui.list_box = { px, py }
 	SB.ui.page_spots = {}
-	SB.ui.title_spot = { px + drawn_w / 2, py + TITLE_H / 2 }
+	SB.ui.title_spot = { px + drawn_w / 2, py - INSIDE + TITLE_H / 2 }
 	-- (and while one of the panel's controls holds the mouse, wherever the mouse is)
 	if W.hit_area(gui, W.ID.LIST_HIT, px, py, drawn_w, height, Z_AREA) or W.grabbed() then SB.hover_ui = true end
 	-- focus: from a press on the panel (its border and the strips that resize it too) until a
@@ -698,30 +728,30 @@ function SB.draw_panel(gui, player, sw, sh)
 		return
 	end
 	resize_edges(gui, px, py, drawn_w, height, width)
-	local x, y = px + PANEL_PAD_X, py + TITLE_H + 1 + PANEL_PAD
+	local x, y = px + PANEL_PAD_X, py - INSIDE + TITLE_H + 1 + PAD - TEXT_TOP
 	if SB.buttons.pressed then SB.ui.pager_pressed = nil end   -- (a new press: see pager)
 
 	local merged = not SB.categorize()
-	if box(gui, W.ID.MERGE, x, y, MERGE_BOX, merged) then SB.set_merge_categories(player, not merged) end
-	y = y + LINE_H
+	if box(gui, W.ID.MERGE, x, y, MERGE_BOX, merged, TEXT_PITCH) then SB.set_merge_categories(player, not merged) end
+	y = y + TEXT_PITCH
 	local hidden = not SB.show_unowned()
 	if box(gui, W.ID.HIDE_UNOWNED, x, y, HIDE_BOX, hidden) then SB.set_hide_unowned(player, not hidden) end
 
 	-- the page list
 	local list_top = py + head_h
 	view.top, view.bottom, view.left, view.right, view.under = list_top, list_top + avail, px, px + width, foot_h
-	if #rows == 0 then W.text(gui, x, list_top, "No spells yet", W.DIM) end
+	if #rows == 0 then W.text(gui, x, list_top + PAD - TEXT_TOP, "No spells yet", W.DIM) end
 	local scroll = 0
 	if scrolling then
 		scroll = list_scroll(rows, avail, total, focus)
-		scroll = scroll_bar(gui, px + width + (SCROLL_GUTTER - SCROLL_W) / 2, list_top, avail, total, scroll)
+		scroll = scroll_bar(gui, px + width - PANEL_PAD_X + PAD, list_top, avail, total, scroll)
 	else
 		SB.ui.list_goal, SB.ui.list_scroll, SB.ui.list_lines = nil, nil, nil
 		if W.grabbed("scroll") then W.let_go() end
 	end
 	W.z = Z_LIST
 	local rx, right_edge = x - CARD_INSET, px + width   -- (the lines' left edge, and where their areas end)
-	y = list_top - scroll
+	y = list_top + LIST_PAD_TOP - scroll
 	for _, row in ipairs(rows) do
 		if y < view.bottom and y + row.height > view.top then
 			local over = false
@@ -747,9 +777,9 @@ function SB.draw_panel(gui, player, sw, sh)
 		end
 		y = y + row.height
 	end
-	-- the search box at the panel's bottom, as wide as the panel's inside: 2 under the divider,
-	-- and as far from the border's line below it
+	-- the search box at the panel's bottom: PAD under the divider, and from the border's line
+	-- on its other sides
 	W.z = W.Z_PANEL
-	SB.draw_search_box(gui, player, x, view.bottom + 3, drawn_w - PANEL_PAD_X * 2)
+	SB.draw_search_box(gui, player, x, view.bottom + 1 + PAD, drawn_w - PANEL_PAD_X * 2)
 	W.z = W.Z_HUD
 end

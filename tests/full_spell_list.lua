@@ -33,8 +33,10 @@ check(nums("Static proj.", "Proj. modifiers") == "0 1 2" and nums("Other", "Util
 check(pys[1] == label_y("Projectiles") + 9 and pys[2] == pys[1] + 9 and pn[7][3] == pn[0][3] and inside(pn) and inside(mn),
   "the first row under the name, the second 9 below it and starting under the 0, every number inside the panel")
 check(pn[1][3] - pn[0][3] == 6 + 3 and pn[8][3] - pn[7][3] == 6 + 3, "the numbers 3 apart")
-check(label_y("Static proj.") - label_y("Projectiles") == 29 and label_y("Proj. modifiers") - label_y("Static proj.") == 20,
-  "a line with two rows of numbers is 9 taller; the others 20")
+-- (a card's frame is 16 tall, and 3 from the next: 19. Under a second row of numbers, 3 to the
+-- next card's frame: 8 more)
+check(label_y("Static proj.") - label_y("Projectiles") == 27 and label_y("Proj. modifiers") - label_y("Static proj.") == 19,
+  "a line with two rows of numbers is 8 taller; the others 19")
 check(pnl[3] + pnl[5] <= 358, "the list fits on the screen (the panel ends at " .. (pnl[3] + pnl[5]) .. ")")
 
 -- the numbers' areas on a second row: its first number's reaches the panel's left edge, below
@@ -42,8 +44,8 @@ check(pnl[3] + pnl[5] <= 358, "the list fits on the screen (the panel ends at " 
 -- number's, and the first row's, reach the right edge
 local line_y = label_y("Projectiles")
 hover_none(); mouse_at_ui(px + 3, pys[2] + 5); step(12)
-check(pys[2] + 5 >= line_y + 20 and SB.shown == "0:8", "the mouse under the card, on the second row: the 7's page shown")
-mouse_at_ui(px + 3, line_y + 19); step(2)
+check(pys[2] + 5 >= line_y + 19 and SB.shown == "0:8", "the mouse under the card, on the second row: the 7's page shown")
+mouse_at_ui(px + 3, line_y + 18); step(2)
 check(SB.shown == "0:1", "beside the card's bottom edge: the first page")
 mouse_at_ui(px + pw - 2, pys[2] + 5); step(2)
 check(SB.shown == "0:9", "at the panel's right edge on the second row: the 8's page")

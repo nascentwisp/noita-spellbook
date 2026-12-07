@@ -65,6 +65,14 @@ function hover_name(label) hover_label, hover_xy = label, nil end
 -- the mouse over the page list, but not over any name in it
 function hover_list_gap() hover_label, hover_xy = HB, { SB.ui.list_box[1], SB.ui.list_box[2] } end
 function hover_none() hover_label, hover_xy = nil, nil end
+-- The mouse on the panel's title bar, or on the arrow at its right end: on the transparent area
+-- drawn for each, found by its ID wherever the panel puts it (it must be drawn this frame).
+function title_bar_xy(id)
+  for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == (id or SB.widgets.ID.TITLE_HIT) then return { w[3], w[4] } end end
+  error("the title bar isn't drawn", 2)
+end
+function hover_title_bar() hover_label, hover_xy = HB, title_bar_xy() end
+function hover_title_arrow() hover_label, hover_xy = HB, title_bar_xy(SB.widgets.ID.ARROW_HIT) end
 function press_on(slot) hover_slot(slot); step(); mouse_down = true; step() end
 
 -- Copies of a spell wherever they are: in groups (which include the cards the spellbook shows in

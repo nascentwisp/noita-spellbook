@@ -126,6 +126,16 @@ it define.
   and no more (the user's choice): that line's own height, which depends on the width. Its
   usual place and size (`PANEL_RIGHT`, `PANEL_TOP`, `PANEL_W`, `PANEL_LINES`: the area at
   390, 50, 121 wide, with room for eight lines) are where the user put it in play.
+- **Spacing.** One measure, `PAD` (3), is the space around what each part of the panel holds
+  (the title bar, the boxes, the page list, the search box) and between the things in it, as
+  a web page's padding and gap would be (the user's choice). It is measured to what is seen:
+  a text's letters (from 2 to 7 below its top), a card's frame (16 x 16, 2 inside its
+  picture), the search box's frame; and from the border's line or a divider. So: the title
+  bar is 12 tall and starts at the border's line (top and sides); the boxes are 9 apart; a
+  line of the list is 19 tall (27 with a second row of numbers) and the list has 3 more, above
+  its first card; the scroll bar is 3 from the list, the border and the dividers. The boxes
+  are closer than the game takes a line of text to be tall (11), so a click it reports on the
+  first with the mouse on the second's rows isn't taken (`box`).
 - **A line's layout** (`page_rows`) is chosen for the width: the name in full or short, the
   numbers on one row 3 apart, then 2 apart, then on two rows, then the arrows.
 - **Scrolling** is by pixels, and eased: `list_scroll` moves `SB.ui.list_scroll` towards
@@ -142,8 +152,7 @@ it define.
   the list between them is see-through. They are drawn whether the list scrolls or not, and
   collapsed (behind the title bar). On each, at the list's edge, is a divider: a line of the
   border's tan from one side of the border to the other, which shows where the list's part
-  ends (the user's choice, after a brown for the two parts looked bad under text). The search
-  box is 2 under its divider. A part of a line is drawn
+  ends (the user's choice, after a brown for the two parts looked bad under text). A part of a line is drawn
   only while what is out of view fits behind a cover (`shown`). The game still reports clicks on
   a button's hidden part, so a partly hidden button only acts with the mouse in the list
   (`acts`).
@@ -462,9 +471,14 @@ From 1.2.2:
   are drawn as plain text then).
 - [ ] The panel's background: see-through black behind the page list, as the held wand's
   panel is; solid black above and below the list, whether it scrolls or not, and collapsed.
-- [ ] The two dividers, above and below the list: their colour (the border's tan), and their
-  places (3 under "Hide unowned"'s line of text; 2 above the search box, which is 1 lower
-  than it was).
+- [ ] The two dividers, above and below the list: their colour (the border's tan).
+- [ ] The panel's spacing, 3 everywhere: around and between the title, the boxes, the cards
+  and the search box, and around the scroll bar. The title bar reaching the border at the
+  top and sides (12 tall), and filling the collapsed panel with no line under it.
+- [ ] The two boxes 9 apart: a click between them ticks only one, and which one lights up
+  there (the game may light both on the two rows between their letters).
+- [ ] A panel whose height was saved before: its lines are 1 closer together, so more of
+  them fit.
 - [ ] The bookmark's body in the middle of its slot (its picture is drawn half a pixel off the
   grid: sharp at every window size?).
 - [ ] The search's line reading "Search Results", and "Search" with the panel at its least

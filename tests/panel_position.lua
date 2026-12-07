@@ -22,11 +22,12 @@ check(at() == "390,50", "the game's list of effects doesn't move it: " .. at())
 
 -- the title bar, with SPELLBOOK in it
 local title = find("text", "SPELLBOOK")
-check(title and title[3] == 392 and title[4] == 52, "SPELLBOOK in the title bar: " .. (title and title[3] .. "," .. title[4] or "none"))
+-- (its letters, from 2 below a text's top, are 3 under the border's line at y 48, and 3 right of the one at x 388)
+check(title and title[3] == 392 and title[4] == 50, "SPELLBOOK in the title bar: " .. (title and title[3] .. "," .. title[4] or "none"))
 local bar
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == 202 then bar = w end end
-check(bar and bar[3] == 390 and bar[4] == 50 and bar[5] == 0.22 and table.concat(bar.color, ",") == "0.85,0.6,0.25", "an amber strip over the title")
-local function over_bar() hover_label, hover_xy = HB, { panel()[2], panel()[3] } end
+check(bar and bar[3] == 389 and bar[4] == 49 and bar[5] == 0.22 and table.concat(bar.color, ",") == "0.85,0.6,0.25", "an amber strip over the title, from the border's line")
+local over_bar = hover_title_bar
 over_bar(); step()
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == 202 then bar = w end end
 check(bar[5] == 0.4 and table.concat(bar.color, ",") == "0.85,0.6,0.25", "stronger under the mouse")
@@ -103,11 +104,11 @@ over_bar(); mouse_at_ui(290, 113); step(); mouse_down = true; step()
 mouse_at_ui(-2000, -2000); step()
 check(at() == (30 - W) .. ",2", "dragged off the top-left: its top stays on the screen, and its last 30 across (" .. at() .. ")")
 mouse_at_ui(3000, 3000); step()
-check(at() == "610,345", "dragged off the bottom-right: its title bar stays on the screen, and its first 30 across (" .. at() .. ")")
+check(at() == "610,346", "dragged off the bottom-right: its title bar stays on the screen, and its first 30 across (" .. at() .. ")")
 mouse_down = false; hover_none(); step()
 check(settings["spellbook.panel_pos"] == at(), "kept where it stopped: " .. tostring(settings["spellbook.panel_pos"]))
 SB.ui.grab = nil; inventory_open = false; step(2); inventory_open = true; step(3)
-check(at() == "610,345", "inventory closed and opened again: still there, partly off the screen")
+check(at() == "610,346", "inventory closed and opened again: still there, partly off the screen")
 
 -- the mod settings button "Reset panel position and size": puts it back, at its least width;
 -- greyed out while it is there

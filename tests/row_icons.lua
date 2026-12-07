@@ -37,9 +37,9 @@ for t = 0, 7 do
   local card, icon, name = image(400 + t), image(420 + t), find("button", expect[t][3])
   first_y = first_y or (card and card[4])
   check(card and icon and name and card[2] == BG .. expect[t][2] .. ".png" and icon[2] == expect[t][1]
-    and icon[3] == card[3] + 2 and icon[4] == card[4] + 2 and card[4] == first_y + 20 * t
+    and icon[3] == card[3] + 2 and icon[4] == card[4] + 2 and card[4] == first_y + 19 * t
     and name[3] == card[3] + 21 and name[4] == card[4] + (t == 0 and 0 or 5),
-    expect[t][3] .. ": " .. expect[t][1] .. " on its card background, 20 below the line above, the name beside it"
+    expect[t][3] .. ": " .. expect[t][1] .. " on its card background, 19 below the line above, the name beside it"
       .. (t == 0 and " at its top (two pages: the numbers under it)" or ", centred (one page: no numbers)"))
   if t > 0 then
     local nums = 0

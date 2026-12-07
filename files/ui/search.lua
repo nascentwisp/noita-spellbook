@@ -15,7 +15,6 @@
 
 local W = SB.widgets
 
-W.SEARCH_H = W.LINE_H + 3     -- the search box's line in the panel
 local SEARCH_MAX = 24          -- the most characters it takes
 local BACKSPACE_DELAY, BACKSPACE_EVERY = 18, 3   -- holding Backspace: frames before it repeats, and between repeats
 

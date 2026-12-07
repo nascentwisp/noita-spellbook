@@ -20,16 +20,16 @@ local function arrow_rows()
   return table.concat(o, ","), rows
 end
 local function press_arrow()
-  local p = panel()
-  hover_label, hover_xy = HB, { p[2] + p[4] - 13, p[3] }; step()
+  hover_title_arrow(); step()
   mouse_down = true; step(); mouse_down = false; step(); hover_none(); step(2)
 end
 
 local full_h = panel()[5]
 local widths, rows = arrow_rows()
 check(widths == "1,3,5,7", "open: the arrow points up (" .. widths .. ")")
-check(rows[4].x >= panel()[2] + panel()[4] - 13 and rows[4].x + 7 <= panel()[2] + panel()[4] and rows[1].y > panel()[3] and rows[4].y < panel()[3] + 13,
-  "at the right end of the title bar")
+-- (the border's line is 1 past the panel's area, the title's letters from 2 to 7 below its top)
+check(rows[4].x + 7 + 3 == panel()[2] + panel()[4] + 1 and rows[1].y == panel()[3] + 3 and rows[4].y == panel()[3] + 6,
+  "at the right end of the title bar, 3 from the border's line, level with the middle of the title's letters")
 check(not find_tip("Collapse the panel", "") and not find_tip("Expand the panel", ""), "it has no tooltip")
 local x0, y0 = panel()[2], panel()[3]
 
@@ -39,12 +39,15 @@ hover_label, hover_xy = HB, { b.x, b.y }; step(); mouse_down = true; step(); mou
 check(SB.ui.search_focus == true and comps[CONTROLS].f.enabled == false, "the search box has the keyboard")
 press_arrow()
 check(settings["spellbook.panel_collapsed"] == true and next_settings["spellbook.panel_collapsed"] == true, "clicked: collapsed (kept in the setting)")
-check(panel()[5] == 14 and panel()[4] > 0 and find("text", "SPELLBOOK") and not find("button", "Projectiles") and not find("input"),
+check(panel()[5] == 10 and panel()[4] > 0 and find("text", "SPELLBOOK") and not find("button", "Projectiles") and not find("input"),
   "only the title bar: no page list, no search box (" .. panel()[5] .. " tall)")
 local solid = image(SB.widgets.ID.COVER)
-check(solid and solid[3] == x0 - 1 and solid[4] == y0 - 1 and solid.sx * 20 == panel()[4] + 2 and solid.sy * 20 == 16 and solid.color[1] == 0
+check(solid and solid[3] == x0 - 1 and solid[4] == y0 - 1 and solid.sx * 20 == panel()[4] + 2 and solid.sy * 20 == 12 and solid.color[1] == 0
   and not image(SB.widgets.ID.COVER + 1) and not image(SB.widgets.ID.DIVIDER) and not image(SB.widgets.ID.DIVIDER + 1),
   "the solid black of the panel's top part behind the title bar, out to the border's line; no bottom part, no dividers")
+local strip = image(SB.widgets.ID.TITLE_BAR)
+check(strip[3] == x0 - 1 and strip[4] == y0 - 1 and strip.sx * 20 == panel()[4] + 2 and strip.sy * 20 == 12 and not image(SB.widgets.ID.TITLE_LINE),
+  "the title bar fills it, from border to border, with no line under it")
 check(arrow_rows() == "7,5,3,1" and not find_tip("Expand the panel", "") and not find_tip("Collapse the panel", ""), "the arrow points down, still with no tooltip")
 check(panel()[2] == x0 and panel()[3] == y0 and not SB.ui.grab, "the press on the arrow didn't drag it")
 check(SB.ui.search_focus == false and comps[CONTROLS].f.enabled == true, "the search box gave the keyboard back: controls on")
@@ -52,10 +55,10 @@ check(SB.shown == "0:1" and row_str() == "LIGHT_BULLET#-1", "the row still shows
 
 -- kept when the inventory is closed and opened again
 inventory_open = false; step(2); inventory_open = true; step(3)
-check(panel()[5] == 14 and not find("button", "Projectiles"), "still collapsed when opened again")
+check(panel()[5] == 10 and not find("button", "Projectiles"), "still collapsed when opened again")
 
 -- the title bar still drags it
-hover_label, hover_xy = HB, { panel()[2], panel()[3] }; mouse_at_ui(panel()[2] + 5, panel()[3] + 5); step()
+hover_title_bar(); mouse_at_ui(panel()[2] + 5, panel()[3] + 5); step()
 mouse_down = true; step(); mouse_at_ui(x0 - 40 + 5, y0 + 30 + 5); step(); mouse_down = false; step(); hover_none(); step()
 check(panel()[2] == x0 - 40 and panel()[3] == y0 + 30, "collapsed, dragged by its title bar: " .. panel()[2] .. "," .. panel()[3])
 

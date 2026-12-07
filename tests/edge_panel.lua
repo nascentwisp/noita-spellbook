@@ -16,7 +16,7 @@ local function at() return panel()[2] .. "," .. panel()[3] end
 local start = at()
 
 -- a drag, the inventory closed with the button still held, let go, opened again elsewhere
-hover_label, hover_xy = HB, { panel()[2], panel()[3] }
+hover_title_bar()
 mouse_at_ui(panel()[2] + 20, panel()[3] + 5); step()
 mouse_down = true; step(); mouse_at_ui(panel()[2] - 30, panel()[3] + 25); step()
 inventory_open = false; step(); mouse_down = false; step(2)
@@ -27,7 +27,7 @@ check(not (panel()[2] < 100 and panel()[3] > 200), "not moved to the mouse at 10
 
 -- a screen 853.33 wide: dragged against the right edge, let go
 screen_w = 853.3333333; step()
-hover_label, hover_xy = HB, { panel()[2], panel()[3] }
+hover_title_bar()
 mouse_at_ui(panel()[2] + 20, panel()[3] + 5); step()
 mouse_down = true; step(); mouse_at_ui(2000, 100); step()
 mouse_down = false; step(); hover_none(); step(2)
@@ -37,8 +37,9 @@ check(settings["spellbook.panel_pos"] == at(), "kept as " .. tostring(settings["
 
 -- a button already held over the title bar when the inventory is opened isn't a press: no drag
 local px, py = panel()[2], panel()[3]
+local bar = title_bar_xy()
 inventory_open = false; step()
-hover_label, hover_xy = HB, { px, py }; mouse_at_ui(px + 20, py + 5); mouse_down = true; step(2)
+hover_label, hover_xy = HB, bar; mouse_at_ui(px + 20, py + 5); mouse_down = true; step(2)
 inventory_open = true; step(2); mouse_at_ui(px - 40, py + 30); step(2)
 check(panel()[2] == px and panel()[3] == py and not SB.ui.grab, "a button held when the inventory opens: no drag (" .. at() .. ")")
 mouse_down = false; hover_none(); step()

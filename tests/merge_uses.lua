@@ -21,6 +21,19 @@ check(find_count("^2$") and not find_count("^4$") and not find_count("^1$"), "th
 check(SB.selected == "0:1" and find("text", "Projectiles 0"), "on the same page, with the same name")
 check(where("BOMB").total == 4, "every copy counted once")
 
+-- with unowned spells shown as well: one faded slot for a spell with no copies, whatever uses
+-- it could have, and none for the numbers of uses a spell with copies has none of (chosen in
+-- play: a slot for every number of uses is thousands of faded slots in the game's list)
+SB.set_hide_unowned(PLAYER, false); step(3)
+do
+  local page = " " .. page_str("0:1") .. " "
+  local _, splitters = page:gsub(" %-SPLITTER ", "")
+  check(splitters == 1, "a spell with no copies: one faded slot: " .. page)
+  check(page:find(" BOMB#3 BOMB#1 BOMB#0 ", 1, true) and not page:find("BOMB#2", 1, true) and not page:find("-BOMB", 1, true),
+    "Bomb, with copies at 3, 1 and 0 uses: those three slots, and no faded one for 2 uses: " .. page)
+end
+SB.set_hide_unowned(PLAYER, true); step(3)
+
 -- a copy with 3 uses into a wand: the next one in its slot
 local card = row()[2].e
 press_on(2); set_parent(card, WAND); set_slot(card, 1); mouse_down = false; step(4)

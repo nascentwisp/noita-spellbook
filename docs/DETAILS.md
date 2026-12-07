@@ -60,6 +60,8 @@ count in the top-left.
   uses left among its copies, with how many copies have it, in the order of the "Show
   limited-uses spells with" setting. Its pages get longer for it, so spells move along. With
   the spell's name in the filter box as well, the pages hold its copies and nothing else.
+  Only the numbers of uses you have get a slot: a spell you have no copy of has its one faded
+  slot, as with the box ticked.
 
 ## Moving spells
 

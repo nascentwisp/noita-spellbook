@@ -2,6 +2,7 @@
 
     python dev/title/make_title.py                       # remakes workshop_preview_image.png
     python dev/title/make_title.py --text "Spellbook" --scale 4 --out somewhere.png
+    python dev/title/make_title.py --title-out title.png # also the title alone, 1 pixel per pixel
     python dev/title/make_title.py --check               # compares "Noita" with the logo
 
 Needs Python 3 with Pillow and numpy (pip install pillow numpy).
@@ -399,7 +400,7 @@ def main():
     ap.add_argument("--font", help="the Noita Blackletter .ttf (downloaded if left out)")
     ap.add_argument("--screenshot", default=os.path.join(HERE, "screenshot.png"), help="the picture without a title")
     ap.add_argument("--out", default=os.path.join(REPO, "workshop_preview_image.png"))
-    ap.add_argument("--title-out", default=os.path.join(HERE, "title_1x.png"), help="the title alone, 1 pixel per pixel, transparent")
+    ap.add_argument("--title-out", help="also write the title alone here, 1 pixel per pixel, transparent")
     ap.add_argument("--scale", type=int, default=3, help="screen pixels per title pixel")
     ap.add_argument("--margin", type=int, default=40, help="distance from the left and bottom edges")
     ap.add_argument("--glow", type=float, default=0.55, help="strength of the dark glow behind the title (0 = none)")
@@ -410,9 +411,11 @@ def main():
     if a.check:
         raise SystemExit(0 if check(a.font) else 1)
     title = title_image(a.text, a.font, use_logo=not a.font_only)
-    title.save(a.title_out)
+    if a.title_out:
+        title.save(a.title_out)
+        print("wrote", a.title_out)
     place(Image.open(a.screenshot), title, a.scale, a.margin, a.glow).save(a.out, optimize=True)
-    print("wrote", a.title_out, "and", a.out)
+    print("wrote", a.out)
 
 
 if __name__ == "__main__":

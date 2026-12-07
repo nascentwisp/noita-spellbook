@@ -12,7 +12,9 @@ W.NO_SOUND = GUI_OPTION and GUI_OPTION.NoSound
 W.HITBOX = "mods/spellbook/files/gfx/hit_area.png"   -- transparent, 18 x 18
 W.HITBOX_SIZE = 18
 W.WHITE_PIXEL = "data/debug/whitebox.png"   -- the game's own plain white image (as Advanced Spell Inventory uses)
-W.LINE_H = 11                               -- height of a line of text
+W.LINE_H = 11                               -- height of a line of text, as the game reports it
+W.TEXT_TOP, W.TEXT_INK = 2, 6               -- its letters start 2 below its top and are 6 tall (measured
+                                            -- in a screenshot; g and p reach 1 lower)
 
 -- The game's spell row, in UI pixels (640 x 360), measured from screenshots: the first slot's box,
 -- the distance between slots, and a slot box's size.

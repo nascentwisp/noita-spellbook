@@ -6,7 +6,7 @@ for _, file in ipairs({
 	"spells", "groups", "pages",             -- the spell list, what the spellbook holds, the pages
 	"cards", "row", "wands",                 -- entities: cards, the spell row's sync, wands
 	"view", "keys", "game",                  -- the page selected and shown; keyboard shortcuts; each frame's order
-	"ui/widgets", "ui/spell_row", "ui/search", "ui/panel", "ui/flights", "ui/draw",   -- the drawing
+	"ui/widgets", "ui/spell_row", "ui/search", "ui/page_list", "ui/panel", "ui/flights", "ui/draw",   -- the drawing
 }) do
 	dofile_once("mods/spellbook/files/" .. file .. ".lua")
 end

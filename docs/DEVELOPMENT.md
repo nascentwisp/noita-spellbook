@@ -32,7 +32,8 @@ it define.
 | `files/ui/widgets.lua` | Shared by the drawing: the inventory's positions, colours, layers, every widget ID (`W.ID`), helpers. |
 | `files/ui/spell_row.lua` | At the spell row: the page name and Store all; counts, the next copy of a dragged card, faded slots, the bookmark. |
 | `files/ui/search.lua` | The search box. |
-| `files/ui/panel.lua` | The SPELLBOOK panel: place and size, title bar, resizing, the page list and its scrolling. |
+| `files/ui/page_list.lua` | The page list in the panel: each line's layout, its card, name, numbers and arrows, and the list's scrolling. What the panel uses from it is `SB.page_list`. |
+| `files/ui/panel.lua` | The SPELLBOOK panel itself: place and size, resizing, the title bar, the two boxes, the background. It gives the page list its area and draws the search box under it. |
 | `files/ui/flights.lua` | Stored spells drawn flying to their page's button. |
 | `files/ui/draw.lua` | Each frame's drawing in order (`SB.draw_ui`), the mouse position, the right-click hint. |
 | `files/spell_refresh_append.lua` | Appended to the game's spell refresher script; signals a refresh through a global value. |
@@ -131,7 +132,8 @@ it define.
   (the title bar, the boxes, the page list, the search box) and between the things in it, as
   a web page's padding and gap would be (the user's choice). It is the mod setting "Panel
   padding" (`panel_pad`: 4 unless set, the nearest whole number from 2 to 8), read each frame
-  by `set_measures`, which works out every measure that depends on it; the usual width and
+  by `set_measures`, which works out every measure that depends on it (the page list's own are
+  in page_list.lua, given the padding by `List.set_padding`); the usual width and
   height and the least ones follow it. It is measured to what is seen:
   a text's letters (from 2 to 7 below its top), a card's frame (16 x 16, 2 inside its
   picture), the search box's frame; and from the border's line or a divider. So at 4: the
@@ -140,7 +142,7 @@ it define.
   more, above its first card; the scroll bar is 4 from the list, the border and the dividers.
   The boxes are closer than the game takes a line of text to be tall (11), so a click it
   reports on the first with the mouse on the second's rows isn't taken (`box`).
-- **A line's layout** (`page_rows`) is chosen for the width: the name in full or short, the
+- **A line's layout** (`page_rows`, in page_list.lua, as is the scrolling) is chosen for the width: the name in full or short, the
   numbers on one row 3 apart, then 2 apart, then on two rows, then the arrows.
 - **Scrolling** is by pixels, and eased: `list_scroll` moves `SB.ui.list_scroll` towards
   `SB.ui.list_goal`, which the wheel changes (while the panel has focus), and which is set to

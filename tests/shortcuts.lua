@@ -146,14 +146,20 @@ check(ents[a].dead and ents[b].dead and EntityGetParent(always) == WAND, "where 
 check(group("DAMAGE", -1).count == 2 and group("BOMB", 2).count == 1 and where("DAMAGE").total == 2 and where("BOMB").total == 2, "each counted once")
 check(next(row()) == nil and printed[#printed] == "Spellbook: stored 2 spells from your held wand", "the row stays empty; a message says what was stored")
 check(comps[INV2].f.mActualActiveItem == 0, "the game is told to reload the wand")
+
+-- Store all: All wands, with the inventory closed: the same
+bind("store_all", K.F)
+local closed = in_wand("DAMAGE", -1, 1); step()
+press(K.F)
+check(ents[closed].dead and group("DAMAGE", -1).count == 3 and where("DAMAGE").total == 3 and next(row()) == nil
+  and printed[#printed] == "Spellbook: stored 1 spell from your wands", "Store all: All wands, with the inventory closed: stored, the row stays empty")
 inventory_open = true; step(3)
 check(SB.shown == "0:1" and row()[1].id == "LIGHT_BULLET", "the inventory opened: the selected page as usual")
 
 -- and with it open, as the button does
-bind("store_all", K.F)
 local c = in_wand("DAMAGE", -1, 1); step()
 press(K.F)
-check(ents[c].dead and group("DAMAGE", -1).count == 3 and printed[#printed] == "Spellbook: stored 1 spell from your wands", "Store all: All wands, with the inventory open")
+check(ents[c].dead and group("DAMAGE", -1).count == 4 and printed[#printed] == "Spellbook: stored 1 spell from your wands", "Store all: All wands, with the inventory open")
 
 -- Search: the box takes the keyboard (the key itself isn't typed); the shortcuts then type
 bind("search", K.F)

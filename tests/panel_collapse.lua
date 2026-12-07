@@ -42,7 +42,7 @@ check(settings["spellbook.panel_collapsed"] == true and next_settings["spellbook
 check(panel()[5] == 14 and panel()[4] > 0 and find("text", "SPELLBOOK") and not find("button", "Projectiles") and not find("input"),
   "only the title bar: no page list, no search box (" .. panel()[5] .. " tall)")
 check(arrow_rows() == "7,5,3,1" and not find_tip("Expand the panel", "") and not find_tip("Collapse the panel", ""), "the arrow points down, still with no tooltip")
-check(panel()[2] == x0 and panel()[3] == y0 and not SB.ui.panel_drag, "the press on the arrow didn't drag it")
+check(panel()[2] == x0 and panel()[3] == y0 and not SB.ui.grab, "the press on the arrow didn't drag it")
 check(SB.ui.search_focus == false and comps[CONTROLS].f.enabled == true, "the search box gave the keyboard back: controls on")
 check(SB.shown == "0:1" and row_str() == "LIGHT_BULLET#-1", "the row still shows the page")
 

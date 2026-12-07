@@ -143,6 +143,15 @@ it define.
   stronger and its title white; the wheel scrolls the list, wherever the mouse is, and
   `SB.keep_held_item` puts back the item the player held, which the game changes on a turn of
   the wheel.
+- **Holding the mouse.** A press on the title bar, an edge that resizes, or the scroll bar
+  holds the mouse until the button is let go: `W.grab(kind, kept)` sets `SB.ui.grab`, the one
+  record of it, `W.grabbed(kind)` reads it and `W.let_go()` ends it. While it is held nothing
+  else reacts to the mouse, because the shared helpers say so, not each widget: `W.mouse_in`,
+  `W.hit_area` and `W.hovered` are false, `W.button` draws plain text (so the game neither
+  lights it up nor clicks it), and `W.tooltip` draws nothing. The control that holds the mouse
+  draws itself from its own record. When it lets go, the click the game reports on a button
+  under the mouse is ignored for two frames, as after a dragged spell. A new control that is
+  dragged uses the same three functions; a new widget gets all this by using the helpers.
 - **Markers at the mouse** (`cursor_mark`): a press on an edge resizes the panel and one on the
   title bar moves it, so a small picture of arrows is drawn there, centred on the mouse to
   the fraction of a pixel (the user asked for centred: beside the mouse looked wrong, and so
@@ -317,6 +326,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `panel_position.lua` | The panel's usual place, dragging it, partly off the screen, the reset button. |
 | `panel_resize.lua` | The right edge: the width, and each line's layout as it changes. |
 | `panel_height.lua` | The fixed height; scrolling by pixels, the covers, the gutter, focus from a click (the brighter border and title bar, the wheel, the held item kept); the list staying put when a line goes; the bottom edge, the corner, the markers. |
+| `panel_grab.lua` | The scroll bar, an edge or the title bar dragged: nothing else lights up, shows its marker or is shown in the row, and letting go over a button isn't a click on it. |
 | `panel_collapse.lua` | The title bar's arrow. |
 | `shortcuts.lua` | Keyboard shortcuts: setting a key, and each shortcut. |
 | `hint.lua` | The right-click hint. |
@@ -428,6 +438,10 @@ From 1.2.0, the page list:
 
 From 1.2.2:
 
+- [ ] While the scroll bar is dragged: no line or number lights up under the mouse, no resize
+  or move marker shows, and letting go over a page number doesn't select it. The same while an
+  edge or the title bar is dragged. The names and numbers don't shift while it lasts (they
+  are drawn as plain text then).
 - [ ] The bookmark's body in the middle of its slot (its picture is drawn half a pixel off the
   grid: sharp at every window size?).
 - [ ] The search's line reading "Search Results", and "Search" with the panel at its least

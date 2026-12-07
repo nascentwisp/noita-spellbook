@@ -118,19 +118,19 @@ local function keep_reachable(x, y, width, sw, sh)
 	return x, y
 end
 
--- The panel's top-left this frame. While it is dragged (SB.ui.panel_drag: where the mouse holds it)
--- it follows the mouse; where it is let go is kept.
+-- The panel's top-left this frame. While it is dragged (the mouse held by "move": dx, dy, where
+-- on the panel the mouse holds it) it follows the mouse; where it is let go is kept.
 local function place_panel(width, sw, sh)
-	local d = SB.ui.panel_drag
+	local d = W.grabbed("move")
 	if not (d and SB.mouse) then
-		SB.ui.panel_drag = nil
+		if d then W.let_go() end
 		local x0, y0 = panel_place(width)
 		return keep_reachable(x0, y0, width, sw, sh)
 	end
-	local px, py = math.floor(SB.mouse[1] - d[1] + 0.5), math.floor(SB.mouse[2] - d[2] + 0.5)
+	local px, py = math.floor(SB.mouse[1] - d.dx + 0.5), math.floor(SB.mouse[2] - d.dy + 0.5)
 	px, py = keep_reachable(px, py, width, sw, sh)
 	if not SB.buttons.left then
-		SB.ui.panel_drag = nil
+		W.let_go()
 		SB.set_setting("panel_pos", px .. "," .. py)
 		SB.log("spellbook panel moved to " .. px .. "," .. py)
 	end
@@ -140,16 +140,16 @@ end
 -- The panel's size: its usual size, or what its right and bottom edges were dragged to: from the
 -- least its contents need (min_w, and min_h_at(w): the least height at the width w) up to the
 -- screen's width and height (max_w, max_h).
--- Kept in hidden mod settings, so it stays so in later runs. While an edge is dragged
--- (SB.ui.panel_resize: the mouse and the size at the press, and which of the two it changes) the
+-- Kept in hidden mod settings, so it stays so in later runs. While an edge is dragged (the mouse
+-- held by "resize": the mouse and the size at the press, and which of the two it changes) the
 -- size follows the mouse; what it is when the edge is let go is kept.
 local function panel_size(min_w, min_h_at, usual_h, max_w, max_h)
 	local function fit_w(w) return math.max(min_w, math.min(w, math.max(min_w, max_w))) end
 	local function fit_h(h, min_h) return math.max(min_h, math.min(h, math.max(min_h, max_h))) end
 	local w = fit_w(tonumber(SB.setting("panel_width")) or PANEL_W)
-	local r = SB.ui.panel_resize
+	local r = W.grabbed("resize")
 	if not (r and SB.mouse) then
-		SB.ui.panel_resize = nil
+		if r then W.let_go() end
 		return w, fit_h(tonumber(SB.setting("panel_height")) or usual_h, min_h_at(w))
 	end
 	if r.wide then w = fit_w(r.w + math.floor(SB.mouse[1] - r.x + 0.5)) end
@@ -157,7 +157,7 @@ local function panel_size(min_w, min_h_at, usual_h, max_w, max_h)
 	local h = fit_h(tonumber(SB.setting("panel_height")) or usual_h, min_h)
 	if r.tall then h = fit_h(r.h + math.floor(SB.mouse[2] - r.y + 0.5), min_h) end
 	if not SB.buttons.left then
-		SB.ui.panel_resize = nil
+		W.let_go()
 		if r.wide then SB.set_setting("panel_width", tostring(w)) end
 		if r.tall then SB.set_setting("panel_height", tostring(h)) end
 		SB.log("spellbook panel made " .. w .. " wide, " .. h .. " tall")
@@ -173,7 +173,7 @@ end
 -- set by where its right edge is). width: as drawn; own_w: without the scroll bar's gutter, which
 -- is the width that is kept.
 local function resize_edges(gui, px, py, width, height, own_w)
-	local r = SB.ui.panel_resize
+	local r = W.grabbed("resize")
 	local wide, tall = r and r.wide, r and r.tall
 	if not r and SB.mouse then
 		local right = W.mouse_in(px + width, py - PANEL_BORDER, RESIZE_W, height + PANEL_BORDER + RESIZE_W)
@@ -187,8 +187,8 @@ local function resize_edges(gui, px, py, width, height, own_w)
 	if wide then W.rect(gui, W.ID.RESIZE_EDGE, px + width, py - PANEL_BORDER, PANEL_BORDER, height + 2 * PANEL_BORDER, 1, z, W.VIEW) end
 	if tall then W.rect(gui, W.ID.RESIZE_EDGE + 1, px - PANEL_BORDER, py + height, width + 2 * PANEL_BORDER, PANEL_BORDER, 1, z, W.VIEW) end
 	cursor_mark(gui, (wide and tall) and "both" or (wide and "across" or "down"))
-	if not r and SB.buttons.pressed and not SB.ui.panel_drag then
-		SB.ui.panel_resize = { x = SB.mouse[1], y = SB.mouse[2], w = own_w, h = height, wide = wide, tall = tall }
+	if not r and SB.buttons.pressed then
+		W.grab("resize", { x = SB.mouse[1], y = SB.mouse[2], w = own_w, h = height, wide = wide, tall = tall })
 		SB.set_setting("panel_pos", px .. "," .. py)
 	end
 end
@@ -257,7 +257,8 @@ end
 
 -- The scroll bar, in the gutter right of the list: a track and a thumb as tall as the part of the
 -- list that is in view, lit (the hover yellow) under the mouse and while dragged. A press on the
--- thumb drags it; a press elsewhere in the gutter brings the thumb's middle there, and drags it.
+-- thumb drags it; a press elsewhere in the gutter brings the thumb's middle there, and drags it
+-- (the mouse held by "scroll": at, how far below the thumb's top the mouse holds it).
 -- Returns how far the list is scrolled.
 local function scroll_bar(gui, x, y, avail, total, scroll)
 	local max = total - avail
@@ -265,18 +266,20 @@ local function scroll_bar(gui, x, y, avail, total, scroll)
 	local travel = avail - thumb_h
 	local on_bar = W.mouse_in(x - (SCROLL_GUTTER - SCROLL_W) / 2, y, SCROLL_GUTTER, avail)
 	local m = SB.mouse
-	if on_bar and SB.buttons.pressed and not SB.ui.panel_drag and not SB.ui.panel_resize then
+	if on_bar and SB.buttons.pressed then
 		local ty = y + travel * scroll / max
-		SB.ui.scroll_drag = (m[2] >= ty and m[2] < ty + thumb_h) and (m[2] - ty) or thumb_h / 2
+		W.grab("scroll", { at = (m[2] >= ty and m[2] < ty + thumb_h) and (m[2] - ty) or thumb_h / 2 })
 	end
-	if SB.ui.scroll_drag and m and SB.buttons.left then
-		local to = max * math.max(0, math.min(m[2] - SB.ui.scroll_drag - y, travel)) / math.max(travel, 1)
+	local drag = W.grabbed("scroll")
+	if drag and m and SB.buttons.left then
+		local to = max * math.max(0, math.min(m[2] - drag.at - y, travel)) / math.max(travel, 1)
 		SB.ui.list_goal, SB.ui.list_scroll = to, to
 		scroll = math.floor(to + 0.5)
-	else
-		SB.ui.scroll_drag = nil
+	elseif drag then
+		W.let_go()
+		drag = nil
 	end
-	local lit = on_bar or SB.ui.scroll_drag
+	local lit = on_bar or drag
 	if lit then SB.hover_ui = true end
 	W.rect(gui, W.ID.SCROLL_TRACK, x, y, SCROLL_W, avail, 0.25, W.Z_PANEL + 12, W.LABEL)
 	W.rect(gui, W.ID.SCROLL_THUMB, x, y + math.floor(travel * scroll / max + 0.5), SCROLL_W, thumb_h, 1, W.Z_PANEL + 11, lit and W.VIEW or W.LABEL)
@@ -322,7 +325,7 @@ end
 local function title_bar(gui, player, x, y, width, collapsed, focus)
 	local hovered = W.hit_area(gui, W.ID.TITLE_HIT, x, y, width, TITLE_H, Z_TITLE_HIT)
 	if hovered then SB.hover_ui = true end
-	local strong = hovered or SB.ui.panel_drag
+	local strong = hovered or W.grabbed("move")
 	W.rect(gui, W.ID.TITLE_BAR, x, y, width, TITLE_H, (focus and 0.45 or 0.22) + (strong and 0.18 or 0), Z_TITLE, W.TITLE_TINT)
 	W.rect(gui, W.ID.TITLE_LINE, x, y + TITLE_H, width, 1, focus and 1 or 0.6, Z_TITLE, W.TITLE_TINT)
 	-- (unfocused: the grey of the inventory's own WANDS, ITEMS and SPELLS)
@@ -330,10 +333,10 @@ local function title_bar(gui, player, x, y, width, collapsed, focus)
 	local pressed, on_arrow = collapse_arrow(gui, x + width, y, collapsed)
 	if pressed then
 		set_panel_collapsed(player, not collapsed)
-	elseif hovered and SB.buttons.pressed and not SB.ui.panel_drag and SB.mouse then
-		SB.ui.panel_drag = { SB.mouse[1] - x, SB.mouse[2] - y }
+	elseif hovered and SB.buttons.pressed and SB.mouse then
+		W.grab("move", { dx = SB.mouse[1] - x, dy = SB.mouse[2] - y })
 	end
-	if SB.ui.panel_drag or (hovered and not on_arrow and not SB.ui.panel_resize) then cursor_mark(gui, "move") end
+	if W.grabbed("move") or (hovered and not on_arrow) then cursor_mark(gui, "move") end
 end
 
 -- With focus, the border's line is brighter: a 1-pixel frame over the game's own (which is drawn
@@ -657,7 +660,8 @@ function SB.draw_panel(gui, player, sw, sh)
 	SB.ui.list_box = { px, py }
 	SB.ui.page_spots = {}
 	SB.ui.title_spot = { px + drawn_w / 2, py + TITLE_H / 2 }
-	if W.hit_area(gui, W.ID.LIST_HIT, px, py, drawn_w, height, Z_AREA) then SB.hover_ui = true end
+	-- (and while one of the panel's controls holds the mouse, wherever the mouse is)
+	if W.hit_area(gui, W.ID.LIST_HIT, px, py, drawn_w, height, Z_AREA) or W.grabbed() then SB.hover_ui = true end
 	-- focus: from a press on the panel (its border and the strips that resize it too) until a
 	-- press anywhere else
 	if SB.buttons.pressed or SB.buttons.right_pressed then
@@ -695,7 +699,8 @@ function SB.draw_panel(gui, player, sw, sh)
 		W.rect(gui, W.ID.COVER, px, py, drawn_w, head_h, 1, Z_COVER, W.PANEL_BG)
 		W.rect(gui, W.ID.COVER + 1, px, view.bottom, drawn_w, foot_h, 1, Z_COVER, W.PANEL_BG)
 	else
-		SB.ui.list_goal, SB.ui.list_scroll, SB.ui.list_lines, SB.ui.scroll_drag = nil, nil, nil, nil
+		SB.ui.list_goal, SB.ui.list_scroll, SB.ui.list_lines = nil, nil, nil
+		if W.grabbed("scroll") then W.let_go() end
 	end
 	W.z = Z_LIST
 	local rx, right_edge = x - CARD_INSET, px + width   -- (the lines' left edge, and where their areas end)

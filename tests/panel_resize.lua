@@ -57,7 +57,7 @@ mouse_down = true; step()
 mouse_at_ui(x0 + 81 + 1 + 18, y0 + 60); step()
 p = panel()
 ok(p[4] == 99 and p[2] == x0 and p[3] == y0, "dragged 18 right: 99 wide, its left edge where it was")
-ok(find("button", "Static projectiles") and find("button", "Projectile modifiers") and not find("button", "Proj. modifiers"), "the names in full")
+ok(find_label("Static projectiles") and find_label("Projectile modifiers") and not find_label("Proj. modifiers"), "the names in full")
 local mod, mn = page_numbers("Projectile modifiers", "Multicasts")
 local proj, pn = page_numbers("Projectiles", "Static projectiles")
 ok(mod == "0 1 2 3 4 5 6 7 8 9" and mn[3][3] - mn[2][3] == 6 + 2, "Projectile modifiers' ten numbers on one row, 2 apart")
@@ -79,7 +79,7 @@ ok(panel()[4] == 108, "inventory closed and opened: still 108 wide")
 -- dragged far left: it stops at its least width; far right: at the screen's width
 mouse_at_ui(x0 + 108 + 2, y0 + 30); step(2); mouse_down = true; step()
 mouse_at_ui(x0 + 20, y0 + 30); step()
-ok(panel()[4] == 81 and find("button", "Proj. modifiers") and page_numbers("Proj. modifiers", "Multicasts") == "0 1 2 3 4 5 6 | 7 8 9",
+ok(panel()[4] == 81 and find_label("Proj. modifiers") and page_numbers("Proj. modifiers", "Multicasts") == "0 1 2 3 4 5 6 | 7 8 9",
   "dragged left past its least width: 81, as to begin with")
 local mark
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == W.ID.CURSOR_MARK then mark = w end end

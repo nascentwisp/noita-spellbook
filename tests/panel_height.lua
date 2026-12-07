@@ -23,7 +23,7 @@ local function search_y() return find("text", "Search spells...")[4] end
 local LINES = { "Projectiles", "Static projectiles", "Projectile modifiers", "Multicasts", "Materials", "Other", "Utility", "Passives", "Copies" }
 local function shown()   -- which lines' names are drawn, as "1-8"
   local first, last
-  for i, l in ipairs(LINES) do if find("button", l) then first = first or i; last = i end end
+  for i, l in ipairs(LINES) do if find_label(l) then first = first or i; last = i end end
   return tostring(first) .. "-" .. tostring(last)
 end
 local function scroll_to(n) SB.ui.list_goal, SB.ui.list_scroll = n, n; step() end

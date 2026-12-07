@@ -32,7 +32,7 @@ function dofile_once(p)
 end
 
 -- Where a line's name is drawn (its y), or nil.
-function label_y(l) local w = find("button", l); return w and w[4] end
+function label_y(l) local w = find_label(l); return w and w[4] end
 
 -- A line's page numbers, from its name l down to the next line's name (next_l; nil for the last
 -- line): its rows as text ("0 1 2 3 4 5 6 | 7 8"), each number's button, and the rows' ys.
@@ -40,7 +40,8 @@ function page_numbers(l, next_l)
   local top, bottom = label_y(l), next_l and label_y(next_l) or math.huge
   local by_n, ys, seen = {}, {}, {}
   for _, w in ipairs(gui_log) do
-    if w[1] == "button" and w[2]:match("^%d+$") and w[4] > top and w[4] < bottom then
+    -- (buttons, or plain text while the mouse is held by a drag: see find_label)
+    if (w[1] == "button" or (w[1] == "text" and SB.ui.grab and not w.font)) and w[2]:match("^%d+$") and w[4] > top and w[4] < bottom then
       by_n[tonumber(w[2])] = w
       if not seen[w[4]] then seen[w[4]] = true; ys[#ys + 1] = w[4] end
     end

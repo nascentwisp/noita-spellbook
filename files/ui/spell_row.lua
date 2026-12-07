@@ -36,7 +36,7 @@ local function store_button(gui, player, b, x, y)
 		end
 	else
 		hovered = W.label(gui, x, y, b.label, W.DIM)
-		if SB.ui.store_clicked ~= b.which then GuiTooltip(gui, why, "") end
+		if SB.ui.store_clicked ~= b.which then W.tooltip(gui, why) end
 	end
 	if SB.ui.store_clicked == b.which and not hovered then SB.ui.store_clicked = nil end
 end
@@ -149,10 +149,10 @@ local function placeholder(gui, snap, i, en)
 		local n = entry_count(en)
 		local why = info.unknown and ("Not in the game's spell list (ID " .. en.id .. ")\nThe mod that added it may be disabled")
 			or "The game didn't show this spell"
-		GuiTooltip(gui, string.upper(info.name), why .. "\nIts " .. n .. (n == 1 and " copy stays" or " copies stay") .. " in the spellbook")
+		W.tooltip(gui, string.upper(info.name), why .. "\nIts " .. n .. (n == 1 and " copy stays" or " copies stay") .. " in the spellbook")
 		count_label(gui, x, y, n)
 	else
-		GuiTooltip(gui, string.upper(info.name), "You own no copies of this spell" .. (SB.is_locked(info) and "\nNot unlocked yet" or ""))
+		W.tooltip(gui, string.upper(info.name), "You own no copies of this spell" .. (SB.is_locked(info) and "\nNot unlocked yet" or ""))
 	end
 end
 
@@ -175,7 +175,7 @@ local function open_slot_mark(gui, snap)
 	local x, y = W.slot_pos(snap, slot)
 	GuiZSetForNextWidget(gui, W.Z_HUD)
 	GuiImage(gui, W.ID.OPEN_SLOT, x + OPEN_SLOT_DX, y + OPEN_SLOT_DY, OPEN_SLOT_ICON, 0.55, 1)
-	GuiTooltip(gui, OPEN_SLOT_TIP[1], OPEN_SLOT_TIP[2])
+	W.tooltip(gui, OPEN_SLOT_TIP[1], OPEN_SLOT_TIP[2])
 end
 
 -- Draws over the row. Returns the spellbook's card under the mouse, if any.

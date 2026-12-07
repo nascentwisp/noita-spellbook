@@ -188,7 +188,8 @@ function GuiGetPreviousWidgetInfo()
     return false, false, (last_widget[2] == HB_SPRITE and px >= last_widget[3] and px < last_widget[3] + size
       and py >= last_widget[4] and py < last_widget[4] + size)
   end
-  if hover_xy and last_widget and (last_widget[1] == "image" or last_widget[1] == "imagebutton") then
+  -- hover_label with hover_xy: the one widget with that label (or sprite) drawn at that place
+  if hover_xy and last_widget and (last_widget[1] == "image" or last_widget[1] == "imagebutton" or last_widget[1] == "button") then
     return false, false, (last_widget[2] == hover_label and last_widget[3] == hover_xy[1] and last_widget[4] == hover_xy[2])
   end
   return false, false, (hover_label ~= nil and last_widget ~= nil and last_widget[2] == hover_label)

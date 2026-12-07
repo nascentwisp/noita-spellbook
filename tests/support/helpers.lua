@@ -25,6 +25,9 @@ function step(n) for _ = 1, (n or 1) do frame(OnWorldPostUpdate) end end
 function step_paused(n) for _ = 1, (n or 1) do frame(OnPausePreUpdate) end end
 function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end print("ok  " .. msg) end
 function find(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind and (key == nil or w[2] == key) then return w end end end
+-- A button by its label, or the plain text it is drawn as while one of the panel's controls holds
+-- the mouse (a drag of the scroll bar, an edge or the title bar: nothing else reacts then).
+function find_label(label) return find("button", label) or (SB.ui.grab and find("text", label)) or nil end
 function find_tip(title, pattern) for _, w in ipairs(gui_log) do if w[1] == "tooltip" and w[2] == title and w[3]:find(pattern) then return w end end end
 -- a group count drawn over the spell row (in the game's small numbers font), matching pattern
 function find_count(pattern) for _, w in ipairs(gui_log) do if w[1] == "text" and w.font == "data/fonts/font_small_numbers.xml" and w[2]:find(pattern) then return w end end end

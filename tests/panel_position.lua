@@ -88,7 +88,7 @@ mouse_at_ui(100, 200); hover_none(); step(3)
 check(at() == "240,100", "the mouse moved away after letting go: it stays")
 
 -- the next run (the setting kept): in the same place
-SB.ui.panel_drag = nil; inventory_open = false; step(2); inventory_open = true; step(3)
+SB.ui.grab = nil; inventory_open = false; step(2); inventory_open = true; step(3)
 check(at() == "240,100", "inventory closed and opened again: in the same place")
 
 -- a press elsewhere, then moving over the title bar with the button held: no drag
@@ -106,7 +106,7 @@ mouse_at_ui(3000, 3000); step()
 check(at() == "610,345", "dragged off the bottom-right: its title bar stays on the screen, and its first 30 across (" .. at() .. ")")
 mouse_down = false; hover_none(); step()
 check(settings["spellbook.panel_pos"] == at(), "kept where it stopped: " .. tostring(settings["spellbook.panel_pos"]))
-SB.ui.panel_drag = nil; inventory_open = false; step(2); inventory_open = true; step(3)
+SB.ui.grab = nil; inventory_open = false; step(2); inventory_open = true; step(3)
 check(at() == "610,345", "inventory closed and opened again: still there, partly off the screen")
 
 -- the mod settings button "Reset panel position and size": puts it back, at its least width;

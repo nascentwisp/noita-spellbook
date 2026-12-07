@@ -15,6 +15,10 @@ Not released yet.
   "Search Results 0" and "Copies 0", without the search text or the spell's name.
 - With no pages yet, the line above the SPELLS inventory reads "Page: No pages yet".
 - The bookmark sits in the middle of its slot.
+- Fixed: while the panel's scroll bar was dragged, the lines and numbers the mouse passed over
+  lit up, the resize marker showed at the panel's edge, and letting go over a page number
+  selected that page. Now nothing else reacts to the mouse while the scroll bar, an edge or
+  the title bar is dragged.
 
 ## 1.2.1
 

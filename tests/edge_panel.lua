@@ -40,6 +40,6 @@ local px, py = panel()[2], panel()[3]
 inventory_open = false; step()
 hover_label, hover_xy = HB, { px, py }; mouse_at_ui(px + 20, py + 5); mouse_down = true; step(2)
 inventory_open = true; step(2); mouse_at_ui(px - 40, py + 30); step(2)
-check(panel()[2] == px and panel()[3] == py and not SB.ui.panel_drag, "a button held when the inventory opens: no drag (" .. at() .. ")")
+check(panel()[2] == px and panel()[3] == py and not SB.ui.grab, "a button held when the inventory opens: no drag (" .. at() .. ")")
 mouse_down = false; hover_none(); step()
 print("\nall checks passed")

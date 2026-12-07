@@ -96,10 +96,45 @@ function W.text_width(gui, s)
 	return w
 end
 
+-- Holding the mouse ---------------------------------------------------------------------------
+-- A press on one of the panel's controls that are dragged (its title bar, an edge that resizes
+-- it, the scroll bar) holds the mouse until the button is let go: SB.ui.grab = { kind = "move",
+-- "resize" or "scroll", and what that control keeps for its drag }. One control holds it at a
+-- time. While it is held, nothing else of the spellbook's reacts to the mouse (the user asked for
+-- this: dragging the scroll bar lit the lines it passed over, showed the resize marker at the
+-- panel's edge, and selected the page whose number it was let go over):
+--   * no area has the mouse in it (W.mouse_in, W.hit_area, W.hovered);
+--   * buttons are drawn as plain text, so the game doesn't light them up or click them, and
+--     tooltips aren't drawn (W.tooltip);
+--   * the control that holds the mouse draws itself from W.grabbed(its kind) and SB.mouse;
+--   * when it lets go, the click the game then reports on a button under the mouse is ignored,
+--     as after a dragged spell is let go (just_released, below).
+function W.grab(kind, kept)
+	kept.kind = kind
+	SB.ui.grab = kept
+end
+-- What holds the mouse (kind: only if it is that control), or nil.
+function W.grabbed(kind)
+	local g = SB.ui.grab
+	if g and (kind == nil or g.kind == kind) then return g end
+	return nil
+end
+function W.let_go()
+	SB.ui.grab = nil
+	SB.drag_released = SB.frame
+end
+
 -- Whether the mouse is over the widget just drawn.
 function W.hovered(gui)
+	if SB.ui.grab then return false end
 	local _, _, hovered = GuiGetPreviousWidgetInfo(gui)
 	return hovered
+end
+
+-- A tooltip for the widget just drawn (the game shows it while the mouse is on that widget).
+function W.tooltip(gui, title, text)
+	if SB.ui.grab then return end
+	GuiTooltip(gui, title, text or "")
 end
 
 -- Text that only shows.
@@ -112,6 +147,7 @@ end
 
 -- Text the mouse can be over (for a tooltip): returns whether it is.
 function W.label(gui, x, y, s, color, z)
+	if SB.ui.grab then W.text(gui, x, y, s, color, z) return false end
 	GuiZSetForNextWidget(gui, z or W.z)
 	if color then GuiColorSetForNextWidget(gui, color[1], color[2], color[3], 1) end
 	GuiText(gui, x, y, s)
@@ -153,7 +189,7 @@ end
 -- the end (IDs id, id + 1, ...). tip: a tooltip for it ({ title, text }), on every square.
 function W.hit_area(gui, id, x, y, w, h, z, tip)
 	local size = math.min(w, h)
-	if size <= 0 then return false end
+	if size <= 0 or SB.ui.grab then return false end
 	local n = math.ceil(math.max(w, h) / size - 0.001)
 	local over = false
 	for i = 0, n - 1 do
@@ -163,22 +199,24 @@ function W.hit_area(gui, id, x, y, w, h, z, tip)
 		if W.NO_SOUND then GuiOptionsAddForNextWidget(gui, W.NO_SOUND) end
 		GuiImage(gui, id + i, sx, sy, W.HITBOX, 1, size / W.HITBOX_SIZE, size / W.HITBOX_SIZE)
 		if W.hovered(gui) then over = true end
-		if tip then GuiTooltip(gui, tip[1], tip[2] or "") end
+		if tip then W.tooltip(gui, tip[1], tip[2]) end
 	end
 	return over
 end
 
 -- Letting go of a dragged spell over a button isn't a click on it: the game reports one (seen in
--- play), so clicks are ignored for 2 frames after such a release.
+-- play), so clicks are ignored for 2 frames after such a release, and after one of the panel's
+-- controls lets go of the mouse (W.let_go).
 local function just_released() return SB.drag_released ~= nil and SB.frame - SB.drag_released <= 2 end
 
 -- Whether the mouse (SB.mouse, UI pixels) is in an area. Worked out from the mouse's position,
 -- not from the game's hover report, so of areas that touch exactly one holds the mouse (the game
 -- counted two touching transparent images as both under the mouse at their shared edge, and an
--- image behind a button as not under it while the button was; seen in play).
+-- image behind a button as not under it while the button was; seen in play). In no area while one
+-- of the panel's controls holds the mouse.
 function W.mouse_in(x, y, w, h)
 	local m = SB.mouse
-	return m ~= nil and m[1] >= x and m[1] < x + w and m[2] >= y and m[2] < y + h
+	return m ~= nil and not SB.ui.grab and m[1] >= x and m[1] < x + w and m[2] >= y and m[2] < y + h
 end
 
 -- A text button. Returns clicked, hovered. color is the button's colour, except in gold: while the
@@ -187,6 +225,7 @@ end
 -- brightness; while it is only lit (SB.ui.lit: the mouse in an area that stands for it, not on its
 -- text), it is drawn in that same yellow, so it looks the same either way.
 function W.button(gui, id, x, y, label, color)
+	if SB.ui.grab then W.text(gui, x, y, label, color) return false, false end
 	GuiZSetForNextWidget(gui, W.z)
 	if color ~= W.GOLD then
 		if SB.ui.hot and SB.ui.hot[id] then color = W.WHITE
@@ -201,6 +240,7 @@ end
 
 -- A transparent button over 18 x 18 pixels (a card's picture). Returns clicked, hovered.
 function W.hitbox_button(gui, id, x, y, z)
+	if SB.ui.grab then return false, false end
 	GuiZSetForNextWidget(gui, z)
 	if W.NO_SOUND then GuiOptionsAddForNextWidget(gui, W.NO_SOUND) end
 	local clicked = GuiImageButton(gui, id, x, y, "", W.HITBOX) and not just_released()

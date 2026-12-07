@@ -75,16 +75,4 @@ check(not now:find("AI disclosure") and not now:find("%[h2%]Install") and not no
   and now:find("%[h2%]How it works%[/h2%]") and now:find("%[h2%]Credits%[/h2%]"), "the Workshop text has the README's sections, but for those left out")
 check(not now:find("%*%*") and not now:find("`") and not now:find("%]%(") and not now:find("\n#"), "no Markdown is left in it")
 check(#now < 8000, "it fits Steam's limit of 8000 characters: " .. #now)
-
--- mod.xml (the game's Mods menu) and workshop.xml (the Workshop upload) say the same about the
--- mod: its name and its short description. (For the upload dev/release.ps1 puts the Workshop
--- page's text in that description's place.)
-local function attributes(path)
-  local xml = M.read(path)
-  return xml:match('%sname="([^"]*)"'), xml:match('%sdescription="([^"]*)"')
-end
-local mod_name, mod_text = attributes("mod.xml")
-local shop_name, shop_text = attributes("workshop.xml")
-check(mod_name and mod_name ~= "" and mod_name == shop_name, "mod.xml and workshop.xml have the same name: " .. tostring(shop_name))
-check(mod_text and mod_text ~= "" and mod_text == shop_text, "and the same description: " .. tostring(shop_text))
 print("\nall checks passed")

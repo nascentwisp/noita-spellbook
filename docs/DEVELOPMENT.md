@@ -37,7 +37,7 @@ it define.
 | `files/ui/draw.lua` | Each frame's drawing in order (`SB.draw_ui`), the mouse position, the right-click hint. |
 | `files/spell_refresh_append.lua` | Appended to the game's spell refresher script; signals a refresh through a global value. |
 | `files/*.png` | The mod's own pictures: a transparent 18 x 18 hit area, the search and bookmark icons, the three resize markers and the move marker. `dev/make_icons.py` draws the bookmark and the markers. |
-| `workshop.xml`, `workshop_preview_image.png` | For the Workshop upload: name, tags, the folders left out (`tests`, `dev`, `docs`), the preview picture. Its name and description are `mod.xml`'s, the Mods menu's short text (the user's choice; `tests/workshop_text.lua` keeps them the same). That is not the Workshop page's description: the release puts the text of `dev/workshop_description.txt` in its place for the upload, which `luajit dev/workshop_description.lua` makes from README.md (Steam's BBCode; without the title, the preview picture, Install, the AI disclosure and the License; double quotes made single, as the text goes inside an XML attribute). |
+| `workshop.xml`, `workshop_preview_image.png` | For the Workshop upload: name, tags, the folders left out (`tests`, `dev`, `docs`), the preview picture. Its description is empty in the repository: the release puts the text of `dev/workshop_description.txt` there for the upload, which `luajit dev/workshop_description.lua` makes from README.md (Steam's BBCode; without the title, the preview picture, Install, the AI disclosure and the License; double quotes made single, as the text goes inside an XML attribute). |
 | `workshop_id.txt`, `mod_id.txt`, `compatibility.xml` | Written by the Workshop upload. `workshop_id.txt` is the Workshop item's number, written once by the first upload: it is kept in git, because without it an upload makes a new Workshop item instead of updating this one, and nothing can make the file again. `mod_id.txt` (the folder name the game gives the Workshop copy) and `compatibility.xml` (the game version the mod was built with) are written again by every upload, so git ignores them. |
 | `dev/` | Scripts: restarting the game, releasing, the dev tools mod, the title picture, the Workshop description's text, measuring the tests. |
 | `tests/` | The tests, one to a file, and `run_tests.sh`, which runs them. What they share is in `tests/support/`: the stand-in for the Noita API, the helpers, the game's sizes. |
@@ -365,7 +365,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `new_player.lua` | A replaced player entity. |
 | `debug_log.lua` | The log: kept, capped, shown in the settings. |
 | `version.lua` | The version agreeing with the changelog and the settings. |
-| `workshop_text.lua` | The Workshop description: Markdown turned into BBCode, and the file being what the README gives; `mod.xml` and `workshop.xml` having the same name and description. |
+| `workshop_text.lua` | The Workshop description: Markdown turned into BBCode, and the file being what the README gives. |
 | `edge_*.lua` | Edge cases found in review: the perk with the inventory closed, polymorph while typing, moves without a press seen, storing with copies open, the panel during a closed drag. |
 
 ## Dev tools
@@ -426,11 +426,9 @@ and the tag afterwards.
 
 The Workshop page's description goes up with it: the game's upload takes it from `workshop.xml`
 when the description there isn't empty (the game's `tools_modding/READ_ME_FIRST.txt`), so the
-script puts the text of `dev/workshop_description.txt` there, in place of the short one, while
-the upload runs and puts the file back after. Then it reads the page's description back from
-Steam and says whether it is the same (it was, with 1.2.1). `-NoDescription` leaves the page's
-description alone (the upload then has an empty one). An upload by hand, without the script,
-would put the short description on the page.
+script puts the text of `dev/workshop_description.txt` there while the upload runs and puts the
+file back after. Then it reads the page's description back from Steam and says whether it is
+the same (it was, with 1.2.1). `-NoDescription` leaves the page's description alone.
 
 ## Not yet tried in play
 

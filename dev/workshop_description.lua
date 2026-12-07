@@ -2,8 +2,7 @@
 -- README.md, so the two can't drift apart. Usage (from the mod folder):
 --   luajit dev/workshop_description.lua
 -- dev/release.ps1 uploads the file's text with the mod: the game's upload takes the description
--- from workshop.xml when it isn't empty there, so the script puts it there for the upload, in
--- place of the short description the file has (mod.xml's).
+-- from workshop.xml when it isn't empty there, so the script puts it in for the upload.
 -- tests/workshop_text.lua checks that the file is what this makes from the README.
 --
 -- What is left out of the Workshop page: the title (the page has its own), the preview picture

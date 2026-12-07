@@ -1,5 +1,5 @@
--- Spellbook: the search box at the bottom of the panel, and switching the player's controls off
--- while it has the keyboard.
+-- Spellbook: the search box at the bottom of the panel. While it has the keyboard the player's
+-- controls are switched off (SB.set_controls, in cards.lua).
 --
 -- Clicking the box gives it the keyboard; clicking again (anywhere), Enter or Escape gives the
 -- keyboard back, and so does closing the inventory. A right-click on it clears it. While it is
@@ -26,30 +26,6 @@ local TYPED_KEYS = { [44] = " ", [45] = "-", [52] = "'", [54] = ",", [55] = "." 
 for i = 0, 25 do TYPED_KEYS[4 + i] = string.char(97 + i) end
 for i = 1, 9 do TYPED_KEYS[29 + i] = tostring(i); TYPED_KEYS[88 + i] = tostring(i) end
 TYPED_KEYS[39], TYPED_KEYS[98] = "0", "0"
-
--- The player's controls -----------------------------------------------------------------------
--- While the search box has the keyboard, the player's controls are switched off, so typing
--- doesn't also work the game's keys (as Advanced Spell Inventory does). A global value notes it,
--- so a run saved meanwhile gets its controls back when it is loaded.
-
-local CONTROLS_KEY = "spellbank2_controls_off"
-
-function SB.set_controls(player, on)
-	local cc = player and EntityGetFirstComponentIncludingDisabled(player, "ControlsComponent")
-	if cc then ComponentSetValue2(cc, "enabled", on) end
-	-- Switched back on for a player entity without an inventory (polymorphed): the real player
-	-- comes back from its stored copy, which still has them off, so they are still to be switched
-	-- on then.
-	local still_to_do = on and not SB.inventory2(player)
-	local off = (not on) or still_to_do
-	GlobalsSetValue(CONTROLS_KEY, off and "1" or "")
-	SB.controls_off = off
-	SB.log("controls " .. (on and "on" or "off") .. " (search box)" .. (still_to_do and ", again when the player is back" or ""))
-end
-
-function SB.restore_controls(player)
-	if SB.controls_off or GlobalsGetValue(CONTROLS_KEY, "") == "1" then SB.set_controls(player, true) end
-end
 
 -- Typing ---------------------------------------------------------------------------------------
 

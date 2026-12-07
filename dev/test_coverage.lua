@@ -86,6 +86,7 @@ end
 local files = { "init.lua", "settings.lua" }
 for _, f in ipairs(list("files")) do files[#files + 1] = f end
 for _, f in ipairs(list("files/ui")) do files[#files + 1] = f end
+for _, f in ipairs(list("files/appends")) do files[#files + 1] = f end
 
 local total = { 0, 0, 0, 0 }
 local detail = {}

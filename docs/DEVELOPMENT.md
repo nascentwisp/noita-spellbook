@@ -23,7 +23,7 @@ it define.
 | `files/spells.lua` | The game's spell list (`SB.actions`, `SB.info`), locked spells, the Unlimited spells perk. |
 | `files/groups.lua` | What the spellbook holds, as groups; the refresher and the perk changing them; saving and loading. No entity code. |
 | `files/pages.lua` | The pages, worked out from the groups (`SB.layout`). No entity code. |
-| `files/cards.lua` | Entities: the inventory, reading a card, the mark on the spellbook's own cards, removing cards, refreshing the inventory. |
+| `files/cards.lua` | Entities: the inventory, reading a card, the mark on the spellbook's own cards, removing cards, refreshing the inventory; the held item kept while the panel has the wheel, and the player's controls switched off while the search box has the keyboard. |
 | `files/row.lua` | Keeping the spell row in line with the spellbook (`SB.reconcile`); emptying and refilling it; pickups. |
 | `files/wands.lua` | Wands: their spells, where wands can be edited, Store all. |
 | `files/view.lua` | Which page is selected and which the row shows; search and copies pages; the two boxes. |
@@ -32,11 +32,12 @@ it define.
 | `files/ui/widgets.lua` | Shared by the drawing: the inventory's positions, colours, layers, every widget ID (`W.ID`), helpers. |
 | `files/ui/spell_row.lua` | At the spell row: the page name and Store all; counts, the next copy of a dragged card, faded slots, the bookmark. |
 | `files/ui/search.lua` | The search box. |
-| `files/ui/page_list.lua` | The page list in the panel: each line's layout, its card, name, numbers and arrows, and the list's scrolling. What the panel uses from it is `SB.page_list`. |
+| `files/ui/list_view.lua` | The page list's view: which part of the list is in sight, how far it is scrolled, the scroll bar. What the page list uses from it is `SB.list_view`. |
+| `files/ui/page_list.lua` | The page list in the panel: each line's layout, its card, name, numbers and arrows. What the panel uses from it is `SB.page_list`. |
 | `files/ui/panel.lua` | The SPELLBOOK panel itself: place and size, resizing, the title bar, the two boxes, the background. It gives the page list its area and draws the search box under it. |
 | `files/ui/flights.lua` | Stored spells drawn flying to their page's button. |
 | `files/ui/draw.lua` | Each frame's drawing in order (`SB.draw_ui`), the mouse position, the right-click hint. |
-| `files/spell_refresh_append.lua` | Appended to the game's spell refresher script; signals a refresh through a global value. |
+| `files/appends/` | Scripts added to the game's own (`ModLuaFileAppend` in `init.lua`), which run in another Lua state and can't see `SB`. `spell_refresh.lua` is added to the spell refresher's script and signals a pickup through a global value. |
 | `files/gfx/` | The mod's own pictures: a transparent 18 x 18 picture drawn wherever the mouse is looked for (`hit_area.png`), the panel's background, the search and bookmark icons, the three resize markers and the move marker. `dev/make_icons.py` draws the bookmark and the markers. |
 | `workshop.xml`, `workshop_preview_image.png` | For the Workshop upload: name, tags, the folders left out (`tests`, `dev`, `docs`), the preview picture. Its description is empty in the repository: the release puts the text of `dev/workshop_description.txt` there for the upload, which `luajit dev/workshop_description.lua` makes from README.md (Steam's BBCode; without the title, the preview picture, Install, the AI disclosure and the License; double quotes made single, as the text goes inside an XML attribute). |
 | `workshop_id.txt`, `mod_id.txt`, `compatibility.xml` | Written by the Workshop upload. `workshop_id.txt` is the Workshop item's number, written once by the first upload: it is kept in git, because without it an upload makes a new Workshop item instead of updating this one, and nothing can make the file again. `mod_id.txt` (the folder name the game gives the Workshop copy) and `compatibility.xml` (the game version the mod was built with) are written again by every upload, so git ignores them. |
@@ -133,7 +134,7 @@ it define.
   a web page's padding and gap would be (the user's choice). It is the mod setting "Panel
   padding" (`panel_pad`: 4 unless set, the nearest whole number from 2 to 8), read each frame
   by `set_measures`, which works out every measure that depends on it (the page list's own are
-  in page_list.lua, given the padding by `List.set_padding`); the usual width and
+  in page_list.lua and list_view.lua, given the padding by `List.set_padding`); the usual width and
   height and the least ones follow it. It is measured to what is seen:
   a text's letters (from 2 to 7 below its top), a card's frame (16 x 16, 2 inside its
   picture), the search box's frame; and from the border's line or a divider. So at 4: the
@@ -142,9 +143,9 @@ it define.
   more, above its first card; the scroll bar is 4 from the list, the border and the dividers.
   The boxes are closer than the game takes a line of text to be tall (11), so a click it
   reports on the first with the mouse on the second's rows isn't taken (`box`).
-- **A line's layout** (`page_rows`, in page_list.lua, as is the scrolling) is chosen for the width: the name in full or short, the
+- **A line's layout** (`page_rows`, in page_list.lua) is chosen for the width: the name in full or short, the
   numbers on one row 3 apart, then 2 apart, then on two rows, then the arrows.
-- **Scrolling** is by pixels, and eased: `list_scroll` moves `SB.ui.list_scroll` towards
+- **Scrolling** (list_view.lua) is by pixels, and eased: `list_scroll` moves `SB.ui.list_scroll` towards
   `SB.ui.list_goal`, which the wheel changes (while the panel has focus), and which is set to
   bring the selected page's line into view when another line's page is selected, a line is
   added or one gets taller; not when a line has gone, when the list stays where it is (the

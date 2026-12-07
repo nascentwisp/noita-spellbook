@@ -1,4 +1,4 @@
--- files/spell_refresh_append.lua is appended (by init.lua) to the game's spell refresher script,
+-- files/appends/spell_refresh.lua is appended (by init.lua) to the game's spell refresher script,
 -- which runs in a Lua state of its own. The game's script has an item_pickup function; the
 -- appended file wraps it: the game's own still runs, and when it was the player who picked the
 -- refresher up, a global value tells the spellbook, which refills its limited groups on its
@@ -10,7 +10,7 @@ add_tag(PLAYER, "player_unit")
 dofile(MOD_ROOT .. "init.lua")
 dofile("tests/support/helpers.lua")
 check(#appended == 1 and appended[1][1] == "data/scripts/items/spell_refresh.lua"
-  and appended[1][2] == "mods/spellbook/files/spell_refresh_append.lua", "init.lua appends the file to the game's refresher script")
+  and appended[1][2] == "mods/spellbook/files/appends/spell_refresh.lua", "init.lua appends the file to the game's refresher script")
 local FILE = appended[1][2]:gsub("^mods/spellbook/", "")
 check(io.open(FILE) ~= nil, "and the file is there: " .. FILE)
 

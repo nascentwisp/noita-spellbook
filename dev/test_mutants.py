@@ -81,7 +81,7 @@ try:
 
     sites = []   # (path, line index, from column, to column, what it is turned into)
     if retry is None:
-        for path in sorted(glob.glob("files/*.lua") + glob.glob("files/ui/*.lua")):
+        for path in sorted(glob.glob("files/*.lua") + glob.glob("files/ui/*.lua") + glob.glob("files/appends/*.lua")):
             path = path.replace("\\", "/")
             for i, line in enumerate(read(path).split("\n")):
                 end = code_end(line)

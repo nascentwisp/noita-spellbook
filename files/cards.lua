@@ -1,5 +1,6 @@
 -- Spellbook: the player's inventory and spell cards, as entities: finding them, reading a card,
 -- the mark on the spellbook's own cards, removing cards, and telling the game to show changes.
+-- Also what else is changed on the player: the item held, and the controls.
 
 function SB.get_player()
 	local players = EntityGetWithTag("player_unit")
@@ -181,4 +182,28 @@ function SB.refresh_wands(player)
 		ComponentSetValue2(inv2, "mForceRefresh", true)
 		ComponentSetValue2(inv2, "mActualActiveItem", 0)
 	end
+end
+
+-- The player's controls -----------------------------------------------------------------------
+-- While the search box has the keyboard, the player's controls are switched off, so typing
+-- doesn't also work the game's keys (as Advanced Spell Inventory does). A global value notes it,
+-- so a run saved meanwhile gets its controls back when it is loaded.
+
+local CONTROLS_KEY = "spellbank2_controls_off"
+
+function SB.set_controls(player, on)
+	local cc = player and EntityGetFirstComponentIncludingDisabled(player, "ControlsComponent")
+	if cc then ComponentSetValue2(cc, "enabled", on) end
+	-- Switched back on for a player entity without an inventory (polymorphed): the real player
+	-- comes back from its stored copy, which still has them off, so they are still to be switched
+	-- on then.
+	local still_to_do = on and not SB.inventory2(player)
+	local off = (not on) or still_to_do
+	GlobalsSetValue(CONTROLS_KEY, off and "1" or "")
+	SB.controls_off = off
+	SB.log("controls " .. (on and "on" or "off") .. " (search box)" .. (still_to_do and ", again when the player is back" or ""))
+end
+
+function SB.restore_controls(player)
+	if SB.controls_off or GlobalsGetValue(CONTROLS_KEY, "") == "1" then SB.set_controls(player, true) end
 end

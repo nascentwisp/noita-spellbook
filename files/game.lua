@@ -4,7 +4,7 @@
 -- Unlimited spells perk and the sync, in that order. Also here: taking over the player entity
 -- when the game is loaded or the player is replaced (polymorph and back).
 
--- The spell refresher's script (spell_refresh_append.lua, in another Lua state) sets this global
+-- The spell refresher's script (appends/spell_refresh.lua, in another Lua state) sets this global
 -- value when a refresher is picked up. The last request done is kept with the run, so one still
 -- waiting when the game is saved (picked up during a drag) is done after loading.
 SB.REFRESH_KEY = "spellbank_refresh_request"

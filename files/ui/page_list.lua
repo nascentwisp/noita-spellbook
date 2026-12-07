@@ -1,9 +1,11 @@
 -- Spellbook: the page list in the SPELLBOOK panel: one line for each kind of page that has
 -- pages (each spell type, or All, then Copies and Search), with a card, the line's name and its
--- pages' numbers; and the list's scrolling. panel.lua gives the list its place and size, and
--- draws what is around it; what it uses from here is at the end of this file (SB.page_list).
+-- pages' numbers. panel.lua gives the list its place and size, and draws what is around it;
+-- what it uses from here is at the end of this file (SB.page_list). The list's scrolling and
+-- its scroll bar are in list_view.lua.
 
 local W = SB.widgets
+local View = SB.list_view
 
 SB.page_list = SB.page_list or {}
 local List = SB.page_list
@@ -39,9 +41,6 @@ local ARROW_TRIM = 2             -- the font reports "<" and ">" 2 wider than it
                                  -- what follows them moves 2 closer
 -- "«" and "»" (UTF-8): the font draws each as two chevrons 2 apart, filling its width
 local FIRST_ARROW, LAST_ARROW = "\194\171", "\194\187"
-local SCROLL_W = 2               -- the scroll bar's width
-local SCROLL_MIN = 8             -- the least height of its thumb
-local SCROLL_EASE = 0.35         -- each frame the list moves this much of the way to where it is going
 local LINE_H, TEXT_TOP, TEXT_INK = W.LINE_H, W.TEXT_TOP, W.TEXT_INK
 
 -- What depends on the panel's padding, PAD: the space around what each part of the panel holds
@@ -52,119 +51,19 @@ local ICON_COL           -- from a card's left edge to the text: PAD after its f
 local LIST_PAD_TOP, LIST_PAD_BOTTOM   -- the list's lines start this far under its top and end this far above
                          -- its bottom: the first card's frame PAD under the divider, the last PAD above the next
 local NUM_ROW_H          -- from one row of a line's page numbers to the next
-local SCROLL_GUTTER      -- the panel is this much wider while the page list scrolls: room for the scroll
-                         -- bar, PAD right of the list (which keeps its width) and PAD from the border's line
-local WHEEL_STEP         -- a notch of the mouse wheel scrolls the list this far: a line
 function List.set_padding(pad)
 	PAD = pad
 	ROW_H = CARD_SEEN + PAD
 	ICON_COL = CARD_INSET + CARD_SEEN + PAD
 	LIST_PAD_TOP, LIST_PAD_BOTTOM = PAD - CARD_INSET, PAD - (ROW_H - CARD_INSET - CARD_SEEN)
 	NUM_ROW_H = TEXT_INK + PAD
-	SCROLL_GUTTER = SCROLL_W + PAD
-	WHEEL_STEP = ROW_H
+	View.set_padding(PAD, ROW_H, LIST_PAD_TOP + LIST_PAD_BOTTOM)
 end
 
--- Scrolling the page list ---------------------------------------------------------------------
--- When its lines don't all fit in the panel's height, the list is scrolled, by pixels: a line can
--- be partly in view. The game can't clip a drawing, so what is scrolled out of the list is hidden
--- behind the panel's top part (the title bar and the boxes) and its bottom part (the search box):
--- each is a solid black cover in front of the list, and what it holds is drawn in front of it.
--- (The covers are always there, so the panel looks the same whether the list scrolls or not; a
--- thin divider on each, at the list's edge, shows where the list's part ends: the user's choice.)
--- A part of a
--- line (its card, its name, a number) is only drawn while what is out of view fits behind a cover:
--- the top part is taller than any of them, and the bottom part as tall as a card's frame and
--- the space under it. A click on a part that is partly hidden only counts with the mouse in the list.
-
--- The list's area this frame. under: the height of the panel's part below it (the bottom cover);
--- inset: from the area's sides to the cards' frames and the text.
-local view = { top = 0, bottom = 0, left = 0, right = 0, under = 0, inset = 0 }
-local function shown(y, h) return y < view.bottom and y + h > view.top and y + h <= view.bottom + view.under end
-local function mouse_in_view() return W.mouse_in(view.left, view.top, view.right - view.left, view.bottom - view.top) end
--- Whether the game's click on, or its mouse over, a button at y, h tall, counts: always for one
--- wholly in view; for one partly hidden, only with the mouse in the list (the game would also
--- report a click on the part behind a cover).
-local function acts(y, h) return (y >= view.top and y + h <= view.bottom) or mouse_in_view() end
-
--- The height of the lines before line i.
-local function top_of(rows, i)
-	local h = 0
-	for k = 1, i - 1 do h = h + rows[k].height end
-	return h
-end
-
--- How far the list is scrolled this frame, in pixels (0: its first line at the top). It moves
--- smoothly towards where it is going (SB.ui.list_goal), which changes:
---   * by a line for each notch of the mouse wheel, while the panel has focus;
---   * when the scroll bar is dragged (scroll_bar, below: then it is there at once);
---   * by itself, to bring the selected page's line into view, when another line's page is selected,
---     a line is added (Copies, Search) or one is made taller: so what was just opened is seen
---     (with the space above the first line, or below the last, when it is one of those).
---     Not when a line has gone (a search cleared, the copies closed): the list then stays where it
---     is, at its end if it was scrolled there to show that line (the user asked for this).
--- SB.ui.list_lines: the selected line and each line's height, as they were the frame before.
-local function list_scroll(rows, avail, total, focus)
-	local max = total - avail
-	local goal = SB.ui.list_goal or 0
-	if focus then goal = goal + (SB.buttons.wheel or 0) * WHEEL_STEP end
-	local selected = SB.key_type(SB.resolve(SB.selected))
-	local was = SB.ui.list_lines
-	local heights, at, more, gone = {}, nil, was == nil or was.selected ~= selected, false
-	for i, row in ipairs(rows) do
-		heights[row.type] = row.height
-		if row.type == selected then at = i end
-		if was and row.height > (was.heights[row.type] or 0) then more = true end
-	end
-	for t in pairs(was and was.heights or {}) do gone = gone or heights[t] == nil end
-	SB.ui.list_lines = { selected = selected, heights = heights }
-	if more and not gone and at then
-		if top_of(rows, at) < goal then
-			goal = top_of(rows, at)
-		elseif top_of(rows, at + 1) + LIST_PAD_TOP + LIST_PAD_BOTTOM > goal + avail then
-			goal = top_of(rows, at + 1) + LIST_PAD_TOP + LIST_PAD_BOTTOM - avail
-		end
-	end
-	goal = math.max(0, math.min(goal, max))
-	local now = SB.ui.list_scroll or 0
-	now = now + (goal - now) * SCROLL_EASE
-	if math.abs(goal - now) < 0.5 then now = goal end
-	SB.ui.list_goal, SB.ui.list_scroll = goal, now
-	return math.floor(now + 0.5)
-end
-
--- The scroll bar, in the gutter right of the list (x: the bar's left; top, avail: the list's top
--- and height): a track, PAD from the dividers above and below the list, and a thumb as tall as
--- the part of the list that is in view, lit (the hover yellow) under the mouse and while dragged. A press on the
--- thumb drags it; a press elsewhere in the gutter brings the thumb's middle there, and drags it
--- (the mouse held by "scroll": at, how far below the thumb's top the mouse holds it).
--- Returns how far the list is scrolled.
-local function scroll_bar(gui, x, top, avail, total, scroll)
-	local max = total - avail
-	local y, len = top + PAD, avail - 2 * PAD
-	local thumb_h = math.max(SCROLL_MIN, math.floor(len * avail / total))
-	local travel = len - thumb_h
-	local on_bar = W.mouse_in(view.right, top, SCROLL_GUTTER, avail)
-	local m = SB.mouse
-	if on_bar and SB.buttons.pressed then
-		local ty = y + travel * scroll / max
-		W.grab("scroll", { at = (m[2] >= ty and m[2] < ty + thumb_h) and (m[2] - ty) or thumb_h / 2 })
-	end
-	local drag = W.grabbed("scroll")
-	if drag and m and SB.buttons.left then
-		local to = max * math.max(0, math.min(m[2] - drag.at - y, travel)) / math.max(travel, 1)
-		SB.ui.list_goal, SB.ui.list_scroll = to, to
-		scroll = math.floor(to + 0.5)
-	elseif drag then
-		W.let_go()
-		drag = nil
-	end
-	local lit = on_bar or drag
-	if lit then SB.hover_ui = true end
-	W.rect(gui, W.ID.SCROLL_TRACK, x, y, SCROLL_W, len, 0.25, W.Z_PANEL + 12, W.LABEL)
-	W.rect(gui, W.ID.SCROLL_THUMB, x, y + math.floor(travel * scroll / max + 0.5), SCROLL_W, thumb_h, 1, W.Z_PANEL + 11, lit and W.VIEW or W.LABEL)
-	return scroll
-end
+-- What is in view (list_view.lua): the list's area this frame; whether a part of a line at y,
+-- h tall, is drawn (shown); whether the mouse is in the list; whether the game's click on, or
+-- its mouse over, a button there counts (acts); and the height of the lines before line i.
+local view, shown, mouse_in_view, acts, top_of = View.area, View.shown, View.mouse_in, View.acts, View.top_of
 
 -- The page list -----------------------------------------------------------------------------------
 -- A line's first page opens from its card, its name or the "0" under it; the numbers after it
@@ -451,7 +350,7 @@ function List.least_height(rows) return (rows[1] and rows[1].height or ROW_H) + 
 function List.height_of_lines(n) return n * ROW_H + LIST_PAD_TOP + LIST_PAD_BOTTOM end
 
 -- How much wider the panel is while the list scrolls.
-function List.gutter() return SCROLL_GUTTER end
+function List.gutter() return View.gutter() end
 
 -- Draws the list: its lines (rows, from List.rows) and, when they don't all fit, its scroll bar.
 -- area: { x, y, w, h: the list's part of the panel, from the panel's left edge to its right
@@ -461,19 +360,10 @@ function List.gutter() return SCROLL_GUTTER end
 -- it (the mouse wheel scrolls the list then).
 function List.draw(gui, player, rows, area, focus)
 	if SB.buttons.pressed then SB.ui.pager_pressed = nil end   -- (a new press: see pager)
-	local avail, total = area.h, List.height(rows)
-	view.top, view.bottom, view.left, view.right = area.y, area.y + area.h, area.x, area.x + area.w
-	view.under, view.inset = area.under, area.inset
+	View.set(area)
 	local x = area.x + area.inset
 	if #rows == 0 then W.text(gui, x, area.y + PAD - TEXT_TOP, "No spells yet", W.DIM) end
-	local scroll = 0
-	if total > avail then
-		scroll = list_scroll(rows, avail, total, focus)
-		scroll = scroll_bar(gui, view.right - view.inset + PAD, area.y, avail, total, scroll)
-	else
-		SB.ui.list_goal, SB.ui.list_scroll, SB.ui.list_lines = nil, nil, nil
-		if W.grabbed("scroll") then W.let_go() end
-	end
+	local scroll = View.scroll(gui, rows, List.height(rows), focus)
 	local z = W.z
 	W.z = area.z
 	local px, rx, right_edge = area.x, x - CARD_INSET, view.right   -- (the panel's left edge, the lines' left edge, and where their areas end)

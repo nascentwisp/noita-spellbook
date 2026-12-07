@@ -9,7 +9,7 @@ local function read(path)
   return text
 end
 
-local sources = { "init.lua", "settings.lua", "files/spell_refresh_append.lua" }
+local sources = { "init.lua", "settings.lua", "files/appends/spell_refresh.lua" }
 for list in read("init.lua"):gmatch("ipairs%(%{(.-)%}%)") do
   for name in list:gmatch('"([%w_/]+)"') do sources[#sources + 1] = "files/" .. name .. ".lua" end
 end

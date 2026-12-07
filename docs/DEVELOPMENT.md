@@ -116,9 +116,12 @@ it define.
 - **The panel** is the game's own panel graphic (`GuiImageNinePiece` with no sprite). Its size
   comes from `panel_size`: the saved width and height, clamped between the least its contents
   need and the screen's size. The least width is what the name "Proj. modifiers" needs beside
-  a card (the user's choice); the arrows "« < 00/28 > »" fit in that with their parts 2 apart,
+  a card (the user's choice): 85 with the border, so that at the screen's right edge the panel
+  clears a 26-slot wand. The arrows "« < 00/28 > »" fit in that with their parts 2 apart,
   and are 3 apart when there is room. The least height has room in the list for its first line
-  and no more (the user's choice): that line's own height, which depends on the width.
+  and no more (the user's choice): that line's own height, which depends on the width. Its
+  usual place and size (`PANEL_RIGHT`, `PANEL_TOP`, `PANEL_W`, `PANEL_LINES`: the area at
+  390, 50, 121 wide, with room for eight lines) are where the user put it in play.
 - **A line's layout** (`page_rows`) is chosen for the width: the name in full or short, the
   numbers on one row 3 apart, then 2 apart, then on two rows, then the arrows.
 - **Scrolling** is by pixels, and eased: `list_scroll` moves `SB.ui.list_scroll` towards
@@ -171,8 +174,10 @@ Seen in play, in the log or in screenshots unless marked otherwise.
 
 - Entangled Worlds (multiplayer) tags the spells and wands it manages `ew_des`, and takes the
   tag off once one is in this player's inventory (seen with two games: a frame after a spell's
-  pickup). A tagged card that is removed before that is made again by that mod, so the spell is
-  duplicated. `SB.other_mod_has(entity)` (files/cards.lua, with the list of such tags) says
+  pickup). The tag is on the owner's copy too, and comes off the same way in either game. A
+  tagged card that is removed before that is made again by that mod, so the spell is
+  duplicated. (That mod's folder is `mods/quant.ew`; its entity sync is in `ewext.dll`, whose
+  source is on GitHub, IntQuant/noita_entangled_worlds.) `SB.other_mod_has(entity)` (files/cards.lua, with the list of such tags) says
   which mod still manages a card: the card or the wand it is in has the tag. Three places use
   it: `SB.row_snapshot` lists such a card as an item, so it is stored only once the tag is
   gone; `SB.from_wands_cards` greys Store all out for such a wand; and `SB.remove_card`, the one
@@ -194,8 +199,9 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   already there is undone. A new card takes the slot it is given.
 - The game moves a double-clicked or Shift-clicked wand spell into an empty slot of the row,
   and does nothing when there is none. Right Shift doesn't do it.
-- The player can't pick a spell up with the inventory open. A script can add one then; it goes
-  into the row's first empty slot.
+- A spell on the ground is picked up with the interact key, not by walking over it. The player
+  can't pick one up with the inventory open. A script can add one then; it goes into the row's
+  first empty slot.
 - A card dropped onto an occupied slot swaps with the card there.
 - The game only shows cards a mod adds after `Inventory2Component.mForceRefresh` is set; wands
   are reloaded by also setting `mActualActiveItem` to 0.
@@ -242,6 +248,11 @@ Seen in play, in the log or in screenshots unless marked otherwise.
 - A mod can't change the game's cursor, so the resize and move markers are drawn at it.
 - The game's panel graphic draws its border's tan line (149, 128, 100) 2 outside the area given,
   on every side, with a dark line between it and the area (measured in a screenshot).
+- The game doesn't keep a tooltip on the screen, and in the mod settings a tooltip starts right
+  of the setting's widget. Seen to fit: in the settings, lines of up to 74 characters (about
+  280 wide, as `GuiGetTextDimensions` measures them) after a widget 200 wide; in the game, the
+  bookmark's tooltip, with lines up to 260 wide. Seen to run off the edge: a line 368 wide
+  after a button 178 wide.
 - `ModSettingSet` with `ModSettingSetNextValue` changes a setting so the menu keeps it.
 - The mod settings menu can't read the mod's values: the log's last lines reach it in a hidden
   setting, written when the game is paused.
@@ -310,9 +321,15 @@ first; the log usually shows what the game did.
 - `dev/spellbook_dev` is a second mod, "Spellbook dev tools", linked into the game's mods folder
   by `dev/setup_dev_tools.ps1`. It needs unsafe mods. While it is on, Spellbook's log is written
   to `dev/spellbook_dev/io/log.txt` as it grows, and `dev/in_game.ps1 -File script.lua` runs Lua
-  in the game and prints what it returns. It sees the game, not `SB`.
-- `noita_dev.exe` has its own save, key bindings and mod list. Only the Workshop upload needs
-  it.
+  in the game and prints what it returns. It sees the game, not `SB`, and finds no wands while
+  there is no player entity. Its helpers: `describe_wands()`, `spellbook()`,
+  `always_cast(n, id)`, `add_to_wand(n, id, slot)`, `give(id, count)`. Put the Lua in a file:
+  quotes and backslashes don't survive `-Code` (use `string.char(10)` for a newline).
+- Positions in the inventory are measured from a screenshot of wands set up with a command (6
+  screen pixels to one interface pixel in a window 3840 wide).
+- `noita_dev.exe` has its own save, key bindings and mod list (`dev/restart_game.ps1 -Dev`
+  starts it), and a mod's `print` lines don't reach `logger.txt` there either. Only the
+  Workshop upload needs it.
 - `dev/use_copy.ps1 -Workshop` (or `-Local`) switches the game between this folder's copy and
   the copy Steam downloads for a subscriber (stay subscribed to the mod), and restarts it;
   with neither it says which is enabled and each copy's version. The game lists the two

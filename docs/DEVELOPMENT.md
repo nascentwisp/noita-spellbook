@@ -301,6 +301,12 @@ first; the log usually shows what the game did.
   in the game and prints what it returns. It sees the game, not `SB`.
 - `noita_dev.exe` has its own save, key bindings and mod list. Only the Workshop upload needs
   it.
+- `dev/use_copy.ps1 -Workshop` (or `-Local`) switches the game between this folder's copy and
+  the copy Steam downloads for a subscriber (stay subscribed to the mod), and restarts it;
+  with neither it says which is enabled and each copy's version. The game lists the two
+  separately (by the Workshop item's number), and with the Workshop copy enabled
+  `mods/spellbook/...` is that copy, though this folder is at that very path (seen: the log's
+  first line had the Workshop copy's version).
 - `dev/ew_two_players.ps1` starts two Entangled Worlds proxies, so two copies of the game play
   together on one computer (its first comment has the details: the save folder is copied first,
   and Discord's overlay has to be off). With the dev tools on, a command from `dev/in_game.ps1`

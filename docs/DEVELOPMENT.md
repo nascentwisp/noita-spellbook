@@ -71,11 +71,10 @@ it define.
   of each line's page that was selected last (`SB.keep_line_page`), kept for every line
   however it is drawn; a line with the arrows shows it and goes back to it. `SB.resolve(key)`
   gives the nearest page that exists. `SB.page_sig(page)` is what a page holds as one string;
-  the row is refilled when it changes. While the search box has text the pages are other
-  pages, so what was selected before is set aside in `SB.unfiltered` (`SB.set_search`): the
-  selected page and `SB.line_page` as they were. They are what is saved meanwhile
-  (`SB.saved_selection`) and come back when the box is emptied. With text, the page selected
-  is the selected line's first if the line still has pages, otherwise the first there is.
+  the row is refilled when it changes. When the search box's text changes (`SB.set_search`),
+  the page selected is the selected line's first if the line still has pages, otherwise the
+  first there is. When the box is emptied the selected page stays: nothing selected earlier
+  is kept to go back to (chosen in play).
 - **Saved** in the run's global values: `spellbank2_stacks` (`ID#uses=count;...`),
   `spellbank2_selected`, `spellbank2_line_pages` (`type:number;...`), and the log,
   `spellbank2_debug_log`. The keys keep the mod's old name
@@ -368,7 +367,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `flights.lua` | A stored spell flying to its page's button, which blinks. |
 | `merge_uses.lua` | The box "Merge uses": a slot for each number of uses left, with its count; copies taken and stored there; with the search box, one spell's copies. |
 | `pager.lua` | The arrows and counter for a line with many pages. |
-| `search.lua` | The search box: its text leaving only the spells it names on every line's pages, the page selected as it is typed and emptied, what is saved meanwhile; the box's keyboard. |
+| `search.lua` | The search box: its text leaving only the spells it names on every line's pages, the page selected as it is typed and staying when it is emptied; the box's keyboard. |
 | `merge_categories.lua` | The boxes: Merge chapters and Hide unowned, where the three boxes are and their own rows. |
 | `own_rows.lua` | Text buttons closer together than a line of text is tall: between two rows of numbers, two lines, the boxes and the list, only what the mouse is on is a button, and a click selects one thing. |
 | `widgets.lua` | The mouse helpers: the edges of an area, the squares a hit area is made of, none of them answering during a grab; which parts of a line the list draws. |

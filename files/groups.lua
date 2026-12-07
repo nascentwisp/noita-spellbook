@@ -92,10 +92,8 @@ end
 -- Saving ---------------------------------------------------------------------------------
 -- In the run's global values: the groups, "ID#uses=count;...", the selected page,
 -- "type:number", and each line's page selected last (SB.line_page), "type:number;...". The
--- search box's text isn't saved, and with text in it, the page and the lines' pages saved are
--- the ones from before it (SB.saved_selection): a run loads with the box empty. The keys keep
--- the mod's old name, Spell Bank, so existing runs still load ("stacks" is an old name for
--- groups).
+-- search box's text isn't saved: a run loads with the box empty. The keys keep the mod's old
+-- name, Spell Bank, so existing runs still load ("stacks" is an old name for groups).
 
 local K_GROUPS, K_SELECTED, K_LINE_PAGES = "spellbank2_stacks", "spellbank2_selected", "spellbank2_line_pages"
 
@@ -106,10 +104,10 @@ function SB.save()
 	end
 	table.sort(parts)
 	GlobalsSetValue(K_GROUPS, table.concat(parts, ";"))
-	local selected, line_page = SB.saved_selection()
-	GlobalsSetValue(K_SELECTED, selected or "")
+	SB.keep_line_page()
+	GlobalsSetValue(K_SELECTED, SB.selected or "")
 	local kept = {}
-	for t, n in pairs(line_page) do kept[#kept + 1] = SB.page_key(t, n) end
+	for t, n in pairs(SB.line_page) do kept[#kept + 1] = SB.page_key(t, n) end
 	table.sort(kept)
 	GlobalsSetValue(K_LINE_PAGES, table.concat(kept, ";"))
 end
@@ -128,12 +126,5 @@ function SB.load()
 	SB.line_page = {}
 	for t, n in string.gmatch(GlobalsGetValue(K_LINE_PAGES, ""), "(%d+):(%d+)") do
 		if SB.TYPE_NAMES[tonumber(t)] then SB.line_page[tonumber(t)] = tonumber(n) end
-	end
-	-- (loaded with text in the search box, in the same session: what was loaded is what comes
-	-- back when the box is emptied)
-	SB.unfiltered = nil
-	if SB.search_text and SB.search_text ~= "" then
-		SB.unfiltered = { selected = SB.selected, line_page = SB.line_page }
-		SB.line_page = {}
 	end
 end

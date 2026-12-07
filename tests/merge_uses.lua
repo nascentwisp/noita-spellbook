@@ -59,7 +59,7 @@ SB.set_search(PLAYER, "bomb"); step(4)
 check(SB.selected == "0:1" and row()[1].id == "BOMB" and row()[1].uses == 17 and row()[15].id == "BOMB" and not row()[16],
   "\"bomb\" in the search box: Bomb's copies alone, from the first page")
 SB.set_search(PLAYER, ""); step(4)
-check(SB.selected == "0:2", "emptied: the page selected before")
+check(SB.selected == "0:1" and row()[1].id == "LIGHT_BULLET", "emptied: the selected page stays, with every spell again")
 
 -- ticked again: one slot per spell
 click = { match = "[ ] Merge uses" }; step(4)

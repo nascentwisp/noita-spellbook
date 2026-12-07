@@ -19,18 +19,6 @@ function SB.keep_line_page()
 	if t then SB.line_page[tonumber(t)] = tonumber(n) end
 end
 
--- While the search box has text the pages are other pages (fewer spells on them), so what was
--- selected before is set aside: SB.unfiltered = { selected, line_page }, the selected page and
--- each line's page as they were when the text was started. They come back when the box is
--- emptied, and they are what is saved meanwhile (SB.saved_selection), so nothing chosen among
--- the fewer pages is kept.
-function SB.saved_selection()
-	SB.keep_line_page()
-	local u = SB.unfiltered
-	if u then return u.selected, u.line_page end
-	return SB.selected, SB.line_page
-end
-
 -- Stores one copy of a spell, and selects the page it is on, so it stays in view (unless the
 -- setting "Upon storing a spell" is "Keep the currently selected page", or the search box's
 -- text leaves the spell out: it has no page then). Returns its group and the key of the page it
@@ -100,28 +88,20 @@ function SB.set_hide_unowned(player, on) set_box(player, "hide_unowned", on) end
 
 -- The search box's text changed. With text, the page selected is the first of the selected
 -- line's if the line still has pages, otherwise the first page there is, so what was typed is
--- in view; with nothing matching, there is no page. Emptied, the page selected before the text
--- was started comes back, and each line's page with it.
+-- in view; with nothing matching, there is no page. Emptied, the selected page stays. Nothing
+-- selected earlier is kept to go back to (chosen in play: a page that came back when the box
+-- was emptied was a surprise).
 function SB.set_search(player, text)
 	text = text or ""
 	if text == SB.search_text then return end
-	if SB.search_text == "" then
-		SB.keep_line_page()
-		SB.unfiltered = { selected = SB.selected, line_page = SB.line_page }
-		SB.line_page = {}
-	end
 	SB.search_text = text
-	if text == "" then
-		local u = SB.unfiltered
-		SB.unfiltered = nil
-		if u then SB.selected, SB.line_page = u.selected, u.line_page end
-		SB.selected = SB.resolve(SB.selected)
-	else
+	if text ~= "" then
 		local L = SB.layout()
 		local line = L.by_type[SB.key_type(SB.selected) or -1]
 		local first = (line and line[1]) or L.pages[1]
 		if first then SB.selected = first.key end
 	end
+	SB.selected = SB.resolve(SB.selected)
 	SB.preview, SB.hover_cand, SB.hover_since = nil, SB.selected, SB.frame
 	SB.save()
 	SB.update_display(player)

@@ -2,7 +2,7 @@
 -- text (any case) are listed, on every line's pages, grouped as usual; with unowned spells shown,
 -- the ones you have none of too, faded. A line with no such spell isn't listed. The page
 -- selected then is the selected line's first if it still has pages, otherwise the first there
--- is; emptying the box brings back the page selected before. While the box has the keyboard,
+-- is; emptying the box leaves the selected page as it is. While the box has the keyboard,
 -- the player's controls are off, so typing doesn't work the game's keys; they come back when it
 -- loses the keyboard, when the inventory closes, and when a run saved meanwhile is loaded.
 dofile("tests/support/stubs.lua")
@@ -46,7 +46,7 @@ check(find("text", "Projectiles 0") and find("button", "Projectiles") and find_c
 check(not find("button", "Proj. modifiers") and not find("button", "Projectile modifiers") and not SB.layout().by_type[2][1],
   "the line with no such spell isn't listed")
 check(not find_text("^Filter by name%.%.%.$"), "no Filter by name... while there is text")
-check(globals["spellbank2_selected"] == "2:1", "what is saved meanwhile is the page selected before the text")
+check(globals["spellbank2_selected"] == "0:1", "the page selected now is the one saved")
 
 -- copies taken from the pages left are counted as from any page
 local card = row()[1].e
@@ -61,12 +61,30 @@ check(page_str("0:1") == "LIGHT_BULLET#-1 -SPLITTER -ACID_TRAIL" and page_str("6
   "unowned shown: faded ones too, each on its own line's page: " .. page_str("0:1") .. " / " .. page_str("6:1"))
 SB.set_hide_unowned(PLAYER, true); step(3)
 
--- a line that still has pages stays selected, from its first page
+-- emptied: the selected page stays
 type_text("")
-check(SB.selected == "2:1" and SB.shown == "2:1", "emptied: Modifiers 0 again")
+check(SB.selected == "0:1" and SB.shown == "0:1" and find("button", "Proj. modifiers") ~= nil,
+  "emptied: Projectiles 0 stays selected, and Modifiers is listed again")
+
+-- a line that still has pages stays selected, from its first page. Once its pages are gone the
+-- first page there is is selected, and nothing is switched back to after that: not when the
+-- line has pages again, and not when the box is emptied (seen in play: the page selected
+-- before the text came back only when the box was emptied)
+SB.switch_page(PLAYER, "2:1"); step(3)
 type_text("e")
 check(SB.selected == "2:1" and row_str() == "DAMAGE#-1", "\"e\", which Damage has: Modifiers stays selected: " .. row_str())
 check(find("button", "Projectiles"), "and Projectiles, with Spark bolt, is listed too")
+tap(CODES.t); step(3)
+check(SB.search_text == "et" and SB.selected == "0:1" and row_str() == "LIGHT_BULLET#-1",
+  "\"et\", which no modifier has: the first page there is, Projectiles 0: " .. row_str())
+keys_down[42] = true; step(); keys_down[42] = nil; step(3)
+check(SB.search_text == "e" and find("button", "Proj. modifiers") ~= nil and SB.selected == "0:1",
+  "\"e\" again: Modifiers is listed again, and Projectiles 0 stays selected: " .. SB.selected)
+keys_down[42] = true; step(); keys_down[42] = nil; step(3)
+check(SB.search_text == "" and SB.selected == "0:1" and SB.shown == "0:1" and globals["spellbank2_selected"] == "0:1",
+  "emptied: Projectiles 0 still: " .. SB.selected)
+SB.switch_page(PLAYER, "2:1"); step(3)
+type_text("e")
 
 -- with "Merge chapters": every spell found is on All's pages
 SB.set_merge_categories(PLAYER, true); step(3)
@@ -87,17 +105,17 @@ do
     "Merge chapters, Merge uses, the list, Hide unowned, then the search box at the bottom")
 end
 
--- a page selected while the box has text, then the box emptied: the page from before the text
+-- a page selected while the box has text, then the box emptied: that page stays
 click = { match = "Projectiles" }; step(4)
 check(SB.selected == "0:1", "Projectiles clicked")
 type_text("")
-check(SB.selected == "2:1" and SB.shown == "2:1" and (find("button", "Proj. modifiers") or find("button", "Projectile modifiers")) ~= nil,
-  "emptied: Modifiers 0 again, and its line is back")
+check(SB.selected == "0:1" and SB.shown == "0:1" and (find("button", "Proj. modifiers") or find("button", "Projectile modifiers")) ~= nil,
+  "emptied: Projectiles 0 stays, and the Modifiers line is back")
 
 -- right-click on the box clears it
 type_text("bomb"); mouse_down = true; step(); mouse_down = false; step(2)
 over_box(); step(); right_down = true; step(); right_down = false; hover_none(); step(3)
-check(SB.search_text == "" and SB.selected == "2:1", "right-click on the box: cleared, and Modifiers 0 again")
+check(SB.search_text == "" and SB.selected == "0:1", "right-click on the box: cleared, and the page stays")
 -- while it has the keyboard too (seen in play: typed, then right-clicked, and nothing happened).
 -- The game's GUI may not follow the mouse then, so where the mouse is comes from its position
 -- in the world (which does follow it, seen in the debug log)
@@ -224,19 +242,19 @@ globals["spellbank2_controls_off"] = "1"; comps[CONTROLS].f.enabled = false
 SB.prepare(PLAYER)
 check(controls() == true and globals["spellbank2_controls_off"] == "", "loaded with the controls off: back on")
 
--- each line's page selected last comes back with it, and is what is saved meanwhile
+-- each line's page selected last is kept through the text, also a line's that has no pages
+-- meanwhile; what is saved is what is selected now
 inventory_open = true; step(3)
 SB.switch_page(PLAYER, "0:1"); SB.switch_page(PLAYER, "2:1"); step(3)
 SB.line_page[6] = 4   -- (a line with no pages now: kept all the same)
-local lines = SB.line_page
 type_text("bom")
-check(SB.line_page ~= lines and SB.line_page[6] == nil and SB.line_page[0] == 1, "with text, the lines' pages are those of the pages left")
-check(globals["spellbank2_line_pages"] == "0:1;2:1;6:4" and globals["spellbank2_selected"] == "2:1", "saved: the ones from before the text")
--- loaded with the text still there (the player entity replaced): the same on emptying
+check(SB.selected == "0:1" and SB.line_page[6] == 4 and SB.line_page[2] == 1 and SB.line_page[0] == 1, "with text: the lines' pages are kept")
+check(globals["spellbank2_line_pages"] == "0:1;10:1;2:1;6:4" and globals["spellbank2_selected"] == "0:1", "saved: the page selected now, and the lines' pages: " .. globals["spellbank2_selected"] .. " / " .. globals["spellbank2_line_pages"])
+-- loaded with the text still there (the player entity replaced)
 SB.prepare(PLAYER); step(3)
-check(SB.search_text == "bom" and row_str() == "BOMB#3", "loaded with text in the box: still only Bomb")
+check(SB.search_text == "bom" and row_str() == "BOMB#3" and SB.selected == "0:1", "loaded with text in the box: still only Bomb")
 type_text("")
-check(SB.selected == "2:1" and SB.line_page[6] == 4 and SB.line_page[0] == 1 and SB.line_page[2] == 1, "emptied: the page and the lines' pages from before the text")
+check(SB.selected == "0:1" and SB.line_page[6] == 4 and SB.line_page[0] == 1 and SB.line_page[2] == 1, "emptied: the page and the lines' pages as they were")
 
 -- a spell stored while the text leaves it out has no page: none is selected for it, and the
 -- message names none; one the text keeps is on its page as usual
@@ -251,5 +269,7 @@ check(printed[#printed]:find("%(Projectiles 0%)") and SB.selected == "0:1", "a B
 inventory_open = true; step(3)
 check(row_str() == "BOMB#3" and SB.search_text == "bom", "the inventory opened again: the text is still there, and only Bomb")
 type_text("")
-check(SB.selected == "2:1" and row_str() == "DAMAGE#-1" and find_count("^2$"), "emptied: Modifiers 0 again, with both Damage")
+check(SB.selected == "0:1" and row_str() == "LIGHT_BULLET#-1 BOMB#3", "emptied: Projectiles 0 stays, with every projectile again: " .. row_str())
+SB.switch_page(PLAYER, "2:1"); step(3)
+check(row_str() == "DAMAGE#-1" and find_count("^2$"), "and both Damage are on Modifiers 0")
 print("\nall checks passed")

@@ -12,9 +12,16 @@
 # list itself; then it is started again with dev/restart_game.ps1. The list as it was before the
 # first switch is kept beside it as mod_config.xml.before_use_copy.
 #
-# Usage: powershell -ExecutionPolicy Bypass -File dev/use_copy.ps1 [-Workshop | -Local] [-NoStart]
-#        With neither: says which copy is enabled and each copy's version, and changes nothing.
-param([switch]$Workshop, [switch]$Local, [switch]$NoStart)
+# -Sync is -Workshop with this folder's files put into the Workshop copy first (files/,
+# init.lua, settings.lua, mod.xml: what the upload takes), to try a change as a subscriber
+# would have it before it is released. What Steam delivered is kept in dev/workshop_copy_backup
+# (git ignores it) and -Restore puts it back; Steam also puts its own files back at the mod's
+# next update. This doesn't try the upload itself.
+#
+# Usage: powershell -ExecutionPolicy Bypass -File dev/use_copy.ps1 [-Workshop | -Sync | -Local] [-Restore] [-NoStart]
+#        With none: says which copy is enabled and each copy's version, and changes nothing.
+param([switch]$Workshop, [switch]$Local, [switch]$Sync, [switch]$Restore, [switch]$NoStart)
+if ($Sync) { $Workshop = $true }
 
 $mod = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $steamapps = (Resolve-Path (Join-Path $mod "..\..\..\..")).Path
@@ -22,6 +29,13 @@ $id = (Get-Content (Join-Path $mod "workshop_id.txt") -Raw).Trim()
 $copy = Join-Path $steamapps "workshop\content\881100\$id"
 $config = Join-Path $env:USERPROFILE "AppData\LocalLow\Nolla_Games_Noita\save00\mod_config.xml"
 $encoding = New-Object Text.UTF8Encoding $false
+$kept = Join-Path $PSScriptRoot "workshop_copy_backup"   # what Steam delivered, while the copy holds this folder's files
+$PARTS = @("init.lua", "settings.lua", "mod.xml")       # with files/, what the upload takes from here
+function Mirror($from, $to) {
+	robocopy (Join-Path $from "files") (Join-Path $to "files") /MIR /NJH /NJS /NFL /NDL /NP | Out-Null
+	if ($LASTEXITCODE -ge 8) { Write-Output "Copying files/ failed (robocopy $LASTEXITCODE)."; exit 1 }
+	foreach ($f in $PARTS) { Copy-Item (Join-Path $from $f) (Join-Path $to $f) -Force }
+}
 
 function VersionIn($folder) {
 	$f = Join-Path $folder "files\version.lua"
@@ -43,11 +57,14 @@ function Describe($text) {
 	$workshopOn = $e.ContainsKey($id) -and $e[$id]
 	"This folder's copy (version $(VersionIn $mod)): " + $(if ($localOn) { "enabled" } elseif ($e.ContainsKey("0")) { "disabled" } else { "not in the game's list" })
 	"The Workshop copy (version $(VersionIn $copy)): " + $(if ($workshopOn) { "enabled" } elseif ($e.ContainsKey($id)) { "disabled" } else { "not in the game's list yet" })
+	if (Test-Path $kept) { "The Workshop copy holds this folder's files as they were at the last -Sync (-Restore puts Steam's back)." }
 }
 
 if (-not (Test-Path $config)) { Write-Output "No list of mods found at $config."; exit 1 }
-if ($Workshop -and $Local) { Write-Output "Give -Workshop or -Local, not both."; exit 1 }
-if (-not $Workshop -and -not $Local) { Describe ([IO.File]::ReadAllText($config, $encoding)); exit 0 }
+if ($Workshop -and $Local) { Write-Output "Give -Workshop (or -Sync) or -Local, not both."; exit 1 }
+if ($Sync -and $Restore) { Write-Output "Give -Sync or -Restore, not both."; exit 1 }
+if (-not $Workshop -and -not $Local -and -not $Restore) { Describe ([IO.File]::ReadAllText($config, $encoding)); exit 0 }
+if ($Restore -and -not (Test-Path $kept)) { Write-Output "Nothing to restore: the Workshop copy holds what Steam delivered."; exit 1 }
 if ($Workshop -and -not (Test-Path (Join-Path $copy "init.lua"))) {
 	Write-Output "The Workshop copy isn't at $copy. Subscribe to the mod on the Workshop and let Steam download it."
 	exit 1
@@ -59,6 +76,21 @@ if ($game) {
 	if (-not $game.CloseMainWindow() -or -not $game.WaitForExit(30000)) { Write-Output "Noita is running and didn't close; nothing changed."; exit 1 }
 	Write-Output "Noita closed (the run was saved)."
 	Start-Sleep -Seconds 1
+}
+
+if ($Sync) {
+	if (-not (Test-Path $kept)) {
+		New-Item -ItemType Directory -Path $kept | Out-Null
+		Mirror $copy $kept
+	}
+	Mirror $mod $copy
+	Write-Output "This folder's files put into the Workshop copy (Steam's are kept in dev/workshop_copy_backup)."
+}
+if ($Restore) {
+	Mirror $kept $copy
+	Remove-Item $kept -Recurse -Force
+	Write-Output "The Workshop copy holds what Steam delivered again."
+	if (-not $Workshop -and -not $Local) { Describe ([IO.File]::ReadAllText($config, $encoding)); exit 0 }
 }
 
 $backup = $config + ".before_use_copy"

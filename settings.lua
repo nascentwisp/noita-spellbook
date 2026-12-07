@@ -1,8 +1,12 @@
 -- Spellbook's mod settings, in the game's mod_settings format. The mod reads them as
 -- "spellbook.<id>" (SB.setting, in files/core.lua).
+-- This file has to stand on its own: the settings menu can't load the mod's own files for a
+-- Workshop subscriber ("mods/spellbook/..." isn't the Workshop copy there, as it is in a run;
+-- seen 2026-12-07). Only the game's own files can be loaded here.
 dofile("data/scripts/lib/mod_settings.lua")
 
-pcall(dofile, "mods/spellbook/files/version.lua")   -- sets SPELLBOOK_VERSION
+-- The mod's version, the same as in files/version.lua (tests/version.lua checks they agree).
+local VERSION = "1.2.2"
 
 local mod_id = "spellbook"
 local PANEL_POS, PANEL_WIDTH, PANEL_HEIGHT = "spellbook.panel_pos", "spellbook.panel_width", "spellbook.panel_height"
@@ -293,7 +297,7 @@ mod_settings =
 	{ id = "log_lines", ui_name = "The log's last lines", ui_description = "", not_setting = true, ui_fn = log_ui },
 	{
 		id = "version",
-		ui_name = "Version " .. tostring(SPELLBOOK_VERSION or "?"),
+		ui_name = "Version " .. VERSION,
 		ui_description = "The version of Spellbook Inventory you have\nPlease give it when reporting a problem",
 		not_setting = true,
 		ui_fn = function(_, gui, _, _, setting)

@@ -17,8 +17,8 @@ it define.
 | File | What it holds |
 |---|---|
 | `init.lua` | Entry point: loads the files, and runs the spellbook every frame (also while the inventory pauses the game). |
-| `settings.lua` | The mod settings, and the menu's own drawing: the folding headings, a shortcut's line taking a key, the log's last lines. It runs in the menu's own Lua and can't see `SB`. |
-| `files/version.lua` | The version (`SPELLBOOK_VERSION`). |
+| `settings.lua` | The mod settings, and the menu's own drawing: the folding headings, a shortcut's line taking a key, the log's last lines. It runs in the menu's own Lua and can't see `SB`, and it stands on its own: it loads none of the mod's files (see "What the code relies on"), so the version is written in it too. |
+| `files/version.lua` | The version (`SPELLBOOK_VERSION`). `settings.lua` has it too. |
 | `files/core.lua` | Shared: settings (`SB.setting`, `SB.set_setting`), the log (`SB.log`), messages, the mouse buttons and wheel (`SB.buttons`). |
 | `files/spells.lua` | The game's spell list (`SB.actions`, `SB.info`), locked spells, the Unlimited spells perk. |
 | `files/groups.lua` | What the spellbook holds, as groups; the refresher and the perk changing them; saving and loading. No entity code. |
@@ -154,6 +154,16 @@ it define.
 ## What the code relies on
 
 Seen in play, in the log or in screenshots unless marked otherwise.
+
+**A Workshop copy**
+
+- A subscriber's copy is in Steam's `workshop/content/881100/<workshop id>`, and in a run the
+  game makes `mods/spellbook/...` mean that folder (`mod_id.txt` names it).
+- In the settings menu it doesn't: there `mods/spellbook/...` is only the real folder of that
+  name, which a subscriber doesn't have. Seen with the Workshop copy enabled here: the settings
+  showed this folder's version, and "Version ?" once this folder's `files/version.lua` was set
+  aside. So `settings.lua` must not load any of the mod's files; it may load the game's
+  (`data/...`). `tests/version.lua` loads it with the mod's files not to be found.
 
 **Other mods' entities**
 
@@ -306,7 +316,9 @@ first; the log usually shows what the game did.
   with neither it says which is enabled and each copy's version. The game lists the two
   separately (by the Workshop item's number), and with the Workshop copy enabled
   `mods/spellbook/...` is that copy, though this folder is at that very path (seen: the log's
-  first line had the Workshop copy's version).
+  first line had the Workshop copy's version). `-Sync` first puts this folder's files into the
+  Workshop copy, to try a change as a subscriber has it before a release; `-Restore` puts
+  Steam's files back.
 - `dev/ew_two_players.ps1` starts two Entangled Worlds proxies, so two copies of the game play
   together on one computer (its first comment has the details: the save folder is copied first,
   and Discord's overlay has to be off). With the dev tools on, a command from `dev/in_game.ps1`
@@ -318,9 +330,11 @@ first; the log usually shows what the game did.
 
 ## Versions and releases
 
-The version is in `files/version.lua`. It is shown at the bottom of the mod's settings and at
+The version is in `files/version.lua` and, the same, in `settings.lua` (which can't load that
+file for a Workshop subscriber); raise both. It is shown at the bottom of the mod's settings and at
 the start of each session's log. `docs/CHANGELOG.md` has a heading for each version;
-`tests/version.lua` fails if its newest heading isn't the version in the file.
+`tests/version.lua` fails if its newest heading isn't the version in the file, or if
+`settings.lua` has another.
 
 To release: raise the version, add its heading to the changelog, commit, close the game, then
 

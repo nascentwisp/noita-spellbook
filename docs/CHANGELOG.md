@@ -8,6 +8,9 @@ start of each session's log. Each release has a heading here, newest first, and 
 
 Not released yet.
 
+- Fixed: for Workshop subscribers the last line of the mod's settings read "Version ?"
+  instead of the mod's version.
+
 ## 1.2.1
 
 - Fixed, with the multiplayer mod Entangled Worlds: a spell another player dropped was stored

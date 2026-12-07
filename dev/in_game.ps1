@@ -1,8 +1,9 @@
 # Runs Lua in the running game, through the "Spellbook dev tools" mod (dev/spellbook_dev, set up
 # with dev/setup_dev_tools.ps1 and enabled in the game), and prints what it returns.
 #
-# Usage: powershell -ExecutionPolicy Bypass -File dev/in_game.ps1 -Code 'return describe_wands()'
-#        powershell -ExecutionPolicy Bypass -File dev/in_game.ps1 -File some_script.lua
+# Usage: powershell -ExecutionPolicy Bypass -File dev/in_game.ps1 -File some_script.lua
+# Put the Lua in a file. (-Code takes it on the command line, where quotes and backslashes
+# don't survive.)
 # The mod's helpers: player(), wands(), refresh(), always_cast(n, id), add_to_wand(n, id, slot),
 # give(id, count), describe_wands(), spellbook(). The game must be running and not minimised to
 # the point of not updating; the command is picked up within a few frames.
@@ -11,7 +12,7 @@ param([string]$Code, [string]$File, [int]$WaitSeconds = 10)
 $io = Join-Path $PSScriptRoot "spellbook_dev\io"
 if (-not (Test-Path $io)) { Write-Output "Not set up: run dev/setup_dev_tools.ps1 first."; exit 1 }
 if ($File) { $Code = Get-Content $File -Raw }
-if (-not $Code) { Write-Output "Give -Code or -File."; exit 1 }
+if (-not $Code) { Write-Output "Give -File some_script.lua."; exit 1 }
 
 $id = "cmd" + [DateTime]::Now.ToString("HHmmssfff")
 $resultFile = Join-Path $io "result.txt"

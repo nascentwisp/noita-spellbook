@@ -7,7 +7,7 @@
 --
 -- What is left out of the Workshop page: the title (the page has its own), the preview picture
 -- (Steam shows it beside the description), and the sections in SKIP: Install (the reader is
--- already on the Workshop), the AI disclosure (the user's choice) and the License.
+-- already on the Workshop), the AI disclosure (left out on purpose) and the License.
 -- What is changed: links and pictures inside the repository point at GitHub; lines wrapped in
 -- the README are joined, as Steam breaks a line at every line end; "quoted" becomes 'quoted',
 -- as the text is uploaded inside double quotes (an attribute in workshop.xml; the game's XML

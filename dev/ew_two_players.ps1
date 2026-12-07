@@ -4,8 +4,8 @@
 # locally"): each game talks to its own proxy, on its own port (NP_NOITA_ADDR), and the proxies
 # find each other by IP address, with Steam off (NP_DISABLE_STEAM).
 #
-# Both games are noita.exe, so they share one save folder and one list of enabled mods (the
-# user's choice, 2026-12-04, over the dev build as the second game). The run in save00 is
+# Both games are noita.exe, so they share one save folder and one list of enabled mods (chosen
+# over the dev build as the second game). The run in save00 is
 # replaced by the multiplayer run, and both games write there at once, so before anything is
 # started the whole save folder is copied to "<save folder>_backup_before_ew_test" (once: an
 # existing copy is left as it is). To put it back: close the games, delete the save folder,

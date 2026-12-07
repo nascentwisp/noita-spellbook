@@ -65,13 +65,13 @@ SB.set_hide_unowned(PLAYER, false); step(3)
 check(#SB.layout().by_type[SB.ALL] == 2 and find("button", "1") and find("button", "0"), "unowned shown: All 1 and 2, the numbers under it")
 SB.set_hide_unowned(PLAYER, true); step(3)
 
--- copies and search as usual: the lines All, Copies, Search
+-- copies and search as usual: the lines All, Copies, Search Results
 SB.show_copies(PLAYER, "DAMAGE"); step(4)
 check(SB.selected == "9:1" and row_str() == "DAMAGE#-1" and find_count("^2$"), "right-click: the copies page as usual (one group: 2)")
 SB.set_search(PLAYER, "o"); step(3)
 SB.show_copies(PLAYER, "DAMAGE"); step(4)
-local all, copies, search = find("button", "All"), find("button", "Copies"), find("button", "Search")
-check(all and copies and search and all[4] < copies[4] and copies[4] < search[4], "All, then Copies, then Search")
+local all, copies, search = find("button", "All"), find("button", "Copies"), find("button", "Search Results")
+check(all and copies and search and all[4] < copies[4] and copies[4] < search[4], "All, then Copies, then Search Results")
 SB.set_search(PLAYER, ""); click = { match = "All" }; step(4)
 check(SB.selected == "10:1" and not SB.copies_of, "All clicked: back to All 1, copies closed")
 

@@ -26,10 +26,11 @@ local function drawn_in(slot)
   end
   return list
 end
--- only the bookmark, faint, where a card's icon would be
+-- only the bookmark, faint: its picture 1.5 right of the slot box's corner and level with its top,
+-- which puts the bookmark's body (9 x 12 of the picture's 16 x 16) in the middle of the box
 local function only_bookmark(slot)
   local list, x, y = drawn_in(slot), W.slot_pos(SB.row_snapshot(PLAYER), slot)
-  return #list == 1 and list[1][2] == BOOKMARK and list[1][3] == x + 1 and list[1][4] == y + 1 and list[1][5] == 0.55
+  return #list == 1 and list[1][2] == BOOKMARK and list[1][3] == x + 1.5 and list[1][4] == y and list[1][5] == 0.55
 end
 step()
 -- 16 projectiles: 15 on Projectiles 0, the 16th on Projectiles 1
@@ -37,7 +38,7 @@ SB.add("LIGHT_BULLET", -1, 1); SB.add("BOMB", 3, 1)
 for i = 1, 14 do SB.add("P" .. i, -1, 1) end
 inventory_open = true; step(3)
 ok(filled() == 15 and row()[15].id == "P13" and not row()[16] and SB.open_slot == 16, "a page holds 15 spells: slot 16 is left open")
-ok(page_str("0:2") == "P14#-1" and only_bookmark(16), "the 16th spell is on the next page; in the open slot only a faint bookmark is drawn")
+ok(page_str("0:2") == "P14#-1" and only_bookmark(16), "the 16th spell is on the next page; in the open slot only a faint bookmark is drawn, its body in the middle of the slot")
 ok(find_tip("SPELLBOOK BOOKMARK", "^This bookmark stops the SPELLS inventory from filling up completely\nThe game can't move a spell into a full inventory,\neven one organised by a magical spellbook$"),
   "its tooltip: SPELLBOOK BOOKMARK, and the three lines saying why the slot is kept empty")
 

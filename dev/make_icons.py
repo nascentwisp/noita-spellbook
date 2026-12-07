@@ -1,7 +1,7 @@
 # Draws the mod's own small pictures: the bookmark, and the resize and move markers (below).
 # files/bookmark_icon.png: the bookmark shown, faint, in the spell row's open slot.
-# 16 x 16, drawn by hand after a larger picture the user had made (a tall crimson tag, too tall
-# and too fine to scale down): a dark outline, a gold ring near the top with a brown string
+# 16 x 16, drawn by hand (by Claude) after a larger picture the user had generated with Nano
+# Banana (a tall crimson tag, too tall and too fine to scale down): a dark outline, a gold ring near the top with a brown string
 # through it that leaves up and to the right, a lighter left side, darker cracks, a dark lower
 # right, and a notch at the bottom whose right point is the longer one.
 # Usage (from the mod folder): python dev/make_icons.py

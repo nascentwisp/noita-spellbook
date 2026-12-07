@@ -25,11 +25,13 @@ SB.LIST_ORDER = { 10, 0, 1, 2, 3, 4, 5, 6, 7, 9, 8 }   -- the order of the lines
 SB.TYPE_NAMES = {
 	[0] = "Projectiles", "Static projectiles", "Projectile modifiers", "Multicasts", "Materials",
 	"Other", "Utility", "Passives",
-	[SB.SEARCH] = "Search", [SB.COPIES] = "Copies", [SB.ALL] = "All",
+	[SB.SEARCH] = "Search Results", [SB.COPIES] = "Copies", [SB.ALL] = "All",
 }
--- The shorter names the page list shows where the panel is too narrow for the full ones (the
--- game's own short forms, from a spell's tooltip). Everything else uses the full names.
-SB.SHORT_NAMES = { [1] = "Static proj.", [2] = "Proj. modifiers" }
+-- The shorter names the page list shows where the panel is too narrow for the full ones (for the
+-- spell types, the game's own short forms, from a spell's tooltip). Everything else uses the
+-- full names. ("Search Results" is 1 wider than "Proj. modifiers", which sets the panel's least
+-- width.)
+SB.SHORT_NAMES = { [1] = "Static proj.", [2] = "Proj. modifiers", [SB.SEARCH] = "Search" }
 SB.FIRST_PAGE = "0:1"
 SB.capacity = SB.capacity or 16   -- slots on a page: the spell row's (read by SB.row_snapshot)
 
@@ -50,7 +52,7 @@ function SB.is_special(key) return is_special_type(SB.key_type(key)) end
 -- SB.RESERVED (no spell). Search and copies pages are in by_key and by_type only, not in pages
 -- or page_of. With no pages at all, the one page is an empty one, "none".
 
-local EMPTY = { key = "none", number = 1, name = "No spells", entries = {} }
+local EMPTY = { key = "none", number = 1, name = "No pages yet", entries = {} }
 SB.RESERVED = { reserved = true }   -- the entry for a slot no page uses (an item's, or the open slot)
 
 -- Which spells are unlocked, as a string, while it matters to the pages (unowned spells

@@ -36,7 +36,7 @@ check(SB.selected == "2:1" and not SB.copies_of and not find("button", "Copies")
 -- a search with 25 pages or more, its line not selected: "<" dark grey, not a button
 SB.set_hide_unowned(PLAYER, false); SB.set_search(PLAYER, "q"); step(3)
 click = { match = "Projectiles" }; step(3)
-check(find("button", "Search") and SB.selected == "0:1" and #SB.layout().by_type[8] >= 25, "a search with many pages, Projectiles 1 selected")
+check(find("button", "Search Results") and SB.selected == "0:1" and #SB.layout().by_type[8] >= 25, "a search with many pages, Projectiles 1 selected")
 check(not find("button", "<") and find("text", "<") and find("button", ">") and not find("button", "24"), "on its line: no numbers; < dark grey and not a button, > a button")
 
 SB.set_search(PLAYER, ""); step(3)

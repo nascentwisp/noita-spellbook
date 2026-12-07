@@ -39,7 +39,7 @@ check(SB.search_text == "" and find("input").options[1] == 2 and not SB.ui.searc
 hover_none(); step()
 type_text("BoM")
 check(SB.selected == "8:1" and SB.shown == "8:1" and row_str() == "BOMB#3", "\"BoM\": its search page, one slot per spell as usual: " .. row_str())
-check(find("text", "Search 'BoM' 0") and find("button", "Search") and find_count("^3$"), "\"Page: Search 'BoM' 1\", listed as Search; the count shown (3)")
+check(find("text", "Search 'BoM' 0") and find("button", "Search Results") and find_count("^3$"), "\"Page: Search 'BoM' 0\", its line in the list Search Results; the count shown (3)")
 check(not find_text("^Search spells%.%.%.$"), "no Search spells... while there is text")
 
 -- copies taken from a search page are counted as from any page
@@ -59,19 +59,19 @@ SB.set_hide_unowned(PLAYER, true); step(3)
 type_text("zzz")
 check(SB.selected == "8:1" and row_str() == "" and find("text", "Search 'zzz' 0"), "no results: an empty search page")
 
--- the order in the window: the spell types, then Copies, then Search, then the search box
+-- the order in the window: the spell types, then Copies, then Search Results, then the search box
 -- (typing a search closes the copies pages, so they are opened after it)
 SB.show_copies(PLAYER, "BOMB"); type_text("bomb")
 check(not SB.copies_of and SB.selected == "8:1", "copies open, then typing a search: the search page, and the copies pages close")
 SB.show_copies(PLAYER, "BOMB"); step(4)
-local proj, copies, search, input = find("button", "Projectiles"), find("button", "Copies"), find("button", "Search"), find("input")
+local proj, copies, search, input = find("button", "Projectiles"), find("button", "Copies"), find("button", "Search Results"), find("input")
 check(proj and copies and search and proj[4] < copies[4] and copies[4] < search[4] and search[4] < input.y,
-  "Proj, then Copies, then Search, then the search box at the bottom")
+  "Proj, then Copies, then Search Results, then the search box at the bottom")
 
 -- cleared: back to the page before
-click = { match = "Search" }; step(4)
+click = { match = "Search Results" }; step(4)
 type_text("")
-check(SB.selected == "2:1" and SB.shown == "2:1" and not find("button", "Search"), "cleared: Modifiers 1 again, no Search line")
+check(SB.selected == "2:1" and SB.shown == "2:1" and not find("button", "Search Results"), "cleared: Modifiers 1 again, no Search Results line")
 
 -- right-click on the box clears it
 type_text("bomb"); mouse_down = true; step(); mouse_down = false; step(2)

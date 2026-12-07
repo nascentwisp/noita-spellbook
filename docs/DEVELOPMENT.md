@@ -426,6 +426,14 @@ From 1.2.0, the page list:
   save and quit.
 - [ ] The shortcuts "Previous page" and "Next page" going round within the chapter.
 
+From 1.2.2:
+
+- [ ] The bookmark's body in the middle of its slot (its picture is drawn half a pixel off the
+  grid: sharp at every window size?).
+- [ ] The search's line reading "Search Results", and "Search" with the panel at its least
+  width.
+- [ ] "Page: No pages yet" above the row with an empty spellbook and "Hide unowned" ticked.
+
 From 1.2.0, the spell row and the search box:
 
 - [ ] A wand spell double-clicked or Shift-clicked with the page otherwise full.

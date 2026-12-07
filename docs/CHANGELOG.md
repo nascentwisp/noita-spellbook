@@ -10,6 +10,9 @@ Not released yet.
 
 - Fixed: for Workshop subscribers the last line of the mod's settings read "Version ?"
   instead of the mod's version.
+- The search's chapter is called "Search Results" ("Search" where the panel is too narrow).
+- With no pages yet, the line above the SPELLS inventory reads "Page: No pages yet".
+- The bookmark sits in the middle of its slot.
 
 ## 1.2.1
 

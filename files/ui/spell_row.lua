@@ -42,21 +42,16 @@ local function store_button(gui, player, b, x, y)
 end
 
 -- "Page: Projectiles 1", the name gold for the selected page and the hover yellow while looking
--- at another by resting the mouse on its name (the same yellow as that name). Then "Store all:
+-- at another by resting the mouse on its name (the same yellow as that name); with no pages at
+-- all, "Page: No pages yet", the name grey. Then "Store all:
 -- Held wand / All wands", at the right end of the spell row (or after the page name, if it is
 -- long).
 local function toolbar(gui, player, snap, x, y)
 	local shown = SB.page(SB.shown or SB.selected)
-	local right
-	if shown.key == "none" then
-		W.text(gui, x, y, shown.name, W.DIM)
-		right = x + W.text_width(gui, shown.name)
-	else
-		W.text(gui, x, y, "Page:", W.LABEL)   -- the grey of the SPELLS label
-		local nx = x + W.text_width(gui, "Page: ")
-		W.text(gui, nx, y, shown.name, SB.previewing() and W.VIEW or W.GOLD)
-		right = nx + W.text_width(gui, shown.name)
-	end
+	W.text(gui, x, y, "Page:", W.LABEL)   -- the grey of the SPELLS label
+	local nx = x + W.text_width(gui, "Page: ")
+	W.text(gui, nx, y, shown.name, shown.key == "none" and W.DIM or (SB.previewing() and W.VIEW or W.GOLD))
+	local right = nx + W.text_width(gui, shown.name)
 	local function part_text(p) return type(p) == "table" and p.label or p end
 	local width = 0
 	for _, p in ipairs(STORE_PARTS) do width = width + W.text_width(gui, part_text(p)) end
@@ -164,7 +159,12 @@ end
 -- The open slot (row.lua), which every page leaves empty: a red bookmark, faint, whose tooltip
 -- says why (the user's own wording, 2026-12-04). Not while a spell is in it (one the game has
 -- just moved there, about to be stored).
+-- The picture is 16 x 16 (dev/make_icons.py). The bookmark's body, without its string above and
+-- the longer point of its notch below, is the picture's columns 3 to 11 and rows 3 to 14: 9 wide
+-- and 12 tall. It is that body which is centred in the slot's box, 18 x 18, so the picture is
+-- drawn 1.5 right of the box's corner and level with its top.
 local OPEN_SLOT_ICON = "mods/spellbook/files/bookmark_icon.png"
+local OPEN_SLOT_DX, OPEN_SLOT_DY = 1.5, 0
 local OPEN_SLOT_TIP = { "SPELLBOOK BOOKMARK",
 	"This bookmark stops the SPELLS inventory from filling up completely\n"
 	.. "The game can't move a spell into a full inventory,\n"
@@ -174,7 +174,7 @@ local function open_slot_mark(gui, snap)
 	if not slot or slot > snap.cap or snap.by_slot[slot] then return end
 	local x, y = W.slot_pos(snap, slot)
 	GuiZSetForNextWidget(gui, W.Z_HUD)
-	GuiImage(gui, W.ID.OPEN_SLOT, x + 1, y + 1, OPEN_SLOT_ICON, 0.55, 1)
+	GuiImage(gui, W.ID.OPEN_SLOT, x + OPEN_SLOT_DX, y + OPEN_SLOT_DY, OPEN_SLOT_ICON, 0.55, 1)
 	GuiTooltip(gui, OPEN_SLOT_TIP[1], OPEN_SLOT_TIP[2])
 end
 

@@ -58,12 +58,11 @@ check(all_counted(), "every copy counted once")
 settings["spellbook.hide_unowned"] = false; step(4)
 local drawn, bookmark = false, nil
 for _, w in ipairs(gui_log) do
-  if w[1] == "image" and (w[3] == 191 + 15 * 20 + 1 or w[3] == 191 + 14 * 20 + 1) and w[4] == 22 then
-    if w[2] == "mods/spellbook/files/bookmark_icon.png" then bookmark = w else drawn = true end
-  end
+  if w[1] == "image" and w[2] == "mods/spellbook/files/bookmark_icon.png" then bookmark = w
+  elseif w[1] == "image" and (w[3] == 191 + 15 * 20 + 1 or w[3] == 191 + 14 * 20 + 1) and w[4] == 22 then drawn = true end
 end
 check(not drawn and page_str(SB.shown):match("# #$"), "unowned shown: no faded spell drawn in its slot, or in the open slot")
-check(bookmark and bookmark[3] == 191 + 14 * 20 + 1, "the bookmark is in the open slot, 15, beside the Sampo")
+check(bookmark and bookmark[3] == 191 + 14 * 20 + 1.5 and bookmark[4] == 21, "the bookmark is in the open slot, 15, beside the Sampo")
 settings["spellbook.hide_unowned"] = true; step(4)
 
 -- the Sampo taken out of the row (thrown): the slot is used again

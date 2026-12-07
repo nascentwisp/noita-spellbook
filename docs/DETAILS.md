@@ -107,8 +107,9 @@ The panel lists the pages. From top to bottom: the title bar, the "Merge chapter
 unowned" boxes, the page list, and the search box.
 
 **The page list** has a line for each chapter: the spell types' that have pages, then Copies
-and Search while those exist. A line starts with a card showing a spell typical of the chapter,
-then the chapter's name, and under the name its page numbers.
+and Search Results while those exist. A line starts with a card showing a spell typical of the
+chapter, then the chapter's name (a shorter one where the panel is narrow: "Search" for Search
+Results), and under the name its page numbers.
 
 - Rest the mouse on a line to look at its first page in the spell row, or on a number to look
   at that page. Once one is showing, moving to another shows it at once, so sweeping the mouse
@@ -145,8 +146,8 @@ list shows its first chapter and no more.
 **Scrolling.** When the list has more chapters than fit in the panel's height, it scrolls, and a
 scroll bar appears down its right side; the panel is 4 wider while it does, so the bar doesn't
 crowd the list. Drag the bar, or turn the mouse wheel while the panel has focus. The list also
-scrolls by itself to the line of a page you have just selected, so a Copies or Search line that
-appears below the others comes into view. When such a line goes away again, the list stays
+scrolls by itself to the line of a page you have just selected, so a Copies or Search Results
+line that appears below the others comes into view. When such a line goes away again, the list stays
 where it is.
 
 **Collapsing it.** The arrow at the right end of the title bar collapses the panel to its

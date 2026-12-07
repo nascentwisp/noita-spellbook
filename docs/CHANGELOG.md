@@ -6,8 +6,6 @@ start of each session's log. Each release has a heading here, newest first, and 
 
 ## 1.2.2
 
-Not released yet.
-
 - Fixed: for Workshop subscribers the last line of the mod's settings read "Version ?"
   instead of the mod's version.
 - The search's chapter is called "Search Results" ("Search" where the panel is too narrow).

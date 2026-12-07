@@ -1,7 +1,7 @@
 -- Spellbook: what is drawn each frame while the inventory is open, in order: at the spell row
--- (spell_row.lua), the SPELLBOOK panel (panel.lua, with page_list.lua and search.lua), stored spells flying to where they went
--- (flights.lua) and the right-click hint (while the mouse is on
--- a limited-uses card whose copies differ in uses).
+-- (spell_row.lua), the SPELLBOOK panel (panel.lua, with page_list.lua and search.lua), stored
+-- spells flying to where they went (flights.lua) and the right-click hint (while the mouse is
+-- on a limited-uses card whose copies differ in uses).
 --
 -- The drawing tells the rest of the mod what is under the mouse, for the next frame's presses:
 -- SB.mouse (the mouse in UI pixels), SB.hover_card (one of the spellbook's cards in the row),

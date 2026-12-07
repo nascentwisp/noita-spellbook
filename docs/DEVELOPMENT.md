@@ -487,6 +487,10 @@ From 1.2.2:
 - [ ] The mod's pictures after their move to `files/gfx/`: the bookmark, the search chapter's
   icon, the panel's background, the resize and move markers; and the mouse still found on the
   SPELLS inventory's slots and the panel (the transparent picture, now `hit_area.png`).
+- [ ] After the code was rearranged (the page list and its scrolling in files of their own, the
+  refresher's script in `files/appends/`): the panel and its scrolling as before, a spell
+  refresher still refilling stored spells, and typing in the search box still not moving the
+  player.
 - [ ] The setting "Panel padding": its slider in the mod settings (from 2 to 8, showing whole
   numbers), the panel following it at once, and how the panel looks at 2 and at 8.
 - [ ] The two boxes 10 apart: a click between them ticks only one, and which one lights up

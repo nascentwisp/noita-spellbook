@@ -39,7 +39,7 @@ it define.
 | `files/ui/draw.lua` | Each frame's drawing in order (`SB.draw_ui`), the mouse position, the right-click hint. |
 | `files/appends/` | Scripts added to the game's own (`ModLuaFileAppend` in `init.lua`), which run in another Lua state and can't see `SB`. `spell_refresh.lua` is added to the spell refresher's script and signals a pickup through a global value. |
 | `files/gfx/` | The mod's own pictures: a transparent 18 x 18 picture drawn wherever the mouse is looked for (`hit_area.png`), the panel's background, the search and bookmark icons, the three resize markers and the move marker. `dev/make_icons.py` draws the bookmark and the markers. |
-| `workshop.xml`, `workshop_preview_image.png` | For the Workshop upload: name, tags, the folders left out (`tests`, `dev`, `docs`), the preview picture. Its description is empty in the repository: the release puts the text of `dev/workshop_description.txt` there for the upload, which `luajit dev/workshop_description.lua` makes from README.md (Steam's BBCode; without the title, the preview picture, Install, the AI disclosure and the License; double quotes made single, as the text goes inside an XML attribute). |
+| `workshop.xml`, `workshop_preview_image.png` | For the Workshop upload: name, tags, the folders left out (`tests`, `dev`, `docs`), the preview picture. Its description is empty in the repository: the release fills it in for the upload (see "Versions and releases"). |
 | `workshop_id.txt`, `mod_id.txt`, `compatibility.xml` | Written by the Workshop upload. `workshop_id.txt` is the Workshop item's number, written once by the first upload: it is kept in git, because without it an upload makes a new Workshop item instead of updating this one, and nothing can make the file again. `mod_id.txt` (the folder name the game gives the Workshop copy) and `compatibility.xml` (the game version the mod was built with) are written again by every upload, so git ignores them. |
 | `dev/` | Scripts: restarting the game, releasing, the dev tools mod, the title picture, the Workshop description's text, measuring the tests. |
 | `tests/` | The tests, one to a file, and `run_tests.sh`, which runs them. What they share is in `tests/support/`: the stand-in for the Noita API, the helpers, the game's sizes. |
@@ -117,21 +117,21 @@ it define.
   everything of the panel's, and the flying spells, is drawn relative to it.
 - **The panel**'s background is `files/gfx/panel.png`, drawn with `GuiImageNinePiece`: the border
   of the game's panel around a wand, and the black, partly see-through inside of the one around
-  the held wand (the user asked for that; `dev/make_icons.py` draws it). That shows behind
+  the held wand (`dev/make_icons.py` draws it). That shows behind
   the page list; the parts above and below it are solid black ("Hiding what is scrolled
   out", below). Its size
   comes from `panel_size`: the saved width and height, clamped between the least its contents
   need and the screen's size. The least width is what the name "Proj. modifiers" needs beside
-  a card (the user's choice): 88 with the border at the usual padding, so that at the screen's
+  a card (chosen in play): 88 with the border at the usual padding, so that at the screen's
   right edge the panel clears a 26-slot wand. The arrows "« < 00/28 > »" fit in that with their parts 2 apart,
   and are 3 apart when there is room. The least height has room in the list for its first line
-  and no more (the user's choice): that line's own height, which depends on the width. Its
+  and no more (chosen in play): that line's own height, which depends on the width. Its
   usual place and size (`PANEL_RIGHT`, `PANEL_TOP`, `PANEL_TEXT_W`, `PANEL_LINES`: its border
   ending at x 513, its top at 50, the text beside a card 96 wide, room for eight lines) are
-  where the user put it in play: at the usual padding the area at 387, 50, 124 wide.
+  where it was put in play: at the usual padding the area at 387, 50, 124 wide.
 - **Spacing.** One measure, `PAD`, is the space around what each part of the panel holds
   (the title bar, the boxes, the page list, the search box) and between the things in it, as
-  a web page's padding and gap would be (the user's choice). It is the mod setting "Panel
+  a web page's padding and gap would be. It is the mod setting "Panel
   padding" (`panel_pad`: 4 unless set, the nearest whole number from 2 to 8), read each frame
   by `set_measures`, which works out every measure that depends on it (the page list's own are
   in page_list.lua and list_view.lua, given the padding by `List.set_padding`); the usual width and
@@ -154,8 +154,8 @@ it define.
 - **Scrolling** (list_view.lua) is by pixels, and eased: `list_scroll` moves `SB.ui.list_scroll` towards
   `SB.ui.list_goal`, which the wheel changes (while the panel has focus), and which is set to
   bring the selected page's line into view when another line's page is selected, a line is
-  added or one gets taller; not when a line has gone, when the list stays where it is (the
-  user's rule: after a search is cleared it doesn't jump back). `scroll_bar`
+  added or one gets taller; not when a line has gone, when the list stays where it is (so
+  that after a search is cleared it doesn't jump back). `scroll_bar`
   draws the bar in a gutter right of the list (the panel is that much wider while it scrolls)
   and handles dragging it.
 - **Hiding what is scrolled out.** The game can't clip a drawing, so the list is drawn behind
@@ -165,7 +165,7 @@ it define.
   the list between them is see-through. They are drawn whether the list scrolls or not, and
   collapsed (behind the title bar). On each, at the list's edge, is a divider: a line of the
   border's tan from one side of the border to the other, which shows where the list's part
-  ends (the user's choice, after a brown for the two parts looked bad under text). A part of a line is drawn
+  ends (a brown for the two parts looked bad under text). A part of a line is drawn
   only while what is out of view fits behind a cover (`shown`). The game still reports clicks on
   a button's hidden part, so a partly hidden button only acts with the mouse in the list
   (`acts`).
@@ -186,8 +186,8 @@ it define.
   dragged uses the same three functions; a new widget gets all this by using the helpers.
 - **Markers at the mouse** (`cursor_mark`): a press on an edge resizes the panel and one on the
   title bar moves it, so a small picture of arrows is drawn there, centred on the mouse to
-  the fraction of a pixel (the user asked for centred: beside the mouse looked wrong, and so
-  did a pixel off).
+  the fraction of a pixel (beside the mouse looked wrong, and so did a
+  pixel off).
 - **Where the mouse is** is worked out from its position (`W.mouse_in`) for everything that
   tiles: the lines and numbers of the page list, the scroll bar, the edges that resize. The
   game's own hover is used for buttons and for the transparent areas over cards, the title bar
@@ -255,8 +255,8 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   (`GameRegenItemActionsInPlayer`), except spells marked `never_unlimited`.
 - Wands can be edited while a level is above 0: a Holy Mountain (an entity tagged
   `workshop_aabb` with a `HitboxComponent`) counts 1, each `EDIT_WANDS_EVERYWHERE` effect adds 1
-  and each `NO_WAND_EDITING` takes 1 away. (How the game combines them is the user's
-  understanding, not seen in its data.)
+  and each `NO_WAND_EDITING` takes 1 away. (That is how the game is understood to combine
+  them; it hasn't been seen in its data.)
 
 **The GUI**
 
@@ -281,7 +281,7 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   sometimes.
 - Mouse buttons 4 and 5 are the wheel, up and down (`InputIsMouseButtonJustDown`).
 - The game takes a turn of the wheel as "hold the next wand or item", with the inventory open
-  too (the user's report). A script can set the held item: `Inventory2Component.mActiveItem`,
+  too. A script can set the held item: `Inventory2Component.mActiveItem`,
   with `mActualActiveItem` set to 0 and `mForceRefresh`; the game keeps it (tried with the dev
   tools).
 - The game has two panel pictures, each 9 x 9 (read with the dev tools, and they match a
@@ -445,10 +445,15 @@ script puts the text of `dev/workshop_description.txt` there while the upload ru
 file back after. Then it reads the page's description back from Steam and says whether it is
 the same (it was, with 1.2.1). `-NoDescription` leaves the page's description alone.
 
+`luajit dev/workshop_description.lua` makes `dev/workshop_description.txt` from README.md, in
+Steam's BBCode: without the title, the preview picture, Install, the AI disclosure and the
+License, and with double quotes made single, as the text goes inside an XML attribute. Run it
+when the README changes (`tests/workshop_text.lua` fails until then).
+
 ## Not yet tried in play
 
 Behaviour stays on this list until it has been seen working in the game. An item is deleted
-when the user confirms it.
+once that is confirmed.
 
 From before 1.2.0:
 

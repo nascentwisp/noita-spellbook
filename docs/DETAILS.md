@@ -5,7 +5,7 @@ something goes wrong. The short version is the [README](../README.md); how the c
 [DEVELOPMENT.md](DEVELOPMENT.md); what changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 Contents: [The idea](#the-idea) · [Pages](#pages) · [Copies](#copies) ·
-[Moving spells](#moving-spells) · [The spell row](#the-spell-row) ·
+[Moving spells](#moving-spells) · [The SPELLS inventory](#the-spells-inventory) ·
 [The SPELLBOOK panel](#the-spellbook-panel) · [Search](#search) · [Store all](#store-all) ·
 [Keyboard shortcuts](#keyboard-shortcuts) · [Settings](#settings) · [Saving](#saving) ·
 [Other mods](#other-mods) · [Troubleshooting](#troubleshooting) ·
@@ -13,13 +13,14 @@ Contents: [The idea](#the-idea) · [Pages](#pages) · [Copies](#copies) ·
 
 ## The idea
 
-The spell row in the inventory (the SPELLS inventory) shows one page of the spellbook at a time. The
-spellbook holds every spell you have stored, and sorts them into chapters, one for each spell
-type, in the game's own order. The cards in the row are real cards, so you move spells between the spellbook
-and your wands with the game's normal controls.
+The SPELLS inventory (the row of spell slots at the top of the inventory) shows one page of the
+spellbook at a time. The spellbook holds every spell you have stored, and sorts them into
+chapters, one for each spell type, in the game's own order. The cards in the SPELLS inventory
+are real cards, so you move spells between the spellbook and your wands with the game's normal
+controls.
 
-While the inventory is closed the row is kept empty, so a spell you pick up always has room; it
-goes straight into the spellbook, and a message says which page it went to.
+While the inventory is closed the SPELLS inventory is kept empty, so a spell you pick up always
+has room; it goes straight into the spellbook, and a message says which page it went to.
 
 ## Pages
 
@@ -67,9 +68,9 @@ count in the top-left.
 | Drag a card into a wand | One copy goes in. |
 | Drag a card onto a spell in a wand | The game swaps them: one copy goes into the wand, and the wand's spell is stored. |
 | Drag a card out of the inventory | One copy is thrown. |
-| Drag a card to another slot of the row | It goes back to its slot when you let go: pages are always in order. |
-| Drag a wand spell into the spell row | It is stored, wherever you drop it. |
-| Double-click, or Left Shift + click, a spell in a wand | It is stored. Both are the game's own moves: it puts the spell in the row's empty slot, and the spellbook stores it from there. |
+| Drag a card to another slot of the SPELLS inventory | It goes back to its slot when you let go: pages are always in order. |
+| Drag a wand spell into the SPELLS inventory | It is stored, wherever you drop it. |
+| Double-click, or Left Shift + click, a spell in a wand | It is stored. Both are the game's own moves: it puts the spell in the SPELLS inventory's empty slot, and the spellbook stores it from there. |
 | Press "Store all: Held wand" / "All wands" | Every spell in that wand, or in all your wands, is stored. |
 | Right-click a card | Its copies pages open. Nothing moves. |
 | Pick up a spell refresher | Limited-use spells in the spellbook are refilled, like the ones you carry. |
@@ -87,19 +88,19 @@ No Wand Tinkering cancels Tinker With Wands Everywhere, as in the game.
 **Unlimited spells.** Once you take the Unlimited Spells perk, limited-use copies of the spells
 it affects become unlimited in the spellbook too, as do ones you store later.
 
-## The spell row
+## The SPELLS inventory
 
-- **One slot stays empty.** The row's last slot holds a faint red bookmark instead of a spell.
-  The game needs an empty slot in the row to move a spell into when you double-click or
+- **One slot stays empty.** Its last slot holds a faint red bookmark instead of a spell.
+  The game needs an empty slot there to move a spell into when you double-click or
   Shift-click it in a wand; with none, it leaves the spell in the wand. Whatever lands there is
   stored at once. That is why a page holds 15 spells and not 16.
-- **Items in the row** (the Sampo) stay where they are, and no spell is put under them. With
+- **Items in it** (the Sampo) stay where they are, and no spell is put under them. With
   the Sampo carried a page holds 14 spells. The game puts it in the first slot; you can drag it
   to another.
 - **Beside the SPELLS label** are the name of the page shown ("Page: Projectiles 0") and the
   [Store all](#store-all) buttons.
-- The spellbook never changes the row while a mouse button is held, so it doesn't interfere
-  with a drag. It acts when you let go.
+- The spellbook never changes the SPELLS inventory while a mouse button is held, so it doesn't
+  interfere with a drag. It acts when you let go.
 
 ## The SPELLBOOK panel
 
@@ -111,9 +112,10 @@ and Search Results while those exist. A line starts with a card showing a spell 
 chapter, then the chapter's name (a shorter one where the panel is narrow: "Search" for Search
 Results), and under the name its page numbers.
 
-- Rest the mouse on a line to look at its first page in the spell row, or on a number to look
-  at that page. Once one is showing, moving to another shows it at once, so sweeping the mouse
-  over the list flicks through the pages. Move off the list and the selected page is back.
+- Rest the mouse on a line to look at its first page in the SPELLS inventory, or on a number
+  to look at that page. Once one is showing, moving to another shows it at once, so sweeping
+  the mouse over the list flicks through the pages. Move off the list and the selected page is
+  back.
 - Click to select a page: it stays shown. The selected page is gold.
 - A line is laid out for the panel's width. Its name is in full, or short if that doesn't fit
   ("Static proj.", "Proj. modifiers"). Its numbers go on one row, or on two; with more pages
@@ -137,18 +139,17 @@ corner between them for both. The edge lights up under the mouse, and a small ar
 mouse shows which way it will resize. The size is kept for later runs. At its shortest, the
 list shows its first chapter and no more.
 
-- At its usual size (125 by 222 with its border) it has room for the eight spell types'
-  chapters, with
-  Projectile modifiers' page numbers on one row even with the Sampo carried.
-- At its narrowest (85) it can sit at the screen's right edge without covering a 26-slot wand.
-  It can be made as wide and as tall as the screen.
+- At its usual size it has room for the eight spell types' chapters, with Projectile
+  modifiers' page numbers on one row even with the Sampo carried.
+- At its narrowest, with the usual padding, it can sit at the screen's right edge without
+  covering a 26-slot wand. It can be made as wide and as tall as the screen.
 
 **Scrolling.** When the list has more chapters than fit in the panel's height, it scrolls, and a
-scroll bar appears down its right side; the panel is 4 wider while it does, so the bar doesn't
-crowd the list. Drag the bar, or turn the mouse wheel while the panel has focus. The list also
-scrolls by itself to the line of a page you have just selected, so a Copies or Search Results
-line that appears below the others comes into view. When such a line goes away again, the list stays
-where it is.
+scroll bar appears down its right side; the panel is a little wider while it does, so the bar
+doesn't crowd the list. Drag the bar, or turn the mouse wheel while the panel has focus. The
+list also scrolls by itself to the line of a page you have just selected, so a Copies or Search
+Results line that appears below the others comes into view. When such a line goes away again,
+the list stays where it is.
 
 **Collapsing it.** The arrow at the right end of the title bar collapses the panel to its
 title bar, and expands it again. Collapsed, it is as wide as it was.
@@ -224,9 +225,9 @@ In the game's Mods menu, under the mod's settings:
 ## Saving
 
 The spellbook is saved with the run, with the selected page and the page each chapter was last
-on. It survives save and quit, and a new game starts empty.
-Saving with the inventory open doesn't count the cards in the row twice. Polymorph, which
-replaces the player, keeps the spellbook.
+on. It survives save and quit, and a new game starts empty. Saving with the inventory open
+doesn't count the cards in the SPELLS inventory twice. Polymorph, which replaces the player,
+keeps the spellbook.
 
 ## Other mods
 
@@ -245,14 +246,14 @@ replaces the player, keeps the spellbook.
 ## Troubleshooting
 
 - **Clicking the panel picks up a card under it.** The game still sees clicks on what is under
-  the panel, which a mod can't stop. Don't leave the panel over the spell row or a wand.
+  the panel, which a mod can't stop. Don't leave the panel over the SPELLS inventory or a wand.
 - **The panel is in the way, or lost.** Drag it by its title bar, or use "Reset panel position
   and size" in the mod settings.
 - **Double-clicking or Shift-clicking a wand spell does nothing.** Both only work where wands
   can be edited. If you are in a Holy Mountain and the bookmark slot isn't empty, or a spell
   stays in it, send the log.
 - **The Store all buttons stay grey in a Holy Mountain.** Send the log.
-- **Counts or buttons don't line up with the spell row.** The positions are for the game's
+- **Counts or buttons don't line up with the SPELLS inventory.** The positions are for the game's
   normal 640 by 360 interface. Send a screenshot.
 
 ## Reporting a problem

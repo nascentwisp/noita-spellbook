@@ -18,6 +18,8 @@ Not released yet.
   with a thin line above and below the list.
 - The panel's spacing is even: the same space around and between its title, its boxes, the
   page list's cards and the search box. A new setting, "Panel padding", sets how much.
+- The panel is a little larger for it: 128 by 226 pixels with its border at its usual size
+  (from 125 by 222), and 88 wide at its narrowest (from 85).
 - Fixed: a click near the top of a page number, or between two chapters, could select one
   page and then at once another (the number above it, or its chapter's first page).
 - Fixed: while the panel's scroll bar was dragged, the lines and numbers the mouse passed over
@@ -99,9 +101,9 @@ Wording:
   border to 229): the names are in full and the page numbers on one row, as far as they fit.
   The width is kept, and "Reset panel position" in the mod settings is now "Reset panel
   position and size".
-- The panel's usual place and width are new: under the spell row's panel with their right edges
-  in line, and 125 pixels wide with its border, enough for eleven page numbers on one row. (At
-  89 it clears a 26-slot wand at the screen's right edge.)
+- The panel's usual place and width are new: under the SPELLS inventory's panel with their
+  right edges in line, and 125 pixels wide with its border, enough for eleven page numbers on
+  one row. (At 89 it clears a 26-slot wand at the screen's right edge.)
 - The cards at the start of the page list's lines and the title bar's arrow have no tooltip any
   more.
 - The panel can be dragged partly off the screen; enough of its title bar stays on to drag it

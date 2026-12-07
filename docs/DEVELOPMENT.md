@@ -120,22 +120,26 @@ it define.
   out", below). Its size
   comes from `panel_size`: the saved width and height, clamped between the least its contents
   need and the screen's size. The least width is what the name "Proj. modifiers" needs beside
-  a card (the user's choice): 85 with the border, so that at the screen's right edge the panel
-  clears a 26-slot wand. The arrows "« < 00/28 > »" fit in that with their parts 2 apart,
+  a card (the user's choice): 88 with the border at the usual padding, so that at the screen's
+  right edge the panel clears a 26-slot wand. The arrows "« < 00/28 > »" fit in that with their parts 2 apart,
   and are 3 apart when there is room. The least height has room in the list for its first line
   and no more (the user's choice): that line's own height, which depends on the width. Its
-  usual place and size (`PANEL_RIGHT`, `PANEL_TOP`, `PANEL_W`, `PANEL_LINES`: the area at
-  390, 50, 121 wide, with room for eight lines) are where the user put it in play.
-- **Spacing.** One measure, `PAD` (3), is the space around what each part of the panel holds
+  usual place and size (`PANEL_RIGHT`, `PANEL_TOP`, `PANEL_TEXT_W`, `PANEL_LINES`: its border
+  ending at x 513, its top at 50, the text beside a card 96 wide, room for eight lines) are
+  where the user put it in play: at the usual padding the area at 387, 50, 124 wide.
+- **Spacing.** One measure, `PAD`, is the space around what each part of the panel holds
   (the title bar, the boxes, the page list, the search box) and between the things in it, as
-  a web page's padding and gap would be (the user's choice). It is measured to what is seen:
+  a web page's padding and gap would be (the user's choice). It is the mod setting "Panel
+  padding" (`panel_pad`: 4 unless set, the nearest whole number from 2 to 8), read each frame
+  by `set_measures`, which works out every measure that depends on it; the usual width and
+  height and the least ones follow it. It is measured to what is seen:
   a text's letters (from 2 to 7 below its top), a card's frame (16 x 16, 2 inside its
-  picture), the search box's frame; and from the border's line or a divider. So: the title
-  bar is 12 tall and starts at the border's line (top and sides); the boxes are 9 apart; a
-  line of the list is 19 tall (27 with a second row of numbers) and the list has 3 more, above
-  its first card; the scroll bar is 3 from the list, the border and the dividers. The boxes
-  are closer than the game takes a line of text to be tall (11), so a click it reports on the
-  first with the mouse on the second's rows isn't taken (`box`).
+  picture), the search box's frame; and from the border's line or a divider. So at 4: the
+  title bar is 14 tall and starts at the border's line (top and sides); the boxes are 10
+  apart; a line of the list is 20 tall (29 with a second row of numbers) and the list has 4
+  more, above its first card; the scroll bar is 4 from the list, the border and the dividers.
+  The boxes are closer than the game takes a line of text to be tall (11), so a click it
+  reports on the first with the mouse on the second's rows isn't taken (`box`).
 - **A line's layout** (`page_rows`) is chosen for the width: the name in full or short, the
   numbers on one row 3 apart, then 2 apart, then on two rows, then the arrows.
 - **Scrolling** is by pixels, and eased: `list_scroll` moves `SB.ui.list_scroll` towards
@@ -349,6 +353,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `panel_position.lua` | The panel's usual place, dragging it, partly off the screen, the reset button. |
 | `panel_resize.lua` | The right edge: the width, and each line's layout as it changes. |
 | `panel_height.lua` | The fixed height; scrolling by pixels, the covers, the gutter, focus from a click (the brighter border and title bar, the wheel, the held item kept); the list staying put when a line goes; the bottom edge, the corner, the markers. |
+| `panel_padding.lua` | The setting "Panel padding": every space in the panel at each value, the usual and least sizes, the scroll bar. |
 | `panel_grab.lua` | The scroll bar, an edge or the title bar dragged: nothing else lights up, shows its marker or is shown in the row, and letting go over a button isn't a click on it. |
 | `panel_collapse.lua` | The title bar's arrow. |
 | `shortcuts.lua` | Keyboard shortcuts: setting a key, and each shortcut. |
@@ -451,7 +456,7 @@ From 1.2.0, the panel:
   search cleared).
 - [ ] Resizing by the bottom edge and the corner; at its least height the list shows its first
   line and no more.
-- [ ] The least width (85 with the border), with the arrows 2 apart at it.
+- [ ] The least width (88 with the border), with the arrows 2 apart at it.
 - [ ] Collapsed while the list scrolls: the title bar is as wide as the panel was.
 - [ ] The setting "Panel layer (z-index)": its text box and reset button in the mod settings,
   and the panel moving in front of or behind other things.
@@ -472,13 +477,16 @@ From 1.2.2:
 - [ ] The panel's background: see-through black behind the page list, as the held wand's
   panel is; solid black above and below the list, whether it scrolls or not, and collapsed.
 - [ ] The two dividers, above and below the list: their colour (the border's tan).
-- [ ] The panel's spacing, 3 everywhere: around and between the title, the boxes, the cards
+- [ ] The panel's spacing, 4 everywhere: around and between the title, the boxes, the cards
   and the search box, and around the scroll bar. The title bar reaching the border at the
-  top and sides (12 tall), and filling the collapsed panel with no line under it.
-- [ ] The two boxes 9 apart: a click between them ticks only one, and which one lights up
-  there (the game may light both on the two rows between their letters).
-- [ ] A panel whose height was saved before: its lines are 1 closer together, so more of
-  them fit.
+  top and sides (14 tall), and filling the collapsed panel with no line under it.
+- [ ] The setting "Panel padding": its slider in the mod settings (from 2 to 8, showing whole
+  numbers), the panel following it at once, and how the panel looks at 2 and at 8.
+- [ ] The two boxes 10 apart: a click between them ticks only one, and which one lights up
+  there (the game may light both on the row where their areas meet; on more rows at a
+  smaller padding).
+- [ ] A panel whose width or height was saved before: it keeps that size, and may show a
+  little less of the list than it did.
 - [ ] The bookmark's body in the middle of its slot (its picture is drawn half a pixel off the
   grid: sharp at every window size?).
 - [ ] The search's line reading "Search Results", and "Search" with the panel at its least

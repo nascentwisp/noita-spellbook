@@ -12,7 +12,7 @@ print = function() end
 local function ok(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local W = SB.widgets
 settings["spellbook.hide_unowned"] = false
-settings["spellbook.panel_height"] = tostring(34 + 6 * 19 + 17)   -- (six of the eight lines fit: the list scrolls)
+settings["spellbook.panel_height"] = tostring(39 + 6 * 20 + 19)   -- (six of the eight lines fit: the list scrolls)
 step(); inventory_open = true; step(20)
 local function panel() return find("panel") end
 local function image(id) for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == id then return w end end end
@@ -28,8 +28,8 @@ local function hover_button(w) hover_label, hover_xy = w[2], { w[3], w[4] } end
 local function quiet() return SB.hover_target == nil and next(SB.ui.lit_next) == nil and next(SB.ui.hot_next) == nil end
 
 local p = panel()
-local x0, y0, w0 = p[2], p[3], p[4] - 5   -- (5: the scroll bar's gutter)
-local top = y0 + 34 + 3   -- (the scroll bar's top: 3 under the divider above the list)
+local x0, y0, w0 = p[2], p[3], p[4] - 6   -- (6: the scroll bar's gutter)
+local top = y0 + 39 + 4   -- (the scroll bar's top: 4 under the divider above the list, which is 39 down)
 local bar_x = x0 + w0 + 2
 ok(thumb() and thumb()[4] == top and SB.selected == "0:1", "the list scrolls, its thumb at the top; Projectiles 0 is selected")
 local one = find("button", "1")   -- Projectiles' second page, on the first line
@@ -53,7 +53,7 @@ ok(quiet() and SB.shown == "0:1", "and its page isn't shown in the row")
 ok(SB.hover_ui == true, "(the mouse still counts as on the spellbook's panel)")
 
 -- on to the panel's right edge, which resizes it
-mouse_at_ui(x0 + w0 + 5 + 1, at_y); hover_none(); step(2)
+mouse_at_ui(x0 + w0 + 6 + 1, at_y); hover_none(); step(2)
 ok(not marker() and not edge() and lit(thumb()), "the mouse on the panel's right edge: no resize marker, the edge not lit")
 -- and up onto the title bar, which moves it
 mouse_at_ui(x0 + 20, y0 + 5); mouse_point = { x0 + 20, y0 + 5 }; step(2)
@@ -74,7 +74,7 @@ SB.switch_page(PLAYER, "0:1"); hover_none(); mouse_at_ui(50, 300); step(12)
 
 -- AN EDGE dragged: the right edge pressed, the mouse moved left over the list and let go there
 p = panel()
-mouse_at_ui(x0 + w0 + 5 + 1, at_y); step(2)
+mouse_at_ui(x0 + w0 + 6 + 1, at_y); step(2)
 ok(marker() and edge(), "(the mouse on the right edge: its marker, the edge lit)")
 mouse_down = true; step()
 mouse_at_ui(one[3] + 2, at_y); hover_button(one); step(12)

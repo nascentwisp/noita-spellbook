@@ -11,8 +11,8 @@
 local W = SB.widgets
 
 -- The panel's usual place and width are where the user put it in play (2026-11-30): under the
--- spell row's panel, its right edge in line with that panel's right edge (the panel's area from
--- x 390 to 511, its top at y 50), and wide enough for eleven page numbers on one row, 3 apart
+-- spell row's panel, its right edge in line with that panel's right edge (the panel's area ends
+-- at x 511, its top is at y 50), and wide enough for eleven page numbers on one row, 3 apart
 -- (Projectile modifiers with every spell shown and the Sampo carried). Its usual height has room
 -- for the eight spell types' lines; with more lines than fit, the page list scrolls. That is left of the
 -- game's list of perks and effects down the right edge (their names reach about x 519, seen in
@@ -21,20 +21,33 @@ local W = SB.widgets
 -- by its right edge, its bottom edge, or both at their corner.
 local PANEL_RIGHT = 513    -- the right end of its border, in its usual place
 local PANEL_TOP = 50       -- its top, in its usual place (its border is drawn 2 above)
-local PANEL_W = 121        -- its usual width
+local PANEL_TEXT_W = 96    -- its usual width (PANEL_W, below) gives the text beside a card this much: room
+                           -- for those eleven numbers (121 wide with the padding at 3, as the user had it)
 local PANEL_LINES = 8      -- its usual height: room for this many lines of the page list
 local PANEL_BORDER = 2     -- the game's panel graphic draws its border 2 outside the area given (seen in screenshots)
 -- One measure, PAD, is both the space around what each part of the panel holds (the title bar,
 -- the boxes, the page list, the search box) and the space between the things in it, as a web
 -- page's padding and gap would be (the user's choice). It is measured to what is seen (a
 -- letter, a card's frame, the search box's frame), from the border's line or a divider.
-local PAD = 3
+-- It is the mod setting "Panel padding", 4 unless set (the user asked for both): set_measures,
+-- below, works out each frame what depends on it:
+local PAD                -- the measure itself
+local TEXT_PITCH         -- from one line of text to the next
+local TITLE_H            -- the title bar's height: from the border's line down
+local PANEL_PAD_X        -- from the area's left edge to what the panel holds; the same on its right
+local ROW_H              -- height of a line of the page list: PAD between the cards' frames
+local ICON_COL           -- from a card's left edge to the text: PAD after its frame
+local LIST_PAD_TOP, LIST_PAD_BOTTOM   -- the list's lines start this far under its top and end this far above
+                         -- its bottom: the first card's frame PAD under the divider, the last PAD above the next
+local NUM_ROW_H          -- from one row of a line's page numbers to the next
+local SCROLL_GUTTER      -- the panel is this much wider while the page list scrolls: room for the scroll
+                         -- bar, PAD right of the list (which keeps its width) and PAD from the border's line
+local WHEEL_STEP         -- a notch of the mouse wheel scrolls the list this far: a line
+local PANEL_W            -- the panel's usual width
+local PAD_USUAL, PAD_MIN, PAD_MAX = 4, 2, 8   -- (under 2, the buttons over two lines' cards, 18 tall, would overlap)
 local TEXT_TOP, TEXT_INK = 2, 6   -- a line of text: its letters start 2 below its top and are 6 tall
                                   -- (measured in a screenshot; g and p reach 1 lower)
-local TEXT_PITCH = TEXT_INK + PAD -- from one line of text to the next
 local INSIDE = PANEL_BORDER - 1   -- the panel's inside reaches this far outside its area: to the border's line
-local TITLE_H = PAD + TEXT_INK + PAD   -- the title bar's height: from the border's line down
-local PANEL_PAD_X = PAD - INSIDE  -- from the area's left edge to what the panel holds; the same on its right
 local LINE_H = W.LINE_H
 
 -- Each line of the page list starts with a card, drawn as the inventory draws one (20 x 20, its
@@ -45,11 +58,6 @@ local CARD_INSET = 2          -- the card graphic's transparent edge: the lines 
                               -- further left, so the cards' frames line up with the search box (and
                               -- the page numbers have that much more room)
 local CARD_SEEN = 16          -- a card's frame, as seen
-local ROW_H = CARD_SEEN + PAD -- height of a line: PAD between the cards' frames
-local ICON_COL = CARD_INSET + CARD_SEEN + PAD   -- from the card's left edge to the text: PAD after its frame
--- The list's lines start this far under its top and end this far above its bottom, so the first
--- card's frame is PAD under the divider above the list and the last one's PAD above the one below
-local LIST_PAD_TOP, LIST_PAD_BOTTOM = PAD - CARD_INSET, PAD - (ROW_H - CARD_INSET - CARD_SEEN)
 local NAME_IN_ROW = 0         -- the name's top below the card's (the font's letters start about 2
                               -- below a text's top and are about 6 tall)
 local NUMS_IN_ROW = 9         -- the page numbers' top below the card's
@@ -63,7 +71,6 @@ local SPECIAL_BG = "data/ui_gfx/inventory/full_inventory_box.png"
 local SPECIAL_ICONS = { [SB.SEARCH] = "mods/spellbook/files/search_icon.png" }
 local NUM_GAPS = { 3, 2 }        -- space between a line's page numbers: the first that fits
 local ARROW_GAPS = { 3, 2 }      -- space between the parts of "« < 11/62 > »": the first that fits
-local NUM_ROW_H = TEXT_PITCH     -- from one row of a line's page numbers to the next
 local MAX_NUM_ROWS = 2           -- a line whose numbers would take more rows has "« < 11/62 > »" instead
 local LIST_W = 56                -- the least width of the page list's text: as wide as "Proj. modifiers"
                                  -- (the user's choice), which leaves room beside the card for
@@ -77,12 +84,31 @@ local PANEL_PICTURE = "mods/spellbook/files/panel.png"
 local RESIZE_W = 4               -- the strips along the panel's right and bottom edges that it is resized by
 local CORNER = 8                 -- this close to the bottom-right corner, either strip resizes both ways
 local SCROLL_W = 2               -- the scroll bar's width
-local SCROLL_GUTTER = SCROLL_W + PAD   -- the panel is this much wider while the page list scrolls: room for
-                                 -- the scroll bar, PAD right of the list (which keeps its width) and PAD
-                                 -- from the border's line
 local SCROLL_MIN = 8             -- the least height of its thumb
-local WHEEL_STEP = ROW_H         -- a notch of the mouse wheel scrolls the list this far
 local SCROLL_EASE = 0.35         -- each frame the list moves this much of the way to where it is going
+
+-- The padding as set: a whole number from PAD_MIN to PAD_MAX (the settings menu's slider gives
+-- fractions), PAD_USUAL when it isn't a number.
+local function pad_setting()
+	local p = tonumber(SB.setting("panel_pad"))
+	if not p then return PAD_USUAL end
+	return math.max(PAD_MIN, math.min(math.floor(p + 0.5), PAD_MAX))
+end
+local function set_measures(pad)
+	PAD = pad
+	TEXT_PITCH = TEXT_INK + PAD
+	TITLE_H = PAD + TEXT_INK + PAD
+	PANEL_PAD_X = PAD - INSIDE
+	ROW_H = CARD_SEEN + PAD
+	ICON_COL = CARD_INSET + CARD_SEEN + PAD
+	LIST_PAD_TOP, LIST_PAD_BOTTOM = PAD - CARD_INSET, PAD - (ROW_H - CARD_INSET - CARD_SEEN)
+	NUM_ROW_H = TEXT_PITCH
+	SCROLL_GUTTER = SCROLL_W + PAD
+	WHEEL_STEP = ROW_H
+	PANEL_W = ICON_COL + PANEL_TEXT_W + 2 * PANEL_PAD_X
+end
+set_measures(PAD_USUAL)
+
 -- Layers within the panel (a lower z is in front): the page list is behind the covers that hide
 -- what is scrolled out of it, and those are behind the title bar, the boxes and the search box.
 -- (Worked out each frame from the panel's own layer, W.Z_PANEL, which a mod setting can change.)
@@ -663,6 +689,7 @@ end
 
 function SB.draw_panel(gui, player, sw, sh)
 	set_layers()
+	set_measures(pad_setting())
 	local L = SB.layout()
 	SB.keep_line_page()
 	-- the title bar, the two boxes, the page list, then the search box. Its top part, within its

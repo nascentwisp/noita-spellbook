@@ -15,18 +15,18 @@ local function at() return panel()[2] .. "," .. panel()[3] end
 local W = panel()[4]
 
 -- its usual place
-check(W == 121 and panel()[2] + W + 2 == 513 and panel()[3] == 50, "usual place and width: at the top, under the spell row's panel, 121 wide, its border ending at x 513 (" .. at() .. ", " .. W .. " wide)")
+check(W == 124 and panel()[2] + W + 2 == 513 and panel()[3] == 50, "usual place and width: at the top, under the spell row's panel, 124 wide, its border ending at x 513 (" .. at() .. ", " .. W .. " wide)")
 local sed = add_comp(PLAYER, "StatusEffectDataComponent", { stain_effects = { { 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6 } }, ingestion_effects = { { 0 } } })
 step()
-check(at() == "390,50", "the game's list of effects doesn't move it: " .. at())
+check(at() == "387,50", "the game's list of effects doesn't move it: " .. at())
 
 -- the title bar, with SPELLBOOK in it
 local title = find("text", "SPELLBOOK")
--- (its letters, from 2 below a text's top, are 3 under the border's line at y 48, and 3 right of the one at x 388)
-check(title and title[3] == 392 and title[4] == 50, "SPELLBOOK in the title bar: " .. (title and title[3] .. "," .. title[4] or "none"))
+-- (its letters, from 2 below a text's top, are 4 under the border's line at y 48, and 4 right of the one at x 385)
+check(title and title[3] == 390 and title[4] == 51, "SPELLBOOK in the title bar: " .. (title and title[3] .. "," .. title[4] or "none"))
 local bar
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == 202 then bar = w end end
-check(bar and bar[3] == 389 and bar[4] == 49 and bar[5] == 0.22 and table.concat(bar.color, ",") == "0.85,0.6,0.25", "an amber strip over the title, from the border's line")
+check(bar and bar[3] == 386 and bar[4] == 49 and bar[5] == 0.22 and table.concat(bar.color, ",") == "0.85,0.6,0.25", "an amber strip over the title, from the border's line")
 local over_bar = hover_title_bar
 over_bar(); step()
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == 202 then bar = w end end
@@ -65,7 +65,7 @@ check(find("text", "SPELLBOOK").z == -400, "never set: the usual layer")
 -- reach down over the window)
 hover_none(); mouse_point = { panel()[2] + 30, panel()[3] + 40 }; mouse_at_ui(panel()[2] + 30, panel()[3] + 40); step()
 mouse_down = true; step(); mouse_at_ui(panel()[2] - 70, panel()[3] + 80); step()
-check(at() == "390,50", "a press 40 below the window's top, then moving: it doesn't move")
+check(at() == "387,50", "a press 40 below the window's top, then moving: it doesn't move")
 mouse_down = false; step()
 -- the window as a whole is under the mouse down to its bottom (the page last looked at stays shown)
 mouse_point = { panel()[2] + 5, panel()[3] + panel()[5] - 3 }; step(2)
@@ -77,26 +77,26 @@ local before_row, before_page = row_str(), SB.selected
 mouse_at_ui(440, 63); step()
 mouse_down = true; step()
 mouse_at_ui(340, 103); step()
-check(at() == "290,90", "dragged 100 left and 40 down: it follows (" .. at() .. ")")
+check(at() == "287,90", "dragged 100 left and 40 down: it follows (" .. at() .. ")")
 check(not settings["spellbook.panel_pos"], "not kept yet while the button is held")
 hover_label, hover_xy = HB, { panel()[2], panel()[3] }
 mouse_at_ui(290, 113); step()
-check(at() == "240,100", "still following: " .. at())
+check(at() == "237,100", "still following: " .. at())
 mouse_down = false; step()
-check(at() == "240,100" and settings["spellbook.panel_pos"] == "240,100", "let go: it stays there, kept in the setting")
+check(at() == "237,100" and settings["spellbook.panel_pos"] == "237,100", "let go: it stays there, kept in the setting")
 check(row_str() == before_row and SB.selected == before_page, "the spell row and the page selected aren't changed")
 mouse_at_ui(100, 200); hover_none(); step(3)
-check(at() == "240,100", "the mouse moved away after letting go: it stays")
+check(at() == "237,100", "the mouse moved away after letting go: it stays")
 
 -- the next run (the setting kept): in the same place
 SB.ui.grab = nil; inventory_open = false; step(2); inventory_open = true; step(3)
-check(at() == "240,100", "inventory closed and opened again: in the same place")
+check(at() == "237,100", "inventory closed and opened again: in the same place")
 
 -- a press elsewhere, then moving over the title bar with the button held: no drag
 mouse_at_ui(100, 300); step(); mouse_down = true; step()
 over_bar(); mouse_at_ui(290, 113); step(); mouse_at_ui(150, 150); step()
 mouse_down = false; hover_none(); step()
-check(at() == "240,100", "pressed elsewhere, then over the title bar: it doesn't move")
+check(at() == "237,100", "pressed elsewhere, then over the title bar: it doesn't move")
 
 -- it can be dragged partly off the screen: 30 of its title bar's width stays on, and its top
 -- never goes above the screen or its title bar below
@@ -104,11 +104,11 @@ over_bar(); mouse_at_ui(290, 113); step(); mouse_down = true; step()
 mouse_at_ui(-2000, -2000); step()
 check(at() == (30 - W) .. ",2", "dragged off the top-left: its top stays on the screen, and its last 30 across (" .. at() .. ")")
 mouse_at_ui(3000, 3000); step()
-check(at() == "610,346", "dragged off the bottom-right: its title bar stays on the screen, and its first 30 across (" .. at() .. ")")
+check(at() == "610,344", "dragged off the bottom-right: its title bar stays on the screen, and its first 30 across (" .. at() .. ")")
 mouse_down = false; hover_none(); step()
 check(settings["spellbook.panel_pos"] == at(), "kept where it stopped: " .. tostring(settings["spellbook.panel_pos"]))
 SB.ui.grab = nil; inventory_open = false; step(2); inventory_open = true; step(3)
-check(at() == "610,346", "inventory closed and opened again: still there, partly off the screen")
+check(at() == "610,344", "inventory closed and opened again: still there, partly off the screen")
 
 -- the mod settings button "Reset panel position and size": puts it back, at its least width;
 -- greyed out while it is there
@@ -134,7 +134,7 @@ check(not find("button", "Reset panel position and size") and find("text", "Rese
   and find_tip("The SPELLBOOK panel can be dragged around by its title bar,\nand resized by dragging the bottom right edges and corner.\nThis button resets the size and position to the default.", "^%(The panel is already at its default size and position%.%)$"),
   "in its usual place: the button greyed out (plain grey text), its tooltip saying so")
 step()
-check(at() == "390,50", "back in its usual place")
+check(at() == "387,50", "back in its usual place")
 
 -- the mod settings button "Reset panel layer (z-index)": puts the layer back to -400; greyed out
 -- while it is there

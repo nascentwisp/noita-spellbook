@@ -268,6 +268,18 @@ mod_settings =
 			end
 		end,
 	},
+	{
+		-- the space around and between what the spellbook panel holds (files/ui/panel.lua: PAD). The
+		-- slider gives fractions; the panel takes the nearest whole number
+		id = "panel_pad",
+		ui_name = "Panel padding",
+		ui_description = "The space around and between the things in the SPELLBOOK panel.",
+		value_default = 4,
+		value_min = 2,
+		value_max = 8,
+		value_display_formatting = " $0",
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
 	heading("shortcuts", "Keyboard shortcuts"),
 	shortcut("store_held", "Store all: Held wand", "Stores every spell in your held wand"),
 	shortcut("store_all", "Store all: All wands", "Stores every spell in all your wands"),

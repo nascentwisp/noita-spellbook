@@ -66,7 +66,7 @@ at(-1000, -1000); step(2)
 -- (the lines' tops: the Projectiles name is at its line's top, the lone Modifiers name 5 below)
 local proj, mods = find("button", "Projectiles")[4], find("button", "Proj. modifiers")[4] - 5
 local right = find("panel")[2] + find("panel")[4] - 1
-check(mods - proj == 19, "the lines 19 apart (" .. proj .. ", " .. mods .. ")")
+check(mods - proj == 20, "the lines 20 apart (" .. proj .. ", " .. mods .. ")")
 click = { match = "1" }; step(3)
 check(SB.selected == "0:2", "Projectiles 2 selected")
 -- the right end of the Modifiers line, past its name, resting: Modifiers 1

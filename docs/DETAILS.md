@@ -215,6 +215,7 @@ In the game's Mods menu, under the mod's settings:
 | Reset panel position and size | (a button) | Puts the panel back in its usual place at its usual size. |
 | Panel layer (z-index) | -400 | The layer the panel is drawn at, for when another mod's interface is in front of it or behind it. A lower number is further in front; below about -500 the panel covers the game's tooltips. |
 | Reset panel layer (z-index) | (a button) | Puts the panel's layer back to -400. |
+| Panel padding | 4 | The space around and between the things in the panel, from 2 to 8. |
 | + Keyboard shortcuts | (folded) | A key for each button. See [Keyboard shortcuts](#keyboard-shortcuts). |
 | Keep a log | On | Records what the spellbook does, for [reporting a problem](#reporting-a-problem). |
 | + Log | (folded) | The log's last 30 lines, for a screenshot. |

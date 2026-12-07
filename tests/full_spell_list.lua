@@ -13,8 +13,9 @@ settings["spellbook.panel_height"] = "280"  -- (and tall enough for every line: 
 step(); inventory_open = true; step(3)
 local pnl = find("panel")
 local px, pw = pnl[2], pnl[4]
-check(pw == 81 and 640 - 2 - pw - 2 == 544 + 11,
-  "at its least the panel is 81 wide (85 with its border): at the screen's right edge its border starts 11 after a 26-slot wand's last slot (which ends at x 544)")
+-- (with the padding as it usually is, 4: a card's frame and the text 56 wide, 4 around and between them)
+check(pw == 84 and 640 - 2 - pw - 2 == 544 + 8,
+  "at its least the panel is 84 wide (88 with its border): at the screen's right edge its border starts 8 after a 26-slot wand's last slot (which ends at x 544)")
 
 local nums = page_numbers
 local function inside(by_n)
@@ -30,13 +31,13 @@ local mod, mn, mys = nums("Proj. modifiers", "Multicasts")
 check(proj == "0 1 2 3 4 5 6 | 7 8" and mod == "0 1 2 3 4 5 6 | 7 8 9", "their numbers on two rows, as many to a row as fit: " .. proj .. "; " .. mod)
 check(nums("Static proj.", "Proj. modifiers") == "0 1 2" and nums("Other", "Utility") == "0 1 2" and nums("Passives") == "",
   "the shorter lines' numbers on one row; none for a line with one page (Passives)")
-check(pys[1] == label_y("Projectiles") + 9 and pys[2] == pys[1] + 9 and pn[7][3] == pn[0][3] and inside(pn) and inside(mn),
-  "the first row under the name, the second 9 below it and starting under the 0, every number inside the panel")
+check(pys[1] == label_y("Projectiles") + 9 and pys[2] == pys[1] + 10 and pn[7][3] == pn[0][3] and inside(pn) and inside(mn),
+  "the first row under the name, the second 10 below it (4 between their digits) and starting under the 0, every number inside the panel")
 check(pn[1][3] - pn[0][3] == 6 + 3 and pn[8][3] - pn[7][3] == 6 + 3, "the numbers 3 apart")
--- (a card's frame is 16 tall, and 3 from the next: 19. Under a second row of numbers, 3 to the
--- next card's frame: 8 more)
-check(label_y("Static proj.") - label_y("Projectiles") == 27 and label_y("Proj. modifiers") - label_y("Static proj.") == 19,
-  "a line with two rows of numbers is 8 taller; the others 19")
+-- (a card's frame is 16 tall, and 4 from the next: 20. Under a second row of numbers, 4 to the
+-- next card's frame: 9 more)
+check(label_y("Static proj.") - label_y("Projectiles") == 29 and label_y("Proj. modifiers") - label_y("Static proj.") == 20,
+  "a line with two rows of numbers is 9 taller; the others 20")
 check(pnl[3] + pnl[5] <= 358, "the list fits on the screen (the panel ends at " .. (pnl[3] + pnl[5]) .. ")")
 
 -- the numbers' areas on a second row: its first number's reaches the panel's left edge, below
@@ -44,8 +45,8 @@ check(pnl[3] + pnl[5] <= 358, "the list fits on the screen (the panel ends at " 
 -- number's, and the first row's, reach the right edge
 local line_y = label_y("Projectiles")
 hover_none(); mouse_at_ui(px + 3, pys[2] + 5); step(12)
-check(pys[2] + 5 >= line_y + 19 and SB.shown == "0:8", "the mouse under the card, on the second row: the 7's page shown")
-mouse_at_ui(px + 3, line_y + 18); step(2)
+check(pys[2] + 5 >= line_y + 20 and SB.shown == "0:8", "the mouse under the card, on the second row: the 7's page shown")
+mouse_at_ui(px + 3, line_y + 19); step(2)
 check(SB.shown == "0:1", "beside the card's bottom edge: the first page")
 mouse_at_ui(px + pw - 2, pys[2] + 5); step(2)
 check(SB.shown == "0:9", "at the panel's right edge on the second row: the 8's page")
@@ -75,12 +76,12 @@ local FIRST, LAST = "\194\171", "\194\187"
 local first, last, total = find("text", FIRST), find("button", LAST), find("text", "/30")
 check(#SB.layout().by_type[SB.ALL] == 31 and nums("All") == "" and total and find("text", "00") and find("button", ">"),
   "Merge chapters: the All line's 31 pages: no numbers, '< 00/30 >' instead")
-check(first and last and first[3] == find("button", "All")[3] and last[3] + 6 <= px + pw and last[3] + 6 >= px + pw - 2
+check(first and last and first[3] == find("button", "All")[3] and last[3] + 6 == px + pw - 3
   and last[4] == label_y("All") + 9,
-  "its arrows under the name, from the name's left edge to the panel's right edge, inside the panel")
+  "its arrows under the name, from the name's left edge to 4 from the border's line on the right")
 check(find("text", "<")[3] - first[3] == 6 + 2, "at this width their parts are 2 apart (3 apart would not fit)")
-settings["spellbook.panel_width"] = "85"; step(2)
-check(find("text", "<")[3] - find("text", FIRST)[3] == 6 + 3 and find("button", LAST)[3] + 6 <= px + 85 - 2, "4 wider: 3 apart")
+settings["spellbook.panel_width"] = tostring(pw + 4); step(2)
+check(find("text", "<")[3] - find("text", FIRST)[3] == 6 + 3 and find("button", LAST)[3] + 6 <= px + pw + 4 - 3, "4 wider: 3 apart")
 settings["spellbook.panel_width"] = "0"; step(2)
 check(pnl[4] == pw and pnl[3] + pnl[5] <= 358, "the panel as wide as before, and on the screen")
 

@@ -34,11 +34,11 @@ local title = find("text", "SPELLBOOK")
 check(collapse[4] > title[4], "under the title bar")
 check(collapse[3] + #"[x] Merge chapters" * 5 <= find("panel")[2] + find("panel")[4], "the panel wide enough for \"[x] Merge chapters\"")
 
--- the boxes' letters are 3 apart, so the boxes are 9 apart, and the game takes a line of text to be
--- 11 tall: with the mouse on the second box's first rows it reports a click on the first too,
+-- the boxes' letters are 4 apart, so the boxes are 10 apart, and the game takes a line of text to
+-- be 11 tall: with the mouse on the second box's first row it reports a click on the first too,
 -- which isn't taken
-check(hide[4] - collapse[4] == 9, "the boxes are 9 apart")
-mouse_at_ui(hide[3] + 10, hide[4] + 1); click = { match = "[ ] Merge chapters" }; step(3)
+check(hide[4] - collapse[4] == 10, "the boxes are 10 apart")
+mouse_at_ui(hide[3] + 10, hide[4] + 0.5); click = { match = "[ ] Merge chapters" }; step(3)
 check(settings["spellbook.merge_categories"] ~= true and find("button", "[ ] Merge chapters"),
   "a click reported on Merge chapters with the mouse on Hide unowned's rows: not taken")
 click = nil; mouse_at_ui(-1000, -1000); step()

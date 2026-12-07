@@ -37,9 +37,9 @@ for t = 0, 7 do
   local card, icon, name = image(400 + t), image(420 + t), find("button", expect[t][3])
   first_y = first_y or (card and card[4])
   check(card and icon and name and card[2] == BG .. expect[t][2] .. ".png" and icon[2] == expect[t][1]
-    and icon[3] == card[3] + 2 and icon[4] == card[4] + 2 and card[4] == first_y + 19 * t
-    and name[3] == card[3] + 21 and name[4] == card[4] + (t == 0 and 0 or 5),
-    expect[t][3] .. ": " .. expect[t][1] .. " on its card background, 19 below the line above, the name beside it"
+    and icon[3] == card[3] + 2 and icon[4] == card[4] + 2 and card[4] == first_y + 20 * t
+    and name[3] == card[3] + 22 and name[4] == card[4] + (t == 0 and 0 or 5),
+    expect[t][3] .. ": " .. expect[t][1] .. " on its card background, 20 below the line above, the name beside it"
       .. (t == 0 and " at its top (two pages: the numbers under it)" or ", centred (one page: no numbers)"))
   if t > 0 then
     local nums = 0
@@ -62,7 +62,7 @@ card, icon = image(408), image(428)
 check(find("button", "Search Results") and card and icon and icon[2] == "mods/spellbook/files/search_icon.png" and card[2] == "data/ui_gfx/inventory/full_inventory_box.png",
   "Search Results: a magnifying glass, on the inventory's empty slot box")
 local search_line = find("button", "Search Results")
-check(search_line[3] == card[3] + 21 and search_line[4] == card[4] + 5, "the name beside it, centred (one page), as on the other lines")
+check(search_line[3] == card[3] + 22 and search_line[4] == card[4] + 5, "the name beside it, centred (one page), as on the other lines")
 
 -- the page numbers under the name, from 0
 SB.set_search(PLAYER, ""); step(3)
@@ -106,5 +106,5 @@ check(SB.selected == "0:2" and col(nm) == GOLD_C and col(one) == DIM_C and col(f
 
 -- the search box as wide as the panel inside
 local box, panel = find("input"), find("panel")
-check(box.w == panel[4] - 4 and box.x == panel[2] + 2, "the search box as wide as the window inside (" .. box.w .. ")")
+check(box.w == panel[4] - 6 and box.x == panel[2] + 3, "the search box as wide as the window inside, 4 from the border on either side (" .. box.w .. ")")
 print("\nall checks passed")

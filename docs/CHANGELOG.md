@@ -11,8 +11,10 @@ Not released yet.
 - The search box is now "Filter by name": while it has text, every chapter holds only the
   spells whose names contain it, and a chapter with none isn't listed. There is no Search
   Results chapter any more: with "Merge chapters" ticked the results are together on All's
-  pages, and without it they stay in their own chapters. Clearing the box leaves you on the
-  page you are on.
+  pages, and without it they stay in their own chapters. Typing puts every chapter on its
+  first page, and clearing the box leaves you on the page you are on.
+- A chapter no longer remembers a page that went away: it is on its last page then, and stays
+  there if it gets more pages again.
 - A new box, "Merge uses", ticked to begin with. Unticked, a spell has a slot for each number
   of uses left among its copies, on its usual pages. It takes the place of the Copies pages:
   right-clicking a spell no longer does anything, and the right-click hint and its setting are

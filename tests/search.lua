@@ -242,19 +242,17 @@ globals["spellbank2_controls_off"] = "1"; comps[CONTROLS].f.enabled = false
 SB.prepare(PLAYER)
 check(controls() == true and globals["spellbank2_controls_off"] == "", "loaded with the controls off: back on")
 
--- each line's page selected last is kept through the text, also a line's that has no pages
--- meanwhile; what is saved is what is selected now
+-- what is saved with text in the box is what is selected now
 inventory_open = true; step(3)
 SB.switch_page(PLAYER, "0:1"); SB.switch_page(PLAYER, "2:1"); step(3)
-SB.line_page[6] = 4   -- (a line with no pages now: kept all the same)
 type_text("bom")
-check(SB.selected == "0:1" and SB.line_page[6] == 4 and SB.line_page[2] == 1 and SB.line_page[0] == 1, "with text: the lines' pages are kept")
-check(globals["spellbank2_line_pages"] == "0:1;10:1;2:1;6:4" and globals["spellbank2_selected"] == "0:1", "saved: the page selected now, and the lines' pages: " .. globals["spellbank2_selected"] .. " / " .. globals["spellbank2_line_pages"])
+check(globals["spellbank2_line_pages"] == "0:1" and globals["spellbank2_selected"] == "0:1",
+  "saved: the page selected now: " .. globals["spellbank2_selected"] .. " / " .. globals["spellbank2_line_pages"])
 -- loaded with the text still there (the player entity replaced)
 SB.prepare(PLAYER); step(3)
 check(SB.search_text == "bom" and row_str() == "BOMB#3" and SB.selected == "0:1", "loaded with text in the box: still only Bomb")
 type_text("")
-check(SB.selected == "0:1" and SB.line_page[6] == 4 and SB.line_page[0] == 1 and SB.line_page[2] == 1, "emptied: the page and the lines' pages as they were")
+check(SB.selected == "0:1", "emptied: the page stays")
 
 -- a spell stored while the text leaves it out has no page: none is selected for it, and the
 -- message names none; one the text keeps is on its page as usual
@@ -272,4 +270,36 @@ type_text("")
 check(SB.selected == "0:1" and row_str() == "LIGHT_BULLET#-1 BOMB#3", "emptied: Projectiles 0 stays, with every projectile again: " .. row_str())
 SB.switch_page(PLAYER, "2:1"); step(3)
 check(row_str() == "DAMAGE#-1" and find_count("^2$"), "and both Damage are on Modifiers 0")
+
+-- Each line's page selected last (SB.line_page) is that of a page there is: a change of the
+-- text puts every line on its first page, as it does the selected one, and nothing goes back
+-- when the box is emptied. Here Projectiles has three pages (a slot for each of 39 Bomb
+-- groups, and Spark bolt), its third selected last, and Modifiers 0 is selected
+SB.set_merge_uses(PLAYER, false)
+for u = 4, 40 do SB.add("BOMB", u, 1) end; step(3)
+check(#SB.layout().by_type[0] == 3, "three pages of projectiles: " .. #SB.layout().by_type[0])
+local function third_then_modifiers() SB.switch_page(PLAYER, "0:3"); SB.switch_page(PLAYER, "2:1"); step(3) end
+third_then_modifiers()
+check(SB.line_page[0] == 3 and SB.selected == "2:1", "Projectiles' third page, then Modifiers 0: Projectiles keeps its third")
+type_text("m")
+check(#SB.layout().by_type[0] == 3 and SB.selected == "2:1" and SB.line_page[0] == nil,
+  "\"m\", which Bomb and Damage have: Projectiles still has three pages, and is on its first: " .. tostring(SB.line_page[0]))
+type_text("")
+check(SB.selected == "2:1" and SB.line_page[0] == nil, "emptied: Projectiles stays on its first page: " .. tostring(SB.line_page[0]))
+
+-- and a line's page that there no longer is isn't kept, however it went, also when there is
+-- such a page again later: the line's last page is kept in its place, or none if the line has
+-- no pages
+third_then_modifiers()
+SB.set_merge_uses(PLAYER, true); step(3)
+check(#SB.layout().by_type[0] == 1 and SB.line_page[0] == 1, "Merge uses ticked: one page of projectiles, which is the one kept: " .. tostring(SB.line_page[0]))
+SB.set_merge_uses(PLAYER, false); step(3)
+check(#SB.layout().by_type[0] == 3 and SB.line_page[0] == 1 and SB.selected == "2:1",
+  "unticked again: three pages, and Projectiles stays on its first: " .. tostring(SB.line_page[0]))
+third_then_modifiers()
+SB.set_merge_categories(PLAYER, true); step(3)
+check(SB.line_page[0] == nil and SB.line_page[2] == nil and SB.line_page[SB.ALL] == 1, "Merge chapters ticked: only All has pages, and only its page is kept")
+SB.set_merge_categories(PLAYER, false); step(3)
+check(SB.selected == "0:1" and SB.line_page[0] == 1 and SB.line_page[SB.ALL] == nil, "unticked again: Projectiles 0, and All's page isn't kept")
+check(globals["spellbank2_line_pages"] == "0:1", "what is saved is the same: " .. globals["spellbank2_line_pages"])
 print("\nall checks passed")

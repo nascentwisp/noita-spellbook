@@ -63,10 +63,14 @@ check(SB.selected == "6:4", "Projectiles, then the Utility line's >: its page 4 
 click = { match = "Projectiles" }; step(3)
 click = { match = "<" }; step(3)
 check(SB.selected == "6:3", "and its <: the page before the one it kept")
--- a line with fewer pages than the number of the page it kept: its last page stands for it
+-- loaded: the line's page comes back
+SB.prepare(PLAYER); step(3)
+check(SB.line_page[6] == 3 and SB.selected == "6:3", "saved and loaded: the Utility line's page 3 comes back")
+-- a line with fewer pages than the number of the page it kept: its last page is kept instead
 click = { match = "Projectiles" }; step(3)
 SB.line_page[6] = 99; step(3)
-check(find("button", tostring(pages_u - 1)) and find("text", ">") and not find("button", ">"), "the page it kept is gone: the counter shows its last page, " .. (pages_u - 1))
+check(SB.line_page[6] == pages_u, "the page it kept is gone: its last page is the one kept: " .. tostring(SB.line_page[6]))
+check(find("button", tostring(pages_u - 1)) and find("text", ">") and not find("button", ">"), "the counter shows its last page, " .. (pages_u - 1))
 click = { match = tostring(pages_u - 1) }; step(3)
 check(SB.selected == "6:" .. pages_u, "and a click on it selects that page")
 click = { match = "Projectiles" }; step(3)

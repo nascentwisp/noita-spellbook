@@ -18,13 +18,15 @@ check(group("BOMB", 3).count == 4 and group("DAMAGE", -1).count == 1 and where("
   "loaded: the card that was in the row isn't counted twice")
 check(SB.selected == "2:1" and row_str() == "DAMAGE#-1", "the selected page comes back")
 
--- each line's page that was selected last is saved too, and comes back
+-- each line's page that was selected last is saved too, and comes back; one of a page there
+-- isn't (here a line with no spells) is left out
 globals["spellbank2_line_pages"] = "0:1;2:1;6:4"
 SB.groups, SB.selected, SB.line_page = {}, nil, {}
 SB.prepare(PLAYER); step(3)
-check(SB.line_page[6] == 4 and SB.line_page[2] == 1 and SB.line_page[0] == 1, "each line's page selected last comes back")
+check(SB.line_page[2] == 1 and SB.line_page[0] == 1, "each line's page selected last comes back")
+check(SB.line_page[6] == nil, "but not the page of a line that has none")
 SB.save()
-check(globals["spellbank2_line_pages"] == "0:1;2:1;6:4", "and is saved again as it was: " .. tostring(globals["spellbank2_line_pages"]))
+check(globals["spellbank2_line_pages"] == "0:1;2:1", "and they are saved again as they are: " .. tostring(globals["spellbank2_line_pages"]))
 
 -- seen in play: a Spark bolt and an Unstable crystal, one copy each, both shown in the row; after
 -- a save and load both were gone (the row's cards, killed while loading, are still listed by the

@@ -69,12 +69,14 @@ it define.
   has no pages and isn't listed.
 - **Selection.** `SB.selected` is the selected page's key. `SB.line_page[type]` is the number
   of each line's page that was selected last (`SB.keep_line_page`), kept for every line
-  however it is drawn; a line with the arrows shows it and goes back to it. `SB.resolve(key)`
+  however it is drawn; a line with the arrows shows it and goes back to it. Only a page there
+  is is kept (chosen in play): a line left with fewer pages keeps its last, a line left with
+  none keeps none, and neither goes back when there are more pages again. `SB.resolve(key)`
   gives the nearest page that exists. `SB.page_sig(page)` is what a page holds as one string;
   the row is refilled when it changes. When the search box's text changes (`SB.set_search`),
   the page selected is the selected line's first if the line still has pages, otherwise the
-  first there is. When the box is emptied the selected page stays: nothing selected earlier
-  is kept to go back to (chosen in play).
+  first there is, and every other line is on its first page too. When the box is emptied the
+  selected page stays: nothing selected earlier is kept to go back to (chosen in play).
 - **Saved** in the run's global values: `spellbank2_stacks` (`ID#uses=count;...`),
   `spellbank2_selected`, `spellbank2_line_pages` (`type:number;...`), and the log,
   `spellbank2_debug_log`. The keys keep the mod's old name

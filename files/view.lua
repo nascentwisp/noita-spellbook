@@ -11,12 +11,20 @@ SB.search_text = SB.search_text or ""          -- the search box's text: only sp
 -- line, however it is drawn (a rule chosen in play: resizing the panel, which changes a line between
 -- numbers and arrows, must not lose it), and saved with the run (SB.save). A line with the arrows
 -- shows it and goes back to it (the panel's pager).
--- SB.keep_line_page notes the selected page; it is called before the pages are saved and before
--- the panel is drawn.
+-- Only a page there is is kept (chosen in play: a page that went away isn't gone back to when
+-- there is such a page again). A line with fewer pages than the number kept keeps its last
+-- page, as the selected page does (SB.resolve); a line with no pages keeps none.
+-- SB.keep_line_page sees to that and notes the selected page; it is called before the pages
+-- are saved, before the panel is drawn, and when one of the panel's boxes changes.
 SB.line_page = SB.line_page or {}
 function SB.keep_line_page()
-	local t, n = string.match(SB.selected or "", "^(%d+):(%d+)$")
-	if t then SB.line_page[tonumber(t)] = tonumber(n) end
+	local L = SB.layout()
+	for t, n in pairs(SB.line_page) do
+		local pages = L.by_type[t] and #L.by_type[t] or 0
+		if pages == 0 then SB.line_page[t] = nil elseif n > pages then SB.line_page[t] = pages end
+	end
+	local page = L.by_key[SB.selected or ""]
+	if page and page.type then SB.line_page[page.type] = page.number end
 end
 
 -- Stores one copy of a spell, and selects the page it is on, so it stays in view (unless the
@@ -80,6 +88,7 @@ end
 local function set_box(player, id, on)
 	SB.set_setting(id, on)
 	SB.log(id .. " " .. (on and "on" or "off"))
+	SB.keep_line_page()
 	SB.update_display(player)
 end
 function SB.set_merge_categories(player, on) set_box(player, "merge_categories", on) end
@@ -88,14 +97,15 @@ function SB.set_hide_unowned(player, on) set_box(player, "hide_unowned", on) end
 
 -- The search box's text changed. With text, the page selected is the first of the selected
 -- line's if the line still has pages, otherwise the first page there is, so what was typed is
--- in view; with nothing matching, there is no page. Emptied, the selected page stays. Nothing
--- selected earlier is kept to go back to (chosen in play: a page that came back when the box
--- was emptied was a surprise).
+-- in view, and every other line is on its first page too; with nothing matching, there is no
+-- page. Emptied, the selected page stays. Nothing selected earlier is kept to go back to
+-- (chosen in play: a page that came back when the box was emptied was a surprise).
 function SB.set_search(player, text)
 	text = text or ""
 	if text == SB.search_text then return end
 	SB.search_text = text
 	if text ~= "" then
+		SB.line_page = {}
 		local L = SB.layout()
 		local line = L.by_type[SB.key_type(SB.selected) or -1]
 		local first = (line and line[1]) or L.pages[1]

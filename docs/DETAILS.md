@@ -123,7 +123,9 @@ narrow), and under the name its page numbers.
   next and last page).
 - Each chapter remembers the page of its that was selected last. A chapter with the arrows
   keeps showing that page's number, in grey, while another chapter's page is selected: click
-  the number to go back to that page; the arrows count from it.
+  the number to go back to that page; the arrows count from it. A page that goes away isn't
+  remembered: the chapter is then on its last page, and stays there if it gets more pages
+  again.
 - Nothing in the list has a tooltip: it would cover the list while you sweep over it.
 
 **Focus.** Click anywhere on the panel and it has focus, until you click somewhere else or
@@ -166,14 +168,13 @@ spell isn't listed. With "Merge chapters" ticked they are all on All's pages.
 - As you type, the first page of the chapter you are on is selected if it still has spells,
   otherwise the first page there is. If nothing matches, the line beside SPELLS reads "Page: No
   matching spells".
-- When you clear the box you stay on the page you are on. The page you were on before you
-  typed isn't gone back to.
+- Typing also puts every other chapter on its first page. When you clear the box you stay on
+  the page you are on: the pages from before you typed aren't gone back to.
 - The box only takes typing after you click it. While it has the keyboard its border is white
   and the game's own keys are switched off, so typing doesn't also switch wands.
 - Click again, or press Enter or Escape, to give the keyboard back. Closing the inventory does
   too. The text stays until you clear it.
-- Right-click the box to clear it. Clearing it goes back to the page you were on before you
-  typed, and each chapter is back on the page it was on.
+- Right-click the box to clear it.
 - A spell stored while the text leaves it out is in the spellbook, on no page until the box is
   cleared.
 - Keys are read by their position, so another keyboard layout types what a QWERTY keyboard

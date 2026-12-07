@@ -38,6 +38,7 @@ it define.
 | `files/spell_refresh_append.lua` | Appended to the game's spell refresher script; signals a refresh through a global value. |
 | `files/*.png` | The mod's own pictures: a transparent 18 x 18 hit area, the search and bookmark icons, the three resize markers and the move marker. `dev/make_icons.py` draws the bookmark and the markers. |
 | `workshop.xml`, `workshop_preview_image.png` | For the Workshop upload: name, tags, the folders left out (`tests`, `dev`, `docs`), the preview picture. Its description is empty in the repository: the release puts the text of `dev/workshop_description.txt` there for the upload, which `luajit dev/workshop_description.lua` makes from README.md (Steam's BBCode; without the title, the preview picture, Install, the AI disclosure and the License; double quotes made single, as the text goes inside an XML attribute). |
+| `workshop_id.txt`, `mod_id.txt`, `compatibility.xml` | Written by the Workshop upload. `workshop_id.txt` is the Workshop item's number, written once by the first upload: it is kept in git, because without it an upload makes a new Workshop item instead of updating this one, and nothing can make the file again. `mod_id.txt` (the folder name the game gives the Workshop copy) and `compatibility.xml` (the game version the mod was built with) are written again by every upload, so git ignores them. |
 | `dev/` | Scripts: restarting the game, releasing, the dev tools mod, the title picture, the Workshop description's text. |
 | `tests/` | The stand-in for the Noita API and the tests. |
 

@@ -4,6 +4,10 @@ The version is in `files/version.lua`. It is shown at the bottom of the mod's se
 start of each session's log. Each release has a heading here, newest first, and a git tag
 (`v1.1.0`); its Workshop change note starts with the version.
 
+## 1.2.2
+
+Not released yet.
+
 ## 1.2.1
 
 - Fixed, with the multiplayer mod Entangled Worlds: a spell another player dropped was stored

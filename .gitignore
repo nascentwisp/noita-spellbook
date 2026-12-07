@@ -1,14 +1,16 @@
-# Claude Code's working notes for this project (kept local)
+# Claude Code's working notes for this project (kept local; the release moves it into dev/
+# while it uploads, so it is ignored wherever it is)
 CLAUDE.md
 
-# written by the game
-compatibility.xml
-
-# written by the Workshop upload (noita_dev.exe -workshop_upload)
-mod_id.txt
+# written again by every Workshop upload (noita_dev.exe -workshop_upload).
+# workshop_id.txt is not here: it is written once, by the first upload, and has to be kept
+/compatibility.xml
+/mod_id.txt
 
 # the Noita Blackletter font, downloaded by dev/title/make_title.py (it has no licence)
 dev/title/font/
+
+# Python's cache, from the scripts in dev/
 __pycache__/
 
 # written by the Spellbook dev tools mod while the game runs (the log, commands and their results)

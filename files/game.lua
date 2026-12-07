@@ -1,6 +1,8 @@
--- Spellbook: what runs each frame (SB.tick, from init.lua): the mouse, the spell refresher, the
--- Unlimited spells perk and the sync, in that order; and taking over the player entity when the
--- game is loaded or the player is replaced (polymorph and back).
+-- Spellbook: what runs each frame. The game's callbacks (init.lua hands them over: SB.run_frame
+-- and, while the game is paused, SB.paused_frame) run a frame: the mouse buttons, the player
+-- entity, SB.tick, the shortcuts, the drawing. SB.tick is the mouse, the spell refresher, the
+-- Unlimited spells perk and the sync, in that order. Also here: taking over the player entity
+-- when the game is loaded or the player is replaced (polymorph and back).
 
 -- The spell refresher's script (spell_refresh_append.lua, in another Lua state) sets this global
 -- value when a refresher is picked up. The last request done is kept with the run, so one still
@@ -167,4 +169,61 @@ function SB.tick(player, open, was_open)
 		SB.force_refresh(player)
 	end
 	if changed then SB.save() end
+end
+
+-- The game's callbacks -------------------------------------------------------------------
+
+local gui = nil
+local ready = false               -- the run has been loaded (SB.prepare)
+local inventory_was_open = false
+local inventory_pause = false     -- the game is paused by the inventory being open
+
+local function with_player()
+	local player = SB.get_player()
+	if player == nil then return end
+	if not ready then
+		SB.prepare(player)
+		ready = true
+	elseif player ~= SB.player then
+		-- a new player entity (polymorph and back)
+		SB.player_changed(player)
+		inventory_was_open = false
+	end
+
+	local open = GameIsInventoryOpen()
+	SB.tick(player, open, inventory_was_open)
+	SB.run_shortcuts(player, open)
+	SB.keep_held_item(player, open)
+	if open then
+		SB.draw_ui(gui, player)
+	elseif inventory_was_open then
+		SB.inventory_closed(player)
+	end
+	inventory_was_open = open
+end
+
+-- One frame (OnWorldPostUpdate).
+function SB.run_frame()
+	if gui == nil then gui = GuiCreate() end
+	GuiStartFrame(gui)
+	SB.read_buttons()
+	with_player()
+	SB.flush_log()
+end
+
+-- The game was paused or went on (OnPausedChanged).
+function SB.paused_changed(is_paused, is_inventory_pause)
+	inventory_pause = is_paused and is_inventory_pause
+	-- the pause screen (where the mod settings are opened): they show the log's newest lines
+	if is_paused and not is_inventory_pause then SB.publish_log() end
+end
+
+-- A frame while the game is paused (OnPausePreUpdate). If the game is set to pause while the
+-- inventory is open, world updates stop, so the spellbook runs from here instead.
+function SB.paused_frame()
+	if inventory_pause then
+		SB.run_frame()
+	elseif gui ~= nil then
+		GuiStartFrame(gui)
+	end
 end

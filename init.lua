@@ -1,5 +1,5 @@
--- Spellbook: entry point. Loads the mod's files (each one's first lines say what it holds) and runs
--- the spellbook every frame, also while the game is paused by the inventory.
+-- Spellbook: entry point. Loads the mod's files (each one's first lines say what it holds) and
+-- hands the game's callbacks to them: files/game.lua has what runs each frame.
 
 for _, file in ipairs({
 	"version", "core",                       -- the version; settings, the log, messages, mouse buttons
@@ -13,59 +13,6 @@ end
 
 ModLuaFileAppend("data/scripts/items/spell_refresh.lua", "mods/spellbook/files/spell_refresh_append.lua")
 
-local gui = nil
-local ready = false
-local inventory_was_open = false
-local inventory_pause = false
-
-local function run_frame()
-	local player = SB.get_player()
-	if player == nil then return end
-	if not ready then
-		SB.prepare(player)
-		ready = true
-	elseif player ~= SB.player then
-		-- a new player entity (polymorph and back)
-		SB.player_changed(player)
-		inventory_was_open = false
-	end
-
-	local open = GameIsInventoryOpen()
-	SB.tick(player, open, inventory_was_open)
-	SB.run_shortcuts(player, open)
-	SB.keep_held_item(player, open)
-	if open then
-		SB.draw_ui(gui, player)
-	elseif inventory_was_open then
-		SB.inventory_closed(player)
-	end
-	inventory_was_open = open
-end
-
-local function frame()
-	if gui == nil then gui = GuiCreate() end
-	GuiStartFrame(gui)
-	SB.read_buttons()
-	run_frame()
-	SB.flush_log()
-end
-
-function OnWorldPostUpdate()
-	frame()
-end
-
--- If the game is set to pause while the inventory is open, world updates stop, so the spellbook
--- runs from the pause callback instead.
-function OnPausedChanged(is_paused, is_inventory_pause)
-	inventory_pause = is_paused and is_inventory_pause
-	-- the pause screen (where the mod settings are opened): they show the log's newest lines
-	if is_paused and not is_inventory_pause then SB.publish_log() end
-end
-
-function OnPausePreUpdate()
-	if inventory_pause then
-		frame()
-	elseif gui ~= nil then
-		GuiStartFrame(gui)
-	end
-end
+function OnWorldPostUpdate() SB.run_frame() end
+function OnPausedChanged(is_paused, is_inventory_pause) SB.paused_changed(is_paused, is_inventory_pause) end
+function OnPausePreUpdate() SB.paused_frame() end

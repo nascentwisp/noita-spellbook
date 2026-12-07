@@ -71,7 +71,7 @@ function SB.log(msg)
 	SB.log_dirty = true
 end
 
--- Puts the log's new lines in the saved value: once a frame, at its end (init.lua).
+-- Puts the log's new lines in the saved value: once a frame, at its end (SB.run_frame).
 function SB.flush_log()
 	if not SB.log_dirty then return end
 	SB.log_dirty = false
@@ -79,7 +79,7 @@ function SB.flush_log()
 end
 
 -- Hands the log's newest lines to the mod settings menu (the hidden setting "log_view"), under a
--- first line with the version. Called when the game is paused (init.lua): the menu is opened from
+-- first line with the version. Called when the game is paused (SB.paused_changed): the menu is opened from
 -- the pause screen.
 local VIEW_LINES = 30
 function SB.publish_log()
@@ -108,7 +108,7 @@ end
 
 -- The buttons this frame, and which went down or up since the frame before, as
 -- SB.buttons = { left, right, pressed, released, right_pressed, wheel }. Read once a frame, before
--- anything else (init.lua), so every part of the mod sees the same press. A button already held
+-- anything else (SB.run_frame), so every part of the mod sees the same press. A button already held
 -- when the inventory is opened is not a press.
 function SB.read_buttons()
 	local last = SB.buttons or {}

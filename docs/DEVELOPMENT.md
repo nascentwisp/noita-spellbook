@@ -16,7 +16,7 @@ it define.
 
 | File | What it holds |
 |---|---|
-| `init.lua` | Entry point: loads the files, and runs the spellbook every frame (also while the inventory pauses the game). |
+| `init.lua` | Entry point: loads the files and hands the game's three callbacks to `files/game.lua`. Nothing else is in it. |
 | `settings.lua` | The mod settings, and the menu's own drawing: the folding headings, a shortcut's line taking a key, the log's last lines. It runs in the menu's own Lua and can't see `SB`, and it stands on its own: it loads none of the mod's files (see "What the code relies on"), so the version is written in it too. |
 | `files/version.lua` | The version (`SPELLBOOK_VERSION`). `settings.lua` has it too. |
 | `files/core.lua` | Shared: settings (`SB.setting`, `SB.set_setting`), the log (`SB.log`), messages, the mouse buttons and wheel (`SB.buttons`). |
@@ -28,7 +28,7 @@ it define.
 | `files/wands.lua` | Wands: their spells, where wands can be edited, Store all. |
 | `files/view.lua` | Which page is selected and which the row shows; search and copies pages; the two boxes. |
 | `files/keys.lua` | Keyboard shortcuts. |
-| `files/game.lua` | Each frame's order (`SB.tick`); loading; the player entity being replaced. |
+| `files/game.lua` | A frame from the game's callbacks (`SB.run_frame`, also while the inventory pauses the game: `SB.paused_frame`); each frame's order (`SB.tick`); loading; the player entity being replaced. |
 | `files/ui/widgets.lua` | Shared by the drawing: the inventory's positions, colours, layers, every widget ID (`W.ID`), helpers. |
 | `files/ui/spell_row.lua` | At the spell row: the page name and Store all; counts, the next copy of a dragged card, faded slots, the bookmark. |
 | `files/ui/search.lua` | The search box. |

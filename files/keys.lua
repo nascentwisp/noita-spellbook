@@ -69,7 +69,7 @@ local ACTIONS = {
 }
 local WHEN_CLOSED = { store_held = true, store_all = true }
 
--- Each frame (init.lua, after the sync, where the panel's buttons act too).
+-- Each frame (SB.run_frame, after the sync, where the panel's buttons act too).
 function SB.run_shortcuts(player, open)
 	local typing = SB.ui.search_focus == true
 	local held = SB.button_held()

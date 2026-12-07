@@ -30,6 +30,38 @@ local function read(name)
 	return text
 end
 
+-- The game's images ------------------------------------------------------------------------------
+
+-- The game's own images are packed away and can be read only while the mods are being loaded.
+-- So: io/images.txt lists images, one name on a line, and at each start of the game their pixels
+-- are written to io/pixels.txt: a line with the name and size, then a line for each row of
+-- pixels, each pixel as rrggbbaa.
+local function write_pixels()
+	local wanted = read("images.txt")
+	if not wanted or not ModImageMakeEditable then return end
+	local out = {}
+	for name in string.gmatch(wanted, "[^\r\n]+") do
+		if not ModDoesFileExist(name) then
+			out[#out + 1] = name .. " (no such file)"
+		else
+			local id, w, h = ModImageMakeEditable(name, 0, 0)
+			out[#out + 1] = name .. " " .. w .. "x" .. h
+			for y = 0, h - 1 do
+				local row = {}
+				for x = 0, w - 1 do
+					local v = ModImageGetPixel(id, x, y)   -- alpha, blue, green, red: a byte each
+					row[#row + 1] = string.format("%02x%02x%02x%02x", bit.band(v, 255),
+						bit.band(bit.rshift(v, 8), 255), bit.band(bit.rshift(v, 16), 255), bit.band(bit.rshift(v, 24), 255))
+				end
+				out[#out + 1] = table.concat(row, " ")
+			end
+		end
+	end
+	write("pixels.txt", table.concat(out, "\n") .. "\n")
+end
+local ok, err = pcall(write_pixels)
+if not ok then write("pixels.txt", "error: " .. tostring(err) .. "\n") end
+
 -- Helpers for commands ---------------------------------------------------------------------------
 
 function player() return (EntityGetWithTag("player_unit") or {})[1] end

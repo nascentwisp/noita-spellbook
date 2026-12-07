@@ -200,7 +200,9 @@ function GuiZSetForNextWidget(g, z) next_z = z end
 -- input as .options
 function GuiOptionsAddForNextWidget(g, o) next_options[#next_options + 1] = o end
 function GuiColorSetForNextWidget(g, r, gr, b) next_color = { r, gr, b } end
-function GuiImageNinePiece(g, id, x, y, w, h) table.insert(gui_log, { "panel", x, y, w, h, z = take_z() }) end
+function GuiImageNinePiece(g, id, x, y, w, h, alpha, sprite, sprite_highlight)
+	table.insert(gui_log, { "panel", x, y, w, h, z = take_z(), alpha = alpha, sprite = sprite, sprite_highlight = sprite_highlight })
+end
 function ModSettingSet(k, v) settings[k] = v end
 -- the mod settings menu's values (applied when it closes)
 next_settings = {}

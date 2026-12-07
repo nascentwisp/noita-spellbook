@@ -113,7 +113,9 @@ it define.
   flying spells at -450; the game's tooltips are in front of all of them. The panel's layer is
   `W.Z_PANEL`, read each frame from the setting "Panel layer (z-index)" (`W.read_panel_z`);
   everything of the panel's, and the flying spells, is drawn relative to it.
-- **The panel** is the game's own panel graphic (`GuiImageNinePiece` with no sprite). Its size
+- **The panel**'s background is `files/panel.png`, drawn with `GuiImageNinePiece`: the border
+  of the game's panel around a wand, and the black, partly see-through inside of the one around
+  the held wand (the user asked for that; `dev/make_icons.py` draws it). Its size
   comes from `panel_size`: the saved width and height, clamped between the least its contents
   need and the screen's size. The least width is what the name "Proj. modifiers" needs beside
   a card (the user's choice): 85 with the border, so that at the screen's right edge the panel
@@ -133,7 +135,9 @@ it define.
   and handles dragging it.
 - **Hiding what is scrolled out.** The game can't clip a drawing, so the list is drawn behind
   two covers the colour of the panel, over the panel's top part and its bottom part; the title
-  bar, the boxes and the search box are drawn in front of the covers. A part of a line is drawn
+  bar, the boxes and the search box are drawn in front of the covers. The covers are solid: a
+  see-through one would hide nothing. So while the list scrolls, the panel's top and bottom
+  parts are solid black and only the list between them is see-through. A part of a line is drawn
   only while what is out of view fits behind a cover (`shown`). The game still reports clicks on
   a button's hidden part, so a partly hidden button only acts with the mouse in the list
   (`acts`).
@@ -252,10 +256,14 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   too (the user's report). A script can set the held item: `Inventory2Component.mActiveItem`,
   with `mActualActiveItem` set to 0 and `mForceRefresh`; the game keeps it (tried with the dev
   tools).
-- The inside of the game's panel graphic is one solid colour, (14, 13, 11): the same in a
-  screenshot over a bright scene and a dark one. The covers use it.
+- The game has two panel pictures, each 9 x 9 (read with the dev tools, and they match a
+  screenshot). `data/ui_gfx/decorations/9piece0_gray.png` is what `GuiImageNinePiece` draws
+  when given no picture, and what the inventory draws around a wand that isn't held: a tan
+  border (148, 128, 100) and an inside of (14, 13, 12), 242 of 255 opaque.
+  `data/ui_gfx/decorations/9piece0.png` is around the held wand: a gold border
+  (201, 137, 48) and a black inside, 212 of 255 opaque.
 - A mod can't change the game's cursor, so the resize and move markers are drawn at it.
-- The game's panel graphic draws its border's tan line (149, 128, 100) 2 outside the area given,
+- A panel picture's border line is drawn 2 outside the area given,
   on every side, with a dark line between it and the area (measured in a screenshot).
 - The game doesn't keep a tooltip on the screen, and in the mod settings a tooltip starts right
   of the setting's widget. Seen to fit: in the settings, lines of up to 74 characters (about
@@ -351,6 +359,10 @@ Two scripts say how good the tests are; neither changes anything in the project:
   there is no player entity. Its helpers: `describe_wands()`, `spellbook()`,
   `always_cast(n, id)`, `add_to_wand(n, id, slot)`, `give(id, count)`. Put the Lua in a file:
   quotes and backslashes don't survive `-Code` (use `string.char(10)` for a newline).
+- The game's own pictures are packed away, and a mod can read their pixels only while the mods
+  load (`ModImageMakeEditable`). The dev tools do: list pictures in
+  `dev/spellbook_dev/io/images.txt`, one name on a line, and after the next restart their
+  pixels are in `io/pixels.txt`.
 - Positions in the inventory are measured from a screenshot of wands set up with a command (6
   screen pixels to one interface pixel in a window 3840 wide).
 - `noita_dev.exe` has its own save, key bindings and mod list (`dev/restart_game.ps1 -Dev`
@@ -442,6 +454,10 @@ From 1.2.2:
   or move marker shows, and letting go over a page number doesn't select it. The same while an
   edge or the title bar is dragged. The names and numbers don't shift while it lasts (they
   are drawn as plain text then).
+- [ ] The panel's background: black and see-through as the held wand's panel is, with its
+  tan border as before. While the list scrolls, the panel's top part (the title bar and the
+  boxes) and its bottom part (the search box) are solid black: does that show over a bright
+  scene, and is it acceptable?
 - [ ] The bookmark's body in the middle of its slot (its picture is drawn half a pixel off the
   grid: sharp at every window size?).
 - [ ] The search's line reading "Search Results", and "Search" with the panel at its least

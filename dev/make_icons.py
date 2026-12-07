@@ -1,4 +1,5 @@
-# Draws the mod's own small pictures: the bookmark, and the resize and move markers (below).
+# Draws the mod's own small pictures: the bookmark, the resize and move markers and the panel's
+# background (below).
 # files/bookmark_icon.png: the bookmark shown, faint, in the spell row's open slot.
 # 16 x 16, drawn by hand (by Claude) after a larger picture the user had generated with Nano
 # Banana (a tall crimson tag, too tall and too fine to scale down): a dark outline, a gold ring near the top with a brown string
@@ -104,3 +105,37 @@ marker(ACROSS, "resize_across.png")
 marker(["".join(row[i] for row in ACROSS) for i in range(len(ACROSS[0]))], "resize_down.png")
 marker(SLANTED, "resize_both.png")
 marker(MOVE, "move.png")
+
+# files/panel.png: the SPELLBOOK panel's background, for GuiImageNinePiece. The game has two such
+# pictures, each 9 x 9 (read from the game by the dev tools, dev/spellbook_dev):
+#   data/ui_gfx/decorations/9piece0_gray.png, around a wand that isn't held: a tan border and an
+#     inside of (14, 13, 12), 242 of 255 opaque;
+#   data/ui_gfx/decorations/9piece0.png, around the held wand: a gold border and a black inside,
+#     212 of 255 opaque.
+# This one has the first one's border, pixel for pixel, and the second one's inside (the user
+# asked for the wand panels' see-through background).
+PANEL = {
+    ".": (255, 255, 255, 0),
+    "o": (0, 0, 0, 0),
+    "c": (180, 159, 129, 255),   # the border's corners
+    "b": (148, 128, 100, 255),   # the border
+    "i": (0, 0, 0, 212),         # the inside
+}
+PANEL_ROWS = [
+    ".........",
+    ".cbbbbco.",
+    ".biiiiic.",
+    ".biiiiib.",
+    ".biiiiib.",
+    ".biiiiib.",
+    ".ciiiiib.",
+    ".ocbbbbc.",
+    ".........",
+]
+panel = Image.new("RGBA", (9, 9))
+for y, row in enumerate(PANEL_ROWS):
+    assert len(row) == 9, (y, len(row))
+    for x, ch in enumerate(row):
+        panel.putpixel((x, y), PANEL[ch])
+panel.save("files/panel.png")
+print("files/panel.png written")

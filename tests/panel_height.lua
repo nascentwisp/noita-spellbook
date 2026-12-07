@@ -1,7 +1,8 @@
 -- The panel has a fixed height: its usual height has room for the eight spell types' lines, and
 -- the search box stays at its bottom. With more lines than fit, the page list scrolls, smoothly
 -- and by pixels: lines can be partly in view, what is out of view hidden behind covers the
--- colour of the panel. The panel is then wider by a gutter for the scroll bar. The list scrolls
+-- colour of the panel (solid, where the panel's own background is partly see-through). The panel
+-- is then wider by a gutter for the scroll bar. The list scrolls
 -- by itself to the line of a page just selected (and stays where it is when a line goes away);
 -- the scroll bar's thumb scrolls it, and so does the mouse wheel while the panel has focus (from
 -- a press on it until a press elsewhere; its border and title bar are then brighter), when the
@@ -33,6 +34,10 @@ local function marker() return image(W.ID.CURSOR_MARK) end
 
 -- its usual height: the eight lines fit exactly, with no scroll bar; the search box at the bottom
 local p = panel()
+local picture = io.open(MOD_ROOT .. tostring(p.sprite):gsub("^mods/spellbook/", ""), "rb")
+ok(p.sprite == "mods/spellbook/files/panel.png" and picture and p.sprite_highlight == p.sprite and p.alpha == 1,
+  "its background is the mod's own picture (see-through inside), the same with the mouse on it")
+picture:close()
 local x0, y0, w0 = p[2], p[3], p[4]
 local top = y0 + 41
 ok(p[5] == 41 + 8 * 20 + 17 and shown() == "1-8" and not thumb() and not image(W.ID.COVER), "its usual height, 218: the eight lines fit, with no scroll bar")
@@ -61,8 +66,9 @@ ok(t and image(W.ID.SCROLL_TRACK) and t[3] == x0 + w0 + 1 and t[4] == top + 18,
 scroll_to(10)
 local name, cover, cover2 = find("button", "Projectiles"), image(W.ID.COVER), image(W.ID.COVER + 1)
 ok(name and name[4] == top - 10, "scrolled 10: the first line is half in view, drawn 10 above the list's top")
-ok(cover and cover[3] == x0 and cover[4] == y0 and cover[5] == 1 and cover.color[1] == W.PANEL_BG[1] and cover.z < name.z,
-  "a cover over the panel's top part, the panel's colour, in front of the list")
+ok(cover and cover[3] == x0 and cover[4] == y0 and cover[5] == 1 and cover.z < name.z
+  and cover.color[1] == 0 and cover.color[2] == 0 and cover.color[3] == 0 and W.PANEL_BG[1] == 0,
+  "a cover over the panel's top part, the panel's black and solid, in front of the list")
 ok(cover2 and cover2[4] == top + 160 and find("text", "SPELLBOOK").z < cover.z and find("text", "Search spells...").z < cover2.z,
   "another over its bottom part; the title and the search box are in front of them")
 ok(image(W.ID.ROW_CARD + 9) and image(W.ID.ROW_CARD + 9)[4] == top + 150, "the last line half in view too")

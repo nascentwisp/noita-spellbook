@@ -11,6 +11,8 @@ Not released yet.
 - Fixed: for Workshop subscribers the last line of the mod's settings read "Version ?"
   instead of the mod's version.
 - The search's chapter is called "Search Results" ("Search" where the panel is too narrow).
+- A page has the same name above the SPELLS inventory as its chapter has in the page list:
+  "Search Results 0" and "Copies 0", without the search text or the spell's name.
 - With no pages yet, the line above the SPELLS inventory reads "Page: No pages yet".
 - The bookmark sits in the middle of its slot.
 

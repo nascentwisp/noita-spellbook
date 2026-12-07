@@ -54,8 +54,8 @@ count in the top-left.
   last copy the slot shows the spell faded (or closes up, with "Hide unowned").
 - For a spell with limited uses, the card shown is the copy with the most uses left (or the
   fewest: the "Show limited-uses spells with" setting), so that is the copy you take.
-- To take a particular copy, right-click the card. Its copies pages open ("Copies of Black Hole
-  0"), with a slot for each number of uses left and how many copies have it. They close when you
+- To take a particular copy, right-click the card. Its copies pages open ("Copies 0"), with a
+  slot for each number of uses left and how many copies have it. They close when you
   select another page. Until you first do this, a hint at the bottom of the screen points it
   out while the mouse is on a spell whose copies differ in uses.
 
@@ -159,7 +159,7 @@ its usual size.
 ## Search
 
 Click the search box at the bottom of the panel and type part of a spell's name. The search
-pages ("Search 'mana' 0") hold the spells whose names contain the text, including ones you
+pages ("Search Results 0") hold the spells whose names contain the text, including ones you
 don't have (unless "Hide unowned" is ticked).
 
 - The box only takes typing after you click it. While it has the keyboard its border is white

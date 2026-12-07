@@ -24,7 +24,7 @@ right_click(2)
 check(SB.selected == "9:1" and SB.shown == "9:1", "right-click on Bomb: its copies page selected and shown")
 check(row_str() == "BOMB#3 BOMB#1 BOMB#0", "a slot for each number of uses, most uses first: " .. row_str())
 check(find_count("^2$") and not find_count("^4$") and not find_count("^1$"), "the count of each: 2 with 3 uses (the others one each, no count)")
-check(find("button", "Copies") and find("text", "Copies of bomb 0"), "listed as Copies in the page list; \"Page: Copies of bomb 0\"")
+check(find("button", "Copies") and find("text", "Copies 0"), "listed as Copies in the page list, and the same above the row: \"Page: Copies 0\"")
 check(where("BOMB").total == 4, "every copy counted once")
 
 -- a copy with 3 uses into a wand: the next one in its slot
@@ -129,7 +129,7 @@ do
   check(SB.selected == "9:2", "back to page 2")
 end
 hover_none(); step(2)
-check(not find_tip("View page: Copies of splitter 2", ""), "no tooltips on the arrows (at the screen's edge they would cover them)")
+check(not find_tip("View page: Copies 2", ""), "no tooltips on the arrows (at the screen's edge they would cover them)")
 click = { match = "<" }; step(4)
 check(SB.selected == "9:1" and find("text", "00"), "< : page 1 again")
 check(find("text", "<") and col(find("text", "<")) == "0.6,0.6,0.6" and not find("button", "<") and col(find("button", ">")) == "1,1,1",

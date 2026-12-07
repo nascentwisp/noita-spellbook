@@ -1,4 +1,4 @@
--- The search box: typing selects a page "Search 'text' 1" with the spells whose name holds the
+-- The search box: typing selects a page "Search Results 0" with the spells whose name holds the
 -- text (any case), grouped as usual; with unowned spells shown, the ones you have none of too, faded.
 -- Clearing it goes back to the spell type page. While the box has the keyboard, the player's
 -- controls are off, so typing doesn't work the game's keys; they come back when it loses the
@@ -39,7 +39,7 @@ check(SB.search_text == "" and find("input").options[1] == 2 and not SB.ui.searc
 hover_none(); step()
 type_text("BoM")
 check(SB.selected == "8:1" and SB.shown == "8:1" and row_str() == "BOMB#3", "\"BoM\": its search page, one slot per spell as usual: " .. row_str())
-check(find("text", "Search 'BoM' 0") and find("button", "Search Results") and find_count("^3$"), "\"Page: Search 'BoM' 0\", its line in the list Search Results; the count shown (3)")
+check(find("text", "Search Results 0") and find("button", "Search Results") and find_count("^3$"), "\"Page: Search Results 0\", named as its line in the list is; the count shown (3)")
 check(not find_text("^Search spells%.%.%.$"), "no Search spells... while there is text")
 
 -- copies taken from a search page are counted as from any page
@@ -57,7 +57,7 @@ SB.set_hide_unowned(PLAYER, true); step(3)
 
 -- no results: an empty page
 type_text("zzz")
-check(SB.selected == "8:1" and row_str() == "" and find("text", "Search 'zzz' 0"), "no results: an empty search page")
+check(SB.selected == "8:1" and row_str() == "" and find("text", "Search Results 0"), "no results: an empty search page")
 
 -- the order in the window: the spell types, then Copies, then Search Results, then the search box
 -- (typing a search closes the copies pages, so they are opened after it)

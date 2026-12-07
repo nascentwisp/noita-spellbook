@@ -1,4 +1,4 @@
--- Helpers shared by the tests. Load after tests/stubs.lua and init.lua.
+-- Helpers shared by the tests. Load after tests/support/stubs.lua and init.lua.
 HB = HB_SPRITE   -- the transparent image over each card (tests hover it)
 INV2 = EntityGetFirstComponentIncludingDisabled(PLAYER, "Inventory2Component")
 
@@ -78,4 +78,22 @@ function row_str()
   for s = 1, 16 do if r[s] then last = s end end
   for s = 1, last do o[s] = r[s] and (r[s].id .. "#" .. r[s].uses) or "." end
   return table.concat(o, " ")
+end
+
+-- Loads settings.lua as the settings menu does for a Workshop subscriber: none of the mod's own
+-- files is to be found (it has to stand on its own; tests/version.lua checks the list this
+-- gives back is empty). The game's library isn't loaded: the stand-in has what the file uses of
+-- it. The settings are then in `mod_settings`.
+function load_settings()
+  local real_dofile, asked = dofile, {}
+  dofile = function(p)
+    if p:match("mod_settings") then return end
+    if p:match("^mods/spellbook/") then asked[#asked + 1] = p; error("file not found: " .. p) end
+    return real_dofile(p)
+  end
+  mod_setting_group_x_offset = 0
+  local ok, err = pcall(real_dofile, "settings.lua")
+  dofile = real_dofile
+  if not ok then error(err, 0) end
+  return asked
 end

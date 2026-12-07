@@ -5,9 +5,9 @@
 -- spell) is the last slot no item is in.
 EXTRA_ACTIONS = {}
 for i = 1, 14 do EXTRA_ACTIONS[i] = { id = "P" .. i, name = "$action_p" .. i, description = "", sprite = "p" .. i .. ".png", type = 0 } end
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 local ids = { "LIGHT_BULLET", "BOMB", "SPLITTER", "ACID_TRAIL" }
 for i = 1, 14 do ids[#ids + 1] = "P" .. i end

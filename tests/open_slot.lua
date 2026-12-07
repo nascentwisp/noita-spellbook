@@ -6,12 +6,12 @@
 -- there; it draws a faint red bookmark in it, whose tooltip says why (in the user's words).
 EXTRA_ACTIONS = {}
 for i = 1, 14 do EXTRA_ACTIONS[i] = { id = "P" .. i, name = "p" .. i, description = "", sprite = "p" .. i .. ".png", type = 0 } end
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
 add_comp(WAND, "ItemComponent", { inventory_slot = { 0, 0 } })
 effects.EDIT_WANDS_EVERYWHERE = 1
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 print = function() end
 local W = SB.widgets
 local function ok(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end

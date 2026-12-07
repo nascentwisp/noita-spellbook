@@ -3,13 +3,13 @@
 -- setting "Keep a log" is turned off, holds the last 400 lines, carries on from an earlier
 -- session, and starts each session with the mod's version, the mods enabled and the settings.
 -- Its last lines are handed to the mod settings when the game is paused, and listed there.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
 add_comp(WAND, "ItemComponent", { inventory_slot = { 0, 0 } })
 function ModGetActiveModIDs() return { "spellbook", "some_other_mod" } end
 settings["spellbook.keep_log"] = false
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 local KEY = "spellbank2_debug_log"
 local function lines() local n = 0 for _ in string.gmatch(globals[KEY] or "", "[^\n]+") do n = n + 1 end return n end
 print = function() end
@@ -62,11 +62,7 @@ check(#shown == 31 and shown[31] == SB.log_lines[#SB.log_lines] and shown[2] == 
 check(next_settings["spellbook.log_view"] == view, "(kept when the menu closes)")
 
 -- the menu: a heading, Log, folded to begin with; unfolded, the lines, long ones carried on
-mod_setting_group_x_offset = 0
-local real_dofile = dofile
-dofile = function(p) if p:match("mod_settings") then return end return real_dofile(p) end
-real_dofile("settings.lua")
-dofile = real_dofile
+load_settings()
 local head, lines_row
 for _, st in ipairs(mod_settings) do
   if st.id == "heading_log" then head = st elseif st.id == "log_lines" then lines_row = st end

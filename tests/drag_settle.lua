@@ -4,11 +4,11 @@
 -- refresh of the inventory on that frame left it there). So the spellbook waits until a card that
 -- left the row has been in the same place three frames running before it does anything; the
 -- card's slot in the row goes on showing the next copy meanwhile.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
 add_comp(WAND, "ItemComponent", { inventory_slot = { 0, 0 } })
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 print = function() end
 local W = SB.widgets
 local function wand_slot(e) return (ComponentGetValue2(EntityGetFirstComponentIncludingDisabled(e, "ItemComponent"), "inventory_slot")) end

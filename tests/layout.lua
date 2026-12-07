@@ -2,12 +2,12 @@
 -- (all its groups together, showing the copy first by uses left), in the game's spell order,
 -- 15 to a page (the row's last slot is left open). A type with nothing to show has no
 -- pages. Unowned spells shown ("Hide unowned" off) give every spell in the game a slot, faded where you have none.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 -- 20 more projectiles, to fill a second page
 EXTRA_ACTIONS = {}
 for i = 1, 20 do EXTRA_ACTIONS[i] = { id = "P" .. i, name = "p" .. i, sprite = "p.png", type = 0 } end
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 inventory_open = true; step(3)
 check(#SB.layout().pages == 0 and find_text("No spells yet") and row_str() == "", "an empty spellbook: no pages, an empty row")

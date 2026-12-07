@@ -1,17 +1,14 @@
 -- The "Upon storing a spell" setting ("Switch to that spell's page" to begin with). With "Keep the
 -- currently selected page", storing a spell leaves the page shown as it was; the message for a pickup still says which page the spell went to.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
 add_comp(WAND, "ItemComponent", { inventory_slot = { 0, 0 } })
 effects.EDIT_WANDS_EVERYWHERE = 1
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 
 -- the setting: on to begin with
-local real_dofile = dofile
-dofile = function(p) if p:match("mod_settings") then return end return real_dofile(p) end
-real_dofile("settings.lua")
-dofile = real_dofile
+load_settings()
 local found
 for _, st in ipairs(mod_settings) do if st.id == "on_store" then found = st end end
 check(found and found.ui_name == "Upon storing a spell" and found.value_default == "switch"

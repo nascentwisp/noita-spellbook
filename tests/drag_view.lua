@@ -2,10 +2,10 @@
 -- the row isn't changed. The slot shows the copy that will take its place: the card's
 -- background, the icon, its uses (top-left) and the count one less; for a last copy, the spell faded
 -- (unowned spells shown), or nothing (and nothing for a copies page's last copy of a group).
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 SB.add("LIGHT_BULLET", -1, 1); SB.add("SPLITTER", -1, 3)
 SB.add("BOMB", 3, 1); SB.add("BOMB", 1, 2)

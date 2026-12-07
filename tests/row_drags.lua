@@ -2,10 +2,10 @@
 -- the spellbook and the group's next copy shows in its place. Moved within the row, a new card is put
 -- in its slot (pages are always in order): setting the moved card's slot back doesn't stick, the
 -- game moves it back again (seen in play).
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 SB.add("LIGHT_BULLET", -1, 1)
 local sp = SB.add("SPLITTER", -1, 3)

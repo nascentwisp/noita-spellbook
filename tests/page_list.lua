@@ -1,12 +1,12 @@
 -- The page list: rest the mouse on a page's name to look at it, click to select it. Letting go
 -- of a dragged spell over a name isn't a click. "Hide unowned" switches the faded spells off and on.
 -- Widget IDs don't change when the row does (the game keys hover highlights to them).
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 -- 20 more projectiles, to fill a second page
 EXTRA_ACTIONS = {}
 for i = 1, 20 do EXTRA_ACTIONS[i] = { id = "P" .. i, name = "p" .. i, sprite = "p.png", type = 0 } end
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 SB.add("LIGHT_BULLET", -1, 1)
 for i = 1, 20 do SB.add("P" .. i, -1, 1) end

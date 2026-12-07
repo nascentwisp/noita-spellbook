@@ -33,11 +33,11 @@ if (-not (Select-String -Path "docs/CHANGELOG.md" -Pattern ("^## " + [regex]::Es
 if ($Notes -notmatch '^[\x20-\x7E]+$' -or $Notes.Contains('"')) { Fail "the notes must be one line of plain ASCII, without double quotes" }
 if (git tag --list "v$version") { Fail "there is already a tag v$version; raise the version in files/version.lua" }
 if (git status --porcelain) { Fail "there are changes that aren't committed" }
-# (the tests, as tests/run.sh runs them: each file with LuaJIT)
+# (the tests, as tests/run.sh runs them: each .lua file directly in tests/ with LuaJIT)
 $luajit = (Get-Command luajit -ErrorAction SilentlyContinue).Source
 if (-not $luajit) { $luajit = "C:/msys64/ucrt64/bin/luajit.exe" }
 if (-not (Test-Path $luajit)) { Fail "LuaJIT not found (it runs the tests)" }
-foreach ($t in Get-ChildItem "tests/*.lua" -Exclude "stubs.lua", "helpers.lua", "game_sizes.lua") {
+foreach ($t in Get-ChildItem "tests/*.lua") {
 	& $luajit "tests/$($t.Name)" *> $null
 	if ($LASTEXITCODE -ne 0) { Fail "tests/$($t.Name) fails (sh tests/run.sh shows why)" }
 }

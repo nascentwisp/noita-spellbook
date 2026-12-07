@@ -4,9 +4,9 @@
 -- it follows the mouse and stays where it is let go, partly off the screen too (enough of its
 -- title bar stays on to drag it back by); the place is kept in a hidden mod setting, for later
 -- runs. It is drawn in front of everything else.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 SB.add("LIGHT_BULLET", -1, 1); SB.add("BOMB", 3, 1); SB.add("DAMAGE", -1, 1)
 inventory_open = true; step(3)
@@ -112,11 +112,7 @@ check(at() == "610,345", "inventory closed and opened again: still there, partly
 -- the mod settings button "Reset panel position and size": puts it back, at its least width;
 -- greyed out while it is there
 SB.set_setting("panel_width", "120"); SB.set_setting("panel_height", "150")
-local real_dofile = dofile
-dofile = function(p) if p:match("mod_settings") then return end return real_dofile(p) end
-real_dofile("settings.lua")
-dofile = real_dofile
-mod_setting_group_x_offset = 0
+load_settings()
 local reset
 for _, st in ipairs(mod_settings) do
   if st.id == "reset_panel_pos" then reset = st end

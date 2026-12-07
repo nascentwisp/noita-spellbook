@@ -6,7 +6,7 @@
 -- centred on the card. The card, the name and the "0"
 -- are one button for the line's first page: any of them under the mouse lights up all three,
 -- for the selected page they are gold, none has a tooltip, and a click on any selects it.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 EXTRA_ACTIONS = {
   { id = "EXPLOSION", name = "Explosion", sprite = "explosion.png", type = 1 },
   { id = "HOMING", name = "Homing", sprite = "homing.png", type = 2 },
@@ -19,7 +19,7 @@ EXTRA_ACTIONS = {
 -- 14 more projectiles: with unowned spells shown, more than 16, two pages
 for i = 1, 14 do EXTRA_ACTIONS[#EXTRA_ACTIONS + 1] = { id = "P" .. i, name = "p" .. i, sprite = "p.png", type = 0 } end
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 SB.add("BOMB", 3, 1); SB.add("DAMAGE", -1, 1)
 settings["spellbook.hide_unowned"] = false

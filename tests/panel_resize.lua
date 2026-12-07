@@ -3,10 +3,10 @@
 -- has room for eleven page numbers on one row. Each line of the page list takes the
 -- fullest layout that fits: its name in full or short; its numbers on one row 3 apart, then 2
 -- apart, then on two rows 3 apart, then 2 apart; with more pages than that, the arrows.
-dofile("tests/stubs.lua")
-dofile("tests/game_sizes.lua")
+dofile("tests/support/stubs.lua")
+dofile("tests/support/game_sizes.lua")
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 print = function() end
 local function ok(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local W = SB.widgets

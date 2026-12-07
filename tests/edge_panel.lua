@@ -3,11 +3,11 @@
 --     jump to the mouse (and that place isn't kept);
 --   * a screen width with a fraction (some resolutions): the window dragged against the right
 --     edge stays there, its place kept as whole pixels and read back.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 local screen_w = 640
 function GuiGetScreenDimensions() return screen_w, 360 end
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 SB.add("LIGHT_BULLET", -1, 1)
 inventory_open = true; step(3)

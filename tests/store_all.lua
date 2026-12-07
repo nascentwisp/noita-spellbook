@@ -4,7 +4,7 @@
 -- -1) must be above 0. Otherwise, or with nothing to take, they are grey text, not buttons, and
 -- the tooltip says why (only that, and only then; and not straight after the click that greyed
 -- the button out, until the mouse has moved off it).
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
 add_comp(WAND, "ItemComponent", { inventory_slot = { 0, 0 } })
 local WAND2 = new_entity("wand2", INV_QUICK)
@@ -12,7 +12,7 @@ add_tag(WAND2, "wand")
 add_comp(WAND2, "ItemComponent", { inventory_slot = { 1, 0 } })
 comps[EntityGetFirstComponentIncludingDisabled(PLAYER, "Inventory2Component")].f.mActiveItem = WAND
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 local always = in_wand("TELEPORT_PROJECTILE", -1, 0)
 comps[EntityGetFirstComponentIncludingDisabled(always, "ItemComponent")].f.permanently_attached = true

@@ -3,12 +3,12 @@
 -- refresher picked up then (the same Holy Mountain) must not make a copy out of nothing.
 -- (Found by the review: the row was refilled while closed, and a refresher then stored a
 -- never_unlimited card in it a second time.)
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 EXTRA_ACTIONS = {
   { id = "NEVER", name = "Never unlimited", sprite = "never.png", type = 0, max_uses = 5, never_unlimited = true },
 }
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 SB.add("BOMB", 3, 1); SB.add("NEVER", 2, 1)
 inventory_open = true; step(3)

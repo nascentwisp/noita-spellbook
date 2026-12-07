@@ -7,10 +7,10 @@
 --     group, not counted twice;
 --   * a spell refresher picked up during a drag (it waits for the button) and the game saved
 --     before it was done: it is done after loading.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 SB.add("BOMB", 3, 2)
 inventory_open = true; step(3)

@@ -1,8 +1,8 @@
 -- A new player entity (as after polymorph and back) takes over the row without counting the
 -- spellbook's cards again.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 SB.add("BOMB", 3, 3)
 inventory_open = true; step(3)

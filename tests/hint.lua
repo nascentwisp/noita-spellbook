@@ -4,9 +4,9 @@
 -- "Show right-click hint" is on (as it is to begin with). The
 -- first right-click on a card turns the setting off; it can be turned on or off in the mod
 -- settings at any time.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 local HINT = "^SPELLBOOK: Right%-click a limited%-uses spell in your inventory to see all its copies$"
 step()
 SB.add("LIGHT_BULLET", -1, 2); SB.add("BOMB", 3, 2)
@@ -36,10 +36,7 @@ hover_slot(2); step()
 check(not find_text(HINT), "the inventory opened again, on Bomb: still gone")
 
 -- the mod settings: an on/off setting, on to begin with
-local real_dofile = dofile
-dofile = function(p) if p:match("mod_settings") then return end return real_dofile(p) end
-real_dofile("settings.lua")
-dofile = real_dofile
+load_settings()
 local st
 for _, s in ipairs(mod_settings) do if s.id == "show_copies_hint" then st = s end end
 check(st and st.ui_name == "Show right-click hint" and st.value_default == true and not st.hidden and not st.ui_fn,

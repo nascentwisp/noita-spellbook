@@ -3,12 +3,12 @@
 -- its page; once a page is shown that way, moving onto another number shows that one at once;
 -- leaving the numbers shows the selected page again at once. A click in a number's area (its gap
 -- too) selects it.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 -- 40 more projectiles: Projectiles 1, 2 and 3
 EXTRA_ACTIONS = {}
 for i = 1, 40 do EXTRA_ACTIONS[i] = { id = "P" .. i, name = "p" .. i, sprite = "p.png", type = 0 } end
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 SB.add("LIGHT_BULLET", -1, 1)
 for i = 1, 40 do SB.add("P" .. i, -1, 1) end

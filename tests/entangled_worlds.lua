@@ -11,12 +11,12 @@
 -- games: gone by the time the wand was looked at). Store all leaves such a wand alone until then.
 -- The last guard is SB.remove_card, the one place the mod removes a spell card: it never removes
 -- one that has the tag, or whose wand has it.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
 add_comp(WAND, "ItemComponent", { inventory_slot = { 0, 0 } })
 comps[EntityGetFirstComponentIncludingDisabled(PLAYER, "Inventory2Component")].f.mActiveItem = WAND
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 
 -- picked up with the inventory closed: the copy is left in the row, alive, not counted yet

@@ -2,12 +2,12 @@
 -- double-clicked or Shift-clicked, which goes to the open slot; one dropped there; a pickup) that
 -- belongs to another page is drawn flying from that slot to its page's button in the panel, which
 -- then blinks.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
 add_comp(WAND, "ItemComponent", { inventory_slot = { 0, 0 } })
 effects.EDIT_WANDS_EVERYWHERE = 1
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 local W = SB.widgets
 local function slot_centre(slot) local x, y = W.slot_pos(SB.row_snapshot(PLAYER), slot); return x + 9, y + 9 end
 -- the centre of a line's card in the panel (from the transparent button over it, 1 in from the card)

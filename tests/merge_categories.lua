@@ -3,7 +3,7 @@
 -- contents. "Merge categories" ticked: one line for all the spells, "All", in the same order as
 -- the type pages give (by type, then the game's order); the Copies and Search lines are as usual.
 -- "Hide unowned" ticked: only the spells you own.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 settings["spellbook.hide_unowned"] = nil   -- the defaults: neither box ticked
 EXTRA_ACTIONS = {
   { id = "EXPLOSION", name = "Explosion", sprite = "explosion.png", type = 1 },
@@ -13,7 +13,7 @@ EXTRA_ACTIONS = {
 -- 14 more projectiles, for a second page with unowned spells shown
 for i = 1, 14 do EXTRA_ACTIONS[#EXTRA_ACTIONS + 1] = { id = "P" .. i, name = "p" .. i, sprite = "p.png", type = 0 } end
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 SB.add("ENERGY_SHIELD", -1, 1); SB.add("DAMAGE", -1, 2); SB.add("EXPLOSION", -1, 1)
 SB.add("BOMB", 3, 1); SB.add("LIGHT_BULLET", -1, 1)
@@ -96,10 +96,7 @@ check(SB.selected == "10:1" and SB.resolve(SB.selected) == "10:1", "loaded: All 
 check(where("DAMAGE").total == 2 and where("LIGHT_BULLET").total == 1, "every copy counted once")
 
 -- the mod settings: Merge categories above Hide unowned spells, both off to begin with
-local real_dofile = dofile
-dofile = function(p) if p:match("mod_settings") then return end return real_dofile(p) end
-real_dofile("settings.lua")
-dofile = real_dofile
+load_settings()
 local collapse_i, hide_i
 for i, st in ipairs(mod_settings) do
   if st.id == "merge_categories" then collapse_i = i; check(st.ui_name == "Merge chapters" and st.value_default == false, "\"Merge categories\", off to begin with") end

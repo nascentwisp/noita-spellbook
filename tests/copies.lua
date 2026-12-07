@@ -2,10 +2,10 @@
 -- of the spell (its copies with the same uses left), one slot each with its count, ordered by
 -- uses left as in the settings. They close when another page is selected. Copies taken from them
 -- are counted as from any page.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 SB.add("LIGHT_BULLET", -1, 1)
 SB.add("BOMB", 3, 2); SB.add("BOMB", 1, 1); SB.add("BOMB", 0, 1)

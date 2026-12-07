@@ -1,9 +1,9 @@
 -- Picked-up spells are stored with their group (same spell, same uses), and the page they are
 -- on is selected. The game only lets the player pick one up with the inventory closed; a spell a
 -- script or another mod adds while it is open goes into the row first, and is stored from there.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 world_pickup("DAMAGE", -1); step()
 check(group("DAMAGE", -1).count == 1 and row_str() == "", "picked up with the inventory closed: stored, the row stays empty")

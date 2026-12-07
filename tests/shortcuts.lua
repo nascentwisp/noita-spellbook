@@ -5,23 +5,19 @@
 -- the keyboard or a mouse button is held.
 EXTRA_ACTIONS = {}
 for i = 1, 20 do EXTRA_ACTIONS[i] = { id = "P" .. i, name = "p" .. i, description = "", sprite = "p" .. i .. ".png", type = 0 } end
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
 add_comp(WAND, "ItemComponent", { inventory_slot = { 0, 0 } })
 comps[EntityGetFirstComponentIncludingDisabled(PLAYER, "Inventory2Component")].f.mActiveItem = WAND
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 print = function() end
 local function press(code, frames) keys_down[code] = true; step(frames or 1); keys_down[code] = nil; step() end
 local function bind(id, code) settings["spellbook.key_" .. id] = code and tostring(code) or "" end
 local K = { J = 13, L = 15, I = 12, K = 14, G = 10, M = 16, H = 11, C = 6, F = 9 }
 
 -- the mod settings: a folded group, every shortcut with no key; set by a click and a key press
-local real_dofile = dofile
-dofile = function(p) if p:match("mod_settings") then return end return real_dofile(p) end
-mod_setting_group_x_offset = 0
-real_dofile("settings.lua")
-dofile = real_dofile
+load_settings()
 local head, by_id, n = nil, {}, 0
 for _, st in ipairs(mod_settings) do
   if st.id == "heading_shortcuts" then head = st end

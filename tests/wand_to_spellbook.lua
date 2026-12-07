@@ -2,10 +2,10 @@
 -- is on is selected, so it stays in view. Dropped onto one of the spellbook's cards, the game swaps
 -- the two; the spellbook takes its card back out of the wand. A spellbook card dragged onto a wand spell
 -- is a swap the player meant: one copy goes into the wand, the wand's spell is stored.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 local sp = SB.add("SPLITTER", -1, 2)
 inventory_open = true; step(3)

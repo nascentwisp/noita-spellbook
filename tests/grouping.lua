@@ -3,10 +3,10 @@
 -- the group for its new uses. Unlimited copies (-1) of a limited spell are a group of their own.
 -- On a page, all the groups of a spell share one slot: it shows the copy first by uses left,
 -- and counts every copy.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 
 -- picked up with the inventory closed

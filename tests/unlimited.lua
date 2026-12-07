@@ -4,12 +4,12 @@
 -- uses left of a spell the perk affects is combined into the spell's unlimited group, and so are
 -- limited copies stored later. The row is refilled, but not while a mouse button is held. The
 -- spell refresher then leaves those spells alone.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 EXTRA_ACTIONS = {
   { id = "NEVER", name = "Never unlimited", sprite = "never.png", type = 0, max_uses = 5, never_unlimited = true },
 }
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 SB.add("BOMB", 3, 2); SB.add("BOMB", 1, 1); SB.add("NEVER", 2, 1); SB.add("LIGHT_BULLET", -1, 1)
 SB.add("GONE_MOD_SPELL", 2, 1)   -- from a mod that isn't loaded: left alone

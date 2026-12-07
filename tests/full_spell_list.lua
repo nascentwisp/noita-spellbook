@@ -3,10 +3,10 @@
 -- the panel is narrow enough to clear a 26-slot wand at the screen's right edge, each type's page
 -- numbers go on one or two rows beside its card, a line with too many for that has arrows
 -- instead, which fit, and the list fits on the screen.
-dofile("tests/stubs.lua")
-dofile("tests/game_sizes.lua")   -- (the game's text widths and spell counts; label_y, page_numbers)
+dofile("tests/support/stubs.lua")
+dofile("tests/support/game_sizes.lua")   -- (the game's text widths and spell counts; label_y, page_numbers)
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 settings["spellbook.hide_unowned"] = false
 settings["spellbook.panel_width"] = "0"     -- (dragged to its least width)
 settings["spellbook.panel_height"] = "280"  -- (and tall enough for every line: the list doesn't scroll)

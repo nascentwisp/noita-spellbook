@@ -8,13 +8,13 @@
 --   * a line keeps its page while another line's page is selected, and a line with the arrows
 --     shows it and goes back to it;
 --   * a spell unlocked during the run, with unowned spells shown: its placeholder appears.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
 -- 400 spells named "q...", for a search with too many pages for numbers
 EXTRA_ACTIONS = {}
 for i = 1, 400 do EXTRA_ACTIONS[i] = { id = "Q" .. i, name = "q" .. i, sprite = "q.png", type = 6 } end
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 for u = 1, 18 do SB.add("BOMB", u, 1) end; SB.add("SPLITTER", -1, 1)   -- Bombs with 1 to 18 uses: 18 groups
 inventory_open = true; step(3)

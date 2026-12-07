@@ -1,9 +1,9 @@
 -- Saving and loading: groups and the selected page. Cards shown in the row when the game was
 -- saved aren't counted twice. A spell refresher refills limited-use groups, combining them
 -- with full ones.
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 globals["spellbank2_stacks"] = "BOMB#3=4;DAMAGE#-1=1"
 step()
 check(group("BOMB", 3).count == 4 and group("DAMAGE", -1).count == 1, "loaded: " .. globals["spellbank2_stacks"])

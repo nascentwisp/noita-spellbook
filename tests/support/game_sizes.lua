@@ -1,6 +1,6 @@
 -- For tests of the panel as the game lays it out: text as wide as the game reports it (asked in
 -- the game with GuiGetTextDimensions), and the game's own number of spells of each type. Load
--- after tests/stubs.lua and before init.lua; page_numbers needs tests/helpers.lua by the time it
+-- after stubs.lua and before init.lua; page_numbers needs helpers.lua by the time it
 -- is called.
 
 -- the panel's names, boxes and arrows; digits 6 wide, "1" 4 ("10": 10); other letters 4 wide

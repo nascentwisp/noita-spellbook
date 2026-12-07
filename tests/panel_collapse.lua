@@ -2,9 +2,9 @@
 -- panel collapses to its title bar and the arrow points down; clicked again, the whole panel is
 -- back. A press on the arrow doesn't drag the panel. Collapsing gives back the search box's
 -- keyboard. The panel stays collapsed in later runs (a hidden mod setting).
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 SB.add("LIGHT_BULLET", -1, 1); SB.add("DAMAGE", -1, 1)
 inventory_open = true; step(3)
@@ -61,10 +61,7 @@ check(settings["spellbook.panel_collapsed"] == false and panel()[5] == full_h an
 check(arrow_rows() == "1,3,5,7", "the arrow points up again")
 
 -- the hidden setting in settings.lua
-local real_dofile = dofile
-dofile = function(p) if p:match("mod_settings") then return end return real_dofile(p) end
-real_dofile("settings.lua")
-dofile = real_dofile
+load_settings()
 local found
 for _, st in ipairs(mod_settings) do if st.id == "panel_collapsed" then found = st end end
 check(found and found.hidden and found.value_default == false, "a hidden setting, off to begin with")

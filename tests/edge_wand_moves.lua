@@ -2,12 +2,12 @@
 -- (the mouse reached it in the same frame, or a gamepad): one copy goes into the wand. Only a wand
 -- spell arriving in the card's slot at the same time makes it a swap (the spellbook's card is then
 -- taken back out: wand_to_spellbook.lua).
-dofile("tests/stubs.lua")
+dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
 add_comp(WAND, "ItemComponent", { inventory_slot = { 0, 0 } })
 effects.EDIT_WANDS_EVERYWHERE = 1
 dofile(MOD_ROOT .. "init.lua")
-dofile("tests/helpers.lua")
+dofile("tests/support/helpers.lua")
 step()
 SB.add("SPLITTER", -1, 3)
 inventory_open = true; step(3)

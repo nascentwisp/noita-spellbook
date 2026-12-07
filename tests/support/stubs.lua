@@ -162,13 +162,15 @@ local function take_z() local z = next_z; next_z = nil; return z end
 function GuiText(g, x, y, s, scale, font) next_options = {}; last_widget = { "text", s, x, y, color = take_color(), font = font, z = take_z() }; table.insert(gui_log, last_widget) end
 -- click = { match = label }: the game reports a click on the button with that label (or picture).
 -- click = { at_mouse = true }: a click where the mouse is (mouse_at_ui). As seen in play, the
--- game reports it on the first text button drawn whose text's area holds the mouse, and takes a
--- line of text to be 11 tall: of two buttons closer together than that, on the upper one.
+-- game reports it on the first text button drawn whose text's area holds the mouse. It reports
+-- a line of text as 11 tall, but had the mouse on a button just under those rows too (Hide
+-- unowned, from the top of the list 11 under it): here a button's area is taken as 12 tall,
+-- which is a guess at how far that reaches.
 local function clicked(key, x, y)
   if click and click.match == key then local c = click; click = nil; return not c.right, c.right == true end
   if click and click.at_mouse and x then
     local mx, my = mouse_screen[1] / 2, mouse_screen[2] / 2
-    if mx >= x and mx < x + GuiGetTextDimensions(nil, key) and my >= y and my < y + 11 then click = nil; return true, false end
+    if mx >= x and mx < x + GuiGetTextDimensions(nil, key) and my >= y and my < y + 12 then click = nil; return true, false end
   end
   return false, false
 end

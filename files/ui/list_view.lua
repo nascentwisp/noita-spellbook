@@ -33,9 +33,9 @@ end
 -- the top part is taller than any of them, and the bottom part as tall as a card's frame and
 -- the space under it. A click on a part that is partly hidden only counts with the mouse in the list.
 
--- The list's area this frame. under: the height of the panel's part below it (the bottom cover);
--- inset: from the area's sides to the cards' frames and the text.
-local view = { top = 0, bottom = 0, left = 0, right = 0, under = 0, inset = 0 }
+-- The list's area this frame. above, under: the heights of the panel's parts above and below it
+-- (the covers); inset: from the area's sides to the cards' frames and the text.
+local view = { top = 0, bottom = 0, left = 0, right = 0, above = 0, under = 0, inset = 0 }
 local function shown(y, h) return y < view.bottom and y + h > view.top and y + h <= view.bottom + view.under end
 local function mouse_in_view() return W.mouse_in(view.left, view.top, view.right - view.left, view.bottom - view.top) end
 -- Whether the game's click on, or its mouse over, a button at y, h tall, counts: always for one
@@ -128,10 +128,17 @@ View.area = view
 View.shown, View.mouse_in, View.acts, View.top_of = shown, mouse_in_view, acts, top_of
 
 -- Where the list is this frame: { x, y, w, h: its part of the panel, from the panel's left edge
--- to its right (the scroll bar's gutter not counted); under, inset: as in view, above }.
+-- to its right (the scroll bar's gutter not counted); above, under, inset: as in view, above }.
 function View.set(area)
 	view.top, view.bottom, view.left, view.right = area.y, area.y + area.h, area.x, area.x + area.w
-	view.under, view.inset = area.under, area.inset
+	view.above, view.under, view.inset = area.above, area.under, area.inset
+end
+
+-- Whether a text button whose own rows are top to top + h is plain text this frame (see
+-- W.button): while the mouse is on the panel, on other rows than those.
+function View.plain(top, h)
+	local x, w, panel_top = view.left, view.right - view.left + SCROLL_GUTTER, view.top - view.above
+	return W.mouse_in(x, panel_top, w, view.bottom + view.under - panel_top) and not W.mouse_in(x, top, w, h)
 end
 
 -- How much wider the panel is while the list scrolls.

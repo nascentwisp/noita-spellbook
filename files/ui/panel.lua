@@ -269,15 +269,9 @@ local function min_width(gui)
 end
 
 -- A box ("[x]" ticked, "[ ]" not), white while ticked. Returns whether it was clicked.
--- live: whether it is a button this frame; otherwise it is plain text in the same place (as
--- W.button draws a button while one of the panel's controls holds the mouse).
-local function box(gui, id, x, y, name, on, live)
-	local label, color = box_label(name, on), on and W.WHITE or W.DIM
-	if not live then
-		W.text(gui, x, y, label, color)
-		return false
-	end
-	return (W.button(gui, id, x, y, label, color))
+-- plain: plain text this frame, not a button (see W.button).
+local function box(gui, id, x, y, name, on, plain)
+	return (W.button(gui, id, x, y, box_label(name, on), on and W.WHITE or W.DIM, plain))
 end
 
 -- The panel --------------------------------------------------------------------------------------
@@ -351,24 +345,25 @@ function SB.draw_panel(gui, player, sw, sh)
 	resize_edges(gui, px, py, drawn_w, height, width)
 	local x, y = px + PANEL_PAD_X, py - INSIDE + TITLE_H + 1 + PAD - TEXT_TOP
 
-	-- The two boxes. With the padding under 5 they are closer together than the game takes a
-	-- line of text to be tall (11), and on the rows the two texts share the game has the mouse on
-	-- the first: it lit up there, and took the click, with the mouse nearer the second (seen in
-	-- play). So with the mouse on those rows only one of the boxes is a button: the one on the
-	-- mouse's side of the middle between their letters. Each then lights up and is clicked on
-	-- its own rows, whatever the padding.
-	local shared, shared_end = y + TEXT_PITCH, y + LINE_H            -- the rows both texts hold
-	local middle = math.max(shared, y + TEXT_TOP + TEXT_INK + PAD / 2)
-	local on_first = W.mouse_in(px, shared, drawn_w, middle - shared)
-	local on_second = W.mouse_in(px, middle, drawn_w, shared_end - middle)
+	-- The two boxes. They can be closer together, and to the page list, than the game takes a
+	-- line of text to be tall, and it then has the mouse on two buttons at once (see W.button).
+	-- So each has rows of its own: the first from under the title bar to the middle between the
+	-- two boxes' letters, the second from there to the list. With the mouse on the panel's other
+	-- rows a box is plain text.
+	local list_top = py + head_h
+	local boxes_top, middle = py - INSIDE + TITLE_H + 1, y + TEXT_TOP + TEXT_INK + PAD / 2
+	local function plain(top, bottom)
+		return W.mouse_in(px, py - INSIDE, drawn_w, height + 2 * INSIDE) and not W.mouse_in(px, top, drawn_w, bottom - top)
+	end
 	local merged = not SB.categorize()
-	if box(gui, W.ID.MERGE, x, y, MERGE_BOX, merged, not on_second) then SB.set_merge_categories(player, not merged) end
+	if box(gui, W.ID.MERGE, x, y, MERGE_BOX, merged, plain(boxes_top, middle)) then SB.set_merge_categories(player, not merged) end
 	y = y + TEXT_PITCH
 	local hidden = not SB.show_unowned()
-	if box(gui, W.ID.HIDE_UNOWNED, x, y, HIDE_BOX, hidden, not on_first) then SB.set_hide_unowned(player, not hidden) end
+	if box(gui, W.ID.HIDE_UNOWNED, x, y, HIDE_BOX, hidden, plain(middle, list_top)) then SB.set_hide_unowned(player, not hidden) end
 
 	-- the page list, between the two parts
-	List.draw(gui, player, rows, { x = px, y = py + head_h, w = width, h = avail, under = foot_h, inset = PANEL_PAD_X, z = Z_LIST }, focus)
+	List.draw(gui, player, rows, { x = px, y = list_top, w = width, h = avail, above = head_h + INSIDE, under = foot_h,
+		inset = PANEL_PAD_X, z = Z_LIST }, focus)
 	-- the search box at the panel's bottom: PAD under the divider, and from the border's line
 	-- on its other sides
 	SB.draw_search_box(gui, player, x, foot_y + 1 + PAD, drawn_w - PANEL_PAD_X * 2)

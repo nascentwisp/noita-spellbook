@@ -125,12 +125,14 @@ end
 -- A page's button: dark grey, the hover yellow under the mouse or while the mouse is in its area
 -- (see number_areas and line_area), gold for the selected page. id and color: for the parts of a
 -- line's first page, which share them. No tooltip (nothing in the page list has one): it would
--- cover most of the panel (the cards below, the numbers along) while the mouse moves over it. Returns its
--- width.
-local function page_button(gui, player, x, y, page, label, id, color)
+-- cover most of the panel (the cards below, the numbers along) while the mouse moves over it.
+-- top, h: the button's own rows, those of its area; with the mouse on the panel's other rows it
+-- is plain text (View.plain). Returns its width.
+local function page_button(gui, player, x, y, page, label, id, color, top, h)
 	if not shown(y, LINE_H) then return W.text_width(gui, label) end
 	local selected = page.key == SB.resolve(SB.selected)
-	local clicked, hovered = W.button(gui, id or (W.ID.PAGE + page.type * 1000 + page.number), x, y, label, color or (selected and W.GOLD or W.DIM))
+	local clicked, hovered = W.button(gui, id or (W.ID.PAGE + page.type * 1000 + page.number), x, y, label,
+		color or (selected and W.GOLD or W.DIM), View.plain(top, h))
 	if hovered and acts(y, LINE_H) then SB.hover_target = page.key end
 	if clicked and acts(y, LINE_H) then SB.switch_page(player, page.key) end
 	return W.text_width(gui, label)
@@ -154,10 +156,14 @@ end
 -- page number: in that area it lights up, and a press goes to the last page. A press on "»"
 -- itself is left to the game's click on it (when the press is let go); after a press elsewhere in
 -- the area, that click is ignored (SB.ui.pager_pressed).
+-- Its parts' own rows are from their top to the line's bottom (bottom); with the mouse on the
+-- panel's other rows they are plain text (View.plain).
 -- Returns whether the mouse is on the counter, an arrow or "»"'s area.
-local function pager(gui, player, x, y, row, right_end)
+local function pager(gui, player, x, y, row, right_end, bottom)
 	local list, cur, here, over = row.list, 1, false, false
 	if not shown(y, LINE_H) then return false end
+	local rows = bottom - y
+	local plain = View.plain(y, rows)
 	local start = x
 	local selected = SB.resolve(SB.selected)   -- (once: with copies open, working it out walks every group)
 	for k, page in ipairs(list) do
@@ -185,7 +191,7 @@ local function pager(gui, player, x, y, row, right_end)
 		if k == cur then
 			W.text(gui, x, y, label, W.DIM)
 		else
-			local clicked, hovered = W.button(gui, id, x, y, label, W.WHITE)
+			local clicked, hovered = W.button(gui, id, x, y, label, W.WHITE, plain)
 			if clicked and not ignore_click and acts(y, LINE_H) then SB.switch_page(player, list[k].key) end
 			if hovered and acts(y, LINE_H) then SB.hover_target, over = SB.resolve(SB.selected), true end
 		end
@@ -199,7 +205,7 @@ local function pager(gui, player, x, y, row, right_end)
 		W.text(gui, x + num_w - W.text_width(gui, num), y, num, W.GOLD)
 	else
 		local clicked
-		clicked, count_hot = W.button(gui, W.ID.PAGE_COUNT + row.type, x + num_w - W.text_width(gui, num), y, num, W.DIM)
+		clicked, count_hot = W.button(gui, W.ID.PAGE_COUNT + row.type, x + num_w - W.text_width(gui, num), y, num, W.DIM, plain)
 		count_hot = count_hot and acts(y, LINE_H)
 		if clicked and acts(y, LINE_H) then SB.switch_page(player, list[cur].key) end
 	end
@@ -208,17 +214,17 @@ local function pager(gui, player, x, y, row, right_end)
 	arrow(W.ID.PAGE_NEXT + row.type, ">", math.min(cur + 1, #list))
 	local last_id = W.ID.PAGE_LAST + row.type
 	local area_left = x - gap / 2
-	local in_area = mouse_in_view() and W.mouse_in(area_left, y, right_end - area_left, ROW_H - NUMS_IN_ROW)
+	local in_area = mouse_in_view() and W.mouse_in(area_left, y, right_end - area_left, rows)
 	local turn = false
 	if in_area and cur ~= #list then
 		SB.ui.lit_next[last_id] = true
-		if SB.buttons.pressed and not W.mouse_in(x, y, W.text_width(gui, LAST_ARROW), W.LINE_H) then
+		if SB.buttons.pressed and not W.mouse_in(x, y, W.text_width(gui, LAST_ARROW), rows) then
 			turn, SB.ui.pager_pressed = true, true
 		end
 	end
 	arrow(last_id, LAST_ARROW, #list, SB.ui.pager_pressed)
 	if turn then SB.switch_page(player, list[#list].key) end
-	if in_area or (mouse_in_view() and W.mouse_in(start, y, area_left - start, W.LINE_H)) then
+	if in_area or (mouse_in_view() and W.mouse_in(start, y, area_left - start, rows)) then
 		SB.hover_ui, SB.hover_target, over = true, SB.resolve(SB.selected), true
 	end
 	if count_hot then SB.hover_target, over = list[cur].key, true end
@@ -239,6 +245,12 @@ local function row_card(gui, row, x, y)
 	end
 	W.image(gui, W.ID.ROW_CARD + row.type, x, y, bg, 1, W.z + 1)
 	W.image(gui, W.ID.ROW_ICON + row.type, x + 2, y + 2, sprite, 1, W.z)
+end
+
+-- A page number's own rows, from its top (ny): down to the next row of numbers, or for the
+-- last row to the line's bottom (y: the line's top). The same as its area's (number_areas).
+local function number_rows(row, k, ny, y)
+	return row.row_of[k] == row.row_of[#row.list] and (y + row.height - ny) or NUM_ROW_H
 end
 
 -- A line's first page is one button made of three parts: the card, the line's name, and the "0"
@@ -262,8 +274,8 @@ local function first_page_button(gui, player, row, x, y)
 	for k = 2, #row.list do line_hot = line_hot or on(W.ID.PAGE + page.type * 1000 + k) end
 	local color = (page.key == selected and W.GOLD) or (first_hot and W.VIEW) or W.DIM
 	local name_color = (SB.key_type(selected) == row.type and W.GOLD) or (line_hot and W.VIEW) or W.DIM
-	-- the card: a transparent button over its picture
-	if shown(y, ROW_H) then
+	-- the card: a transparent button over its picture (its rows: the line's)
+	if shown(y, ROW_H) and not View.plain(y, row.height) then
 		local clicked, hovered = W.hitbox_button(gui, card_id, x + 1, y + 1, W.z - 1)
 		if hovered and acts(y, ROW_H) then SB.hover_target = page.key end
 		if clicked and acts(y, ROW_H) then SB.switch_page(player, page.key) end
@@ -275,14 +287,16 @@ local function first_page_button(gui, player, row, x, y)
 	for k, p in ipairs(shown(y, ROW_H) and row.list or {}) do
 		SB.ui.page_spots[p.key] = { x = x + 10, y = y + 10, scale = 1, lit = k == 1 and name_id or (W.ID.PAGE + p.type * 1000 + k) }
 	end
+	-- (the name's rows: down to the numbers or arrows under it; alone, the line's)
 	local tx = x + ICON_COL
 	if #row.list == 1 then
-		page_button(gui, player, tx, y + NAME_ALONE_IN_ROW, page, row.label, name_id, name_color)
+		page_button(gui, player, tx, y + NAME_ALONE_IN_ROW, page, row.label, name_id, name_color, y, row.height)
 		return tx
 	end
-	page_button(gui, player, tx, y + NAME_IN_ROW, page, row.label, name_id, name_color)
+	page_button(gui, player, tx, y + NAME_IN_ROW, page, row.label, name_id, name_color, y, NUMS_IN_ROW)
 	if row.pager then return tx end
-	return tx + page_button(gui, player, tx, y + NUMS_IN_ROW, page, SB.page_label(1), num_id, color)
+	local ny = y + NUMS_IN_ROW
+	return tx + page_button(gui, player, tx, ny, page, SB.page_label(1), num_id, color, ny, number_rows(row, 1, ny, y))
 end
 
 -- A line's page numbers' areas (spots: where each number is drawn, { x, y }): each reaches halfway
@@ -355,8 +369,9 @@ function List.gutter() return View.gutter() end
 -- Draws the list: its lines (rows, from List.rows) and, when they don't all fit, its scroll bar.
 -- area: { x, y, w, h: the list's part of the panel, from the panel's left edge to its right
 -- (the scroll bar's gutter not counted); under: the height of the panel's part below it, which
--- hides what is scrolled out there; inset: from the area's sides to the cards' frames and the
--- text; z: the layer for its lines, behind the panel's covers }. focus: whether the panel has
+-- hides what is scrolled out there, and above: of its part above it; inset: from the area's
+-- sides to the cards' frames and the text; z: the layer for its lines, behind the panel's covers }.
+-- focus: whether the panel has
 -- it (the mouse wheel scrolls the list then).
 function List.draw(gui, player, rows, area, focus)
 	if SB.buttons.pressed then SB.ui.pager_pressed = nil end   -- (a new press: see pager)
@@ -374,14 +389,14 @@ function List.draw(gui, player, rows, area, focus)
 			row_card(gui, row, rx, y)
 			local nx, ny = first_page_button(gui, player, row, rx, y), y + NUMS_IN_ROW
 			if row.pager then
-				over = pager(gui, player, nx, ny, row, right_edge)
+				over = pager(gui, player, nx, ny, row, right_edge, y + row.height)
 			elseif #row.list > 1 then
 				local tx = rx + ICON_COL
 				local spots = { { x = tx, y = ny } }
 				for k = 2, #row.list do
 					-- (on to the next row of numbers, or along this one)
 					if row.row_of[k] ~= row.row_of[k - 1] then nx, ny = tx, ny + NUM_ROW_H else nx = nx + row.gap end
-					local w = page_button(gui, player, nx, ny, row.list[k], SB.page_label(k))
+					local w = page_button(gui, player, nx, ny, row.list[k], SB.page_label(k), nil, nil, ny, number_rows(row, k, ny, y))
 					spots[k] = { x = nx, y = ny }
 					local spot = SB.ui.page_spots[row.list[k].key]
 					if spot and shown(ny, LINE_H) then spot.x, spot.y, spot.scale = nx + w / 2, ny + 5, 0.4 end

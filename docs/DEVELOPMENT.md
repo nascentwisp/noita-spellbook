@@ -141,10 +141,14 @@ it define.
   title bar is 14 tall and starts at the border's line (top and sides); the boxes are 10
   apart; a line of the list is 20 tall (29 with a second row of numbers) and the list has 4
   more, above its first card; the scroll bar is 4 from the list, the border and the dividers.
-  With the padding under 5 the boxes are closer than the game takes a line of text to be tall
-  (11), and on the rows the two texts share the game has the mouse on the first. So with the
-  mouse on those rows only the box on its side of the middle between their letters is a
-  button; the other is plain text that frame (`box`).
+- **Text buttons have rows of their own.** The panel's texts are closer together than the game
+  takes a line of text to be tall (see "The GUI"), so the game can have the mouse on two of
+  them at once. Each text button therefore has rows of its own, the same as its area's: a box
+  to the middle between the two boxes' letters, a line's name down to its numbers, a number to
+  the next row of numbers or the line's bottom, the arrows to the line's bottom. While the
+  mouse is on the panel but not on those rows, the button is plain text in the same place
+  (`W.button`'s `plain`; `View.plain` for the page list, and the boxes in panel.lua), and a
+  line's card isn't a button. With the mouse off the panel everything is a button.
 - **A line's layout** (`page_rows`, in page_list.lua) is chosen for the width: the name in full or short, the
   numbers on one row 3 apart, then 2 apart, then on two rows, then the arrows.
 - **Scrolling** (list_view.lua) is by pixels, and eased: `list_scroll` moves `SB.ui.list_scroll` towards
@@ -289,6 +293,10 @@ Seen in play, in the log or in screenshots unless marked otherwise.
 - A mod can't change the game's cursor, so the resize and move markers are drawn at it.
 - A panel picture's border line is drawn 2 outside the area given,
   on every side, with a dark line between it and the area (measured in a screenshot).
+- The game reports a text button as 11 tall (`GuiGetPreviousWidgetInfo`), and has the mouse on
+  it a little past that. Of two text buttons closer together than that, it had the mouse on
+  both where they meet: the upper one lit up, and a click there went to both (seen in play: a
+  page selected and then another; Hide unowned ticked from the list's top row, 11 under it).
 - The game doesn't keep a tooltip on the screen, and in the mod settings a tooltip starts right
   of the setting's widget. Seen to fit: in the settings, lines of up to 74 characters (about
   280 wide, as `GuiGetTextDimensions` measures them) after a widget 200 wide; in the game, the
@@ -351,6 +359,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `copies.lua` | Copies pages; the arrows and counter for a line with many pages. |
 | `search.lua` | The search page and the search box. |
 | `merge_categories.lua` | The two boxes: Merge chapters and Hide unowned. |
+| `own_rows.lua` | Text buttons closer together than a line of text is tall: between two rows of numbers, two lines, the boxes and the list, only what the mouse is on is a button, and a click selects one thing. |
 | `page_list.lua` | Looking by hovering, selecting by clicking, a selected page that goes. |
 | `page_numbers.lua` | The areas of a line's page numbers. |
 | `row_icons.lua` | The card, name and first number of a line as one button. |
@@ -454,13 +463,12 @@ From 1.2.2:
 
 - [ ] A spell refresher still refilling stored spells, now that its script is in
   `files/appends/`.
-- [ ] The two boxes at a small padding (2, 3, 4): each lights up and is ticked on its own rows,
-  up to the middle between their letters, and there are no rows where one lights up and a
-  click does nothing (seen at padding 2 before the fix: Merge chapters lit up on Hide
-  unowned's top rows and didn't respond).
-- [ ] A chapter's two rows of page numbers at padding 2 (the rows are 8 apart, closer than the
-  game takes a line of text to be tall, as the boxes are): the number under the mouse is the
-  one that lights up and is selected, also near the top of the second row.
+- [ ] At padding 2, a click selects one thing and only one thing lights up: between a
+  chapter's two rows of page numbers, between two chapters (under a chapter's numbers, its
+  arrows and its card), and between Hide unowned and the first chapter. Also at padding 4,
+  near the top of a page number under its chapter's name.
+- [ ] The panel's texts as the mouse moves over it: the ones not on the mouse's rows are plain
+  text meanwhile, and don't shift, flicker or change brightness.
 
 ## Ideas not built
 

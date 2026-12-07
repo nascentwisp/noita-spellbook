@@ -18,6 +18,8 @@ Not released yet.
   with a thin line above and below the list.
 - The panel's spacing is even: the same space around and between its title, its boxes, the
   page list's cards and the search box. A new setting, "Panel padding", sets how much.
+- Fixed: a click near the top of a page number, or between two chapters, could select one
+  page and then at once another (the number above it, or its chapter's first page).
 - Fixed: while the panel's scroll bar was dragged, the lines and numbers the mouse passed over
   lit up, the resize marker showed at the panel's edge, and letting go over a page number
   selected that page. Now nothing else reacts to the mouse while the scroll bar, an edge or

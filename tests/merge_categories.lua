@@ -37,8 +37,9 @@ check(collapse[3] + #"[x] Merge chapters" * 5 <= find("panel")[2] + find("panel"
 -- The boxes' letters are 4 apart, so the boxes are 10 apart, and the game takes a line of text
 -- to be 11 tall: on the rows the two texts share it has the mouse on the first box, and reports
 -- a click there on it (seen in play with the padding at 2, where they share three rows: Merge
--- chapters lit up there, and a click did nothing). So with the mouse on those rows only the box
--- on the mouse's side of the middle between their letters is a button; the other is plain text.
+-- chapters lit up there, and a click did nothing). So each box has rows of its own, up to the
+-- middle between their letters, and with the mouse on the panel's other rows it is plain text
+-- (tests/own_rows.lua has the same for the page list).
 check(hide[4] - collapse[4] == 10, "the boxes are 10 apart")
 local function ticked() return (settings["spellbook.merge_categories"] == true and "merge " or "") .. (settings["spellbook.hide_unowned"] == true and "hide" or "") end
 local function untick() settings["spellbook.merge_categories"], settings["spellbook.hide_unowned"] = false, false; click = nil; step(2) end
@@ -58,12 +59,8 @@ for _, pad in ipairs({ 4, 2, 3 }) do
   untick()
   -- just above the middle
   mouse_at_ui(m[3] + 10, middle - 0.25); step(2)
-  -- (a row both texts hold only while the letters are less than 4 apart)
-  local both = middle - 0.25 >= h[4]
-  check(both == (pad < 4), "padding " .. pad .. ": just above the middle is " .. (both and "a row both texts hold" or "Merge chapters' row alone"))
-  check(find("button", "[ ] Merge chapters") and (find("button", "[ ] Hide unowned") ~= nil) == not both
-    and (not both or find("text", "[ ] Hide unowned")[4] == h[4]),
-    "the mouse just above the middle: Merge chapters is the button" .. (both and ", Hide unowned plain text" or " (and Hide unowned, which the mouse isn't on)"))
+  check(find("button", "[ ] Merge chapters") and not find("button", "[ ] Hide unowned") and find("text", "[ ] Hide unowned")[4] == h[4],
+    "the mouse just above the middle: Merge chapters is the button, Hide unowned plain text")
   click = { at_mouse = true }; step(3)
   check(ticked() == "merge ", "a click there ticks Merge chapters and nothing else (ticked: " .. ticked() .. ")")
   untick()

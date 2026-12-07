@@ -227,13 +227,21 @@ end
 -- then draws it in its hover yellow (seen in play), and white keeps that yellow at full
 -- brightness; while it is only lit (SB.ui.lit: the mouse in an area that stands for it, not on its
 -- text), it is drawn in that same yellow, so it looks the same either way.
-function W.button(gui, id, x, y, label, color)
+-- plain: drawn as plain text this frame, in the same place (lit in the same way), and not a
+-- button: neither clicked nor hovered. The game takes a line of text to be 11 tall, and the
+-- mouse to be on a button a little past that, so of two buttons closer together than that it
+-- has the mouse on both where they meet: the upper one lit up, and a click went to both (seen
+-- in play). So where buttons are that close, each has rows of its own, and is plain while the
+-- mouse is on the panel but not on those rows (the panel's boxes, and View.plain for the page
+-- list).
+function W.button(gui, id, x, y, label, color, plain)
 	if SB.ui.grab then W.text(gui, x, y, label, color) return false, false end
-	GuiZSetForNextWidget(gui, W.z)
 	if color ~= W.GOLD then
-		if SB.ui.hot and SB.ui.hot[id] then color = W.WHITE
+		if SB.ui.hot and SB.ui.hot[id] and not plain then color = W.WHITE
 		elseif SB.ui.lit and SB.ui.lit[id] then color = W.VIEW end
 	end
+	if plain then W.text(gui, x, y, label, color) return false, false end
+	GuiZSetForNextWidget(gui, W.z)
 	if color then GuiColorSetForNextWidget(gui, color[1], color[2], color[3], 1) end
 	local clicked = GuiButton(gui, id, x, y, label) and not just_released()
 	local hovered = W.hovered(gui)

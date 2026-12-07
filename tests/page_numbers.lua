@@ -33,7 +33,8 @@ check(table.concat(find("button", "0").color, ",") == "1,1,0.7", "the 1 lit up i
 -- along to the gap just left of the 2, then the 3: each shown at once
 at(two[3] - 0.5); step(2)
 check(SB.shown == "0:2", "in the gap before the 2: Projectiles 2 shown at once")
-local function colour(label) return table.concat(find("button", label).color, ",") end
+-- (a text that isn't on the mouse's rows is plain text meanwhile, not a button: tests/own_rows.lua)
+local function colour(label) return table.concat(find_label(label).color, ",") end
 check(colour("1") == "1,1,0.7" and colour("0") == "0.6,0.6,0.6", "only the 2 lit, in the hover yellow; the 1 dark grey (" .. colour("0") .. ")")
 -- on the 2's text (the game has the mouse on the button): the 2 only, not the line's first page
 hover_name("1"); at(two[3] + 1); step(2)

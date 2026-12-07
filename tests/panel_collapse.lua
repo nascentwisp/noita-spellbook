@@ -64,7 +64,7 @@ check(panel()[2] == x0 - 40 and panel()[3] == y0 + 30, "collapsed, dragged by it
 
 -- clicked again: the whole panel
 press_arrow()
-check(settings["spellbook.panel_collapsed"] == false and panel()[5] == full_h and find("button", "Projectiles") and find("input"), "clicked again: the whole panel")
+check(settings["spellbook.panel_collapsed"] == false and panel()[5] == full_h and find_label("Projectiles") and find("input"), "clicked again: the whole panel")
 check(arrow_rows() == "1,3,5,7", "the arrow points up again")
 
 -- the hidden setting in settings.lua

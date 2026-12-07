@@ -33,14 +33,13 @@ if (-not (Select-String -Path "docs/CHANGELOG.md" -Pattern ("^## " + [regex]::Es
 if ($Notes -notmatch '^[\x20-\x7E]+$' -or $Notes.Contains('"')) { Fail "the notes must be one line of plain ASCII, without double quotes" }
 if (git tag --list "v$version") { Fail "there is already a tag v$version; raise the version in files/version.lua" }
 if (git status --porcelain) { Fail "there are changes that aren't committed" }
-# (the tests, as tests/run.sh runs them: each .lua file directly in tests/ with LuaJIT)
-$luajit = (Get-Command luajit -ErrorAction SilentlyContinue).Source
-if (-not $luajit) { $luajit = "C:/msys64/ucrt64/bin/luajit.exe" }
-if (-not (Test-Path $luajit)) { Fail "LuaJIT not found (it runs the tests)" }
-foreach ($t in Get-ChildItem "tests/*.lua") {
-	& $luajit "tests/$($t.Name)" *> $null
-	if ($LASTEXITCODE -ne 0) { Fail "tests/$($t.Name) fails (sh tests/run.sh shows why)" }
-}
+# (the tests: tests/run.sh, run with the sh that comes with Git when PowerShell doesn't know one)
+if (-not (Get-Command luajit -ErrorAction SilentlyContinue)) { Fail "LuaJIT not found (it runs the tests)" }
+$sh = (Get-Command sh -ErrorAction SilentlyContinue).Source
+if (-not $sh) { $sh = Join-Path (Split-Path (Split-Path (Get-Command git).Source)) "bin\sh.exe" }
+if (-not (Test-Path $sh)) { Fail "sh not found (it runs tests/run.sh)" }
+$failed = & $sh tests/run.sh | Where-Object { $_ -notmatch '^pass' }
+if ($LASTEXITCODE -ne 0) { Fail ("the tests fail:`n" + ($failed -join "`n")) }
 
 $note = "${version}: $Notes"
 

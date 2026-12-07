@@ -18,6 +18,8 @@ step()
 SB.add("BOMB", 3, 2)
 inventory_open = true; step(3)
 check((globals[KEY] or "") == "", "'Keep a log' off: nothing kept")
+OnPausedChanged(true, false)
+check((settings["spellbook.log_view"] or ""):find("\n'Keep a log' is off: nothing new is added"), "and what the mod settings are handed says so, under the first line")
 
 -- (the setting has no value until the mod settings menu gives it its default, on: kept then too)
 settings["spellbook.keep_log"] = nil
@@ -80,6 +82,46 @@ local texts, wide = {}, false
 for _, w in ipairs(gui_log) do if w[1] == "text" then texts[#texts + 1] = w; if #w[2] * 5 > 300 then wide = true end end end
 check(#texts > 31 and texts[1][2]:find("^Spellbook " .. VER) and texts[1].color and texts[1].color[3] == 0.7, "unfolded: the lines, the first (with the version) in yellow")
 check(not wide and texts[#texts][2]:find("word end$"), "a line too long for the menu carries on on the next line")
+-- a line is cut where it stops fitting (300 wide: 60 letters here), not a letter earlier, and
+-- never inside a letter of more than one byte
+local function parts_of(line)
+  settings["spellbook.log_view"] = "first\n" .. line
+  draw(lines_row)
+  local parts = {}
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] ~= "first" then parts[#parts + 1] = w[2] end end
+  return parts
+end
+-- (whether a part neither starts nor ends inside a letter of several bytes: a byte from 128 to
+-- 191 carries a letter on, one from 192 up starts a letter of several bytes)
+local function whole_letters(s)
+  local first, n = string.byte((s:gsub("^ +", "")), 1), #s
+  if first >= 128 and first < 192 then return false end
+  local i = n
+  while i > 1 and string.byte(s, i) >= 128 and string.byte(s, i) < 192 do i = i - 1 end
+  local lead = string.byte(s, i)
+  if lead < 128 then return i == n end
+  local need = (lead >= 240 and 4) or (lead >= 224 and 3) or 2
+  return n - i + 1 == need
+end
+local parts = parts_of(string.rep("x", 130))
+check(#parts[1] == 60 and #parts == 3, "a line with no spaces: its first part is as long as fits, 60 letters (" .. #parts[1] .. ")")
+local E_ACUTE, EURO = string.char(195, 169), string.char(226, 130, 172)
+for _, line in ipairs({ string.rep("x", 59) .. E_ACUTE, string.rep("x", 58) .. EURO .. string.rep("y", 20),
+    string.rep("x", 59) .. E_ACUTE .. string.rep("y", 20) }) do
+  parts = parts_of(line)
+  local whole, joined = true, ""
+  for i, part in ipairs(parts) do
+    whole = whole and whole_letters(part)
+    joined = joined .. (i == 1 and part or (part:gsub("^      ", "")))
+  end
+  check(#parts == 2 and whole and joined == line, "a letter of several bytes where the line is cut: cut before it, nothing lost (" .. #parts[1] .. " + " .. #parts[2] .. " bytes)")
+end
+-- the values the mod keeps for itself aren't listed in the menu
+for _, id in ipairs({ "panel_pos", "panel_width", "panel_height", "panel_collapsed", "log_view" }) do
+  local st
+  for _, s in ipairs(mod_settings) do if s.id == id then st = s end end
+  check(st and st.hidden == true, "the setting " .. id .. " is hidden")
+end
 settings["spellbook.log_view"] = ""
 draw(lines_row)
 check(find_text("^Nothing yet"), "before any game was paused: it says so")

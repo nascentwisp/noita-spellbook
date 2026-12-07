@@ -137,10 +137,7 @@ function SB.draw_search_box(gui, player, x, y, w)
 	-- keyboard, whether the mouse is on the box comes from the mouse's position (SB.mouse), for
 	-- the same reason.
 	local on_box = hovered
-	if had_focus then
-		local m = SB.mouse
-		on_box = m ~= nil and m[1] >= x and m[1] < x + w and m[2] >= by and m[2] < by + bh
-	end
+	if had_focus then on_box = W.mouse_in(x, by, w, bh) end
 	if SB.buttons.right_pressed and on_box and typed ~= "" then
 		typed = ""
 		SB.log("search box: cleared (right-click)")

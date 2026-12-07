@@ -179,12 +179,18 @@ press(x0 + 100, y0 + 20); step()
 wheel = 1; step(); wheel = 0
 inv2.mActiveItem = flask   -- (the game holds the next item)
 step()
-ok(inv2.mActiveItem == WAND and inv2.mActualActiveItem == 0, "a notch with focus, and the game held another item: the one held before is held again")
+ok(inv2.mActiveItem == WAND and inv2.mActualActiveItem == 0 and inv2.mForceRefresh == true,
+  "a notch with focus, and the game held another item: the one held before is held again, and the game is asked to show it")
 step(SETTLE)
 inv2.mActiveItem = flask; step(3)
 ok(inv2.mActiveItem == flask, "the held item changed with no turn of the wheel (a number key): left alone")
+inv2.mActualActiveItem, inv2.mForceRefresh = 7, false
+wheel = 1; step(); wheel = 0; step(2)
+ok(inv2.mActiveItem == flask and inv2.mActualActiveItem == 7 and inv2.mForceRefresh == false,
+  "a notch with focus that the game did nothing with: the inventory isn't touched")
+step(SETTLE)
 press(50, 300); step()
-inv2.mActiveItem = WAND
+inv2.mActiveItem = WAND; step(SETTLE)
 wheel = 1; step(); wheel = 0; inv2.mActiveItem = flask; step(3)
 ok(inv2.mActiveItem == flask, "the wheel without focus: the game's change stays")
 

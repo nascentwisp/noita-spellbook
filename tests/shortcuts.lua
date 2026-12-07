@@ -141,11 +141,12 @@ step()
 press(K.G)
 check(EntityGetParent(a) == WAND and printed[#printed]:find("only be edited in a Holy Mountain"), "where wands can't be edited: a message, the spells stay")
 effects.EDIT_WANDS_EVERYWHERE = 1
+comps[INV2].f.mForceRefresh, comps[INV2].f.mActualActiveItem = false, 7
 press(K.G)
 check(ents[a].dead and ents[b].dead and EntityGetParent(always) == WAND, "where they can: the held wand's spells are stored, the always-cast spell stays")
 check(group("DAMAGE", -1).count == 2 and group("BOMB", 2).count == 1 and where("DAMAGE").total == 2 and where("BOMB").total == 2, "each counted once")
 check(next(row()) == nil and printed[#printed] == "Spellbook: stored 2 spells from your held wand", "the row stays empty; a message says what was stored")
-check(comps[INV2].f.mActualActiveItem == 0, "the game is told to reload the wand")
+check(comps[INV2].f.mActualActiveItem == 0 and comps[INV2].f.mForceRefresh == true, "the game is told to reload the wand and show the change")
 
 -- Store all: All wands, with the inventory closed: the same
 bind("store_all", K.F)
@@ -165,6 +166,7 @@ check(ents[c].dead and group("DAMAGE", -1).count == 4 and printed[#printed] == "
 bind("search", K.F)
 press(K.F)
 check(SB.ui.search_focus == true and comps[CONTROLS].f.enabled == false and SB.search_text == "", "Search: the search box has the keyboard, nothing typed yet")
+check(SB.ui.panel_focus == true, "and the panel has focus, as after a click on the box")
 press(K.L)
 check(SB.search_text == "l" and SB.key_type(SB.selected) == SB.SEARCH, "then L is typed, not Next page")
 press(40)

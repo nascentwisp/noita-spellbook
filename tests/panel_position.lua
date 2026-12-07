@@ -110,6 +110,18 @@ check(settings["spellbook.panel_pos"] == at(), "kept where it stopped: " .. tost
 SB.ui.grab = nil; inventory_open = false; step(2); inventory_open = true; step(3)
 check(at() == "610,344", "inventory closed and opened again: still there, partly off the screen")
 
+-- a kept place that isn't two numbers (a damaged setting): its usual place
+do
+  local kept = settings["spellbook.panel_pos"]
+  SB.set_setting("panel_pos", ""); step(2)
+  local usual = at()
+  for _, bad in ipairs({ "1.2.3,5", "12", "a,b", "10,2.2.2" }) do
+    SB.set_setting("panel_pos", bad); step(2)
+    check(at() == usual, "the kept place \"" .. bad .. "\": the panel is in its usual place")
+  end
+  SB.set_setting("panel_pos", kept); step(2)
+end
+
 -- the mod settings button "Reset panel position and size": puts it back, at its least width;
 -- greyed out while it is there
 SB.set_setting("panel_width", "120"); SB.set_setting("panel_height", "150")

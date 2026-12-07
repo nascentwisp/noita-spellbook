@@ -344,6 +344,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | Test | Covers |
 |---|---|
 | `layout.lua` | Pages worked out from groups: order, one slot per spell, page breaks, unowned spells, spells from a disabled mod. |
+| `mod_spell_types.lua` | A spell another mod gave no type, or one the game doesn't have: on Other's pages. |
 | `grouping.lua` | Copies joining their group however they arrive; a copy whose uses changed moving group. |
 | `row_drags.lua` | One copy into a wand or thrown, the next copy showing, a card moved within the row. |
 | `drag_settle.lua` | A card dragged onto a wand left alone until it has settled. |
@@ -360,6 +361,8 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `search.lua` | The search page and the search box. |
 | `merge_categories.lua` | The two boxes: Merge chapters and Hide unowned. |
 | `own_rows.lua` | Text buttons closer together than a line of text is tall: between two rows of numbers, two lines, the boxes and the list, only what the mouse is on is a button, and a click selects one thing. |
+| `widgets.lua` | The mouse helpers: the edges of an area, the squares a hit area is made of, none of them answering during a grab; which parts of a line the list draws. |
+| `mouse_position.lua` | Where the mouse is in interface pixels: from its place on the screen, or from its place in the world where the game has no function for the first. |
 | `page_list.lua` | Looking by hovering, selecting by clicking, a selected page that goes. |
 | `page_numbers.lua` | The areas of a line's page numbers. |
 | `row_icons.lua` | The card, name and first number of a line as one button. |

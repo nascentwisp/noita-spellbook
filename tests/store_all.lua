@@ -51,6 +51,25 @@ check(usable("Held wand") and usable("All wands") and tips("Store every") == 0 a
 effects.EDIT_WANDS_EVERYWHERE = nil; step()
 check(greyed("Held wand", "^You cannot tinker with wands here$"), "only No wand editing, in a Holy Mountain: level 0, blocked")
 EntityKill(hm); effects.NO_WAND_EDITING = nil
+-- (a Holy Mountain's area is a box, and the player is at 0, 0: beside it, above it or below it
+-- isn't in it; on its edge is)
+local function mountain(x1, x2, y1, y2)
+  local e = new_entity("workshop"); add_tag(e, "workshop_aabb")
+  add_comp(e, "HitboxComponent", { aabb_min_x = x1, aabb_max_x = x2, aabb_min_y = y1, aabb_max_y = y2 })
+  step()
+  return e
+end
+for _, c in ipairs({ { "left of", 10, 50, -50, 50 }, { "right of", -50, -10, -50, 50 }, { "above", -50, 50, 10, 50 }, { "below", -50, 50, -50, -10 } }) do
+  local e = mountain(c[2], c[3], c[4], c[5])
+  check(greyed("Held wand", "^You cannot tinker with wands here$"), "the player " .. c[1] .. " a Holy Mountain's area: not in it")
+  EntityKill(e)
+end
+for _, c in ipairs({ { "top left", 0, 50, 0, 50 }, { "bottom right", -50, 0, -50, 0 } }) do
+  local e = mountain(c[2], c[3], c[4], c[5])
+  check(usable("Held wand"), "the player on the " .. c[1] .. " corner of its area: in it")
+  EntityKill(e)
+end
+step()
 effects.EDIT_WANDS_EVERYWHERE = 2; step()
 check(usable("Held wand"), "Tinker with Wands Everywhere from two sources: level 2")
 effects.EDIT_WANDS_EVERYWHERE = 1; step()

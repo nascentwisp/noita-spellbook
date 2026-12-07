@@ -184,11 +184,12 @@ hover_input = false   -- the mouse over the text input
 mouse_point = nil
 HB_SPRITE = "mods/spellbook/files/gfx/hit_area.png"
 input_reported_h = 11   -- the height the game reports for a text input
+input_reported_dy = 0   -- and how far under where it was asked for the game reports its top
 hover_label = nil
 last_widget = nil
 function GuiGetPreviousWidgetInfo()
   -- (the game reports a text input about 3.5 wider than it draws it)
-  if last_widget and last_widget[1] == "input" then return false, false, hover_input, last_widget.x, last_widget.y, last_widget.w + 3.5, input_reported_h end
+  if last_widget and last_widget[1] == "input" then return false, false, hover_input, last_widget.x, last_widget.y + input_reported_dy, last_widget.w + 3.5, input_reported_h end
   -- mouse_point = { x, y }: the mouse at a point. As in the game, an image counts as under the
   -- mouse within a square as wide as it is drawn: its height scale is ignored (seen in play: a
   -- transparent image drawn 98 x 11 counted as under the mouse 98 down)

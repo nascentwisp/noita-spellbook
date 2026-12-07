@@ -108,6 +108,12 @@ local top; for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] and w[6] >
 local right; for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] and w[6] > 340 and w[6] < 345 and w[3] > box.x then right = w end end
 check(frame() == 4 and top[3] == box.x and top[4] == box.y and right[3] == box.x + box.w - 1,
   "and its border lights up: a white frame of 4 lines at the box's edges, as wide as the box is drawn")
+-- a cursor after the text, blinking: half a second there, half a second gone
+local function cursor() for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == SB.widgets.ID.SEARCH_CURSOR then return w end end end
+while math.floor(frame_num / 30) % 2 ~= 0 do step() end
+check(cursor() and cursor()[3] == box.x + 2 and frame() == 4, "the cursor is drawn at the start of the empty box for the first half of each second")
+while math.floor(frame_num / 30) % 2 == 0 do step() end
+check(not cursor() and frame() == 4, "and not for the second half; the frame stays")
 hover_input = false; step(); mouse_down = true; step(); mouse_down = false; step()
 check(controls() == true and globals["spellbank2_controls_off"] == "", "clicked elsewhere: controls on")
 check(frame() == 0, "and the white frame is gone")
@@ -140,6 +146,19 @@ check(math.abs(hit_h() - 11) < 0.01, "the game reporting no height: the usual 11
 input_reported_h = 400; step()
 check(math.abs(hit_h() - 11) < 0.01, "or a strange one: the usual 11 (" .. hit_h() .. ")")
 input_reported_h = 11; step()
+-- its top too: where the game reports it when that is near where it was asked for, otherwise
+-- where it was asked for
+local function hit_top()
+  local top
+  for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] and w[6] >= 740 and w[6] < 760 then top = math.min(top or w[4], w[4]) end end
+  return top
+end
+check(hit_top() == find("input").y, "the box's hit area starts at the box's top")
+input_reported_dy = 1; step()
+check(hit_top() == find("input").y + 1, "the game reporting its top 1 lower: the hit area starts there")
+input_reported_dy = 85; step()
+check(hit_top() == find("input").y, "the game reporting its top far off: where it was asked for")
+input_reported_dy = 0; step()
 -- the mouse below the box (seen in play: the tooltip showed, and clicks counted, 85 below it: the
 -- game takes an image's height to be its width)
 local b = find("input")
@@ -183,4 +202,13 @@ inventory_open = false; step(2)
 globals["spellbank2_controls_off"] = "1"; comps[CONTROLS].f.enabled = false
 SB.prepare(PLAYER)
 check(controls() == true and globals["spellbank2_controls_off"] == "", "loaded with the controls off: back on")
+
+-- the search cleared while a copies page opened from its results is selected: that page stays
+inventory_open = true; step(3)
+type_text("bom")
+check(SB.key_type(SB.selected) == SB.SEARCH and row()[1] and row()[1].id == "BOMB", "a search with Bomb in its results")
+hover_slot(1); step(); right_down = true; step(); right_down = false; hover_none(); step(4)
+check(SB.copies_of == "BOMB" and SB.key_type(SB.selected) == SB.COPIES, "a right-click on it: its copies page")
+type_text("")
+check(SB.search_text == "" and SB.copies_of == "BOMB" and SB.key_type(SB.selected) == SB.COPIES, "the search cleared: still on the copies page")
 print("\nall checks passed")

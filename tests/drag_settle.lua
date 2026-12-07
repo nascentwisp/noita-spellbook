@@ -36,6 +36,7 @@ step()
 check(group("BOMB", 3).count == 2 and comps[INV2].f.mForceRefresh == false, "the second frame there: still waiting")
 step()
 check(group("BOMB", 3).count == 1 and row()[2] and row()[2].id == "BOMB" and row()[2].e ~= card, "the third: one copy taken, the next card placed")
+check(comps[INV2].f.mForceRefresh == true, "and the game is asked to show it (a refresh)")
 check(EntityGetParent(card) == WAND and wand_slot(card) == 0 and where("BOMB").total == 2, "the card stays in the wand's first slot; every copy counted once")
 step(2)
 check(not next_copy_drawn(), "and nothing more is drawn over the slot")
@@ -55,4 +56,15 @@ mouse_down = false; set_parent(lb, WAND); step()
 check(group("LIGHT_BULLET", -1) ~= nil, "a card just dropped on the wand: waiting")
 inventory_open = false; step(2)
 check(not group("LIGHT_BULLET", -1) and where("LIGHT_BULLET").total == 1 and EntityGetParent(lb) == WAND, "the inventory closed meanwhile: it is the wand's, counted once")
+
+-- A card that changes slot with no button held (a script, another mod): the row isn't quiet
+-- until it has read the same twice, so no other page is shown over it meanwhile.
+SB.add("BOMB", -1, 2)
+inventory_open = true; hover_none(); step(4)
+check(SB.row_quiet() and row()[1] and row()[1].id == "BOMB", "the row at rest: quiet")
+local bombs = where("BOMB").total
+set_slot(row()[1].e, 5); step()
+check(not SB.row_quiet(), "a card in another slot than a frame ago: not quiet")
+step(4)
+check(SB.row_quiet() and where("BOMB").total == bombs, "settled: quiet again, every copy counted once")
 io.write("\nall checks passed\n")

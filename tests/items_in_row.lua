@@ -69,4 +69,17 @@ settings["spellbook.hide_unowned"] = true; step(4)
 set_parent(sampo, nil); step(5)
 check(row_count() == 15 and SB.open_slot == 16 and page_str("0:2") == "P12#-1 P13#-1 P14#-1", "the Sampo gone: 15 spells again, slot 16 open: " .. row_str())
 check(all_counted(), "every copy counted once")
+
+-- the slots kept free, worked out from a row with more items than the game has been seen to
+-- put there: with one slot left it is for spells and none is kept open; with an item in every
+-- slot nothing is kept free (a page with no slot at all would lose its spells)
+local function row_with(n)
+  local items = {}
+  for s = 1, n do items[s] = { entity = 9000 + s, slot = s } end
+  return { items = items, cards = {}, cap = 16 }
+end
+SB.set_reserved(row_with(15))
+check(SB.open_slot == nil and SB.reserved[15] and not SB.reserved[16], "15 items: slot 16 is for spells, and no slot is kept open")
+SB.set_reserved(row_with(16))
+check(SB.open_slot == 16 and SB.reserved[16] and not SB.reserved[1] and not SB.reserved[15], "16 items: as with none, only the open slot 16 is kept free")
 print("\nall checks passed")

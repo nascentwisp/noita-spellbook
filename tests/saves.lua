@@ -59,4 +59,15 @@ mouse_down = false; hover_none(); step(4)
 check(not group("BOMB", 1) and group("BOMB", 3).count == 6 and group("BOMB", -1).count == 1,
   "after the release: refilled and combined; unlimited stays unlimited")
 check(where("BOMB").total == 7, "every copy counted once")
+
+-- a saved spellbook with nothing in it, loaded over one with spells: the pages are worked out
+-- again, with none of them on a page
+local before = SB.layout()
+globals["spellbank2_stacks"] = ""
+SB.load()
+local left = false
+for _, page in pairs(SB.layout().by_key) do
+  for _, e in ipairs(page.entries) do if e.group then left = true end end
+end
+check(next(SB.groups) == nil and SB.layout() ~= before and not left, "an empty spellbook loaded: no group is left on any page")
 print("\nall checks passed")

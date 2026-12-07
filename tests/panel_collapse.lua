@@ -41,9 +41,10 @@ press_arrow()
 check(settings["spellbook.panel_collapsed"] == true and next_settings["spellbook.panel_collapsed"] == true, "clicked: collapsed (kept in the setting)")
 check(panel()[5] == 14 and panel()[4] > 0 and find("text", "SPELLBOOK") and not find("button", "Projectiles") and not find("input"),
   "only the title bar: no page list, no search box (" .. panel()[5] .. " tall)")
-local brown = image(SB.widgets.ID.COVER)
-check(brown and brown[3] == x0 - 1 and brown[4] == y0 - 1 and brown.sx * 20 == panel()[4] + 2 and brown.sy * 20 == 16 and not image(SB.widgets.ID.COVER + 1),
-  "the brown of the panel's top part behind the title bar, out to the border's line, and no bottom part")
+local solid = image(SB.widgets.ID.COVER)
+check(solid and solid[3] == x0 - 1 and solid[4] == y0 - 1 and solid.sx * 20 == panel()[4] + 2 and solid.sy * 20 == 16 and solid.color[1] == 0
+  and not image(SB.widgets.ID.COVER + 1) and not image(SB.widgets.ID.DIVIDER) and not image(SB.widgets.ID.DIVIDER + 1),
+  "the solid black of the panel's top part behind the title bar, out to the border's line; no bottom part, no dividers")
 check(arrow_rows() == "7,5,3,1" and not find_tip("Expand the panel", "") and not find_tip("Collapse the panel", ""), "the arrow points down, still with no tooltip")
 check(panel()[2] == x0 and panel()[3] == y0 and not SB.ui.grab, "the press on the arrow didn't drag it")
 check(SB.ui.search_focus == false and comps[CONTROLS].f.enabled == true, "the search box gave the keyboard back: controls on")

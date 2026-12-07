@@ -116,7 +116,8 @@ it define.
 - **The panel**'s background is `files/panel.png`, drawn with `GuiImageNinePiece`: the border
   of the game's panel around a wand, and the black, partly see-through inside of the one around
   the held wand (the user asked for that; `dev/make_icons.py` draws it). That shows behind
-  the page list; the parts above and below it are a solid brown ("Hiding what is scrolled out", below). Its size
+  the page list; the parts above and below it are solid black ("Hiding what is scrolled
+  out", below). Its size
   comes from `panel_size`: the saved width and height, clamped between the least its contents
   need and the screen's size. The least width is what the name "Proj. modifiers" needs beside
   a card (the user's choice): 85 with the border, so that at the screen's right edge the panel
@@ -137,10 +138,12 @@ it define.
 - **Hiding what is scrolled out.** The game can't clip a drawing, so the list is drawn behind
   two covers, over the panel's top part and its bottom part; the title bar, the boxes and the
   search box are drawn in front of the covers. A cover has to be solid (a see-through one
-  would hide nothing), so the two parts are a solid dark brown (`W.PANEL_BROWN`), out to the
-  border's line, and only the list between them is see-through. They are drawn whether the
-  list scrolls or not, and collapsed (behind the title bar): the user's choice of a distinct
-  colour there, which also shows where the list's part ends. A part of a line is drawn
+  would hide nothing), so the two parts are solid black, out to the border's line, and only
+  the list between them is see-through. They are drawn whether the list scrolls or not, and
+  collapsed (behind the title bar). On each, at the list's edge, is a divider: a line of the
+  border's tan from one side of the border to the other, which shows where the list's part
+  ends (the user's choice, after a brown for the two parts looked bad under text). The search
+  box is 2 under its divider. A part of a line is drawn
   only while what is out of view fits behind a cover (`shown`). The game still reports clicks on
   a button's hidden part, so a partly hidden button only acts with the mouse in the list
   (`acts`).
@@ -457,9 +460,11 @@ From 1.2.2:
   or move marker shows, and letting go over a page number doesn't select it. The same while an
   edge or the title bar is dragged. The names and numbers don't shift while it lasts (they
   are drawn as plain text then).
-- [ ] The panel's top part (the title bar and the boxes) and its bottom part (the search box)
-  a solid dark brown, out to the border, whether the list scrolls or not, and collapsed: is
-  the brown right, and the title bar over it (it is brighter than it was over black)?
+- [ ] The panel's background: see-through black behind the page list, as the held wand's
+  panel is; solid black above and below the list, whether it scrolls or not, and collapsed.
+- [ ] The two dividers, above and below the list: their colour (the border's tan), and their
+  places (3 under "Hide unowned"'s line of text; 2 above the search box, which is 1 lower
+  than it was).
 - [ ] The bookmark's body in the middle of its slot (its picture is drawn half a pixel off the
   grid: sharp at every window size?).
 - [ ] The search's line reading "Search Results", and "Search" with the panel at its least

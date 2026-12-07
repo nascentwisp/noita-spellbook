@@ -1,7 +1,8 @@
 -- The panel has a fixed height: its usual height has room for the eight spell types' lines, and
 -- the search box stays at its bottom. With more lines than fit, the page list scrolls, smoothly
 -- and by pixels: lines can be partly in view, what is out of view hidden behind the panel's top
--- and bottom parts, which are a solid brown (the list's own background is partly see-through).
+-- and bottom parts, which are solid black (the list's own background is partly see-through),
+-- each with a thin divider at the list's edge.
 -- The panel is then wider by a gutter for the scroll bar. The list scrolls
 -- by itself to the line of a page just selected (and stays where it is when a line goes away);
 -- the scroll bar's thumb scrolls it, and so does the mouse wheel while the panel has focus (from
@@ -41,23 +42,29 @@ picture:close()
 local x0, y0, w0 = p[2], p[3], p[4]
 local top = y0 + 41
 ok(p[5] == 41 + 8 * 20 + 17 and shown() == "1-8" and not thumb(), "its usual height, 218: the eight lines fit, with no scroll bar")
--- its top part (the title bar and the boxes) and its bottom part (the search box) are a solid
--- brown, out to the border's line, also while the list doesn't scroll
-local function part(id)   -- x, y, width, height, and whether it is the brown, solid
+-- its top part (the title bar and the boxes) and its bottom part (the search box) are solid
+-- black, out to the border's line, also while the list doesn't scroll; a divider on each, at
+-- the list's edge, is a line of the border's tan from one side of the border to the other
+local function part(id, color)   -- x, y, width, height, and whether it is that colour, solid
   local c = image(id)
   if not c then return "none" end
-  local brown = c[5] == 1 and c.color[1] == W.PANEL_BROWN[1] and c.color[2] == W.PANEL_BROWN[2] and c.color[3] == W.PANEL_BROWN[3]
-  return table.concat({ c[3], c[4], c.sx * 20, c.sy * 20, tostring(brown) }, " ")
+  local right = c[5] == 1 and c.color[1] == color[1] and c.color[2] == color[2] and c.color[3] == color[3]
+  return table.concat({ c[3], c[4], c.sx * 20, c.sy * 20, tostring(right) }, " ")
 end
-ok(part(W.ID.COVER) == table.concat({ x0 - 1, y0 - 1, w0 + 2, 42, "true" }, " "), "the top part is brown: " .. part(W.ID.COVER))
-ok(part(W.ID.COVER + 1) == table.concat({ x0 - 1, top + 160, w0 + 2, 18, "true" }, " "), "the bottom part is brown: " .. part(W.ID.COVER + 1))
-ok(W.PANEL_BROWN[1] > W.PANEL_BROWN[2] and W.PANEL_BROWN[2] > W.PANEL_BROWN[3] and W.PANEL_BROWN[1] < 0.3, "a dark brown")
-ok(label_y("Projectiles") == top and label_y("Passives") == top + 7 * 20 + 5 and search_y() == y0 + 218 - 17 + 2,
-  "the list starts under the two boxes, and the search box is at the panel's bottom")
+local BLACK, TAN = { 0, 0, 0 }, { 148 / 255, 128 / 255, 100 / 255 }
+local function is(id, color, x, y, w, h) return part(id, color) == table.concat({ x, y, w, h, "true" }, " ") end
+ok(is(W.ID.COVER, BLACK, x0 - 1, y0 - 1, w0 + 2, 42), "the top part is solid black: " .. part(W.ID.COVER, BLACK))
+ok(is(W.ID.COVER + 1, BLACK, x0 - 1, top + 160, w0 + 2, 18), "the bottom part is solid black: " .. part(W.ID.COVER + 1, BLACK))
+ok(is(W.ID.DIVIDER, TAN, x0 - 1, top - 1, w0 + 2, 1) and image(W.ID.DIVIDER).z < image(W.ID.COVER).z,
+  "a divider in the top part's last row, in front of it: " .. part(W.ID.DIVIDER, TAN))
+ok(is(W.ID.DIVIDER + 1, TAN, x0 - 1, top + 160, w0 + 2, 1) and image(W.ID.DIVIDER + 1).z < image(W.ID.COVER + 1).z,
+  "a divider in the bottom part's first row, in front of it: " .. part(W.ID.DIVIDER + 1, TAN))
+ok(label_y("Projectiles") == top and label_y("Passives") == top + 7 * 20 + 5 and search_y() == y0 + 218 - 17 + 3,
+  "the list starts under the top part, and the search box is at the panel's bottom, 2 under its divider")
 
 -- fewer lines: the panel is as tall, the search box where it was
 settings["spellbook.hide_unowned"] = true; SB.add("S0_1", -1, 1); step(4)
-ok(panel()[5] == 218 and shown() == "1-1" and search_y() == y0 + 218 - 17 + 2, "with one line: as tall, the search box in the same place")
+ok(panel()[5] == 218 and shown() == "1-1" and search_y() == y0 + 218 - 17 + 3, "with one line: as tall, the search box in the same place")
 settings["spellbook.hide_unowned"] = false; step(4)
 
 -- a ninth line (the copies of a spell): the list scrolls to it, smoothly, with a scroll bar in
@@ -77,8 +84,8 @@ ok(t and image(W.ID.SCROLL_TRACK) and t[3] == x0 + w0 + 1 and t[4] == top + 18,
 scroll_to(10)
 local name, cover, cover2 = find("button", "Projectiles"), image(W.ID.COVER), image(W.ID.COVER + 1)
 ok(name and name[4] == top - 10, "scrolled 10: the first line is half in view, drawn 10 above the list's top")
-ok(part(W.ID.COVER) == table.concat({ x0 - 1, y0 - 1, w0 + 4 + 2, 42, "true" }, " ") and cover.z < name.z,
-  "the top part, as wide as the panel with its gutter, is in front of the list: " .. part(W.ID.COVER))
+ok(is(W.ID.COVER, BLACK, x0 - 1, y0 - 1, w0 + 4 + 2, 42) and cover.z < name.z and is(W.ID.DIVIDER, TAN, x0 - 1, top - 1, w0 + 4 + 2, 1),
+  "the top part and its divider, as wide as the panel with its gutter, are in front of the list: " .. part(W.ID.COVER, BLACK))
 ok(cover2 and cover2[4] == top + 160 and find("text", "SPELLBOOK").z < cover.z and find("text", "Search spells...").z < cover2.z,
   "the bottom part too; the title and the search box are in front of them")
 ok(image(W.ID.ROW_CARD + 9) and image(W.ID.ROW_CARD + 9)[4] == top + 150, "the last line half in view too")
@@ -203,7 +210,7 @@ ok(bottom_edge() and not right_edge() and marker() and marker()[2]:find("resize_
 mouse_down = true; step()
 mouse_at_ui(x0 + 40, y0 + 218 + 1 + 20); step()
 ok(panel()[5] == 238 and panel()[4] == w0 and shown() == "1-9" and not thumb(), "dragged 20 down: 238 tall: the nine lines fit, no scroll bar, the panel its own width")
-ok(search_y() == y0 + 238 - 17 + 2 and settings["spellbook.panel_height"] == nil, "the search box at the new bottom; not kept while the button is held")
+ok(search_y() == y0 + 238 - 17 + 3 and settings["spellbook.panel_height"] == nil, "the search box at the new bottom; not kept while the button is held")
 mouse_down = false; step()
 ok(settings["spellbook.panel_height"] == "238" and settings["spellbook.panel_pos"] == x0 .. "," .. y0 and settings["spellbook.panel_width"] == nil,
   "let go: the height is kept, and the panel's place; the width isn't touched")

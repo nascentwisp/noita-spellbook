@@ -59,7 +59,8 @@ local LIST_W = 56                -- the least width of the page list's text: as 
                                  -- them (the numbers and arrows have CARD_INSET more than the text)
 -- Its background: the border of the game's panel around a wand, and the inside of the one around
 -- the held wand, black and partly see-through (dev/make_icons.py draws it and has both). That
--- shows behind the page list; the parts above and below the list are a solid brown.
+-- shows behind the page list; the parts above and below the list are solid black, with a thin
+-- line between each and the list.
 local PANEL_PICTURE = "mods/spellbook/files/panel.png"
 local RESIZE_W = 4               -- the strips along the panel's right and bottom edges that it is resized by
 local CORNER = 8                 -- this close to the bottom-right corner, either strip resizes both ways
@@ -88,8 +89,8 @@ local MARKS = {
 	both = { "mods/spellbook/files/resize_both.png", 11, 11 },
 	move = { "mods/spellbook/files/move.png", 15, 15 },
 }
-local FOCUS_EDGE = { 0.95, 0.83, 0.65 }   -- the border's line while the panel has focus: the game's
-                                          -- tan (measured: 149, 128, 100), brighter
+local FOCUS_EDGE = { 0.95, 0.83, 0.65 }   -- the border's line while the panel has focus: its tan
+                                          -- (W.PANEL_EDGE), brighter
 local KEEP_ON_SCREEN = 30        -- this much of the title bar's width always stays on the screen
 local ARROW_TRIM = 2             -- the font reports "<" and ">" 2 wider than it draws them (measured: 6
                                  -- to the number after "<", against 4 from the number to ">"), so
@@ -201,9 +202,10 @@ end
 -- When its lines don't all fit in the panel's height, the list is scrolled, by pixels: a line can
 -- be partly in view. The game can't clip a drawing, so what is scrolled out of the list is hidden
 -- behind the panel's top part (the title bar and the boxes) and its bottom part (the search box):
--- each is a solid brown cover in front of the list, and what it holds is drawn in front of it.
--- (The covers are always there, so the panel looks the same whether the list scrolls or not, and
--- they show where the list's part ends: the user's choice.) A part of a
+-- each is a solid black cover in front of the list, and what it holds is drawn in front of it.
+-- (The covers are always there, so the panel looks the same whether the list scrolls or not; a
+-- thin divider on each, at the list's edge, shows where the list's part ends: the user's choice.)
+-- A part of a
 -- line (its card, its name, a number) is only drawn while what is out of view fits behind a cover:
 -- the top part is taller than any of them, the bottom part hides all but the last 3 pixels of a
 -- card. A click on a part that is partly hidden only counts with the mouse in the list.
@@ -662,12 +664,17 @@ function SB.draw_panel(gui, player, sw, sh)
 	-- the background, behind everything else here (the same picture with the mouse on it)
 	GuiZSetForNextWidget(gui, W.Z_PANEL + 30)
 	GuiImageNinePiece(gui, W.ID.PANEL, px, py, drawn_w, height, 1, PANEL_PICTURE, PANEL_PICTURE)
-	-- its top and bottom parts, the covers: a solid brown out to the border's line (collapsed,
-	-- the title bar is all there is)
+	-- its top and bottom parts, the covers: solid black out to the border's line (collapsed, the
+	-- title bar is all there is). On each, at the list's edge, a divider: a line of the border's
+	-- tan from one side of the border to the other, in the top part's last row and the bottom
+	-- part's first
 	local edge = PANEL_BORDER - 1
-	W.rect(gui, W.ID.COVER, px - edge, py - edge, drawn_w + 2 * edge, (collapsed and height + edge or head_h) + edge, 1, Z_COVER, W.PANEL_BROWN)
+	local cx, cw, foot_y = px - edge, drawn_w + 2 * edge, py + full_h - foot_h
+	W.rect(gui, W.ID.COVER, cx, py - edge, cw, (collapsed and height + edge or head_h) + edge, 1, Z_COVER, W.PANEL_BG)
 	if not collapsed then
-		W.rect(gui, W.ID.COVER + 1, px - edge, py + full_h - foot_h, drawn_w + 2 * edge, foot_h + edge, 1, Z_COVER, W.PANEL_BROWN)
+		W.rect(gui, W.ID.COVER + 1, cx, foot_y, cw, foot_h + edge, 1, Z_COVER, W.PANEL_BG)
+		W.rect(gui, W.ID.DIVIDER, cx, py + head_h - 1, cw, 1, 1, Z_TITLE, W.PANEL_EDGE)
+		W.rect(gui, W.ID.DIVIDER + 1, cx, foot_y, cw, 1, 1, Z_TITLE, W.PANEL_EDGE)
 	end
 	-- a transparent area over the whole panel: a press on it isn't a press in the inventory
 	SB.ui.list_box = { px, py }
@@ -740,8 +747,9 @@ function SB.draw_panel(gui, player, sw, sh)
 		end
 		y = y + row.height
 	end
-	-- the search box at the panel's bottom, as wide as the panel's inside
+	-- the search box at the panel's bottom, as wide as the panel's inside: 2 under the divider,
+	-- and as far from the border's line below it
 	W.z = W.Z_PANEL
-	SB.draw_search_box(gui, player, x, view.bottom + 2, drawn_w - PANEL_PAD_X * 2)
+	SB.draw_search_box(gui, player, x, view.bottom + 3, drawn_w - PANEL_PAD_X * 2)
 	W.z = W.Z_HUD
 end

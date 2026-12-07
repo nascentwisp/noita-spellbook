@@ -463,12 +463,6 @@ From 1.2.2:
 
 - [ ] A spell refresher still refilling stored spells, now that its script is in
   `files/appends/`.
-- [ ] At padding 2, a click selects one thing and only one thing lights up: between a
-  chapter's two rows of page numbers, between two chapters (under a chapter's numbers, its
-  arrows and its card), and between Hide unowned and the first chapter. Also at padding 4,
-  near the top of a page number under its chapter's name.
-- [ ] The panel's texts as the mouse moves over it: the ones not on the mouse's rows are plain
-  text meanwhile, and don't shift, flicker or change brightness.
 
 ## Ideas not built
 

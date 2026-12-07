@@ -32,7 +32,11 @@ check(row_str() == "BOMB#3 SPLITTER#-1", "the row: " .. row_str())
 local d = in_wand("DAMAGE", -1, 0)
 rep = row()[2].e
 press_on(2)
-set_parent(rep, WAND); set_slot(rep, 1); set_parent(d, INV_FULL); set_slot(d, 2); mouse_down = false; step(4)
+set_parent(rep, WAND); set_slot(rep, 1); set_parent(d, INV_FULL); set_slot(d, 2); mouse_down = false; step()
+local over
+for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == SB.widgets.ID.DRAG_ICON then over = w end end
+check(sp.count == 2 and not over, "while the spellbook waits for the two to settle, the next Splitter isn't drawn over the Damage now in its slot")
+step(3)
 check(wand_cards()[1] and wand_cards()[1].id == "SPLITTER" and sp.count == 1, "one Splitter went into the wand")
 check(group("DAMAGE", -1).count == 2 and where("DAMAGE").total == 2 and SB.selected == "2:1", "the wand's Damage is stored, and its page selected")
 check(where("SPLITTER").total == 2, "every copy counted once")

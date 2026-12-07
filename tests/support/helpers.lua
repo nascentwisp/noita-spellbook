@@ -2,7 +2,27 @@
 HB = HB_SPRITE   -- the transparent image over each card (tests hover it)
 INV2 = EntityGetFirstComponentIncludingDisabled(PLAYER, "Inventory2Component")
 
-function step(n) for _ = 1, (n or 1) do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
+-- What the spellbook holds, as SB.save writes it.
+local function groups_now()
+  local parts = {}
+  for _, g in pairs(SB.groups or {}) do parts[#parts + 1] = string.format("%s#%d=%d", g.id, g.uses, g.count) end
+  table.sort(parts)
+  return table.concat(parts, ";")
+end
+-- One frame of the game. Every frame of every test is checked for one thing here: a frame that
+-- changed what the spellbook holds has saved it (the game can be closed after any frame).
+local function frame(callback)
+  local before = groups_now()
+  frame_num = frame_num + 1; callback(); end_of_frame()
+  local after = groups_now()
+  if after ~= before and globals["spellbank2_stacks"] ~= after then
+    error("FAIL: a frame changed what the spellbook holds without saving it: saved "
+      .. tostring(globals["spellbank2_stacks"]) .. ", holds " .. after, 3)
+  end
+end
+function step(n) for _ = 1, (n or 1) do frame(OnWorldPostUpdate) end end
+-- (frames while the game is paused: it calls OnPausePreUpdate instead)
+function step_paused(n) for _ = 1, (n or 1) do frame(OnPausePreUpdate) end end
 function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end print("ok  " .. msg) end
 function find(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind and (key == nil or w[2] == key) then return w end end end
 function find_tip(title, pattern) for _, w in ipairs(gui_log) do if w[1] == "tooltip" and w[2] == title and w[3]:find(pattern) then return w end end end

@@ -81,6 +81,10 @@ mouse_at_ui(x0 + 108 + 2, y0 + 30); step(2); mouse_down = true; step()
 mouse_at_ui(x0 + 20, y0 + 30); step()
 ok(panel()[4] == 81 and find("button", "Proj. modifiers") and page_numbers("Proj. modifiers", "Multicasts") == "0 1 2 3 4 5 6 | 7 8 9",
   "dragged left past its least width: 81, as to begin with")
+local mark
+for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == W.ID.CURSOR_MARK then mark = w end end
+ok(edge() and mark and mark[2]:find("resize_across") and mark[3] == x0 + 20 - 6.5,
+  "the mouse left of the edge it is dragging: the edge stays lit and the marker stays at the mouse")
 mouse_at_ui(x0 + 2000, y0 + 30); step()
 ok(panel()[4] == 640 - 4, "dragged far right: as wide as the screen at most")
 mouse_at_ui(x0 + 81 + 2, y0 + 30); step()

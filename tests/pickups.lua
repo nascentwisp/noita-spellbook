@@ -18,4 +18,12 @@ click = { match = "Proj. modifiers" }; step(3)
 world_pickup("SPLITTER", -1); step(4)
 check(group("SPLITTER", -1) and where("SPLITTER").total == 1 and SB.selected == "0:1" and row_str() == "BOMB#3 SPLITTER#-1",
   "added with the inventory open (by a script): stored, its page selected and shown: " .. row_str())
+
+-- picked up on the frame the inventory is opened: the spellbook first sees it with the inventory
+-- open. Stored as a pickup, with its message, and saved on that frame
+inventory_open = false; step(3)
+world_pickup("ACID_TRAIL", -1); inventory_open = true; step()
+check(group("ACID_TRAIL", -1) and where("ACID_TRAIL").total == 1 and printed[#printed]:find("acid_trail stored"),
+  "picked up as the inventory opens: stored at once, as a pickup: " .. printed[#printed])
+check(globals["spellbank2_stacks"]:find("ACID_TRAIL#-1=1", 1, true), "and saved on that frame: " .. globals["spellbank2_stacks"])
 print("\nall checks passed")

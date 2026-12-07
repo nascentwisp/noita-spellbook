@@ -107,7 +107,7 @@ function SB.button_held()
 end
 
 -- The buttons this frame, and which went down or up since the frame before, as
--- SB.buttons = { left, right, pressed, released, right_pressed, wheel }. Read once a frame, before
+-- SB.buttons = { left, right, pressed, right_pressed, wheel }. Read once a frame, before
 -- anything else (SB.run_frame), so every part of the mod sees the same press. A button already held
 -- when the inventory is opened is not a press.
 function SB.read_buttons()
@@ -116,7 +116,6 @@ function SB.read_buttons()
 	SB.buttons = {
 		left = left, right = right,
 		pressed = left and not last.left,
-		released = last.left == true and not left,
 		right_pressed = right and not last.right,
 		-- (the mouse wheel this frame: 1 a notch down, -1 a notch up)
 		wheel = (InputIsMouseButtonJustDown(SB.MOUSE_WHEEL_DOWN) and 1 or 0) - (InputIsMouseButtonJustDown(SB.MOUSE_WHEEL_UP) and 1 or 0),

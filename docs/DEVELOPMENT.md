@@ -39,7 +39,7 @@ it define.
 | `files/*.png` | The mod's own pictures: a transparent 18 x 18 hit area, the search and bookmark icons, the three resize markers and the move marker. `dev/make_icons.py` draws the bookmark and the markers. |
 | `workshop.xml`, `workshop_preview_image.png` | For the Workshop upload: name, tags, the folders left out (`tests`, `dev`, `docs`), the preview picture. Its description is empty in the repository: the release puts the text of `dev/workshop_description.txt` there for the upload, which `luajit dev/workshop_description.lua` makes from README.md (Steam's BBCode; without the title, the preview picture, Install, the AI disclosure and the License; double quotes made single, as the text goes inside an XML attribute). |
 | `workshop_id.txt`, `mod_id.txt`, `compatibility.xml` | Written by the Workshop upload. `workshop_id.txt` is the Workshop item's number, written once by the first upload: it is kept in git, because without it an upload makes a new Workshop item instead of updating this one, and nothing can make the file again. `mod_id.txt` (the folder name the game gives the Workshop copy) and `compatibility.xml` (the game version the mod was built with) are written again by every upload, so git ignores them. |
-| `dev/` | Scripts: restarting the game, releasing, the dev tools mod, the title picture, the Workshop description's text. |
+| `dev/` | Scripts: restarting the game, releasing, the dev tools mod, the title picture, the Workshop description's text, measuring the tests. |
 | `tests/` | The tests, one to a file, and `run_tests.sh`, which runs them. What they share is in `tests/support/`: the stand-in for the Noita API, the helpers, the game's sizes. |
 
 ## Data model
@@ -276,9 +276,21 @@ which loads `settings.lua` as the settings menu does for a Workshop subscriber. 
 gives a test the panel as the game lays it out: the game's own text widths and its number of
 spells of each type.
 
+`step()` runs a frame (`step_paused()` one while the game is paused), and checks one thing on
+every frame of every test: a frame that changed what the spellbook holds has saved it.
+
 The stand-in is a model. A passing test shows the logic agrees with what is listed above, not
 that the game behaves that way. When something goes wrong in play, reproduce it as a test
 first; the log usually shows what the game did.
+
+Two scripts say how good the tests are; neither changes anything in the project:
+
+- `luajit dev/test_coverage.lua` runs the tests and lists the mod's lines and functions that no
+  test reached.
+- `python dev/test_mutants.py` asks whether the tests notice breakage: in a temporary copy of
+  the project it makes small changes to the mod's code, one at a time, and runs the tests on
+  each. A change printed as SURVIVED went unnoticed. Some of those make no difference (log
+  text, a guard against something the stand-in never does); the others are a missing check.
 
 | Test | Covers |
 |---|---|
@@ -290,7 +302,7 @@ first; the log usually shows what the game did.
 | `wand_to_spellbook.lua` | Wand spells dropped into the row; the two kinds of swap. |
 | `open_slot.lua` | The open slot: 15 to a page, the bookmark, a spell the game moves there stored once. |
 | `items_in_row.lua` | An item in the row (the Sampo): its slot left free, the pages following it. |
-| `pickups.lua` | Pickups with the inventory closed; a spell a script adds while it is open. |
+| `pickups.lua` | Pickups with the inventory closed; a spell a script adds while it is open; one picked up as it opens. |
 | `entangled_worlds.lua` | A picked-up spell that Entangled Worlds still manages (tag `ew_des`): left alone until the tag is gone, then stored. The same for Store all on a wand with the tag, and `SB.remove_card` refusing such a card. |
 | `store_all.lua` | Store all, and where wands can be edited. |
 | `follow_stored.lua` | The "Upon storing a spell" setting. |
@@ -309,6 +321,8 @@ first; the log usually shows what the game did.
 | `shortcuts.lua` | Keyboard shortcuts: setting a key, and each shortcut. |
 | `hint.lua` | The right-click hint. |
 | `saves.lua` | Loading, a save with the inventory open, the refresher. |
+| `refresher_script.lua` | The file appended to the game's refresher script: the game's own function still runs, the player's pickup is signalled, and the spellbook refills. |
+| `inventory_pause.lua` | The game set to pause while the inventory is open: the spellbook runs from the paused frames; on the pause screen it doesn't. |
 | `unlimited.lua` | The Unlimited spells perk. |
 | `new_player.lua` | A replaced player entity. |
 | `debug_log.lua` | The log: kept, capped, shown in the settings. |
@@ -386,6 +400,7 @@ From before 1.2.0:
 - [ ] No Wand Tinkering cancelling Tinker With Wands Everywhere for the Store all buttons.
 - [ ] The Unlimited spells perk.
 - [ ] The edge cases in `tests/edge_*.lua`.
+- [ ] The game set to pause while the inventory is open: the spellbook working as usual.
 
 From 1.2.0, the panel:
 

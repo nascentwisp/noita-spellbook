@@ -163,7 +163,7 @@ end
 -- the longer point of its notch below, is the picture's columns 3 to 11 and rows 3 to 14: 9 wide
 -- and 12 tall. It is that body which is centred in the slot's box, 18 x 18, so the picture is
 -- drawn 1.5 right of the box's corner and level with its top.
-local OPEN_SLOT_ICON = "mods/spellbook/files/bookmark_icon.png"
+local OPEN_SLOT_ICON = "mods/spellbook/files/gfx/bookmark_icon.png"
 local OPEN_SLOT_DX, OPEN_SLOT_DY = 1.5, 0
 local OPEN_SLOT_TIP = { "SPELLBOOK BOOKMARK",
 	"This bookmark stops the SPELLS inventory from filling up completely\n"

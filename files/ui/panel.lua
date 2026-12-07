@@ -68,7 +68,7 @@ local TYPE_ICONS = { [0] = "LIGHT_BULLET", "EXPLOSION", "HOMING", "BURST_2", "MA
 -- inventory's empty slot box: plain, and not a spell type's colour. The Copies line shows the
 -- spell whose copies are open.
 local SPECIAL_BG = "data/ui_gfx/inventory/full_inventory_box.png"
-local SPECIAL_ICONS = { [SB.SEARCH] = "mods/spellbook/files/search_icon.png" }
+local SPECIAL_ICONS = { [SB.SEARCH] = "mods/spellbook/files/gfx/search_icon.png" }
 local NUM_GAPS = { 3, 2 }        -- space between a line's page numbers: the first that fits
 local ARROW_GAPS = { 3, 2 }      -- space between the parts of "« < 11/62 > »": the first that fits
 local MAX_NUM_ROWS = 2           -- a line whose numbers would take more rows has "« < 11/62 > »" instead
@@ -80,7 +80,7 @@ local LIST_W = 56                -- the least width of the page list's text: as 
 -- the held wand, black and partly see-through (dev/make_icons.py draws it and has both). That
 -- shows behind the page list; the parts above and below the list are solid black, with a thin
 -- line between each and the list.
-local PANEL_PICTURE = "mods/spellbook/files/panel.png"
+local PANEL_PICTURE = "mods/spellbook/files/gfx/panel.png"
 local RESIZE_W = 4               -- the strips along the panel's right and bottom edges that it is resized by
 local CORNER = 8                 -- this close to the bottom-right corner, either strip resizes both ways
 local SCROLL_W = 2               -- the scroll bar's width
@@ -123,10 +123,10 @@ end
 -- centred on the mouse, to the fraction of a pixel, as the game's own cursor is (it is drawn
 -- over the marker, its middle on the marker's): { picture, width, height }.
 local MARKS = {
-	across = { "mods/spellbook/files/resize_across.png", 13, 7 },
-	down = { "mods/spellbook/files/resize_down.png", 7, 13 },
-	both = { "mods/spellbook/files/resize_both.png", 11, 11 },
-	move = { "mods/spellbook/files/move.png", 15, 15 },
+	across = { "mods/spellbook/files/gfx/resize_across.png", 13, 7 },
+	down = { "mods/spellbook/files/gfx/resize_down.png", 7, 13 },
+	both = { "mods/spellbook/files/gfx/resize_both.png", 11, 11 },
+	move = { "mods/spellbook/files/gfx/move.png", 15, 15 },
 }
 local FOCUS_EDGE = { 0.95, 0.83, 0.65 }   -- the border's line while the panel has focus: its tan
                                           -- (W.PANEL_EDGE), brighter

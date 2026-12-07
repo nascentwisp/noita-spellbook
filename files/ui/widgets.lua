@@ -9,7 +9,7 @@ local W = SB.widgets
 
 W.NON_INTERACTIVE = (GUI_OPTION and GUI_OPTION.NonInteractive) or 2
 W.NO_SOUND = GUI_OPTION and GUI_OPTION.NoSound
-W.HITBOX = "mods/spellbook/files/slot_hitbox.png"   -- transparent, 18 x 18
+W.HITBOX = "mods/spellbook/files/gfx/hit_area.png"   -- transparent, 18 x 18
 W.HITBOX_SIZE = 18
 W.WHITE_PIXEL = "data/debug/whitebox.png"   -- the game's own plain white image (as Advanced Spell Inventory uses)
 W.LINE_H = 11                               -- height of a line of text

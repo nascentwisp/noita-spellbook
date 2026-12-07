@@ -16,7 +16,7 @@ print = function() end
 local W = SB.widgets
 local function ok(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local function filled() local n = 0 for _ in pairs(row()) do n = n + 1 end return n end
-local BOOKMARK = "mods/spellbook/files/bookmark_icon.png"
+local BOOKMARK = "mods/spellbook/files/gfx/bookmark_icon.png"
 -- what is drawn in a slot (images and text, apart from the transparent areas over cards)
 local function drawn_in(slot)
   local x = W.slot_pos(SB.row_snapshot(PLAYER), slot)

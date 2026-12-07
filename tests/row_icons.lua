@@ -59,7 +59,7 @@ check(card and icon and icon[2] == "bomb.png" and card[2] == BG .. "projectile.p
   and icon[3] == card[3] + 2 and icon[4] == card[4] + 2, "Copies: the Bomb, on its card background")
 SB.set_search(PLAYER, "o"); step(3)
 card, icon = image(408), image(428)
-check(find("button", "Search Results") and card and icon and icon[2] == "mods/spellbook/files/search_icon.png" and card[2] == "data/ui_gfx/inventory/full_inventory_box.png",
+check(find("button", "Search Results") and card and icon and icon[2] == "mods/spellbook/files/gfx/search_icon.png" and card[2] == "data/ui_gfx/inventory/full_inventory_box.png",
   "Search Results: a magnifying glass, on the inventory's empty slot box")
 local search_line = find("button", "Search Results")
 check(search_line[3] == card[3] + 22 and search_line[4] == card[4] + 5, "the name beside it, centred (one page), as on the other lines")

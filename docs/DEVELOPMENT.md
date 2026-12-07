@@ -36,7 +36,7 @@ it define.
 | `files/ui/flights.lua` | Stored spells drawn flying to their page's button. |
 | `files/ui/draw.lua` | Each frame's drawing in order (`SB.draw_ui`), the mouse position, the right-click hint. |
 | `files/spell_refresh_append.lua` | Appended to the game's spell refresher script; signals a refresh through a global value. |
-| `files/*.png` | The mod's own pictures: a transparent 18 x 18 hit area, the search and bookmark icons, the three resize markers and the move marker. `dev/make_icons.py` draws the bookmark and the markers. |
+| `files/gfx/` | The mod's own pictures: a transparent 18 x 18 picture drawn wherever the mouse is looked for (`hit_area.png`), the panel's background, the search and bookmark icons, the three resize markers and the move marker. `dev/make_icons.py` draws the bookmark and the markers. |
 | `workshop.xml`, `workshop_preview_image.png` | For the Workshop upload: name, tags, the folders left out (`tests`, `dev`, `docs`), the preview picture. Its description is empty in the repository: the release puts the text of `dev/workshop_description.txt` there for the upload, which `luajit dev/workshop_description.lua` makes from README.md (Steam's BBCode; without the title, the preview picture, Install, the AI disclosure and the License; double quotes made single, as the text goes inside an XML attribute). |
 | `workshop_id.txt`, `mod_id.txt`, `compatibility.xml` | Written by the Workshop upload. `workshop_id.txt` is the Workshop item's number, written once by the first upload: it is kept in git, because without it an upload makes a new Workshop item instead of updating this one, and nothing can make the file again. `mod_id.txt` (the folder name the game gives the Workshop copy) and `compatibility.xml` (the game version the mod was built with) are written again by every upload, so git ignores them. |
 | `dev/` | Scripts: restarting the game, releasing, the dev tools mod, the title picture, the Workshop description's text, measuring the tests. |
@@ -113,7 +113,7 @@ it define.
   flying spells at -450; the game's tooltips are in front of all of them. The panel's layer is
   `W.Z_PANEL`, read each frame from the setting "Panel layer (z-index)" (`W.read_panel_z`);
   everything of the panel's, and the flying spells, is drawn relative to it.
-- **The panel**'s background is `files/panel.png`, drawn with `GuiImageNinePiece`: the border
+- **The panel**'s background is `files/gfx/panel.png`, drawn with `GuiImageNinePiece`: the border
   of the game's panel around a wand, and the black, partly see-through inside of the one around
   the held wand (the user asked for that; `dev/make_icons.py` draws it). That shows behind
   the page list; the parts above and below it are solid black ("Hiding what is scrolled
@@ -365,6 +365,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `new_player.lua` | A replaced player entity. |
 | `debug_log.lua` | The log: kept, capped, shown in the settings. |
 | `version.lua` | The version agreeing with the changelog and the settings. |
+| `pictures.lua` | Every picture of the mod's that the code names is in `files/gfx/`, and the file is there (the stand-in doesn't open pictures). |
 | `workshop_text.lua` | The Workshop description: Markdown turned into BBCode, and the file being what the README gives. |
 | `edge_*.lua` | Edge cases found in review: the perk with the inventory closed, polymorph while typing, moves without a press seen, storing with copies open, the panel during a closed drag. |
 
@@ -480,6 +481,9 @@ From 1.2.2:
 - [ ] The panel's spacing, 4 everywhere: around and between the title, the boxes, the cards
   and the search box, and around the scroll bar. The title bar reaching the border at the
   top and sides (14 tall), and filling the collapsed panel with no line under it.
+- [ ] The mod's pictures after their move to `files/gfx/`: the bookmark, the search chapter's
+  icon, the panel's background, the resize and move markers; and the mouse still found on the
+  SPELLS inventory's slots and the panel (the transparent picture, now `hit_area.png`).
 - [ ] The setting "Panel padding": its slider in the mod settings (from 2 to 8, showing whole
   numbers), the panel following it at once, and how the panel looks at 2 and at 8.
 - [ ] The two boxes 10 apart: a click between them ticks only one, and which one lights up

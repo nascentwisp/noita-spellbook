@@ -172,7 +172,7 @@ function GuiTooltip(g, t, d) table.insert(gui_log, { "tooltip", t, d }) end
 function GuiTextInput(g, id, x, y, text, w) last_widget = { "input", id, text, x = x, y = y, w = w, options = next_options, z = take_z() }; next_options = {}; table.insert(gui_log, last_widget); return text end
 hover_input = false   -- the mouse over the text input
 mouse_point = nil
-HB_SPRITE = "mods/spellbook/files/slot_hitbox.png"
+HB_SPRITE = "mods/spellbook/files/gfx/hit_area.png"
 input_reported_h = 11   -- the height the game reports for a text input
 hover_label = nil
 last_widget = nil

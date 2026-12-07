@@ -36,7 +36,7 @@ local function marker() return image(W.ID.CURSOR_MARK) end
 -- its usual height: the eight lines fit exactly, with no scroll bar; the search box at the bottom
 local p = panel()
 local picture = io.open(MOD_ROOT .. tostring(p.sprite):gsub("^mods/spellbook/", ""), "rb")
-ok(p.sprite == "mods/spellbook/files/panel.png" and picture and p.sprite_highlight == p.sprite and p.alpha == 1,
+ok(p.sprite == "mods/spellbook/files/gfx/panel.png" and picture and p.sprite_highlight == p.sprite and p.alpha == 1,
   "its background is the mod's own picture (see-through inside), the same with the mouse on it")
 picture:close()
 local x0, y0, w0 = p[2], p[3], p[4]

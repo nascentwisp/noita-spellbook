@@ -1,6 +1,6 @@
 # Draws the mod's own small pictures: the bookmark, the resize and move markers and the panel's
 # background (below).
-# files/bookmark_icon.png: the bookmark shown, faint, in the spell row's open slot.
+# files/gfx/bookmark_icon.png: the bookmark shown, faint, in the spell row's open slot.
 # 16 x 16, drawn by hand (by Claude) after a larger picture the user had generated with Nano
 # Banana (a tall crimson tag, too tall and too fine to scale down): a dark outline, a gold ring near the top with a brown string
 # through it that leaves up and to the right, a lighter left side, darker cracks, a dark lower
@@ -44,8 +44,8 @@ for y, row in enumerate(ROWS):
     assert len(row) == 16, (y, len(row))
     for x, ch in enumerate(row):
         image.putpixel((x, y), COLOURS[ch])
-image.save("files/bookmark_icon.png")
-print("files/bookmark_icon.png written")
+image.save("files/gfx/bookmark_icon.png")
+print("files/gfx/bookmark_icon.png written")
 
 # The markers drawn at the mouse while it is on an edge of the SPELLBOOK panel that resizes it
 # (the game's own cursor can't be changed): a white double arrow with a dark outline, across for
@@ -97,8 +97,8 @@ def marker(rows, name):
                 out.putpixel((x, y), WHITE)
             elif any((x + dx, y + dy) in on for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
                 out.putpixel((x, y), DARK)
-    out.save("files/" + name)
-    print("files/" + name + " written (" + str(w + 2) + " x " + str(h + 2) + ")")
+    out.save("files/gfx/" + name)
+    print("files/gfx/" + name + " written (" + str(w + 2) + " x " + str(h + 2) + ")")
 
 
 marker(ACROSS, "resize_across.png")
@@ -106,7 +106,7 @@ marker(["".join(row[i] for row in ACROSS) for i in range(len(ACROSS[0]))], "resi
 marker(SLANTED, "resize_both.png")
 marker(MOVE, "move.png")
 
-# files/panel.png: the SPELLBOOK panel's background, for GuiImageNinePiece. The game has two such
+# files/gfx/panel.png: the SPELLBOOK panel's background, for GuiImageNinePiece. The game has two such
 # pictures, each 9 x 9 (read from the game by the dev tools, dev/spellbook_dev):
 #   data/ui_gfx/decorations/9piece0_gray.png, around a wand that isn't held: a tan border and an
 #     inside of (14, 13, 12), 242 of 255 opaque;
@@ -137,5 +137,5 @@ for y, row in enumerate(PANEL_ROWS):
     assert len(row) == 9, (y, len(row))
     for x, ch in enumerate(row):
         panel.putpixel((x, y), PANEL[ch])
-panel.save("files/panel.png")
-print("files/panel.png written")
+panel.save("files/gfx/panel.png")
+print("files/gfx/panel.png written")

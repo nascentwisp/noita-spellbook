@@ -141,8 +141,10 @@ it define.
   title bar is 14 tall and starts at the border's line (top and sides); the boxes are 10
   apart; a line of the list is 20 tall (29 with a second row of numbers) and the list has 4
   more, above its first card; the scroll bar is 4 from the list, the border and the dividers.
-  The boxes are closer than the game takes a line of text to be tall (11), so a click it
-  reports on the first with the mouse on the second's rows isn't taken (`box`).
+  With the padding under 5 the boxes are closer than the game takes a line of text to be tall
+  (11), and on the rows the two texts share the game has the mouse on the first. So with the
+  mouse on those rows only the box on its side of the middle between their letters is a
+  button; the other is plain text that frame (`box`).
 - **A line's layout** (`page_rows`, in page_list.lua) is chosen for the width: the name in full or short, the
   numbers on one row 3 apart, then 2 apart, then on two rows, then the arrows.
 - **Scrolling** (list_view.lua) is by pixels, and eased: `list_scroll` moves `SB.ui.list_scroll` towards
@@ -448,74 +450,17 @@ From before 1.2.0:
 - [ ] The edge cases in `tests/edge_*.lua`.
 - [ ] The game set to pause while the inventory is open: the spellbook working as usual.
 
-From 1.2.0, the panel:
-
-- [ ] Its fixed height, with the search box at its bottom.
-- [ ] Smooth scrolling with lines partly in view: the covers match the panel, nothing shows
-  past them, and the scroll bar is in its gutter.
-- [ ] Focus from a click: the brighter border lines up with the game's, and the title bar is
-  brighter.
-- [ ] The wheel scrolls the list only with focus, and the held wand or item stays put then.
-- [ ] The list scrolls to a page just selected, and stays where it is when a line goes (a
-  search cleared).
-- [ ] Resizing by the bottom edge and the corner; at its least height the list shows its first
-  line and no more.
-- [ ] The least width (88 with the border), with the arrows 2 apart at it.
-- [ ] Collapsed while the list scrolls: the title bar is as wide as the panel was.
-- [ ] The setting "Panel layer (z-index)": its text box and reset button in the mod settings,
-  and the panel moving in front of or behind other things.
-
-From 1.2.0, the page list:
-
-- [ ] A line with the arrows keeps its page while another line's page is selected: its counter
-  is grey, a click on it goes back to that page, the mouse on it shows the page; also after
-  save and quit.
-- [ ] The shortcuts "Previous page" and "Next page" going round within the chapter.
-
 From 1.2.2:
 
-- [ ] While the scroll bar is dragged: no line or number lights up under the mouse, no resize
-  or move marker shows, and letting go over a page number doesn't select it. The same while an
-  edge or the title bar is dragged. The names and numbers don't shift while it lasts (they
-  are drawn as plain text then).
-- [ ] The panel's background: see-through black behind the page list, as the held wand's
-  panel is; solid black above and below the list, whether it scrolls or not, and collapsed.
-- [ ] The two dividers, above and below the list: their colour (the border's tan).
-- [ ] The panel's spacing, 4 everywhere: around and between the title, the boxes, the cards
-  and the search box, and around the scroll bar. The title bar reaching the border at the
-  top and sides (14 tall), and filling the collapsed panel with no line under it.
-- [ ] The mod's pictures after their move to `files/gfx/`: the bookmark, the search chapter's
-  icon, the panel's background, the resize and move markers; and the mouse still found on the
-  SPELLS inventory's slots and the panel (the transparent picture, now `hit_area.png`).
-- [ ] After the code was rearranged (the page list and its scrolling in files of their own, the
-  refresher's script in `files/appends/`): the panel and its scrolling as before, a spell
-  refresher still refilling stored spells, and typing in the search box still not moving the
-  player.
-- [ ] The setting "Panel padding": its slider in the mod settings (from 2 to 8, showing whole
-  numbers), the panel following it at once, and how the panel looks at 2 and at 8.
-- [ ] The two boxes 10 apart: a click between them ticks only one, and which one lights up
-  there (the game may light both on the row where their areas meet; on more rows at a
-  smaller padding).
-- [ ] A panel whose width or height was saved before: it keeps that size, and may show a
-  little less of the list than it did.
-- [ ] The bookmark's body in the middle of its slot (its picture is drawn half a pixel off the
-  grid: sharp at every window size?).
-- [ ] The search's line reading "Search Results", and "Search" with the panel at its least
-  width.
-- [ ] "Page: No pages yet" above the row with an empty spellbook and "Hide unowned" ticked.
-- [ ] A search page named as its line is, "Page: Search Results 0"; a copies page still
-  saying whose, "Page: Copies of Bomb 0".
-
-From 1.2.0, the spell row and the search box:
-
-- [ ] A wand spell double-clicked or Shift-clicked with the page otherwise full.
-- [ ] The Sampo dragged onto the bookmark from the slot beside it: the bookmark moves to the
-  slot it left.
-- [ ] A Store all button's tooltip only while it is grey, and not straight after the click that
-  greyed it, until the mouse has moved off it.
-- [ ] "Search spells..." staying, where typed text is drawn, until something is typed.
-- [ ] The mouse position (`InputGetMousePosOnScreen`) while the search box has the keyboard
-  and the controls are off: the markers still centred, clicks landing where the mouse is.
+- [ ] A spell refresher still refilling stored spells, now that its script is in
+  `files/appends/`.
+- [ ] The two boxes at a small padding (2, 3, 4): each lights up and is ticked on its own rows,
+  up to the middle between their letters, and there are no rows where one lights up and a
+  click does nothing (seen at padding 2 before the fix: Merge chapters lit up on Hide
+  unowned's top rows and didn't respond).
+- [ ] A chapter's two rows of page numbers at padding 2 (the rows are 8 apart, closer than the
+  game takes a line of text to be tall, as the boxes are): the number under the mouse is the
+  one that lights up and is selected, also near the top of the second row.
 
 ## Ideas not built
 

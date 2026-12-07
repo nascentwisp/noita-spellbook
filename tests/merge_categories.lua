@@ -34,14 +34,41 @@ local title = find("text", "SPELLBOOK")
 check(collapse[4] > title[4], "under the title bar")
 check(collapse[3] + #"[x] Merge chapters" * 5 <= find("panel")[2] + find("panel")[4], "the panel wide enough for \"[x] Merge chapters\"")
 
--- the boxes' letters are 4 apart, so the boxes are 10 apart, and the game takes a line of text to
--- be 11 tall: with the mouse on the second box's first row it reports a click on the first too,
--- which isn't taken
+-- The boxes' letters are 4 apart, so the boxes are 10 apart, and the game takes a line of text
+-- to be 11 tall: on the rows the two texts share it has the mouse on the first box, and reports
+-- a click there on it (seen in play with the padding at 2, where they share three rows: Merge
+-- chapters lit up there, and a click did nothing). So with the mouse on those rows only the box
+-- on the mouse's side of the middle between their letters is a button; the other is plain text.
 check(hide[4] - collapse[4] == 10, "the boxes are 10 apart")
-mouse_at_ui(hide[3] + 10, hide[4] + 0.5); click = { match = "[ ] Merge chapters" }; step(3)
-check(settings["spellbook.merge_categories"] ~= true and find("button", "[ ] Merge chapters"),
-  "a click reported on Merge chapters with the mouse on Hide unowned's rows: not taken")
-click = nil; mouse_at_ui(-1000, -1000); step()
+local function ticked() return (settings["spellbook.merge_categories"] == true and "merge " or "") .. (settings["spellbook.hide_unowned"] == true and "hide" or "") end
+local function untick() settings["spellbook.merge_categories"], settings["spellbook.hide_unowned"] = false, false; click = nil; step(2) end
+for _, pad in ipairs({ 4, 2, 3 }) do
+  settings["spellbook.panel_pad"] = pad; mouse_at_ui(-1000, -1000); step(2)
+  local m, h = find("button", "[ ] Merge chapters"), find("button", "[ ] Hide unowned")
+  check(m and h and h[4] - m[4] == 6 + pad, "padding " .. pad .. ", the mouse elsewhere: both boxes are buttons, " .. (6 + pad) .. " apart")
+  local middle = m[4] + 2 + 6 + pad / 2
+  -- just below the middle: a row both texts hold
+  check(middle + 0.25 < m[4] + 11 and middle + 0.25 >= h[4], "padding " .. pad .. ": just below the middle between their letters is a row both texts hold")
+  mouse_at_ui(h[3] + 10, middle + 0.25); step(2)
+  check(find("button", "[ ] Hide unowned") and not find("button", "[ ] Merge chapters") and find("text", "[ ] Merge chapters")
+    and find("text", "[ ] Merge chapters")[3] == m[3] and find("text", "[ ] Merge chapters")[4] == m[4],
+    "the mouse there: Hide unowned is the button, Merge chapters plain text in the same place")
+  click = { at_mouse = true }; step(3)
+  check(ticked() == "hide", "a click there ticks Hide unowned and nothing else (ticked: " .. ticked() .. ")")
+  untick()
+  -- just above the middle
+  mouse_at_ui(m[3] + 10, middle - 0.25); step(2)
+  -- (a row both texts hold only while the letters are less than 4 apart)
+  local both = middle - 0.25 >= h[4]
+  check(both == (pad < 4), "padding " .. pad .. ": just above the middle is " .. (both and "a row both texts hold" or "Merge chapters' row alone"))
+  check(find("button", "[ ] Merge chapters") and (find("button", "[ ] Hide unowned") ~= nil) == not both
+    and (not both or find("text", "[ ] Hide unowned")[4] == h[4]),
+    "the mouse just above the middle: Merge chapters is the button" .. (both and ", Hide unowned plain text" or " (and Hide unowned, which the mouse isn't on)"))
+  click = { at_mouse = true }; step(3)
+  check(ticked() == "merge ", "a click there ticks Merge chapters and nothing else (ticked: " .. ticked() .. ")")
+  untick()
+end
+settings["spellbook.panel_pad"] = nil; mouse_at_ui(-1000, -1000); step(2)
 
 -- Hide unowned ticked: only yours (Utility goes)
 click = { match = "[ ] Hide unowned" }; step(3)

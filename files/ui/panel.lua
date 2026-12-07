@@ -58,7 +58,8 @@ local LIST_W = 56                -- the least width of the page list's text: as 
                                  -- "« < 00/28 > »" with its parts 2 apart: 58 wide as the game reports
                                  -- them (the numbers and arrows have CARD_INSET more than the text)
 -- Its background: the border of the game's panel around a wand, and the inside of the one around
--- the held wand, black and partly see-through (dev/make_icons.py draws it and has both).
+-- the held wand, black and partly see-through (dev/make_icons.py draws it and has both). That
+-- shows behind the page list; the parts above and below the list are a solid brown.
 local PANEL_PICTURE = "mods/spellbook/files/panel.png"
 local RESIZE_W = 4               -- the strips along the panel's right and bottom edges that it is resized by
 local CORNER = 8                 -- this close to the bottom-right corner, either strip resizes both ways
@@ -199,9 +200,10 @@ end
 -- Scrolling the page list ---------------------------------------------------------------------
 -- When its lines don't all fit in the panel's height, the list is scrolled, by pixels: a line can
 -- be partly in view. The game can't clip a drawing, so what is scrolled out of the list is hidden
--- behind covers the colour of the panel, drawn over the panel's top part (the title bar and the
--- boxes) and its bottom part (the search box), which are then drawn in front of them. The covers
--- are solid, so while the list scrolls those two parts aren't see-through as the list is. A part of a
+-- behind the panel's top part (the title bar and the boxes) and its bottom part (the search box):
+-- each is a solid brown cover in front of the list, and what it holds is drawn in front of it.
+-- (The covers are always there, so the panel looks the same whether the list scrolls or not, and
+-- they show where the list's part ends: the user's choice.) A part of a
 -- line (its card, its name, a number) is only drawn while what is out of view fits behind a cover:
 -- the top part is taller than any of them, the bottom part hides all but the last 3 pixels of a
 -- card. A click on a part that is partly hidden only counts with the mouse in the list.
@@ -660,6 +662,13 @@ function SB.draw_panel(gui, player, sw, sh)
 	-- the background, behind everything else here (the same picture with the mouse on it)
 	GuiZSetForNextWidget(gui, W.Z_PANEL + 30)
 	GuiImageNinePiece(gui, W.ID.PANEL, px, py, drawn_w, height, 1, PANEL_PICTURE, PANEL_PICTURE)
+	-- its top and bottom parts, the covers: a solid brown out to the border's line (collapsed,
+	-- the title bar is all there is)
+	local edge = PANEL_BORDER - 1
+	W.rect(gui, W.ID.COVER, px - edge, py - edge, drawn_w + 2 * edge, (collapsed and height + edge or head_h) + edge, 1, Z_COVER, W.PANEL_BROWN)
+	if not collapsed then
+		W.rect(gui, W.ID.COVER + 1, px - edge, py + full_h - foot_h, drawn_w + 2 * edge, foot_h + edge, 1, Z_COVER, W.PANEL_BROWN)
+	end
 	-- a transparent area over the whole panel: a press on it isn't a press in the inventory
 	SB.ui.list_box = { px, py }
 	SB.ui.page_spots = {}
@@ -699,9 +708,6 @@ function SB.draw_panel(gui, player, sw, sh)
 	if scrolling then
 		scroll = list_scroll(rows, avail, total, focus)
 		scroll = scroll_bar(gui, px + width + (SCROLL_GUTTER - SCROLL_W) / 2, list_top, avail, total, scroll)
-		-- (the covers: over the panel's top part and its bottom part, solid)
-		W.rect(gui, W.ID.COVER, px, py, drawn_w, head_h, 1, Z_COVER, W.PANEL_BG)
-		W.rect(gui, W.ID.COVER + 1, px, view.bottom, drawn_w, foot_h, 1, Z_COVER, W.PANEL_BG)
 	else
 		SB.ui.list_goal, SB.ui.list_scroll, SB.ui.list_lines = nil, nil, nil
 		if W.grabbed("scroll") then W.let_go() end

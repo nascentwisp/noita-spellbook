@@ -41,7 +41,7 @@ W.VIEW  = { 1, 1, 0.7 }        -- the game's own yellow for a button under the m
 W.LABEL = { 0.8, 0.8, 0.8 }    -- the grey of the inventory's own WANDS, ITEMS and SPELLS (measured: 200 of 255)
 W.WHITE = { 1, 1, 1 }
 W.TITLE_TINT = { 0.85, 0.6, 0.25 }   -- the panel's title bar: amber (a muted gold)
-W.PANEL_BG = { 0, 0, 0 }      -- the inside of the panel's picture: black (see-through there; solid in the covers)
+W.PANEL_BROWN = { 0.17, 0.12, 0.07 }   -- the panel's top and bottom parts: a dark brown, solid (the list between is see-through)
 
 -- Layers: lower z is drawn in front; negative values sit above the vanilla inventory. The game's
 -- own tooltips are in front of layers down to -500 and behind -1000 (seen in play), so everything

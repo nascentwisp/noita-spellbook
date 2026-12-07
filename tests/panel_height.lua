@@ -1,8 +1,8 @@
 -- The panel has a fixed height: its usual height has room for the eight spell types' lines, and
 -- the search box stays at its bottom. With more lines than fit, the page list scrolls, smoothly
--- and by pixels: lines can be partly in view, what is out of view hidden behind covers the
--- colour of the panel (solid, where the panel's own background is partly see-through). The panel
--- is then wider by a gutter for the scroll bar. The list scrolls
+-- and by pixels: lines can be partly in view, what is out of view hidden behind the panel's top
+-- and bottom parts, which are a solid brown (the list's own background is partly see-through).
+-- The panel is then wider by a gutter for the scroll bar. The list scrolls
 -- by itself to the line of a page just selected (and stays where it is when a line goes away);
 -- the scroll bar's thumb scrolls it, and so does the mouse wheel while the panel has focus (from
 -- a press on it until a press elsewhere; its border and title bar are then brighter), when the
@@ -40,7 +40,18 @@ ok(p.sprite == "mods/spellbook/files/panel.png" and picture and p.sprite_highlig
 picture:close()
 local x0, y0, w0 = p[2], p[3], p[4]
 local top = y0 + 41
-ok(p[5] == 41 + 8 * 20 + 17 and shown() == "1-8" and not thumb() and not image(W.ID.COVER), "its usual height, 218: the eight lines fit, with no scroll bar")
+ok(p[5] == 41 + 8 * 20 + 17 and shown() == "1-8" and not thumb(), "its usual height, 218: the eight lines fit, with no scroll bar")
+-- its top part (the title bar and the boxes) and its bottom part (the search box) are a solid
+-- brown, out to the border's line, also while the list doesn't scroll
+local function part(id)   -- x, y, width, height, and whether it is the brown, solid
+  local c = image(id)
+  if not c then return "none" end
+  local brown = c[5] == 1 and c.color[1] == W.PANEL_BROWN[1] and c.color[2] == W.PANEL_BROWN[2] and c.color[3] == W.PANEL_BROWN[3]
+  return table.concat({ c[3], c[4], c.sx * 20, c.sy * 20, tostring(brown) }, " ")
+end
+ok(part(W.ID.COVER) == table.concat({ x0 - 1, y0 - 1, w0 + 2, 42, "true" }, " "), "the top part is brown: " .. part(W.ID.COVER))
+ok(part(W.ID.COVER + 1) == table.concat({ x0 - 1, top + 160, w0 + 2, 18, "true" }, " "), "the bottom part is brown: " .. part(W.ID.COVER + 1))
+ok(W.PANEL_BROWN[1] > W.PANEL_BROWN[2] and W.PANEL_BROWN[2] > W.PANEL_BROWN[3] and W.PANEL_BROWN[1] < 0.3, "a dark brown")
 ok(label_y("Projectiles") == top and label_y("Passives") == top + 7 * 20 + 5 and search_y() == y0 + 218 - 17 + 2,
   "the list starts under the two boxes, and the search box is at the panel's bottom")
 
@@ -62,15 +73,14 @@ local t = thumb()
 ok(t and image(W.ID.SCROLL_TRACK) and t[3] == x0 + w0 + 1 and t[4] == top + 18,
   "the scroll bar in that gutter, clear of the list, its thumb at the bottom")
 
--- part of a line in view: what is out of view is behind a cover the colour of the panel
+-- part of a line in view: what is out of view is behind the top or the bottom part
 scroll_to(10)
 local name, cover, cover2 = find("button", "Projectiles"), image(W.ID.COVER), image(W.ID.COVER + 1)
 ok(name and name[4] == top - 10, "scrolled 10: the first line is half in view, drawn 10 above the list's top")
-ok(cover and cover[3] == x0 and cover[4] == y0 and cover[5] == 1 and cover.z < name.z
-  and cover.color[1] == 0 and cover.color[2] == 0 and cover.color[3] == 0 and W.PANEL_BG[1] == 0,
-  "a cover over the panel's top part, the panel's black and solid, in front of the list")
+ok(part(W.ID.COVER) == table.concat({ x0 - 1, y0 - 1, w0 + 4 + 2, 42, "true" }, " ") and cover.z < name.z,
+  "the top part, as wide as the panel with its gutter, is in front of the list: " .. part(W.ID.COVER))
 ok(cover2 and cover2[4] == top + 160 and find("text", "SPELLBOOK").z < cover.z and find("text", "Search spells...").z < cover2.z,
-  "another over its bottom part; the title and the search box are in front of them")
+  "the bottom part too; the title and the search box are in front of them")
 ok(image(W.ID.ROW_CARD + 9) and image(W.ID.ROW_CARD + 9)[4] == top + 150, "the last line half in view too")
 scroll_to(1)
 ok(not image(W.ID.ROW_CARD + 9) and not find("button", "Copies"), "scrolled 1: the last line's card would show past the cover, so it isn't drawn yet")

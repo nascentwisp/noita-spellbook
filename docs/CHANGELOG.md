@@ -14,7 +14,8 @@ Not released yet.
 - A search page is named as its chapter is, "Search Results 0", without the search text.
 - With no pages yet, the line above the SPELLS inventory reads "Page: No pages yet".
 - The bookmark sits in the middle of its slot.
-- The panel's background is black and slightly see-through, as the held wand's panel is.
+- The panel's page list has the held wand panel's background, black and slightly see-through;
+  the parts above and below the list are brown.
 - Fixed: while the panel's scroll bar was dragged, the lines and numbers the mouse passed over
   lit up, the resize marker showed at the panel's edge, and letting go over a page number
   selected that page. Now nothing else reacts to the mouse while the scroll bar, an edge or

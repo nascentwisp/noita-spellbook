@@ -162,7 +162,9 @@ Seen in play, in the log or in screenshots unless marked otherwise.
 - In the settings menu it doesn't: there `mods/spellbook/...` is only the real folder of that
   name, which a subscriber doesn't have. Seen with the Workshop copy enabled here: the settings
   showed this folder's version, and "Version ?" once this folder's `files/version.lua` was set
-  aside. So `settings.lua` must not load any of the mod's files; it may load the game's
+  aside. The game's own example mod says the same (`mods/example/settings.lua`, in the game's
+  folder: "This file can't access other files from this or other mods in all circumstances").
+  So `settings.lua` must not load any of the mod's files; it may load the game's
   (`data/...`). `tests/version.lua` loads it with the mod's files not to be found.
 
 **Other mods' entities**

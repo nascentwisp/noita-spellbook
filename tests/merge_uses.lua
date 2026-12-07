@@ -56,10 +56,10 @@ check(group("BOMB", 0).count == 2 and SB.selected == "0:2" and row_str() == "BOM
 
 -- with text in the search box: only that spell's slots
 SB.set_search(PLAYER, "bomb"); step(4)
-check(SB.selected == "0:1" and row()[1].id == "BOMB" and row()[1].uses == 17 and row()[15].id == "BOMB" and not row()[16],
-  "\"bomb\" in the search box: Bomb's copies alone, from the first page")
+check(not page_str("0:1"):find("LIGHT_BULLET") and page_str("0:1"):find("^BOMB#17 ") and SB.selected == "0:2" and row()[2].id == "BOMB" and not row()[3],
+  "\"bomb\" in the search box: Bomb's copies alone, the second page still selected, with the last two: " .. page_str("0:2"))
 SB.set_search(PLAYER, ""); step(4)
-check(SB.selected == "0:1" and row()[1].id == "LIGHT_BULLET", "emptied: the selected page stays, with every spell again")
+check(SB.selected == "0:2" and page_str("0:1"):find("^LIGHT_BULLET"), "emptied: the selected page stays, with every spell again")
 
 -- ticked again: one slot per spell
 click = { match = "[ ] Merge uses" }; step(4)

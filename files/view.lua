@@ -95,22 +95,15 @@ function SB.set_merge_categories(player, on) set_box(player, "merge_categories",
 function SB.set_merge_uses(player, on) set_box(player, "merge_uses", on) end
 function SB.set_hide_unowned(player, on) set_box(player, "hide_unowned", on) end
 
--- The search box's text changed. With text, the page selected is the first of the selected
--- line's if the line still has pages, otherwise the first page there is, so what was typed is
--- in view, and every other line is on its first page too; with nothing matching, there is no
--- page. Emptied, the selected page stays. Nothing selected earlier is kept to go back to
--- (chosen in play: a page that came back when the box was emptied was a surprise).
+-- The search box's text changed. It only filters the pages (chosen in play): the selected
+-- page stays while there is such a page, and so does each line's page (SB.keep_line_page, from
+-- SB.save). A page filtered away isn't kept to go back to, also once the box is emptied: the
+-- nearest page there is is selected in its place (SB.resolve), the line's last, or with no
+-- pages left in the line the first page there is; with nothing matching, there is no page.
 function SB.set_search(player, text)
 	text = text or ""
 	if text == SB.search_text then return end
 	SB.search_text = text
-	if text ~= "" then
-		SB.line_page = {}
-		local L = SB.layout()
-		local line = L.by_type[SB.key_type(SB.selected) or -1]
-		local first = (line and line[1]) or L.pages[1]
-		if first then SB.selected = first.key end
-	end
 	SB.selected = SB.resolve(SB.selected)
 	SB.preview, SB.hover_cand, SB.hover_since = nil, SB.selected, SB.frame
 	SB.save()

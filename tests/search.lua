@@ -1,8 +1,8 @@
 -- The search box ("Filter by name"): while it has text, only the spells whose name holds the
 -- text (any case) are listed, on every line's pages, grouped as usual; with unowned spells shown,
--- the ones you have none of too, faded. A line with no such spell isn't listed. The page
--- selected then is the selected line's first if it still has pages, otherwise the first there
--- is; emptying the box leaves the selected page as it is. While the box has the keyboard,
+-- the ones you have none of too, faded. A line with no such spell isn't listed. The text
+-- only filters the pages: the selected page stays while there is such a page, and a page
+-- filtered away isn't gone back to, also once the box is emptied. While the box has the keyboard,
 -- the player's controls are off, so typing doesn't work the game's keys; they come back when it
 -- loses the keyboard, when the inventory closes, and when a run saved meanwhile is loaded.
 dofile("tests/support/stubs.lua")
@@ -66,10 +66,10 @@ type_text("")
 check(SB.selected == "0:1" and SB.shown == "0:1" and find("button", "Proj. modifiers") ~= nil,
   "emptied: Projectiles 0 stays selected, and Modifiers is listed again")
 
--- a line that still has pages stays selected, from its first page. Once its pages are gone the
--- first page there is is selected, and nothing is switched back to after that: not when the
--- line has pages again, and not when the box is emptied (seen in play: the page selected
--- before the text came back only when the box was emptied)
+-- a page there still is stays selected. Once its line's pages are gone the first page there
+-- is is selected, and nothing is switched back to after that: not when the line has pages
+-- again, and not when the box is emptied (seen in play: the page selected before the text
+-- came back only when the box was emptied)
 SB.switch_page(PLAYER, "2:1"); step(3)
 type_text("e")
 check(SB.selected == "2:1" and row_str() == "DAMAGE#-1", "\"e\", which Damage has: Modifiers stays selected: " .. row_str())
@@ -271,21 +271,36 @@ check(SB.selected == "0:1" and row_str() == "LIGHT_BULLET#-1 BOMB#3", "emptied: 
 SB.switch_page(PLAYER, "2:1"); step(3)
 check(row_str() == "DAMAGE#-1" and find_count("^2$"), "and both Damage are on Modifiers 0")
 
--- Each line's page selected last (SB.line_page) is that of a page there is: a change of the
--- text puts every line on its first page, as it does the selected one, and nothing goes back
--- when the box is emptied. Here Projectiles has three pages (a slot for each of 39 Bomb
--- groups, and Spark bolt), its third selected last, and Modifiers 0 is selected
+-- The text only filters the pages (chosen in play: typing put the lines on their first pages,
+-- which wasn't wanted). Here Projectiles has three pages (a slot for each of 39 Bomb groups,
+-- and Spark bolt)
 SB.set_merge_uses(PLAYER, false)
 for u = 4, 40 do SB.add("BOMB", u, 1) end; step(3)
 check(#SB.layout().by_type[0] == 3, "three pages of projectiles: " .. #SB.layout().by_type[0])
 local function third_then_modifiers() SB.switch_page(PLAYER, "0:3"); SB.switch_page(PLAYER, "2:1"); step(3) end
+-- the selected page: there is still a third page, so it stays; then there isn't
+SB.switch_page(PLAYER, "0:3"); step(3)
+type_text("m")
+check(#SB.layout().by_type[0] == 3 and SB.selected == "0:3" and SB.shown == "0:3" and row()[1].id == "BOMB",
+  "Projectiles' third page selected, \"m\", which Bomb has: still three pages, and the third stays selected: " .. SB.selected)
+tap(CODES.b); step(3)
+check(SB.search_text == "mb" and SB.selected == "0:3", "\"mb\": the same")
+type_text("e")
+check(#SB.layout().by_type[0] == 1 and SB.selected == "0:1", "\"e\", which no Bomb has: one page of projectiles, and it is selected: " .. SB.selected)
+type_text("")
+check(#SB.layout().by_type[0] == 3 and SB.selected == "0:1", "emptied: three pages again, and the first stays selected: " .. SB.selected)
+-- a line's page selected last (SB.line_page), another line's page being selected: the same
 third_then_modifiers()
 check(SB.line_page[0] == 3 and SB.selected == "2:1", "Projectiles' third page, then Modifiers 0: Projectiles keeps its third")
 type_text("m")
-check(#SB.layout().by_type[0] == 3 and SB.selected == "2:1" and SB.line_page[0] == nil,
-  "\"m\", which Bomb and Damage have: Projectiles still has three pages, and is on its first: " .. tostring(SB.line_page[0]))
+check(SB.selected == "2:1" and SB.line_page[0] == 3, "\"m\": Projectiles keeps its third page, which there still is: " .. tostring(SB.line_page[0]))
 type_text("")
-check(SB.selected == "2:1" and SB.line_page[0] == nil, "emptied: Projectiles stays on its first page: " .. tostring(SB.line_page[0]))
+check(SB.selected == "2:1" and SB.line_page[0] == 3, "emptied: the same")
+type_text("e")
+check(SB.selected == "2:1" and SB.line_page[0] == 1, "\"e\": one page of projectiles, the one kept: " .. tostring(SB.line_page[0]))
+type_text("")
+check(#SB.layout().by_type[0] == 3 and SB.selected == "2:1" and SB.line_page[0] == 1,
+  "emptied: three pages again, and Projectiles stays on its first: " .. tostring(SB.line_page[0]))
 
 -- and a line's page that there no longer is isn't kept, however it went, also when there is
 -- such a page again later: the line's last page is kept in its place, or none if the line has

@@ -165,11 +165,12 @@ spell's name. While the box has text, every chapter holds only the spells whose 
 it, including ones you don't have (unless "Hide unowned" is ticked), and a chapter with no such
 spell isn't listed. With "Merge chapters" ticked they are all on All's pages.
 
-- As you type, the first page of the chapter you are on is selected if it still has spells,
-  otherwise the first page there is. If nothing matches, the line beside SPELLS reads "Page: No
+- Typing only filters the pages: you stay on the page you are on while there is such a page.
+  If it is filtered away you are on the chapter's last page, or on the first page there is if
+  the chapter has none left. If nothing matches, the line beside SPELLS reads "Page: No
   matching spells".
-- Typing also puts every other chapter on its first page. When you clear the box you stay on
-  the page you are on: the pages from before you typed aren't gone back to.
+- A page that was filtered away isn't gone back to when you clear the box: you stay on the
+  page you are on.
 - The box only takes typing after you click it. While it has the keyboard its border is white
   and the game's own keys are switched off, so typing doesn't also switch wands.
 - Click again, or press Enter or Escape, to give the keyboard back. Closing the inventory does

@@ -1,6 +1,6 @@
 <Mod
 	name="Spellbook Inventory"
-	description=""
+	description="A simple manager for Noita's SPELLS inventory.\nStore/collect/hoard spells as usual, Spellbook does the organizing for you."
 	tags="quality of life,spells,gameplay"
 	dont_upload_folders="tests|dev|docs"
 >

@@ -8,11 +8,14 @@
 # a folder the upload leaves out (workshop.xml), while it runs, and put back after.
 #
 # The Workshop page's description goes up too. The game's upload takes it from workshop.xml
-# when the description there isn't empty (tools_modding/READ_ME_FIRST.txt), so the text of
-# dev/workshop_description.txt (made from README.md) is put into workshop.xml while the upload
-# runs, and the file is put back as it was after. Afterwards the page's description is read
-# back from Steam and compared, and the script says whether it is the same (seen with 1.2.1:
-# the same, line ends and all). -NoDescription leaves the page's description as it is.
+# when the description there isn't empty (tools_modding/READ_ME_FIRST.txt). In the repository
+# workshop.xml has the short description mod.xml has (the Mods menu's text), which is not the
+# page's: so while the upload runs the text of dev/workshop_description.txt (made from
+# README.md) is put in its place, and the file is put back as it was after. Afterwards the
+# page's description is read back from Steam and compared, and the script says whether it is
+# the same (seen with 1.2.1: the same, line ends and all). -NoDescription leaves the page's
+# description as it is: the upload then has an empty description.
+# Don't upload by hand (noita_dev.exe -workshop_upload): the page would get the short text.
 #
 # Usage: powershell -ExecutionPolicy Bypass -File dev/release.ps1 -Notes "What changed"
 #        (-CheckOnly: just the checks). Push the commit and the tag afterwards:
@@ -43,22 +46,26 @@ if ($LASTEXITCODE -ne 0) { Fail ("the tests fail:`n" + ($failed -join "`n")) }
 
 $note = "${version}: $Notes"
 
-# workshop.xml with the description in it, for the upload (line ends as "`n", no byte order mark)
+# workshop.xml as it is uploaded: the page's description in place of the short one (or an empty
+# one, with -NoDescription); line ends as "`n", no byte order mark
 $xmlPath = Join-Path $mod "workshop.xml"
 $xmlBytes = [IO.File]::ReadAllBytes($xmlPath)
-$description = $null
-$filled = $null
+$xml = [Text.Encoding]::UTF8.GetString($xmlBytes)
+$short = [regex]::Matches($xml, '\sdescription="[^"]*"')
+if ($short.Count -ne 1) { Fail "workshop.xml should have description=`"...`" once (the page's text is put there for the upload)" }
+$description = ""
 if (-not $NoDescription) {
 	$description = ([IO.File]::ReadAllText((Join-Path $mod "dev\workshop_description.txt")) -replace "`r`n", "`n").Trim()
+	if (-not $description) { Fail "dev/workshop_description.txt is empty (make it with: luajit dev/workshop_description.lua)" }
 	if ($description -match '["<>&]') { Fail "dev/workshop_description.txt has a character that can't go inside workshop.xml (a double quote, <, > or &)" }
-	$xml = [Text.Encoding]::UTF8.GetString($xmlBytes)
-	if (([regex]::Matches($xml, 'description=""')).Count -ne 1) { Fail "workshop.xml should have description=`"`" once (the text is put there for the upload)" }
-	$filled = $xml.Replace('description=""', 'description="' + $description + '"')
-	try { [void][xml]$filled } catch { Fail "workshop.xml with the description in it isn't well-formed XML: $($_.Exception.Message)" }
 }
+$from = $short[0].Index + 1   # (after the space before it)
+$filled = $xml.Substring(0, $from) + 'description="' + $description + '"' + $xml.Substring($short[0].Index + $short[0].Length)
+try { [void][xml]$filled } catch { Fail "workshop.xml with the description in it isn't well-formed XML: $($_.Exception.Message)" }
 if ($CheckOnly) {
 	Write-Output "Ready to release $version with the note: $note"
 	if ($description) { Write-Output "The Workshop page's description would be uploaded too ($($description.Length) characters)." }
+	else { Write-Output "The Workshop page's description would be left as it is." }
 	exit 0
 }
 if (Get-Process noita, noita_dev -ErrorAction SilentlyContinue) { Fail "the game is running; close it first" }
@@ -66,7 +73,7 @@ if (Get-Process noita, noita_dev -ErrorAction SilentlyContinue) { Fail "the game
 $kept = @("CLAUDE.md") | Where-Object { Test-Path $_ }
 foreach ($f in $kept) { Move-Item $f "dev/$f" }
 try {
-	if ($filled) { [IO.File]::WriteAllText($xmlPath, $filled, (New-Object Text.UTF8Encoding $false)) }
+	[IO.File]::WriteAllText($xmlPath, $filled, (New-Object Text.UTF8Encoding $false))
 	$p = Start-Process -FilePath (Join-Path $gameDir "noita_dev.exe") -WorkingDirectory $gameDir `
 		-ArgumentList "-workshop_upload", "spellbook", "-workshop_upload_change_notes", ('"' + $note + '"') -PassThru
 	$done = $p.WaitForExit(300000)

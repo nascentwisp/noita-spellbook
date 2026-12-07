@@ -24,7 +24,7 @@ end
 -- Scrolling the page list ---------------------------------------------------------------------
 -- When its lines don't all fit in the panel's height, the list is scrolled, by pixels: a line can
 -- be partly in view. The game can't clip a drawing, so what is scrolled out of the list is hidden
--- behind the panel's top part (the title bar and the boxes) and its bottom part (the search box):
+-- behind the panel's top part (the title bar and two boxes) and its bottom part (a box and the search box):
 -- each is a solid black cover in front of the list, and what it holds is drawn in front of it.
 -- (The covers are always there, so the panel looks the same whether the list scrolls or not; a
 -- thin divider on each, at the list's edge, shows where the list's part ends: chosen in play.)
@@ -55,10 +55,10 @@ end
 --   * by a line for each notch of the mouse wheel, while the panel has focus;
 --   * when the scroll bar is dragged (scroll_bar, below: then it is there at once);
 --   * by itself, to bring the selected page's line into view, when another line's page is selected,
---     a line is added (Copies, Search) or one is made taller: so what was just opened is seen
---     (with the space above the first line, or below the last, when it is one of those).
---     Not when a line has gone (a search cleared, the copies closed): the list then stays where it
---     is, at its end if it was scrolled there to show that line (chosen in play).
+--     a line is added or one is made taller: so the selected page is seen (with the space above
+--     the first line, or below the last, when it is one of those).
+--     Not when a line has gone (the search box's text leaves none of its spells): the list then
+--     stays where it is, at its end if it was scrolled there (chosen in play).
 -- SB.ui.list_lines: the selected line and each line's height, as they were the frame before.
 local function list_scroll(rows, avail, total, focus)
 	local max = total - avail

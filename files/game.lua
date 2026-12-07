@@ -95,12 +95,6 @@ local function track_mouse(player)
 	-- (a press in progress with the button up is released, also if the release came on a frame
 	-- this didn't run: no player entity for a frame, say)
 	if b.pressed then on_press() elseif SB.press and not b.left then on_release() end
-	-- a right press on one of the spellbook's cards: its spell's copies pages
-	if b.right_pressed then
-		local kind = SB.hover_card and SB.reps[SB.hover_card]
-		local g = kind and SB.groups[kind]
-		if g then SB.show_copies(player, g.id) end
-	end
 end
 
 -- The game changing the spells the player carries -----------------------------------------

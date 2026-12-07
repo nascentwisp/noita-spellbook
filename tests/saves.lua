@@ -70,4 +70,13 @@ for _, page in pairs(SB.layout().by_key) do
   for _, e in ipairs(page.entries) do if e.group then left = true end end
 end
 check(next(SB.groups) == nil and SB.layout() ~= before and not left, "an empty spellbook loaded: no group is left on any page")
+
+-- a run saved by an older version on a page of a kind there no longer is (search results were
+-- 8, copies 9): it loads on the first page, and those lines' pages are dropped
+globals["spellbank2_stacks"] = "BOMB#3=4"
+globals["spellbank2_selected"] = "9:1"
+globals["spellbank2_line_pages"] = "0:1;8:1;9:2"
+SB.load()
+check(SB.selected == "0:1" and SB.line_page[0] == 1 and SB.line_page[8] == nil and SB.line_page[9] == nil,
+  "saved on a copies page by an older version: loaded on the first page, the old kinds' pages dropped")
 print("\nall checks passed")

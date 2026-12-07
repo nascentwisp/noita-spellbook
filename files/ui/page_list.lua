@@ -1,5 +1,5 @@
 -- Spellbook: the page list in the SPELLBOOK panel: one line for each kind of page that has
--- pages (each spell type, or All, then Copies and Search), with a card, the line's name and its
+-- pages (each spell type, or All), with a card, the line's name and its
 -- pages' numbers. panel.lua gives the list its place and size, and draws what is around it;
 -- what it uses from here is at the end of this file (SB.page_list). The list's scrolling and
 -- its scroll bar are in list_view.lua.
@@ -24,11 +24,6 @@ local NUMS_IN_ROW = 9         -- the page numbers' top below the card's
 local NAME_ALONE_IN_ROW = 5   -- the name's top below the card's when it is alone: centred on it
 local TYPE_ICONS = { [0] = "LIGHT_BULLET", "EXPLOSION", "HOMING", "BURST_2", "MATERIAL_WATER", "ALPHA", "LONG_DISTANCE_CAST", "ENERGY_SHIELD",
 	[SB.ALL] = "ALL_SPELLS" }   -- the All line: the game's "All spells" spell
--- The Search line: a magnifying glass (the mod's own, drawn in the game's style) on the
--- inventory's empty slot box: plain, and not a spell type's colour. The Copies line shows the
--- spell whose copies are open.
-local SPECIAL_BG = "data/ui_gfx/inventory/full_inventory_box.png"
-local SPECIAL_ICONS = { [SB.SEARCH] = "mods/spellbook/files/gfx/search_icon.png" }
 local NUM_GAPS = { 3, 2 }        -- space between a line's page numbers: the first that fits
 local ARROW_GAPS = { 3, 2 }      -- space between the parts of "« < 11/62 > »": the first that fits
 local MAX_NUM_ROWS = 2           -- a line whose numbers would take more rows has "« < 11/62 > »" instead
@@ -165,7 +160,7 @@ local function pager(gui, player, x, y, row, right_end, bottom)
 	local rows = bottom - y
 	local plain = View.plain(y, rows)
 	local start = x
-	local selected = SB.resolve(SB.selected)   -- (once: with copies open, working it out walks every group)
+	local selected = SB.resolve(SB.selected)
 	for k, page in ipairs(list) do
 		if page.key == selected then cur, here = k, true end
 	end
@@ -232,19 +227,13 @@ local function pager(gui, player, x, y, row, right_end, bottom)
 end
 
 -- The card at the start of a line: a spell typical of the line's type on the type's card
--- background (on the Copies line, the spell whose copies are open), or the Search symbol on the
--- empty slot box.
+-- background.
 local function row_card(gui, row, x, y)
 	if not shown(y, ROW_H) then return end
-	local bg, sprite = SPECIAL_BG, SPECIAL_ICONS[row.type]
-	if not sprite then
-		local id = row.type == SB.COPIES and SB.copies_of or TYPE_ICONS[row.type]
-		local info = SB.actions and SB.actions[id or ""]
-		if not info then return end
-		bg, sprite = W.CARD_BG[info.type] or W.CARD_BG[SB.TYPE_OTHER], info.sprite
-	end
-	W.image(gui, W.ID.ROW_CARD + row.type, x, y, bg, 1, W.z + 1)
-	W.image(gui, W.ID.ROW_ICON + row.type, x + 2, y + 2, sprite, 1, W.z)
+	local info = SB.actions and SB.actions[TYPE_ICONS[row.type] or ""]
+	if not info then return end
+	W.image(gui, W.ID.ROW_CARD + row.type, x, y, W.CARD_BG[info.type] or W.CARD_BG[SB.TYPE_OTHER], 1, W.z + 1)
+	W.image(gui, W.ID.ROW_ICON + row.type, x + 2, y + 2, info.sprite, 1, W.z)
 end
 
 -- A page number's own rows, from its top (ny): down to the next row of numbers, or for the

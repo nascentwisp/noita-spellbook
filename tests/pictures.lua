@@ -31,5 +31,5 @@ for _, source in ipairs(sources) do
     end
   end
 end
-check(count >= 8, "the code names the mod's pictures: " .. count)
+check(count >= 7, "the code names the mod's pictures: " .. count)
 print("\nall checks passed")

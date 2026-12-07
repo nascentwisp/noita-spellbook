@@ -29,7 +29,7 @@ press_on(1); set_parent(card, WAND); mouse_down = false; step(4)
 local log = globals[KEY]
 check(log:find("^1: from last time\n%-%-%-%- game started: Spellbook " .. VER), "carries on from an earlier session's lines, then the version")
 check(log:find("\nmods enabled: spellbook, some_other_mod\n"), "the mods enabled")
-check(log:find("\nsettings: merge_categories=nil, hide_unowned=true, show_locked=nil, uses_order=nil, on_store=nil\n"), "the settings")
+check(log:find("\nsettings: merge_categories=nil, merge_uses=nil, hide_unowned=true, show_locked=nil, uses_order=nil, on_store=nil\n"), "the settings")
 check(log:find("mouse pressed on bomb"), "the press")
 check(log:find("card " .. card .. " is in the spell row, slot 1\n") and log:find("card " .. card .. " is now in wand 1, slot 1"),
   "where the pressed card was, and where the game put it")

@@ -6,7 +6,7 @@
 dofile("data/scripts/lib/mod_settings.lua")
 
 -- The mod's version, the same as in files/version.lua (tests/version.lua checks they agree).
-local VERSION = "1.2.2"
+local VERSION = "1.3.0"
 
 local mod_id = "spellbook"
 local PANEL_POS, PANEL_WIDTH, PANEL_HEIGHT = "spellbook.panel_pos", "spellbook.panel_width", "spellbook.panel_height"
@@ -150,6 +150,13 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
+		id = "merge_uses",
+		ui_name = "Merge uses",
+		ui_description = "Merge copies of a limited-uses spell with different numbers of uses left,\ninto a single slot of the SPELLS inventory",
+		value_default = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
 		id = "hide_unowned",
 		ui_name = "Hide unowned spells",
 		ui_description = "Hide the placeholders in the SPELLS inventory for spells you don't own",
@@ -166,7 +173,7 @@ mod_settings =
 	{
 		id = "uses_order",
 		ui_name = "Show limited-uses spells with",
-		ui_description = "When limited-uses spells are grouped in a single slot of the SPELLS\ninventory, the mod has to decide what order to show them in.\nEither copies with most uses left should be shown on top,\nor copies with least uses left.\n(You can also right click a limited-uses spell to see all its copies,\ngrouped by number of uses left.)",
+		ui_description = "When limited-uses spells are grouped in a single slot of the SPELLS\ninventory, the mod has to decide what order to show them in.\nEither copies with most uses left should be shown on top,\nor copies with least uses left.\n(You can also untick 'Merge uses' to give each number of uses left\na slot of its own.)",
 		value_default = "most",
 		values = { { "most", "Most uses on top" }, { "fewest", "Least uses on top" } },
 		scope = MOD_SETTING_SCOPE_RUNTIME,
@@ -177,14 +184,6 @@ mod_settings =
 		ui_description = "When a spell is stored, the mod can automatically switch to the\npage it was stored at so it remains visible in the SPELLS inventory.\nOr it can stay on the page you currently have selected.",
 		value_default = "switch",
 		values = { { "switch", "Switch to that spell's page" }, { "keep", "Keep the currently selected page" } },
-		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
-	{
-		-- turned off by the spellbook the first time a card is right-clicked
-		id = "show_copies_hint",
-		ui_name = "Show right-click hint",
-		ui_description = "The right-click hint displays a message to prompt users\nto right click a limited-uses spell, that they have multiple\ncopies of, with different numbers of uses.\nOnce you've done it, the hint gets disabled,\nbut you can re-enable or disable it here too.",
-		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
@@ -288,9 +287,10 @@ mod_settings =
 	shortcut("line_prev", "Previous chapter", "Switches to the first page of the previous chapter"),
 	shortcut("line_next", "Next chapter", "Switches to the first page of the next chapter"),
 	shortcut("merge_categories", "Merge chapters", "Triggers 'Merge chapters' setting above"),
+	shortcut("merge_uses", "Merge uses", "Triggers 'Merge uses' setting above"),
 	shortcut("hide_unowned", "Hide unowned", "Triggers 'Hide unowned' setting above"),
 	shortcut("collapse", "Collapse or expand the panel", "Collapses/expands the panel"),
-	shortcut("search", "Search", "Focuses the search bar"),
+	shortcut("search", "Filter by name", "Focuses the 'Filter by name' bar"),
 	{
 		id = "keep_log",
 		ui_name = "Keep a log",

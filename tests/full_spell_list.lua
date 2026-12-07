@@ -85,11 +85,4 @@ check(find("text", "<")[3] - find("text", FIRST)[3] == 6 + 3 and find("button", 
 settings["spellbook.panel_width"] = "0"; step(2)
 check(pnl[4] == pw and pnl[3] + pnl[5] <= 358, "the panel as wide as before, and on the screen")
 
--- the search's line: "Search Results" is 1 wider than "Proj. modifiers", so at the least width it
--- reads "Search", and the panel is no wider for it
-SB.set_search(PLAYER, "a"); step(3)
-check(find("button", "Search") and not find("button", "Search Results") and find("panel")[4] == pw,
-  "at the least width the search's line reads Search, and the panel is as wide as before")
-settings["spellbook.panel_width"] = tostring(pw + 1); step(2)
-check(find("button", "Search Results") and not find("button", "Search"), "1 wider: Search Results")
 print("\nall checks passed")

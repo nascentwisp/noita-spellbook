@@ -28,14 +28,13 @@ takes its place.
 
 ![Taking copies from a stack](docs/media/stacks.gif)
 
-For a spell with limited uses, right-click it to see its copies by uses left and take the one
-you want.
+For a spell with limited uses, untick "Merge uses" to give each number of uses left a slot of
+its own, and take the copy you want.
 
-![Every copy of a spell](docs/media/copies.gif)
+**Filter by name.** Type part of a name in the box at the bottom of the panel: every chapter
+then holds only the spells that match.
 
-**Search.** Type part of a name in the box at the bottom of the panel.
-
-![Searching](docs/media/search.gif)
+![Filtering by name](docs/media/search.gif)
 
 **Options.** "Hide unowned" shows only the spells you have. "Merge chapters" puts every spell in
 one chapter. With both ticked, the SPELLS inventory works much like the game's own, without

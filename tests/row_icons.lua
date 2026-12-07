@@ -51,21 +51,7 @@ end
 -- the search box's left edge: their frames line up with the search box
 check(image(400)[3] == find("button", "[ ] Merge chapters")[3] - 2, "the cards drawn 2 left of the boxes, so their frames line up with the search box")
 
--- the Copies line: the spell whose copies are open; the Search line: a magnifying glass on the
--- inventory's empty slot box
-SB.show_copies(PLAYER, "BOMB"); step(4)
-local card, icon = image(409), image(429)
-check(card and icon and icon[2] == "bomb.png" and card[2] == BG .. "projectile.png"
-  and icon[3] == card[3] + 2 and icon[4] == card[4] + 2, "Copies: the Bomb, on its card background")
-SB.set_search(PLAYER, "o"); step(3)
-card, icon = image(408), image(428)
-check(find("button", "Search Results") and card and icon and icon[2] == "mods/spellbook/files/gfx/search_icon.png" and card[2] == "data/ui_gfx/inventory/full_inventory_box.png",
-  "Search Results: a magnifying glass, on the inventory's empty slot box")
-local search_line = find("button", "Search Results")
-check(search_line[3] == card[3] + 22 and search_line[4] == card[4] + 5, "the name beside it, centred (one page), as on the other lines")
-
 -- the page numbers under the name, from 0
-SB.set_search(PLAYER, ""); step(3)
 local function on_line(label)   -- the buttons on the line under a name, left to right
   local y, list = find("button", label)[4] + 9, {}
   for _, w in ipairs(gui_log) do if w[1] == "button" and w[4] == y then list[#list + 1] = w end end

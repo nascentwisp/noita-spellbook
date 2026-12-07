@@ -14,7 +14,7 @@ dofile("tests/support/helpers.lua")
 print = function() end
 local function press(code, frames) keys_down[code] = true; step(frames or 1); keys_down[code] = nil; step() end
 local function bind(id, code) settings["spellbook.key_" .. id] = code and tostring(code) or "" end
-local K = { J = 13, L = 15, I = 12, K = 14, G = 10, M = 16, H = 11, C = 6, F = 9 }
+local K = { J = 13, L = 15, I = 12, K = 14, G = 10, M = 16, H = 11, C = 6, F = 9, U = 24 }
 
 -- the mod settings: a folded group, every shortcut with no key; set by a click and a key press
 load_settings()
@@ -108,13 +108,17 @@ press(K.K)
 check(SB.selected == "0:1", "Next line from the last: round to the first")
 
 -- the boxes, the panel's arrow
-bind("merge_categories", K.M); bind("hide_unowned", K.H); bind("collapse", K.C)
+bind("merge_categories", K.M); bind("merge_uses", K.U); bind("hide_unowned", K.H); bind("collapse", K.C)
 press(K.M)
 check(settings["spellbook.merge_categories"] == true and SB.key_type(SB.selected) == SB.ALL, "Merge categories: ticked, the All line selected")
 press(K.L)
 check(SB.selected == "10:2", "Next page goes along the All line")
 press(K.M)
 check(settings["spellbook.merge_categories"] == false and SB.key_type(SB.selected) == 0, "again: unticked")
+press(K.U)
+check(settings["spellbook.merge_uses"] == false and SB.merge_uses() == false, "Merge uses: unticked (it is ticked to begin with)")
+press(K.U)
+check(settings["spellbook.merge_uses"] == true, "again: ticked")
 press(K.H)
 check(settings["spellbook.hide_unowned"] == false, "Hide unowned: unticked (it was ticked)")
 press(K.H)
@@ -165,10 +169,10 @@ check(ents[c].dead and group("DAMAGE", -1).count == 4 and printed[#printed] == "
 -- Search: the box takes the keyboard (the key itself isn't typed); the shortcuts then type
 bind("search", K.F)
 press(K.F)
-check(SB.ui.search_focus == true and comps[CONTROLS].f.enabled == false and SB.search_text == "", "Search: the search box has the keyboard, nothing typed yet")
+check(SB.ui.search_focus == true and comps[CONTROLS].f.enabled == false and SB.search_text == "", "Filter by name: the search box has the keyboard, nothing typed yet")
 check(SB.ui.panel_focus == true, "and the panel has focus, as after a click on the box")
 press(K.L)
-check(SB.search_text == "l" and SB.key_type(SB.selected) == SB.SEARCH, "then L is typed, not Next page")
+check(SB.search_text == "l", "then L is typed, not Next page")
 press(40)
 check(SB.ui.search_focus == false and comps[CONTROLS].f.enabled == true, "Enter gives the keyboard back")
 settings["spellbook.panel_collapsed"] = true; step(2)

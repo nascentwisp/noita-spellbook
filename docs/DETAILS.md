@@ -6,7 +6,8 @@ something goes wrong. The short version is the [README](../README.md); how the c
 
 Contents: [The idea](#the-idea) · [Pages](#pages) · [Copies](#copies) ·
 [Moving spells](#moving-spells) · [The SPELLS inventory](#the-spells-inventory) ·
-[The SPELLBOOK panel](#the-spellbook-panel) · [Search](#search) · [Store all](#store-all) ·
+[The SPELLBOOK panel](#the-spellbook-panel) · [Filter by name](#filter-by-name) ·
+[Store all](#store-all) ·
 [Keyboard shortcuts](#keyboard-shortcuts) · [Settings](#settings) · [Saving](#saving) ·
 [Other mods](#other-mods) · [Troubleshooting](#troubleshooting) ·
 [Reporting a problem](#reporting-a-problem)
@@ -41,9 +42,9 @@ page holds 15 spells, one slot per spell, and a chapter's pages are numbered fro
 - If the page you are on stops existing (its last spell left), the last page of its chapter is
   selected.
 
-Two more chapters exist while you use them: [Search](#search) (its results) and
-[Copies](#copies) (one spell's copies). They aren't saved: a run loads on the page of a spell
-type's chapter you were last on.
+Four controls in the panel decide what the pages hold. Two say which spells are listed: the
+[Filter by name](#filter-by-name) box and "Hide unowned". Two say how they are laid out: "Merge
+chapters" and "Merge uses" (see [Copies](#copies)). They work together, and on every chapter.
 
 ## Copies
 
@@ -55,10 +56,10 @@ count in the top-left.
   last copy the slot shows the spell faded (or closes up, with "Hide unowned").
 - For a spell with limited uses, the card shown is the copy with the most uses left (or the
   fewest: the "Show limited-uses spells with" setting), so that is the copy you take.
-- To take a particular copy, right-click the card. Its copies pages open ("Copies of Black Hole
-  0"), with a slot for each number of uses left and how many copies have it. They close when you
-  select another page. Until you first do this, a hint at the bottom of the screen points it
-  out while the mouse is on a spell whose copies differ in uses.
+- To take a particular copy, untick "Merge uses". A spell then has a slot for each number of
+  uses left among its copies, with how many copies have it, in the order of the "Show
+  limited-uses spells with" setting. Its pages get longer for it, so spells move along. With
+  the spell's name in the filter box as well, the pages hold its copies and nothing else.
 
 ## Moving spells
 
@@ -72,7 +73,6 @@ count in the top-left.
 | Drag a wand spell into the SPELLS inventory | It is stored, wherever you drop it. |
 | Double-click, or Left Shift + click, a spell in a wand | It is stored. Both are the game's own moves: it puts the spell in the SPELLS inventory's empty slot, and the spellbook stores it from there. |
 | Press "Store all: Held wand" / "All wands" | Every spell in that wand, or in all your wands, is stored. |
-| Right-click a card | Its copies pages open. Nothing moves. |
 | Pick up a spell refresher | Limited-use spells in the spellbook are refilled, like the ones you carry. |
 
 **After storing.** The page the spell went to is selected, so you see it arrive. With the setting
@@ -104,13 +104,13 @@ it affects become unlimited in the spellbook too, as do ones you store later.
 
 ## The SPELLBOOK panel
 
-The panel lists the pages. From top to bottom: the title bar, the "Merge chapters" and "Hide
-unowned" boxes, the page list, and the search box.
+The panel lists the pages. From top to bottom: the title bar; the "Merge chapters" and "Merge
+uses" boxes, for how the spells are laid out; the page list; then the "Hide unowned" box and
+the filter box, for which spells are listed.
 
-**The page list** has a line for each chapter: the spell types' that have pages, then Copies
-and Search Results while those exist. A line starts with a card showing a spell typical of the
-chapter, then the chapter's name (a shorter one where the panel is narrow: "Search" for Search
-Results), and under the name its page numbers.
+**The page list** has a line for each chapter that has pages. A line starts with a card showing
+a spell typical of the chapter, then the chapter's name (a shorter one where the panel is
+narrow), and under the name its page numbers.
 
 - Rest the mouse on a line to look at its first page in the SPELLS inventory, or on a number
   to look at that page. Once one is showing, moving to another shows it at once, so sweeping
@@ -147,9 +147,8 @@ list shows its first chapter and no more.
 **Scrolling.** When the list has more chapters than fit in the panel's height, it scrolls, and a
 scroll bar appears down its right side; the panel is a little wider while it does, so the bar
 doesn't crowd the list. Drag the bar, or turn the mouse wheel while the panel has focus. The
-list also scrolls by itself to the line of a page you have just selected, so a Copies or Search
-Results line that appears below the others comes into view. When such a line goes away again,
-the list stays where it is.
+list also scrolls by itself to the line of a page you have just selected. When a chapter goes
+away (the filter leaves none of its spells), the list stays where it is.
 
 **Collapsing it.** The arrow at the right end of the title bar collapses the panel to its
 title bar, and expands it again. Collapsed, it is as wide as it was.
@@ -157,17 +156,24 @@ title bar, and expands it again. Collapsed, it is as wide as it was.
 "Reset panel position and size" in the mod settings puts the panel back in its usual place at
 its usual size.
 
-## Search
+## Filter by name
 
-Click the search box at the bottom of the panel and type part of a spell's name. The search
-pages ("Search Results 0") hold the spells whose names contain the text, including ones you
-don't have (unless "Hide unowned" is ticked).
+Click the filter box at the bottom of the panel ("Filter by name...") and type part of a
+spell's name. While the box has text, every chapter holds only the spells whose names contain
+it, including ones you don't have (unless "Hide unowned" is ticked), and a chapter with no such
+spell isn't listed. With "Merge chapters" ticked they are all on All's pages.
 
+- As you type, the first page of the chapter you are on is selected if it still has spells,
+  otherwise the first page there is. If nothing matches, the line beside SPELLS reads "Page: No
+  matching spells".
 - The box only takes typing after you click it. While it has the keyboard its border is white
   and the game's own keys are switched off, so typing doesn't also switch wands.
 - Click again, or press Enter or Escape, to give the keyboard back. Closing the inventory does
-  too.
-- Right-click the box to clear it. Clearing it goes back to the page you were on.
+  too. The text stays until you clear it.
+- Right-click the box to clear it. Clearing it goes back to the page you were on before you
+  typed, and each chapter is back on the page it was on.
+- A spell stored while the text leaves it out is in the spellbook, on no page until the box is
+  cleared.
 - Keys are read by their position, so another keyboard layout types what a QWERTY keyboard
   would.
 
@@ -195,11 +201,11 @@ use.
 | Store all: Held wand / All wands | The same as the buttons. These two also work with the inventory closed. |
 | Previous page / Next page | Selects the page before or after the selected one in its chapter, going round from the chapter's last page to its first and back. |
 | Previous chapter / Next chapter | Selects the first page of the chapter above or below in the page list. |
-| Merge chapters / Hide unowned | Ticks or unticks the box. |
+| Merge chapters / Merge uses / Hide unowned | Ticks or unticks the box. |
 | Collapse or expand the panel | The same as the arrow on the title bar. |
-| Search | Gives the search box the keyboard. |
+| Filter by name | Gives the filter box the keyboard. |
 
-Shortcuts don't act while you are typing in the search box or holding a mouse button.
+Shortcuts don't act while you are typing in the filter box or holding a mouse button.
 
 ## Settings
 
@@ -208,11 +214,11 @@ In the game's Mods menu, under the mod's settings:
 | Setting | Default | What it does |
 |---|---|---|
 | Merge chapters | Off | One chapter, "All", instead of one for each spell type. The same as the box in the panel. |
+| Merge uses | On | One slot for a spell, whatever uses its copies have left. Off: a slot for each number of uses left. The same as the box in the panel. |
 | Hide unowned spells | Off | No faded slots for spells you have no copy of. The same as the box in the panel. |
 | Show locked spells | Off | With Hide unowned off, also slots for spells you haven't unlocked. |
-| Show limited-uses spells with | Most uses on top | Which copy of a limited-uses spell its slot shows, and the order of its copies pages. |
+| Show limited-uses spells with | Most uses on top | Which copy of a limited-uses spell its slot shows, and the order of its slots with Merge uses off. |
 | Upon storing a spell | Switch to that spell's page | Or "Keep the currently selected page". |
-| Show right-click hint | On | The hint about right-clicking a spell to see its copies. Turns itself off the first time you do it. |
 | Reset panel position and size | (a button) | Puts the panel back in its usual place at its usual size. |
 | Panel layer (z-index) | -400 | The layer the panel is drawn at, for when another mod's interface is in front of it or behind it. A lower number is further in front; below about -500 the panel covers the game's tooltips. |
 | Reset panel layer (z-index) | (a button) | Puts the panel's layer back to -400. |
@@ -225,7 +231,7 @@ In the game's Mods menu, under the mod's settings:
 ## Saving
 
 The spellbook is saved with the run, with the selected page and the page each chapter was last
-on. It survives save and quit, and a new game starts empty. Saving with the inventory open
+on. The filter box's text isn't saved. It survives save and quit, and a new game starts empty. Saving with the inventory open
 doesn't count the cards in the SPELLS inventory twice. Polymorph, which replaces the player,
 keeps the spellbook.
 

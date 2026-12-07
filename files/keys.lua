@@ -10,7 +10,7 @@
 SB.SHORTCUTS = {
 	"store_held", "store_all",                           -- Store all: Held wand / All wands
 	"page_prev", "page_next", "line_prev", "line_next",  -- through the page list
-	"merge_categories", "hide_unowned",                  -- the panel's two boxes
+	"merge_categories", "merge_uses", "hide_unowned",    -- the panel's boxes
 	"collapse", "search",                                -- the panel's arrow; the search box
 }
 
@@ -63,6 +63,7 @@ local ACTIONS = {
 	line_prev = function(player) turn(player, "line", -1) end,
 	line_next = function(player) turn(player, "line", 1) end,
 	merge_categories = function(player) SB.set_merge_categories(player, SB.categorize()) end,
+	merge_uses = function(player) SB.set_merge_uses(player, not SB.merge_uses()) end,
 	hide_unowned = function(player) SB.set_hide_unowned(player, SB.show_unowned()) end,
 	collapse = function(player) SB.set_panel_collapsed(player, not SB.panel_collapsed()) end,
 	search = function(player, code) SB.focus_search(player, code) end,

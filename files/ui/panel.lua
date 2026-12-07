@@ -1,7 +1,9 @@
 -- Spellbook: the SPELLBOOK panel: a title bar to drag it by (with an arrow that collapses the
--- panel to it), the "Merge chapters" and "Hide unowned" boxes, the page list and the search box
--- at the bottom. This file has the panel itself: its place and size, resizing, the title bar,
--- the boxes and the background. The page list is in page_list.lua, the search box in search.lua.
+-- panel to it), the page list, and four controls in two parts. Above the list, how the spells
+-- are laid out: the boxes "Merge chapters" and "Merge uses". Below it, which spells are listed:
+-- the box "Hide unowned" and the search box ("Filter by name"). This file has the panel itself:
+-- its place and size, resizing, the title bar, the boxes and the background. The page list is
+-- in page_list.lua, the search box in search.lua.
 --
 -- The panel has focus (SB.ui.panel_focus) from a press of a mouse button on it until a press
 -- anywhere else, or the inventory closing. With focus its border and title bar are brighter, and
@@ -255,16 +257,16 @@ local function focus_frame(gui, px, py, w, h)
 	for i, l in ipairs(lines) do W.rect(gui, W.ID.FOCUS_EDGE + i - 1, l[1], l[2], l[3], l[4], 1, W.Z_PANEL + 29, FOCUS_EDGE) end
 end
 
--- The two boxes at the top. They have no tooltips (removed on purpose); the mod settings
--- of the same names say what they do.
-local MERGE_BOX, HIDE_BOX = "Merge chapters", "Hide unowned"
+-- The three boxes. They have no tooltips (removed on purpose); the mod settings of the same
+-- names say what they do.
+local MERGE_BOX, USES_BOX, HIDE_BOX = "Merge chapters", "Merge uses", "Hide unowned"
 local function box_label(name, on) return (on and "[x] " or "[ ] ") .. name end
 
--- The panel's least width: what the page list needs, or the wider of the boxes (they start at
+-- The panel's least width: what the page list needs, or the widest of the boxes (they start at
 -- the cards' left edge), with the space at its sides.
 local function min_width(gui)
 	local w = List.min_width(gui)
-	for _, b in ipairs({ MERGE_BOX, HIDE_BOX }) do w = math.max(w, W.text_width(gui, box_label(b, true))) end
+	for _, b in ipairs({ MERGE_BOX, USES_BOX, HIDE_BOX }) do w = math.max(w, W.text_width(gui, box_label(b, true))) end
 	return w + PANEL_PAD_X * 2
 end
 
@@ -281,11 +283,12 @@ function SB.draw_panel(gui, player, sw, sh)
 	set_measures(pad_setting())
 	local L = SB.layout()
 	SB.keep_line_page()
-	-- the title bar, the two boxes, the page list, then the search box. Its top part, within its
-	-- area: the title bar and the line under it, PAD, the two boxes' letters PAD apart, PAD, the
-	-- divider. Its bottom part: the divider, PAD, the search box, PAD to the border's line
+	-- the title bar, two boxes, the page list, then a box and the search box. Its top part,
+	-- within its area: the title bar and the line under it, PAD, the two boxes' letters PAD apart,
+	-- PAD, the divider. Its bottom part: the divider, PAD, the box's letters, PAD, the search box,
+	-- PAD to the border's line
 	local head_h = (TITLE_H - INSIDE) + 1 + PAD + 2 * TEXT_PITCH + 1
-	local foot_h = 1 + PAD + LINE_H + PAD - INSIDE
+	local foot_h = 1 + PAD + TEXT_PITCH + LINE_H + PAD - INSIDE
 	-- (at its least height the list shows its first line and no more: chosen in play. A line's
 	-- height depends on the panel's width, as its numbers take one row or two)
 	local rows
@@ -345,27 +348,34 @@ function SB.draw_panel(gui, player, sw, sh)
 	resize_edges(gui, px, py, drawn_w, height, width)
 	local x, y = px + PANEL_PAD_X, py - INSIDE + TITLE_H + 1 + PAD - TEXT_TOP
 
-	-- The two boxes. They can be closer together, and to the page list, than the game takes a
-	-- line of text to be tall, and it then has the mouse on two buttons at once (see W.button).
-	-- So each has rows of its own: the first from under the title bar to the middle between the
-	-- two boxes' letters, the second from there to the list. With the mouse on the panel's other
-	-- rows a box is plain text.
+	-- The boxes. They can be closer together, and to the page list and the search box, than the
+	-- game takes a line of text to be tall, and it then has the mouse on two buttons at once (see
+	-- W.button). So each has rows of its own: the first from under the title bar to the middle
+	-- between the top two boxes' letters, the second from there to the list, the third from the
+	-- list to the middle between its letters and the search box. With the mouse on the panel's
+	-- other rows a box is plain text.
 	local list_top = py + head_h
 	local boxes_top, middle = py - INSIDE + TITLE_H + 1, y + TEXT_TOP + TEXT_INK + PAD / 2
 	local function plain(top, bottom)
 		return W.mouse_in(px, py - INSIDE, drawn_w, height + 2 * INSIDE) and not W.mouse_in(px, top, drawn_w, bottom - top)
 	end
+	-- above the list, how the spells are laid out
 	local merged = not SB.categorize()
 	if box(gui, W.ID.MERGE, x, y, MERGE_BOX, merged, plain(boxes_top, middle)) then SB.set_merge_categories(player, not merged) end
 	y = y + TEXT_PITCH
-	local hidden = not SB.show_unowned()
-	if box(gui, W.ID.HIDE_UNOWNED, x, y, HIDE_BOX, hidden, plain(middle, list_top)) then SB.set_hide_unowned(player, not hidden) end
+	local together = SB.merge_uses()
+	if box(gui, W.ID.MERGE_USES, x, y, USES_BOX, together, plain(middle, list_top)) then SB.set_merge_uses(player, not together) end
 
 	-- the page list, between the two parts
 	List.draw(gui, player, rows, { x = px, y = list_top, w = width, h = avail, above = head_h + INSIDE, under = foot_h,
 		inset = PANEL_PAD_X, z = Z_LIST }, focus)
-	-- the search box at the panel's bottom: PAD under the divider, and from the border's line
-	-- on its other sides
-	SB.draw_search_box(gui, player, x, foot_y + 1 + PAD, drawn_w - PANEL_PAD_X * 2)
+	-- below the list, which spells are listed: the box, its letters PAD under the divider, then
+	-- the search box, PAD under those and PAD from the border's line on its other sides
+	local hide_top = foot_y + 1 + PAD
+	local hidden = not SB.show_unowned()
+	if box(gui, W.ID.HIDE_UNOWNED, x, hide_top - TEXT_TOP, HIDE_BOX, hidden, plain(foot_y, hide_top + TEXT_INK + PAD / 2)) then
+		SB.set_hide_unowned(player, not hidden)
+	end
+	SB.draw_search_box(gui, player, x, hide_top + TEXT_PITCH, drawn_w - PANEL_PAD_X * 2)
 	W.z = W.Z_HUD
 end

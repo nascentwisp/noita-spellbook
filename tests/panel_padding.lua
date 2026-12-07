@@ -26,7 +26,7 @@ local function laid_out(p, said)
   local left, top_line, right_line, bottom_line = x0 - 2, y0 - 2, x0 + w0 + 1, y0 + h0 + 1   -- the border's line
   ok(w0 == 112 + 3 * p and right_line + 1 == 513 and y0 == 50,
     said .. ": the usual width leaves the text 96 beside a card (" .. w0 .. " wide), the border still ending at x 513")
-  ok(h0 == 16 * p + 158, said .. ": the usual height has room for eight lines (" .. h0 .. " tall)")
+  ok(h0 == 17 * p + 164, said .. ": the usual height has room for eight lines (" .. h0 .. " tall)")
   -- the title bar
   local strip, line, title = image(W.ID.TITLE_BAR), image(W.ID.TITLE_LINE), find("text", "SPELLBOOK")
   ok(strip[3] == left + 1 and strip[4] == top_line + 1 and strip.sx * 20 == w0 + 2 and strip.sy * 20 == p + 6 + p and line[4] == strip[4] + p + 6 + p,
@@ -34,19 +34,21 @@ local function laid_out(p, said)
   ok(title[3] == left + 1 + p and title[4] + 2 == top_line + 1 + p, said .. ": the title's letters that far from the border's line, above and on the left")
   local arrow = image(W.ID.ARROW + 3)   -- (the arrow's widest row, 7 wide)
   ok(arrow[3] + 7 + p == right_line, said .. ": the arrow that far from the border's line on the right")
-  -- the boxes
-  local merge, hide, div = find("button", "[ ] Merge chapters"), find("button", "[ ] Hide unowned"), image(W.ID.DIVIDER)
-  ok(merge[3] == title[3] and merge[4] + 2 == line[4] + 1 + p and hide[4] + 2 == merge[4] + 2 + 6 + p and div[4] == hide[4] + 2 + 6 + p,
-    said .. ": the boxes that far under the title bar's line, from each other and above the divider")
+  -- the two boxes above the list
+  local merge, uses, div = find("button", "[ ] Merge chapters"), find("button", "[x] Merge uses"), image(W.ID.DIVIDER)
+  ok(merge[3] == title[3] and merge[4] + 2 == line[4] + 1 + p and uses[4] + 2 == merge[4] + 2 + 6 + p and div[4] == uses[4] + 2 + 6 + p,
+    said .. ": the top boxes that far under the title bar's line, from each other and above the divider")
   -- the page list
   local c0, c1, c7, div2 = card(0), card(1), card(7), image(W.ID.DIVIDER + 1)
   ok(c0[1] + 2 == left + 1 + p and c0[2] + 2 == div[4] + 1 + p and c1[2] == c0[2] + 16 + p and c7[2] + 2 + 16 + p == div2[4],
     said .. ": the cards' frames that far from the border's line, the divider above, each other and the divider below")
   ok(find("button", "Projectiles")[3] == c0[1] + 2 + 16 + p, said .. ": a line's name that far from its card's frame")
-  -- the search box
-  local input = find("input")
-  ok(input.x == left + 1 + p and input.y == div2[4] + 1 + p and input.y + 11 + p == bottom_line and input.x + input.w + p == right_line,
-    said .. ": the search box that far from its divider and from the border's line on its other sides")
+  -- the box below the list, and the search box
+  local hide, input = find("button", "[ ] Hide unowned"), find("input")
+  ok(hide[3] == title[3] and hide[4] + 2 == div2[4] + 1 + p and input.y == hide[4] + 2 + 6 + p,
+    said .. ": Hide unowned's letters that far under the divider, and the search box that far under them")
+  ok(input.x == left + 1 + p and input.y + 11 + p == bottom_line and input.x + input.w + p == right_line,
+    said .. ": the search box that far from the border's line on its other sides")
 end
 
 laid_out(4, "not set (4)")
@@ -63,7 +65,7 @@ for _, p in ipairs({ 2, 4, 8 }) do
   settings["spellbook.panel_width"], settings["spellbook.panel_height"] = "0", "0"; step(2)
   local pnl = find("panel")
   ok(pnl[4] == 72 + 3 * p, "at " .. p .. ", the least width: a card's frame, a text 56 wide, the padding around and between them (" .. pnl[4] .. ")")
-  ok(pnl[5] == (5 * p + 19) + (16 + p + p) + (2 * p + 11), "at " .. p .. ", the least height: one line in the list, with the padding above and below its card (" .. pnl[5] .. ")")
+  ok(pnl[5] == (5 * p + 19) + (16 + p + p) + (3 * p + 17), "at " .. p .. ", the least height: one line in the list, with the padding above and below its card (" .. pnl[5] .. ")")
   settings["spellbook.panel_width"], settings["spellbook.panel_height"] = nil, nil
   SB.set_panel_collapsed(PLAYER, true); step(2)
   local strip = image(W.ID.TITLE_BAR)
@@ -73,10 +75,10 @@ end
 
 -- while the list scrolls: the scroll bar that far from the list, the border's line and the dividers
 settings["spellbook.panel_pad"], settings["spellbook.hide_unowned"] = 5, false
-SB.show_copies(PLAYER, "LIGHT_BULLET"); step(20)
+settings["spellbook.panel_height"] = tostring(17 * 5 + 164 - 20); step(20)   -- (20 less than its usual height)
 local pnl, track = find("panel"), image(W.ID.SCROLL_TRACK)
 local div, div2 = image(W.ID.DIVIDER), image(W.ID.DIVIDER + 1)
-ok(track and pnl[4] == 112 + 3 * 5 + 2 + 5, "at 5, nine lines: the list scrolls, and the panel is wider by the scroll bar and the padding")
+ok(track and pnl[4] == 112 + 3 * 5 + 2 + 5, "at 5, the panel too short for its eight lines: the list scrolls, and the panel is wider by the scroll bar and the padding")
 ok(track[3] + 2 + 5 == pnl[2] + pnl[4] + 1 and track[4] == div[4] + 1 + 5 and track[4] + track.sy * 20 + 5 == div2[4],
   "the scroll bar 5 from the border's line and from the dividers above and below the list")
 ok(find("input").x + find("input").w + 5 == pnl[2] + pnl[4] + 1, "the search box as wide as the panel is then")

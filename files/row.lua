@@ -412,7 +412,8 @@ function SB.store_pickups(snap)
 	for _, c in ipairs(snap.cards) do
 		if not c.dead and not SB.reps[c.entity] then
 			local _, on = SB.store(c.id, c.uses, "picked up")
-			SB.message(SB.info(c.id).name .. " stored (" .. SB.page(on).name .. ")")
+			-- (with no page: the search box's text leaves the spell out)
+			SB.message(SB.info(c.id).name .. " stored" .. (on and (" (" .. SB.page(on).name .. ")") or ""))
 			kill_card(snap, c)
 			changed = true
 		end

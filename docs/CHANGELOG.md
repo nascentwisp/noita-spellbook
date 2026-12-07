@@ -4,6 +4,25 @@ The version is in `files/version.lua`. It is shown at the bottom of the mod's se
 start of each session's log. Each release has a heading here, newest first, and a git tag
 (`v1.1.0`); its Workshop change note starts with the version.
 
+## 1.3.0
+
+Not released yet.
+
+- The search box is now "Filter by name": while it has text, every chapter holds only the
+  spells whose names contain it, and a chapter with none isn't listed. There is no Search
+  Results chapter any more: with "Merge chapters" ticked the results are together on All's
+  pages, and without it they stay in their own chapters. Clearing the box goes back to the page
+  you were on.
+- A new box, "Merge uses", ticked to begin with. Unticked, a spell has a slot for each number
+  of uses left among its copies, on its usual pages. It takes the place of the Copies pages:
+  right-clicking a spell no longer does anything, and the right-click hint and its setting are
+  gone.
+- The panel's boxes are in two groups. Above the page list, how the spells are laid out:
+  "Merge chapters" and "Merge uses". Below it, which spells are listed: "Hide unowned" and the
+  filter box. The panel is one line of text taller for it.
+- "Merge uses" has a setting and a keyboard shortcut of its own; the shortcut "Search" is now
+  "Filter by name".
+
 ## 1.2.2
 
 - Fixed: for Workshop subscribers the last line of the mod's settings read "Version ?"

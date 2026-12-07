@@ -26,19 +26,19 @@ it define.
 | `files/cards.lua` | Entities: the inventory, reading a card, the mark on the spellbook's own cards, removing cards, refreshing the inventory; the held item kept while the panel has the wheel, and the player's controls switched off while the search box has the keyboard. |
 | `files/row.lua` | Keeping the spell row in line with the spellbook (`SB.reconcile`); emptying and refilling it; pickups. |
 | `files/wands.lua` | Wands: their spells, where wands can be edited, Store all. |
-| `files/view.lua` | Which page is selected and which the row shows; search and copies pages; the two boxes. |
+| `files/view.lua` | Which page is selected and which the row shows; the search box's text and what it does to the selection; the three boxes. |
 | `files/keys.lua` | Keyboard shortcuts. |
 | `files/game.lua` | A frame from the game's callbacks (`SB.run_frame`, also while the inventory pauses the game: `SB.paused_frame`); each frame's order (`SB.tick`); loading; the player entity being replaced. |
 | `files/ui/widgets.lua` | Shared by the drawing: the inventory's positions, colours, layers, every widget ID (`W.ID`), helpers. |
 | `files/ui/spell_row.lua` | At the spell row: the page name and Store all; counts, the next copy of a dragged card, faded slots, the bookmark. |
-| `files/ui/search.lua` | The search box. |
+| `files/ui/search.lua` | The search box (to players, "Filter by name"). |
 | `files/ui/list_view.lua` | The page list's view: which part of the list is in sight, how far it is scrolled, the scroll bar. What the page list uses from it is `SB.list_view`. |
 | `files/ui/page_list.lua` | The page list in the panel: each line's layout, its card, name, numbers and arrows. What the panel uses from it is `SB.page_list`. |
-| `files/ui/panel.lua` | The SPELLBOOK panel itself: place and size, resizing, the title bar, the two boxes, the background. It gives the page list its area and draws the search box under it. |
+| `files/ui/panel.lua` | The SPELLBOOK panel itself: place and size, resizing, the title bar, the three boxes, the background. It gives the page list its area and draws the search box under it. |
 | `files/ui/flights.lua` | Stored spells drawn flying to their page's button. |
-| `files/ui/draw.lua` | Each frame's drawing in order (`SB.draw_ui`), the mouse position, the right-click hint. |
+| `files/ui/draw.lua` | Each frame's drawing in order (`SB.draw_ui`), the mouse position. |
 | `files/appends/` | Scripts added to the game's own (`ModLuaFileAppend` in `init.lua`), which run in another Lua state and can't see `SB`. `spell_refresh.lua` is added to the spell refresher's script and signals a pickup through a global value. |
-| `files/gfx/` | The mod's own pictures: a transparent 18 x 18 picture drawn wherever the mouse is looked for (`hit_area.png`), the panel's background, the search and bookmark icons, the three resize markers and the move marker. `dev/make_icons.py` draws the bookmark and the markers. |
+| `files/gfx/` | The mod's own pictures: a transparent 18 x 18 picture drawn wherever the mouse is looked for (`hit_area.png`), the panel's background, the bookmark's icon, the three resize markers and the move marker. `dev/make_icons.py` draws the bookmark and the markers. |
 | `workshop.xml`, `workshop_preview_image.png` | For the Workshop upload: name, tags, the folders left out (`tests`, `dev`, `docs`), the preview picture. Its description is empty in the repository: the release fills it in for the upload (see "Versions and releases"). |
 | `workshop_id.txt`, `mod_id.txt`, `compatibility.xml` | Written by the Workshop upload. `workshop_id.txt` is the Workshop item's number, written once by the first upload: it is kept in git, because without it an upload makes a new Workshop item instead of updating this one, and nothing can make the file again. `mod_id.txt` (the folder name the game gives the Workshop copy) and `compatibility.xml` (the game version the mod was built with) are written again by every upload, so git ignores them. |
 | `dev/` | Scripts: restarting the game, releasing, the dev tools mod, the title picture, the Workshop description's text, measuring the tests. |
@@ -51,22 +51,31 @@ it define.
   by `SB.add` and `SB.change_count`, which raise `SB.version`.
 - **Pages aren't stored.** `SB.layout()` works them out from the groups and keeps the result
   until something it depends on changes (the version, the settings, which spells are unlocked,
-  the row's size and reserved slots, the search text, the spell whose copies are open). It
+  the row's size and reserved slots, the search box's text). It
   returns `pages`, `by_key`, `by_type` and `page_of[kind]`.
 - **A page** is `{ key = "type:number", type, number, name, entries }`. Keys and `number` count
   from 1 (they are saved); the numbers shown count from 0 (`SB.page_label`). An entry is
   `{ id, group, groups }`: one per spell, `groups` all its groups by uses left, `group` the
-  first (the card shown); neither for a faded spell. Entry n is always slot n: a slot no page
-  uses (`SB.reserved`) holds `SB.RESERVED`.
-- **Page types.** 0 to 7 are the spell types; 10 (`SB.ALL`) is the All line; 8 (`SB.SEARCH`) and
-  9 (`SB.COPIES`) exist while there is search text or a spell's copies are open, and aren't in
-  `pages` or `page_of` (`SB.is_special`). Copies entries are one group each. `SB.LIST_ORDER` is
-  the order of the page list's lines.
-- **Selection.** `SB.selected` is the selected page's key, `SB.home` the last spell type page
-  (what is saved). `SB.line_page[type]` is the number of each line's page that was selected
-  last (`SB.keep_line_page`), kept for every line however it is drawn; a line with the arrows
-  shows it and goes back to it. `SB.resolve(key)` gives the nearest page that exists. `SB.page_sig(page)` is
-  what a page holds as one string; the row is refilled when it changes.
+  first (the card shown); neither for a faded spell. With "Merge uses" unticked an entry is
+  one group (`one_group`). Entry n is always slot n: a slot no page uses (`SB.reserved`) holds
+  `SB.RESERVED`.
+- **Page types.** 0 to 7 are the spell types; 10 (`SB.ALL`) is the All line. `SB.LIST_ORDER` is
+  the order of the page list's lines. (8 and 9 were the search results and copies pages of
+  versions before 1.3.0; a run saved on one loads on the first page.)
+- **What is on the pages** comes from four things in the panel, all applied in `SB.layout()`
+  to every line. Which spells are listed: the search box's text (`SB.search_text`: only spells
+  whose name holds it) and "Hide unowned". How they are laid out: "Merge chapters" (one line,
+  All) and "Merge uses" (one slot per spell, or one per group). A line with nothing to show
+  has no pages and isn't listed.
+- **Selection.** `SB.selected` is the selected page's key. `SB.line_page[type]` is the number
+  of each line's page that was selected last (`SB.keep_line_page`), kept for every line
+  however it is drawn; a line with the arrows shows it and goes back to it. `SB.resolve(key)`
+  gives the nearest page that exists. `SB.page_sig(page)` is what a page holds as one string;
+  the row is refilled when it changes. While the search box has text the pages are other
+  pages, so what was selected before is set aside in `SB.unfiltered` (`SB.set_search`): the
+  selected page and `SB.line_page` as they were. They are what is saved meanwhile
+  (`SB.saved_selection`) and come back when the box is emptied. With text, the page selected
+  is the selected line's first if the line still has pages, otherwise the first there is.
 - **Saved** in the run's global values: `spellbank2_stacks` (`ID#uses=count;...`),
   `spellbank2_selected`, `spellbank2_line_pages` (`type:number;...`), and the log,
   `spellbank2_debug_log`. The keys keep the mod's old name
@@ -130,7 +139,7 @@ it define.
   ending at x 513, its top at 50, the text beside a card 96 wide, room for eight lines) are
   where it was put in play: at the usual padding the area at 387, 50, 124 wide.
 - **Spacing.** One measure, `PAD`, is the space around what each part of the panel holds
-  (the title bar, the boxes, the page list, the search box) and between the things in it, as
+  (the title bar, the boxes, the page list, the box and the search box under it) and between the things in it, as
   a web page's padding and gap would be. It is the mod setting "Panel
   padding" (`panel_pad`: 4 unless set, the nearest whole number from 2 to 8), read each frame
   by `set_measures`, which works out every measure that depends on it (the page list's own are
@@ -144,7 +153,7 @@ it define.
 - **Text buttons have rows of their own.** The panel's texts are closer together than the game
   takes a line of text to be tall (see "The GUI"), so the game can have the mouse on two of
   them at once. Each text button therefore has rows of its own, the same as its area's: a box
-  to the middle between the two boxes' letters, a line's name down to its numbers, a number to
+  to the middle between its letters and the next thing's (the other box, the search box), a line's name down to its numbers, a number to
   the next row of numbers or the line's bottom, the arrows to the line's bottom. While the
   mouse is on the panel but not on those rows, the button is plain text in the same place
   (`W.button`'s `plain`; `View.plain` for the page list, and the boxes in panel.lua), and a
@@ -155,7 +164,7 @@ it define.
   `SB.ui.list_goal`, which the wheel changes (while the panel has focus), and which is set to
   bring the selected page's line into view when another line's page is selected, a line is
   added or one gets taller; not when a line has gone, when the list stays where it is (so
-  that after a search is cleared it doesn't jump back). `scroll_bar`
+  that it doesn't jump as the search box's text takes lines away). `scroll_bar`
   draws the bar in a gutter right of the list (the panel is that much wider while it scrolls)
   and handles dragging it.
 - **Hiding what is scrolled out.** The game can't clip a drawing, so the list is drawn behind
@@ -170,7 +179,7 @@ it define.
   a button's hidden part, so a partly hidden button only acts with the mouse in the list
   (`acts`).
 - **Focus.** The panel has focus (`SB.ui.panel_focus`) from a press of either mouse button on
-  it until a press anywhere else, or the inventory closing; the Search shortcut gives it too.
+  it until a press anywhere else, or the inventory closing; the "Filter by name" shortcut gives it too.
   With focus a brighter line is drawn over its border (`focus_frame`), its title bar is
   stronger and its title white; the wheel scrolls the list, wherever the mouse is, and
   `SB.keep_held_item` puts back the item the player held, which the game changes on a turn of
@@ -296,7 +305,7 @@ Seen in play, in the log or in screenshots unless marked otherwise.
 - The game reports a text button as 11 tall (`GuiGetPreviousWidgetInfo`), and has the mouse on
   it a little past that. Of two text buttons closer together than that, it had the mouse on
   both where they meet: the upper one lit up, and a click there went to both (seen in play: a
-  page selected and then another; Hide unowned ticked from the list's top row, 11 under it).
+  page selected and then another; the box above the list ticked from the list's top row, 11 under it).
 - The game doesn't keep a tooltip on the screen, and in the mod settings a tooltip starts right
   of the setting's widget. Seen to fit: in the settings, lines of up to 74 characters (about
   280 wide, as `GuiGetTextDimensions` measures them) after a widget 200 wide; in the game, the
@@ -357,9 +366,10 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `store_all.lua` | Store all, and where wands can be edited. |
 | `follow_stored.lua` | The "Upon storing a spell" setting. |
 | `flights.lua` | A stored spell flying to its page's button, which blinks. |
-| `copies.lua` | Copies pages; the arrows and counter for a line with many pages. |
-| `search.lua` | The search page and the search box. |
-| `merge_categories.lua` | The two boxes: Merge chapters and Hide unowned. |
+| `merge_uses.lua` | The box "Merge uses": a slot for each number of uses left, with its count; copies taken and stored there; with the search box, one spell's copies. |
+| `pager.lua` | The arrows and counter for a line with many pages. |
+| `search.lua` | The search box: its text leaving only the spells it names on every line's pages, the page selected as it is typed and emptied, what is saved meanwhile; the box's keyboard. |
+| `merge_categories.lua` | The boxes: Merge chapters and Hide unowned, where the three boxes are and their own rows. |
 | `own_rows.lua` | Text buttons closer together than a line of text is tall: between two rows of numbers, two lines, the boxes and the list, only what the mouse is on is a button, and a click selects one thing. |
 | `widgets.lua` | The mouse helpers: the edges of an area, the squares a hit area is made of, none of them answering during a grab; which parts of a line the list draws. |
 | `mouse_position.lua` | Where the mouse is in interface pixels: from its place on the screen, or from its place in the world where the game has no function for the first. |
@@ -374,7 +384,6 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `panel_grab.lua` | The scroll bar, an edge or the title bar dragged: nothing else lights up, shows its marker or is shown in the row, and letting go over a button isn't a click on it. |
 | `panel_collapse.lua` | The title bar's arrow. |
 | `shortcuts.lua` | Keyboard shortcuts: setting a key, and each shortcut. |
-| `hint.lua` | The right-click hint. |
 | `saves.lua` | Loading, a save with the inventory open, the refresher. |
 | `refresher_script.lua` | The file appended to the game's refresher script: the game's own function still runs, the player's pickup is signalled, and the spellbook refills. |
 | `inventory_pause.lua` | The game set to pause while the inventory is open: the spellbook runs from the paused frames; on the pause screen it doesn't. |
@@ -384,7 +393,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `version.lua` | The version agreeing with the changelog and the settings. |
 | `pictures.lua` | Every picture of the mod's that the code names is in `files/gfx/`, and the file is there (the stand-in doesn't open pictures). |
 | `workshop_text.lua` | The Workshop description: Markdown turned into BBCode, and the file being what the README gives. |
-| `edge_*.lua` | Edge cases found in review: the perk with the inventory closed, polymorph while typing, moves without a press seen, storing with copies open, the panel during a closed drag. |
+| `edge_*.lua` | Edge cases found in review: the perk with the inventory closed, polymorph while typing, moves without a press seen, storing with "Merge uses" unticked, the panel during a closed drag. |
 
 ## Dev tools
 
@@ -477,6 +486,17 @@ From 1.2.2:
   `files/appends/`.
 - [ ] The release tagging only once Steam shows the Workshop item as updated: first used with
   the next release.
+
+From 1.3.0:
+
+- [ ] The search box's text leaving only the spells it names on every chapter's pages: the
+  page selected as it is typed and emptied, chapters going from the list and coming back, and
+  the list's scroll meanwhile.
+- [ ] "Merge uses" unticked: a slot for each number of uses left; taking and storing copies
+  there; the pages moving along as groups come and go.
+- [ ] "Hide unowned" below the page list: its own rows above the search box at each padding.
+- [ ] A spell stored while the search box's text leaves it out: stored, on no page, flying to
+  the title bar.
 
 ## Ideas not built
 

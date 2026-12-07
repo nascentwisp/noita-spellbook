@@ -1,8 +1,10 @@
--- The search box: typing selects a page "Search Results 0" with the spells whose name holds the
--- text (any case), grouped as usual; with unowned spells shown, the ones you have none of too, faded.
--- Clearing it goes back to the spell type page. While the box has the keyboard, the player's
--- controls are off, so typing doesn't work the game's keys; they come back when it loses the
--- keyboard, when the inventory closes, and when a run saved meanwhile is loaded.
+-- The search box ("Filter by name"): while it has text, only the spells whose name holds the
+-- text (any case) are listed, on every line's pages, grouped as usual; with unowned spells shown,
+-- the ones you have none of too, faded. A line with no such spell isn't listed. The page
+-- selected then is the selected line's first if it still has pages, otherwise the first there
+-- is; emptying the box brings back the page selected before. While the box has the keyboard,
+-- the player's controls are off, so typing doesn't work the game's keys; they come back when it
+-- loses the keyboard, when the inventory closes, and when a run saved meanwhile is loaded.
 dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
 dofile(MOD_ROOT .. "init.lua")
@@ -11,9 +13,9 @@ step()
 SB.add("LIGHT_BULLET", -1, 1); SB.add("BOMB", 3, 2); SB.add("BOMB", 1, 1); SB.add("DAMAGE", -1, 1)
 inventory_open = true; step(3)
 SB.switch_page(PLAYER, "2:1"); step(3)
-local hint = find_text("^Search spells%.%.%.$")
+local hint = find_text("^Filter by name%.%.%.$")
 check(find("input") and hint and hint[3] == find("input").x + 2 and hint[4] == find("input").y,
-  "an empty search box, saying Search spells..., where typed text is drawn")
+  "an empty search box, saying Filter by name..., where typed text is drawn")
 for _, w in ipairs(gui_log) do check(not (w[1] == "tooltip" and tostring(w[2]):find("Search")), "the box has no tooltip (it would cover the box)") end
 
 -- the mouse over the box (the transparent image over it)
@@ -38,45 +40,64 @@ check(SB.search_text == "" and find("input").options[1] == 2 and not SB.ui.searc
   "the mouse over the box, no click: nothing typed (the game's box is drawn non-interactive)")
 hover_none(); step()
 type_text("BoM")
-check(SB.selected == "8:1" and SB.shown == "8:1" and row_str() == "BOMB#3", "\"BoM\": its search page, one slot per spell as usual: " .. row_str())
-check(find("text", "Search Results 0") and find("button", "Search Results") and find_count("^3$"), "\"Page: Search Results 0\", named as its line in the list is; the count shown (3)")
-check(not find_text("^Search spells%.%.%.$"), "no Search spells... while there is text")
+check(SB.selected == "0:1" and SB.shown == "0:1" and row_str() == "BOMB#3",
+  "\"BoM\" typed on Modifiers 0, which has no such spell: the first page there is, Projectiles 0, with Bomb alone: " .. row_str())
+check(find("text", "Projectiles 0") and find("button", "Projectiles") and find_count("^3$"), "\"Page: Projectiles 0\", named as its line is; the count shown (3)")
+check(not find("button", "Proj. modifiers") and not find("button", "Projectile modifiers") and not SB.layout().by_type[2][1],
+  "the line with no such spell isn't listed")
+check(not find_text("^Filter by name%.%.%.$"), "no Filter by name... while there is text")
+check(globals["spellbank2_selected"] == "2:1", "what is saved meanwhile is the page selected before the text")
 
--- copies taken from a search page are counted as from any page
+-- copies taken from the pages left are counted as from any page
 local card = row()[1].e
 press_on(1); set_parent(card, WAND); set_slot(card, 1); mouse_down = false; step(4)
-check(group("BOMB", 3).count == 1 and where("BOMB").total == 3 and row_str() == "BOMB#3", "one copy into a wand from the search page")
+check(group("BOMB", 3).count == 1 and where("BOMB").total == 3 and row_str() == "BOMB#3", "one copy into a wand while the box has text")
 
 -- unowned spells shown: the spells you have none of too, faded
 type_text("t")
-check(page_str("8:1") == "LIGHT_BULLET#-1", "\"t\", Hide unowned: only yours: " .. page_str("8:1"))
+check(page_str("0:1") == "LIGHT_BULLET#-1", "\"t\", Hide unowned: only yours: " .. page_str("0:1"))
 SB.set_hide_unowned(PLAYER, false); step(3)
-check(page_str("8:1") == "LIGHT_BULLET#-1 -SPLITTER -ACID_TRAIL -TELEPORT_PROJECTILE",
-  "unowned shown: faded ones too: " .. page_str("8:1"))
+check(page_str("0:1") == "LIGHT_BULLET#-1 -SPLITTER -ACID_TRAIL" and page_str("6:1") == "-TELEPORT_PROJECTILE",
+  "unowned shown: faded ones too, each on its own line's page: " .. page_str("0:1") .. " / " .. page_str("6:1"))
 SB.set_hide_unowned(PLAYER, true); step(3)
 
--- no results: an empty page
-type_text("zzz")
-check(SB.selected == "8:1" and row_str() == "" and find("text", "Search Results 0"), "no results: an empty search page")
-
--- the order in the window: the spell types, then Copies, then Search Results, then the search box
--- (typing a search closes the copies pages, so they are opened after it)
-SB.show_copies(PLAYER, "BOMB"); type_text("bomb")
-check(not SB.copies_of and SB.selected == "8:1", "copies open, then typing a search: the search page, and the copies pages close")
-SB.show_copies(PLAYER, "BOMB"); step(4)
-local proj, copies, search, input = find("button", "Projectiles"), find("button", "Copies"), find("button", "Search Results"), find("input")
-check(proj and copies and search and proj[4] < copies[4] and copies[4] < search[4] and search[4] < input.y,
-  "Proj, then Copies, then Search Results, then the search box at the bottom")
-
--- cleared: back to the page before
-click = { match = "Search Results" }; step(4)
+-- a line that still has pages stays selected, from its first page
 type_text("")
-check(SB.selected == "2:1" and SB.shown == "2:1" and not find("button", "Search Results"), "cleared: Modifiers 1 again, no Search Results line")
+check(SB.selected == "2:1" and SB.shown == "2:1", "emptied: Modifiers 0 again")
+type_text("e")
+check(SB.selected == "2:1" and row_str() == "DAMAGE#-1", "\"e\", which Damage has: Modifiers stays selected: " .. row_str())
+check(find("button", "Projectiles"), "and Projectiles, with Spark bolt, is listed too")
+
+-- with "Merge chapters": every spell found is on All's pages
+SB.set_merge_categories(PLAYER, true); step(3)
+check(SB.selected == "10:1" and page_str("10:1") == "LIGHT_BULLET#-1 DAMAGE#-1", "Merge chapters ticked: both on All 0: " .. page_str("10:1"))
+SB.set_merge_categories(PLAYER, false); step(3)
+
+-- nothing found: no pages
+type_text("zzz")
+check(row_str() == "" and find("text", "No matching spells") and not find("button", "Projectiles"), "nothing found: no line, and \"Page: No matching spells\"")
+
+-- the order in the panel: the two boxes for how spells are laid out, the page list, then the
+-- box and the search box for which spells are listed
+type_text("bomb")
+do
+  local merge, uses, proj, hide, input = find("button", "[ ] Merge chapters"), find("button", "[x] Merge uses"), find("button", "Projectiles"),
+    find("button", "[x] Hide unowned"), find("input")
+  check(merge and uses and proj and hide and merge[4] < uses[4] and uses[4] < proj[4] and proj[4] < hide[4] and hide[4] < input.y,
+    "Merge chapters, Merge uses, the list, Hide unowned, then the search box at the bottom")
+end
+
+-- a page selected while the box has text, then the box emptied: the page from before the text
+click = { match = "Projectiles" }; step(4)
+check(SB.selected == "0:1", "Projectiles clicked")
+type_text("")
+check(SB.selected == "2:1" and SB.shown == "2:1" and (find("button", "Proj. modifiers") or find("button", "Projectile modifiers")) ~= nil,
+  "emptied: Modifiers 0 again, and its line is back")
 
 -- right-click on the box clears it
 type_text("bomb"); mouse_down = true; step(); mouse_down = false; step(2)
 over_box(); step(); right_down = true; step(); right_down = false; hover_none(); step(3)
-check(SB.search_text == "" and SB.selected == "2:1", "right-click on the box: cleared")
+check(SB.search_text == "" and SB.selected == "2:1", "right-click on the box: cleared, and Modifiers 0 again")
 -- while it has the keyboard too (seen in play: typed, then right-clicked, and nothing happened).
 -- The game's GUI may not follow the mouse then, so where the mouse is comes from its position
 -- in the world (which does follow it, seen in the debug log)
@@ -87,8 +108,8 @@ hover_none(); mouse_at_ui(b.x + 300, b.y + 5); step(); right_down = true; step()
 check(SB.search_text == "bomb", "a right-click elsewhere while it has the keyboard: not cleared")
 mouse_at_ui(b.x + 10, b.y + 5); step(); right_down = true; step(); right_down = false; step(2)
 check(SB.search_text == "" and SB.ui.search_focus, "a right-click on the box while it has the keyboard: cleared, and it keeps the keyboard")
-hint = find_text("^Search spells%.%.%.$")
-check(hint and hint[3] == b.x + 2 and hint[4] == b.y, "empty with the keyboard: it still says Search spells..., in the same place, until something is typed")
+hint = find_text("^Filter by name%.%.%.$")
+check(hint and hint[3] == b.x + 2 and hint[4] == b.y, "empty with the keyboard: it still says Filter by name..., in the same place, until something is typed")
 tap(CODES.d)
 check(SB.search_text == "d", "so typing can start again straight away: " .. SB.search_text)
 mouse_down = true; step(); mouse_down = false; step(); type_text(""); mouse_down = true; step(); mouse_down = false; step(2)
@@ -174,7 +195,7 @@ inventory_open = false; step(2)
 inventory_open = true; step(3)
 type_text(""); hover_none()
 tap(CODES.s); tap(CODES.p); step(2)
-check(SB.search_text == "sp" and SB.selected == "8:1", "typed with the mouse off the box: \"sp\"")
+check(SB.search_text == "sp", "typed with the mouse off the box: \"sp\"")
 keys_down[CODES.l] = true; step(5); keys_down[CODES.l] = nil; step()
 check(SB.search_text == "spl", "a key held down types once")
 tap(CODES.i); tap(CODES.t)
@@ -203,12 +224,32 @@ globals["spellbank2_controls_off"] = "1"; comps[CONTROLS].f.enabled = false
 SB.prepare(PLAYER)
 check(controls() == true and globals["spellbank2_controls_off"] == "", "loaded with the controls off: back on")
 
--- the search cleared while a copies page opened from its results is selected: that page stays
+-- each line's page selected last comes back with it, and is what is saved meanwhile
 inventory_open = true; step(3)
+SB.switch_page(PLAYER, "0:1"); SB.switch_page(PLAYER, "2:1"); step(3)
+SB.line_page[6] = 4   -- (a line with no pages now: kept all the same)
+local lines = SB.line_page
 type_text("bom")
-check(SB.key_type(SB.selected) == SB.SEARCH and row()[1] and row()[1].id == "BOMB", "a search with Bomb in its results")
-hover_slot(1); step(); right_down = true; step(); right_down = false; hover_none(); step(4)
-check(SB.copies_of == "BOMB" and SB.key_type(SB.selected) == SB.COPIES, "a right-click on it: its copies page")
+check(SB.line_page ~= lines and SB.line_page[6] == nil and SB.line_page[0] == 1, "with text, the lines' pages are those of the pages left")
+check(globals["spellbank2_line_pages"] == "0:1;2:1;6:4" and globals["spellbank2_selected"] == "2:1", "saved: the ones from before the text")
+-- loaded with the text still there (the player entity replaced): the same on emptying
+SB.prepare(PLAYER); step(3)
+check(SB.search_text == "bom" and row_str() == "BOMB#3", "loaded with text in the box: still only Bomb")
 type_text("")
-check(SB.search_text == "" and SB.copies_of == "BOMB" and SB.key_type(SB.selected) == SB.COPIES, "the search cleared: still on the copies page")
+check(SB.selected == "2:1" and SB.line_page[6] == 4 and SB.line_page[0] == 1 and SB.line_page[2] == 1, "emptied: the page and the lines' pages from before the text")
+
+-- a spell stored while the text leaves it out has no page: none is selected for it, and the
+-- message names none; one the text keeps is on its page as usual
+type_text("bom")
+mouse_down = true; step(); mouse_down = false; step(2)
+inventory_open = false; step(2)
+world_pickup("DAMAGE", -1); step(4)
+check(group("DAMAGE", -1).count == 2 and printed[#printed]:find("stored$") and not printed[#printed]:find("%("),
+  "Damage picked up with \"bom\" in the box: stored, and the message names no page: " .. printed[#printed])
+world_pickup("BOMB", 3); step(4)
+check(printed[#printed]:find("%(Projectiles 0%)") and SB.selected == "0:1", "a Bomb picked up: stored on Projectiles 0: " .. printed[#printed])
+inventory_open = true; step(3)
+check(row_str() == "BOMB#3" and SB.search_text == "bom", "the inventory opened again: the text is still there, and only Bomb")
+type_text("")
+check(SB.selected == "2:1" and row_str() == "DAMAGE#-1" and find_count("^2$"), "emptied: Modifiers 0 again, with both Damage")
 print("\nall checks passed")

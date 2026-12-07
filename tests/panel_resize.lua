@@ -42,10 +42,10 @@ ok(page_numbers("Projectiles", "Static proj.") == "0 1 2 3 4 5 6 | 7 8" and page
 -- at its least height the list shows its first line, whatever that line's height: two rows of
 -- numbers here, one row once the panel is wide enough for them
 SB.set_setting("panel_height", "1"); step(2)
--- (the top part 39, the bottom part 19; a line 20, or 29 with a second row of numbers, and 4 more above the first)
-ok(panel()[5] == 39 + 29 + 4 + 19, "its least height at this width: room for the first line with its two rows of numbers")
+-- (the top part 39, the bottom part 29; a line 20, or 29 with a second row of numbers, and 4 more above the first)
+ok(panel()[5] == 39 + 29 + 4 + 29, "its least height at this width: room for the first line with its two rows of numbers")
 SB.set_setting("panel_width", "200"); step(2)
-ok(panel()[5] == 39 + 20 + 4 + 19, "wider, the first line's numbers on one row: its least height is that line's, 9 less")
+ok(panel()[5] == 39 + 20 + 4 + 29, "wider, the first line's numbers on one row: its least height is that line's, 9 less")
 SB.set_setting("panel_width", "0"); SB.set_setting("panel_height", "300"); step(2)
 
 -- the mouse on its right edge: the edge lights up, and a press there isn't one in the inventory
@@ -93,18 +93,20 @@ mouse_down = false; step()
 ok(settings["spellbook.panel_width"] == "84" and panel()[4] == 84, "let go at 84: kept")
 mouse_at_ui(100, 300); step(2)
 
--- a line with more pages: two rows 2 apart, then the arrows; a wider panel has room for numbers
-for u = 1, 195 do SB.add("S0_1", u, 1) end; SB.show_copies(PLAYER, "S0_1"); step(4)
-local cop, cn = page_numbers("Copies")
-ok(#SB.layout().by_type[9] == 13 and cop == "0 1 2 3 4 5 6 | 7 8 9 10 11 12" and cn[3][3] - cn[2][3] == 6 + 2,
-  "13 copies pages at 84 wide: two rows, 2 apart: " .. cop)
-SB.add("S0_1", 196, 1); step(4)
-ok(#SB.layout().by_type[9] == 14 and page_numbers("Copies") == "" and find("button", ">") and find("text", "/13"),
+-- a line with more pages: two rows 2 apart, then the arrows; a wider panel has room for numbers.
+-- (Passives alone, with a slot for each of 195 copies of one spell that differ in uses: 13 pages)
+settings["spellbook.hide_unowned"], settings["spellbook.merge_uses"] = true, false
+for u = 1, 195 do SB.add("S7_1", u, 1) end; step(4)
+local cop, cn = page_numbers("Passives")
+ok(#SB.layout().by_type[7] == 13 and cop == "0 1 2 3 4 5 6 | 7 8 9 10 11 12" and cn[3][3] - cn[2][3] == 6 + 2,
+  "13 pages at 84 wide: two rows, 2 apart: " .. cop)
+SB.add("S7_1", 196, 1); step(4)
+ok(#SB.layout().by_type[7] == 14 and page_numbers("Passives") == "" and find("button", ">") and find("text", "/13"),
   "14 pages: too many for two rows: the arrows")
 local last = find("button", "\194\187")
 ok(last and last[3] + 6 <= x0 + 84 - 3, "they end inside the panel")
 SB.set_setting("panel_width", "225"); step(2)
-cop = page_numbers("Copies")
+cop = page_numbers("Passives")
 ok(panel()[4] == 225 and cop == "0 1 2 3 4 5 6 7 8 9 10 11 12 13" and not find("button", ">"), "at 225 wide: its numbers on one row")
 
 -- collapsed: the edge can't be dragged

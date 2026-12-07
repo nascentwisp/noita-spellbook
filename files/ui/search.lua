@@ -1,9 +1,11 @@
--- Spellbook: the search box at the bottom of the panel. While it has the keyboard the player's
--- controls are switched off (SB.set_controls, in cards.lua).
+-- Spellbook: the search box at the bottom of the panel, which players know as "Filter by name":
+-- while it has text, only the spells whose name holds the text are listed, on every line's
+-- pages (SB.set_search, in view.lua). While it has the keyboard the player's controls are
+-- switched off (SB.set_controls, in cards.lua).
 --
 -- Clicking the box gives it the keyboard; clicking again (anywhere), Enter or Escape gives the
 -- keyboard back, and so does closing the inventory. A right-click on it clears it. While it is
--- empty it says "Search spells...", until something is typed, with the keyboard too (chosen in
+-- empty it says "Filter by name...", until something is typed, with the keyboard too (chosen in
 -- play), exactly where typed text is drawn (measured in screenshots: the same left
 -- edge, the text's top at the box's top). It has no tooltip: one would cover the box (it
 -- had one, removed on purpose).
@@ -143,6 +145,6 @@ function SB.draw_search_box(gui, player, x, y, w)
 		SB.log("search box: cleared (right-click)")
 	end
 	if typed ~= SB.search_text then SB.set_search(player, typed) end
-	if SB.search_text == "" then W.text(gui, x + 2, by, "Search spells...", W.DIM, W.z - 1) end
+	if SB.search_text == "" then W.text(gui, x + 2, by, "Filter by name...", W.DIM, W.z - 1) end
 	if focus then draw_focus(gui, x, by, w, bh) end
 end

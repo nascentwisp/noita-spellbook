@@ -2,8 +2,8 @@
 -- a line of text as 11 tall and has the mouse on a button a little past that, so where two
 -- buttons are closer than that it has the mouse on both where they meet, and a click there went
 -- to both. Seen in play with the padding at 2: between a line's two rows of page numbers, and
--- between two lines, the list selected one page and then the other; between Hide unowned and
--- the first line, the box was ticked as well.
+-- between two lines, the list selected one page and then the other; between the box just above
+-- the list and the first line, the box was ticked as well.
 -- So each text button has rows of its own (those of its area), and is a button only while the
 -- mouse is on them, or off the panel; with the mouse on the panel's other rows it is plain text
 -- in the same place.
@@ -28,8 +28,8 @@ local function is_text(label) return find("text", label) ~= nil and not is_butto
 
 -- with the mouse off the panel everything is a button
 away()
-local hide, name = find("button", "[ ] Hide unowned"), find("button", "Projectiles")
-check(hide and name and find("button", "[ ] Merge chapters") and find("button", "Static proj."), "the mouse off the panel: the boxes and the lines' names are buttons")
+local hide, uses, name = find("button", "[ ] Hide unowned"), find("button", "[x] Merge uses"), find("button", "Projectiles")
+check(hide and uses and name and find("button", "[ ] Merge chapters") and find("button", "Static proj."), "the mouse off the panel: the boxes and the lines' names are buttons")
 local proj, pn, pys = page_numbers("Projectiles", "Static proj.")
 check(proj:find("|") and pys[2] - pys[1] == 8, "padding 2, Projectiles' numbers on two rows, 8 apart: " .. proj)
 local first_of_second
@@ -67,49 +67,59 @@ click_here()
 check(SB.selected == "2:1", "a click there selects Proj. modifiers' first page and no other (selected: " .. tostring(SB.selected) .. ")")
 away()
 
--- 3. between Hide unowned and the first line: the list's top row, just under the box's 11 rows
+-- 3. between Merge uses and the first line: the list's top row, just under the box's 11 rows
 local top = label_y("Projectiles")
-x, y = hide[3] + 10, top + 0.5
-check(y >= hide[4] + 11 and y < hide[4] + 12, "padding 2: the list's top row is the row just under Hide unowned's text")
+x, y = uses[3] + 10, top + 0.5
+check(y >= uses[4] + 11 and y < uses[4] + 12, "padding 2: the list's top row is the row just under Merge uses' text")
 at(x, y); step(2)
-check(is_text("[ ] Hide unowned") and is_text("[ ] Merge chapters") and is_button("Projectiles"), "the mouse there: the boxes are plain text, the first line's name a button")
+check(is_text("[x] Merge uses") and is_text("[ ] Merge chapters") and is_button("Projectiles"), "the mouse there: the boxes are plain text, the first line's name a button")
 click_here()
-check(settings["spellbook.hide_unowned"] ~= true and SB.selected == "0:1",
-  "a click there selects Projectiles' first page and doesn't tick Hide unowned (selected: " .. tostring(SB.selected) .. ")")
--- (and on the box's own rows it is the button, and is ticked)
+check(settings["spellbook.merge_uses"] ~= false and SB.selected == "0:1",
+  "a click there selects Projectiles' first page and doesn't untick Merge uses (selected: " .. tostring(SB.selected) .. ")")
+-- (and on the box's own rows it is the button, and is unticked)
+at(uses[3] + 10, uses[4] + 4); step(2)
+check(is_button("[x] Merge uses") and is_text("[ ] Merge chapters") and is_text("Projectiles"), "the mouse on Merge uses' letters: it is the button, the other box and the list plain text")
+click_here()
+check(settings["spellbook.merge_uses"] == false, "a click there unticks Merge uses")
+away()
+-- (Hide unowned, below the list: on its letters it is the button)
+hide = find("button", "[ ] Hide unowned")
 at(hide[3] + 10, hide[4] + 4); step(2)
-check(is_button("[ ] Hide unowned") and is_text("[ ] Merge chapters") and is_text("Projectiles"), "the mouse on Hide unowned's letters: it is the button, the other box and the list plain text")
+check(is_button("[ ] Hide unowned") and is_text("[ ] Merge uses") and is_text("Projectiles"), "the mouse on Hide unowned's letters: it is the button, the other boxes and the list plain text")
 click_here()
 check(settings["spellbook.hide_unowned"] == true, "a click there ticks Hide unowned")
 away()
 
--- 4. between a line with the arrows and the line under it: merged, All has "Â« < 00/28 > Â»", and
--- a search adds the search's line under it
-SB.set_hide_unowned(PLAYER, false); SB.set_merge_categories(PLAYER, true); SB.set_search(PLAYER, "a"); step(3)
-click = { match = "All" }; step(3); click = nil
-local next_arrow, name_y = find("button", ">"), label_y("Search Results") or label_y("Search")
--- (the arrows are 9 under their line's top, and at this padding a line is 18 tall; the search's
--- name, alone on its line, is 5 under its top)
-local results = next_arrow and next_arrow[4] - 9 + 18
-check(next_arrow and name_y == results + 5 and SB.key_type(SB.resolve(SB.selected)) == SB.ALL, "merged, with a search: All selected, with its arrows, and the search's line under it")
-x, y = next_arrow[3] + 1, results + 0.5
-check(y < next_arrow[4] + 11, "the search line's top row is one the arrows' text also holds")
+-- 4. between a line with the arrows and the line under it. With Merge uses unticked, 400 copies
+-- of a projectile, each with its own uses, give Projectiles "« < 00/.. > »"; Static proj. is
+-- the line under it
+SB.set_hide_unowned(PLAYER, false)
+local projectile
+for _, id in ipairs(SB.action_list) do if not projectile and SB.actions[id].type == 0 then projectile = id end end
+for u = 1, 400 do SB.add(projectile, u, 1) end; step(3)
+click = { match = "Projectiles" }; step(3); click = nil
+local next_arrow, name_y = find("button", ">"), label_y("Static proj.")
+-- (the arrows are 9 under their line's top, and at this padding a line is 18 tall)
+local under = next_arrow and next_arrow[4] - 9 + 18
+check(next_arrow and name_y == under and SB.selected == "0:1", "Projectiles selected, with its arrows, and Static proj.'s line under it")
+x, y = next_arrow[3] + 1, under + 0.5
+check(y < next_arrow[4] + 11, "the next line's top row is one the arrows' text also holds")
 at(x, y); step(2)
 check(not is_button(">") and find("text", ">") and find("text", ">")[3] == next_arrow[3], "the mouse there: the arrows are plain text, in the same place")
 click_here()
-check(SB.key_type(SB.resolve(SB.selected)) == SB.SEARCH,
-  "a click there selects the search's page, and All isn't turned to its next page (selected: " .. tostring(SB.resolve(SB.selected)) .. ")")
+check(SB.selected == "1:1",
+  "a click there selects Static proj.'s first page, and Projectiles isn't turned to its next page (selected: " .. tostring(SB.selected) .. ")")
 -- (on the arrows' own rows they are buttons)
 at(next_arrow[3] + 1, next_arrow[4] + 3); step(2)
 check(is_button(">"), "the mouse on the arrows' rows: they are buttons")
 -- (a line's name lights up while the mouse is on one of its arrows)
 hover_label, hover_xy = ">", { next_arrow[3], next_arrow[4] }; step(2)
-local all_name = find_label("All")
-check(all_name and all_name.color and all_name.color[3] == 0.7, "and with the mouse on >, its line's name lights up")
+local line_name = find_label("Projectiles")
+check(line_name and line_name.color and line_name.color[3] == 0.7, "and with the mouse on >, its line's name lights up")
 hover_label, hover_xy = nil, nil
 -- (the rest of a line with arrows stands for its first page, as on any line: right of its name)
 local pnl = find("panel")
-at(pnl[2] + pnl[4] - 3, label_y("All") + 3); step(2)
-check(SB.hover_target == SB.page_key(SB.ALL, 1), "the mouse right of All's name: its first page is looked at")
+at(pnl[2] + pnl[4] - 3, label_y("Projectiles") + 3); step(2)
+check(SB.hover_target == "0:1", "the mouse right of Projectiles' name: its first page is looked at")
 away()
 print("\nall checks passed")

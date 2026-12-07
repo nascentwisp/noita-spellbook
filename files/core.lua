@@ -17,7 +17,9 @@ function SB.set_setting(id, value)
 	if ModSettingSetNextValue then ModSettingSetNextValue("spellbook." .. id, value, false) end
 end
 
--- (the two boxes in the panel are worded as what ticking them does: both are off to begin with)
+-- (the panel's boxes are worded as what ticking them does: "Merge uses" is ticked to begin
+-- with, the other two aren't)
+function SB.merge_uses() return SB.setting("merge_uses") ~= false end        -- one slot per spell, unless unticked
 function SB.categorize() return SB.setting("merge_categories") ~= true end   -- a line per spell type, unless "Merge chapters"
 function SB.show_unowned() return SB.setting("hide_unowned") ~= true end        -- placeholders, unless "Hide unowned spells"
 function SB.show_locked() return SB.setting("show_locked") == true end      -- "Show locked spells"
@@ -46,7 +48,7 @@ local function session_header()
 		if ok and type(ids) == "table" then mods = table.concat(ids, ", ") end
 	end
 	local set = {}
-	for _, id in ipairs({ "merge_categories", "hide_unowned", "show_locked", "uses_order", "on_store" }) do
+	for _, id in ipairs({ "merge_categories", "merge_uses", "hide_unowned", "show_locked", "uses_order", "on_store" }) do
 		set[#set + 1] = id .. "=" .. tostring(SB.setting(id))
 	end
 	return "---- game started: Spellbook " .. SB.VERSION .. " (frame numbers start again) ----",

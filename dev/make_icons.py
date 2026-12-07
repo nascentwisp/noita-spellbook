@@ -3,10 +3,30 @@
 # files/gfx/bookmark_icon.png: the bookmark shown, faint, in the spell row's open slot.
 # 16 x 16, drawn by hand (by Claude) after a larger picture generated with Nano Banana (a tall
 # crimson tag, too tall and too fine to scale down): a dark outline, a gold ring near the top
-# with a brown string through it that leaves up and to the right, a lighter left side, darker cracks, a dark lower
-# right, and a notch at the bottom whose right point is the longer one.
-# Usage (from the mod folder): python dev/make_icons.py
+# with a brown string through it that leaves up and to the right, a lighter left side, darker
+# cracks, a dark lower right, and a notch at the bottom whose right point is the longer one.
+# Usage: python dev/make_icons.py
+import os
+
 from PIL import Image
+
+GFX = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "files", "gfx")
+
+
+def save(image, name, note=""):
+    image.save(os.path.join(GFX, name))
+    print("files/gfx/" + name + " written" + note)
+
+
+def picture(rows, colours, name):
+    """A picture written out as rows of letters, each letter a colour."""
+    image = Image.new("RGBA", (len(rows[0]), len(rows)))
+    for y, row in enumerate(rows):
+        assert len(row) == len(rows[0]), (name, y, len(row))
+        for x, ch in enumerate(row):
+            image.putpixel((x, y), colours[ch])
+    save(image, name)
+
 
 COLOURS = {
     ".": (0, 0, 0, 0),
@@ -38,14 +58,8 @@ ROWS = [
     "...###...#k#....",
     "..........##....",
 ]
-
-image = Image.new("RGBA", (16, 16))
-for y, row in enumerate(ROWS):
-    assert len(row) == 16, (y, len(row))
-    for x, ch in enumerate(row):
-        image.putpixel((x, y), COLOURS[ch])
-image.save("files/gfx/bookmark_icon.png")
-print("files/gfx/bookmark_icon.png written")
+assert len(ROWS) == 16 and len(ROWS[0]) == 16
+picture(ROWS, COLOURS, "bookmark_icon.png")
 
 # The markers drawn at the mouse while it is on an edge of the SPELLBOOK panel that resizes it
 # (the game's own cursor can't be changed): a white double arrow with a dark outline, across for
@@ -97,8 +111,7 @@ def marker(rows, name):
                 out.putpixel((x, y), WHITE)
             elif any((x + dx, y + dy) in on for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
                 out.putpixel((x, y), DARK)
-    out.save("files/gfx/" + name)
-    print("files/gfx/" + name + " written (" + str(w + 2) + " x " + str(h + 2) + ")")
+    save(out, name, " (" + str(w + 2) + " x " + str(h + 2) + ")")
 
 
 marker(ACROSS, "resize_across.png")
@@ -132,10 +145,5 @@ PANEL_ROWS = [
     ".ocbbbbc.",
     ".........",
 ]
-panel = Image.new("RGBA", (9, 9))
-for y, row in enumerate(PANEL_ROWS):
-    assert len(row) == 9, (y, len(row))
-    for x, ch in enumerate(row):
-        panel.putpixel((x, y), PANEL[ch])
-panel.save("files/gfx/panel.png")
-print("files/gfx/panel.png written")
+assert len(PANEL_ROWS) == 9 and len(PANEL_ROWS[0]) == 9
+picture(PANEL_ROWS, PANEL, "panel.png")

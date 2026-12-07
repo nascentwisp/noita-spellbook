@@ -386,7 +386,9 @@ Two scripts say how good the tests are; neither changes anything in the project:
 ## Dev tools
 
 - `dev/restart_game.ps1` closes the game the way its window's X does (which saves the run) and
-  starts it straight into the run, so it loads the mod's latest files.
+  starts it straight into the run, so it loads the mod's latest files. The scripts that need
+  the game closed share `dev/close_game.ps1`, which closes every copy that is running and
+  says whether the run was saved.
 - `dev/spellbook_dev` is a second mod, "Spellbook dev tools", linked into the game's mods folder
   by `dev/setup_dev_tools.ps1`. It needs unsafe mods. While it is on, Spellbook's log is written
   to `dev/spellbook_dev/io/log.txt` as it grows, and `dev/in_game.ps1 -File script.lua` runs Lua
@@ -436,8 +438,10 @@ powershell -ExecutionPolicy Bypass -File dev/release.ps1 -Notes "What changed"
 
 It checks the changelog, that no tag exists for the version, that everything is committed, that
 the tests pass and that the game isn't running. Then it uploads to the Workshop with the note
-"<version>: <notes>" and tags the commit. `-CheckOnly` runs the checks alone. Push the commit
-and the tag afterwards.
+"<version>: <notes>", and tags the commit once the upload is seen to have happened: it asks
+Steam's public API when the Workshop item was last updated, before and after, and tags when
+that time has moved (`-NoConfirm` goes by the upload's exit code alone). `-CheckOnly` runs the
+checks alone. Push the commit and the tag afterwards.
 
 The Workshop page's description goes up with it: the game's upload takes it from `workshop.xml`
 when the description there isn't empty (the game's `tools_modding/READ_ME_FIRST.txt`), so the
@@ -468,6 +472,8 @@ From 1.2.2:
 
 - [ ] A spell refresher still refilling stored spells, now that its script is in
   `files/appends/`.
+- [ ] The release tagging only once Steam shows the Workshop item as updated: first used with
+  the next release.
 
 ## Ideas not built
 

@@ -16,6 +16,7 @@
 #
 # Usage: powershell -ExecutionPolicy Bypass -File dev/ew_two_players.ps1
 #        [-ProxyDir <folder with noita_proxy.exe>] [-NoBackup] [-Player2Only]
+# Without -ProxyDir it is the newest "noita_proxy-win-<version>" folder in Downloads.
 # Then, in the proxy windows: host in the first, connect the second to 127.0.0.1, and start the
 # game from each.
 # Turn Discord's in-game overlay off first (or close Discord): with two games open its overlay
@@ -26,10 +27,20 @@
 # player: it uses the first one's port for its game, and says so: "Error binding to
 # 127.0.0.1:21251". Seen 2026-12-04.)
 param(
-	[string]$ProxyDir = (Join-Path $env:USERPROFILE "Downloads\noita_proxy-win-1.6.8"),
+	[string]$ProxyDir,
 	[switch]$NoBackup,
 	[switch]$Player2Only
 )
+. (Join-Path $PSScriptRoot "close_game.ps1")
+
+if (-not $ProxyDir) {
+	# the newest proxy in Downloads, by the version in its folder's name ("noita_proxy-win-1.6.8")
+	$found = Get-ChildItem (Join-Path $env:USERPROFILE "Downloads") -Directory -Filter "noita_proxy-win-*" -ErrorAction SilentlyContinue |
+		Where-Object { $_.Name -match '^noita_proxy-win-\d+(\.\d+)+$' } |
+		Sort-Object { [version]($_.Name -replace '^noita_proxy-win-', '') } -Descending | Select-Object -First 1
+	if (-not $found) { Write-Output "No noita_proxy-win-<version> folder in Downloads: give the proxy's folder with -ProxyDir."; exit 1 }
+	$ProxyDir = $found.FullName
+}
 
 $exe = Join-Path $ProxyDir "noita_proxy.exe"
 if (-not (Test-Path $exe)) { Write-Output "No noita_proxy.exe in $ProxyDir (give its folder with -ProxyDir)."; exit 1 }
@@ -50,12 +61,7 @@ if ($Player2Only) {
 }
 
 # the game, if it is running: closed as its window's X does, which saves the run
-$game = Get-Process noita, noita_dev -ErrorAction SilentlyContinue | Select-Object -First 1
-if ($game) {
-	if (-not $game.CloseMainWindow() -or -not $game.WaitForExit(30000)) { Write-Output "Noita is running and didn't close; nothing started."; exit 1 }
-	Write-Output "Noita closed (the run was saved)."
-	Start-Sleep -Seconds 1
-}
+if (-not (Close-Noita)) { Write-Output "Nothing started."; exit 1 }
 # a proxy that is already open (with no game running it is at its menu): closed the same way, as
 # both are started here with their settings
 foreach ($p in @(Get-Process noita_proxy -ErrorAction SilentlyContinue)) {

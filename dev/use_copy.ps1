@@ -22,6 +22,7 @@
 #        With none: says which copy is enabled and each copy's version, and changes nothing.
 param([switch]$Workshop, [switch]$Local, [switch]$Sync, [switch]$Restore, [switch]$NoStart)
 if ($Sync) { $Workshop = $true }
+. (Join-Path $PSScriptRoot "close_game.ps1")
 
 $mod = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $steamapps = (Resolve-Path (Join-Path $mod "..\..\..\..")).Path
@@ -71,12 +72,7 @@ if ($Workshop -and -not (Test-Path (Join-Path $copy "init.lua"))) {
 }
 
 # the game, if it is running: closed as its window's X does, which saves the run
-$game = Get-Process noita, noita_dev -ErrorAction SilentlyContinue | Select-Object -First 1
-if ($game) {
-	if (-not $game.CloseMainWindow() -or -not $game.WaitForExit(30000)) { Write-Output "Noita is running and didn't close; nothing changed."; exit 1 }
-	Write-Output "Noita closed (the run was saved)."
-	Start-Sleep -Seconds 1
-}
+if (-not (Close-Noita)) { Write-Output "Nothing changed."; exit 1 }
 
 if ($Sync) {
 	if (-not (Test-Path $kept)) {

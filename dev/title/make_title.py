@@ -14,7 +14,8 @@ Where the letters come from:
 - Every other letter comes from the Noita Blackletter font by u/Viowlet
   (https://www.reddit.com/r/noita/comments/jp56ub/a_while_ago_i_made_noita_blackletter_this_is_now/),
   which was traced from the logo. The font isn't in the repository (it has no licence); the
-  first run downloads it into dev/title/font/ (left out of git), or pass --font with your own copy.
+  first run downloads it into dev/title/font/ (left out of git), and keeps it only if it is the
+  file this script was written for (by its SHA-256). Or pass --font with your own copy.
 
 How the font's letters are drawn:
 - At 77.5 px per em the font's letters land on the logo's pixel grid (its "o" matches the logo's
@@ -32,6 +33,7 @@ The title is scaled up by a whole number (--scale), so its pixels stay sharp, an
 bottom-left corner with a faint dark glow behind it for legibility.
 """
 import argparse
+import hashlib
 import io
 import os
 import urllib.request
@@ -46,6 +48,7 @@ LOGO_FILE = os.path.join(HERE, "noita_logo.png")
 FONT_URL = ("https://www.dropbox.com/scl/fi/yi5ezvmny6zkeehhr43ib/Noita-Blackletter-Regular-new.zip"
             "?rlkey=vz6pracyaqhq2l1zpapyqznq3&dl=1")
 FONT_FILE = os.path.join(HERE, "font", "NoitaBlackletter-Regular.ttf")
+FONT_SHA256 = "e66a04003911c70abaf3c72e4718fe28fc1fe13224130bf216a85e3cf40599c3"   # of the .ttf in that zip
 
 # the Noita logo's colours, lightest to darkest, and its shadow
 PALETTE = [(255, 241, 144), (255, 212, 103), (255, 181, 98), (255, 139, 94),
@@ -132,13 +135,21 @@ def get_font(path):
     if path:
         return path
     if not os.path.exists(FONT_FILE):
+        own = "pass --font with your own copy of the Noita Blackletter .ttf"
         print("downloading the Noita Blackletter font...")
-        data = urllib.request.urlopen(FONT_URL).read()
-        with zipfile.ZipFile(io.BytesIO(data)) as z:
-            name = next(n for n in z.namelist() if n.lower().endswith(".ttf"))
-            os.makedirs(os.path.dirname(FONT_FILE), exist_ok=True)
-            with open(FONT_FILE, "wb") as f:
-                f.write(z.read(name))
+        try:
+            data = urllib.request.urlopen(FONT_URL, timeout=60).read()
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                font = z.read(next(n for n in z.namelist() if n.lower().endswith(".ttf")))
+        except Exception as e:
+            raise SystemExit("the font couldn't be downloaded (%s): %s" % (e, own))
+        # only the file this script was written for: its letters' places were measured on it
+        if hashlib.sha256(font).hexdigest() != FONT_SHA256:
+            raise SystemExit("the font that was downloaded isn't the one this script was written for"
+                             " (it has another SHA-256), so it isn't kept: " + own)
+        os.makedirs(os.path.dirname(FONT_FILE), exist_ok=True)
+        with open(FONT_FILE, "wb") as f:
+            f.write(font)
     return FONT_FILE
 
 

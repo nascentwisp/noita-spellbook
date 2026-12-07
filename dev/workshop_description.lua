@@ -107,6 +107,12 @@ end
 
 -- Run as a script, it writes the file; loaded by the test, it only hands back how.
 if arg and arg[0] and arg[0]:match("dev[/\\]workshop_description%.lua$") then
+	local readme = io.open(README, "rb")
+	if not readme then
+		print("Run this from the mod folder: luajit dev/workshop_description.lua")
+		os.exit(1)
+	end
+	readme:close()
 	local f = assert(io.open(OUT, "wb"))
 	f:write(convert(read(README)))
 	f:close()

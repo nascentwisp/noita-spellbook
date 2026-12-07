@@ -14,15 +14,37 @@
 # back from Steam and compared, and the script says whether it is the same (seen with 1.2.1:
 # the same, line ends and all). -NoDescription leaves the page's description as it is.
 #
+# The tag is made only once the upload is seen to have happened: the script asks Steam (its
+# public API) when the Workshop item was last updated, before the upload and after it, and tags
+# when that time has moved. The upload's exit code alone doesn't show it. -NoConfirm goes by
+# the exit code alone, for when Steam's record can't be read.
+#
 # Usage: powershell -ExecutionPolicy Bypass -File dev/release.ps1 -Notes "What changed"
 #        (-CheckOnly: just the checks). Push the commit and the tag afterwards:
 #        git push origin main v<version>
-param([Parameter(Mandatory = $true)][string]$Notes, [switch]$CheckOnly, [switch]$NoDescription)
+param([Parameter(Mandatory = $true)][string]$Notes, [switch]$CheckOnly, [switch]$NoDescription, [switch]$NoConfirm)
 
 $mod = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $gameDir = (Resolve-Path (Join-Path $mod "..\..")).Path
 Set-Location $mod
 function Fail($why) { Write-Output "Not released: $why"; exit 1 }
+# The Workshop item as Steam reports it, or nothing when it can't be read.
+$itemId = (Get-Content (Join-Path $mod "workshop_id.txt") -Raw).Trim()
+function Get-WorkshopItem {
+	try {
+		$r = Invoke-RestMethod -Method Post -Uri "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/" `
+			-Body @{ itemcount = 1; "publishedfileids[0]" = $itemId } -TimeoutSec 30
+		$item = $r.response.publishedfiledetails[0]
+		if ($item -and $item.time_updated) { $item }
+	} catch { }
+}
+function TimeOf($item) { [DateTimeOffset]::FromUnixTimeSeconds([long]$item.time_updated).LocalDateTime.ToString("yyyy-MM-dd HH:mm:ss") }
+
+# (an earlier release that was stopped half way left CLAUDE.md in dev/)
+if ((Test-Path "dev/CLAUDE.md") -and -not (Test-Path "CLAUDE.md")) {
+	Move-Item "dev/CLAUDE.md" "CLAUDE.md"
+	Write-Output "CLAUDE.md put back from dev/, where an earlier release that was stopped left it."
+}
 
 $m = [regex]::Match((Get-Content "files/version.lua" -Raw), 'SPELLBOOK_VERSION\s*=\s*"(\d+\.\d+\.\d+)"')
 if (-not $m.Success) { Fail "no version found in files/version.lua" }
@@ -56,9 +78,15 @@ if (-not $NoDescription) {
 	$filled = $xml.Replace('description=""', 'description="' + $description + '"')
 	try { [void][xml]$filled } catch { Fail "workshop.xml with the description in it isn't well-formed XML: $($_.Exception.Message)" }
 }
+$before = $null
+if (-not $NoConfirm) {
+	$before = Get-WorkshopItem
+	if (-not $before) { Fail "Steam's record of the Workshop item couldn't be read, so the upload couldn't be confirmed afterwards. Try again, or use -NoConfirm to go by the upload's exit code alone" }
+}
 if ($CheckOnly) {
 	Write-Output "Ready to release $version with the note: $note"
 	if ($description) { Write-Output "The Workshop page's description would be uploaded too ($($description.Length) characters)." }
+	if ($before) { Write-Output "Steam has the Workshop item as last updated $(TimeOf $before); after the upload that time has to have moved." }
 	exit 0
 }
 if (Get-Process noita, noita_dev -ErrorAction SilentlyContinue) { Fail "the game is running; close it first" }
@@ -76,17 +104,36 @@ try {
 }
 if (-not $done) { Fail "the upload was still running after 5 minutes" }
 if ($p.ExitCode -ne 0) { Fail "the upload ended with exit code $($p.ExitCode)" }
+
+# Did it go up? Steam's time for the item's last update has to have moved (asked for a minute:
+# its record can be a little behind).
+$after = $null
+if ($before) {
+	foreach ($try in 1..12) {
+		$after = Get-WorkshopItem
+		if ($after -and [long]$after.time_updated -gt [long]$before.time_updated) { break }
+		$after = $null
+		Start-Sleep -Seconds 5
+	}
+	if (-not $after) {
+		Write-Output "Not tagged: the upload ended without an error, but Steam still has the Workshop item as last updated $(TimeOf $before)."
+		Write-Output "Look at the item's change notes on the Workshop. If $version is there, tag it by hand: git tag v$version"
+		exit 1
+	}
+}
 git tag "v$version"
 Write-Output "Uploaded $version ($note) and tagged v$version. Push with: git push origin main v$version"
+if ($after) { Write-Output "Steam has the Workshop item as updated $(TimeOf $after)." }
 
-# The page's description, read back from Steam (its public API; the page can be a little behind)
+# The page's description, read back from Steam (the page can be a little behind)
 if ($description) {
 	function Flat($s) { (($s -replace "\s+", " ")).Trim() }
-	try {
-		$id = (Get-Content (Join-Path $mod "workshop_id.txt") -Raw).Trim()
-		$r = Invoke-RestMethod -Method Post -Uri "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/" `
-			-Body @{ itemcount = 1; "publishedfileids[0]" = $id } -TimeoutSec 30
-		$live = ([string]$r.response.publishedfiledetails[0].description -replace "`r`n", "`n").Trim()
+	$item = $after
+	if (-not $item) { $item = Get-WorkshopItem }
+	if (-not $item) {
+		Write-Output "The Workshop page's description couldn't be read back from Steam: look at the page."
+	} else {
+		$live = ([string]$item.description -replace "`r`n", "`n").Trim()
 		if ($live -eq $description) {
 			Write-Output "The Workshop page's description is now the text of dev/workshop_description.txt."
 		} elseif ((Flat $live) -eq (Flat $description)) {
@@ -94,7 +141,5 @@ if ($description) {
 		} else {
 			Write-Output "The Workshop page's description is not (or not yet) the text of dev/workshop_description.txt: look at the page, and paste the file in by hand if it is wrong."
 		}
-	} catch {
-		Write-Output "The Workshop page's description couldn't be read back from Steam ($($_.Exception.Message)): look at the page."
 	}
 }

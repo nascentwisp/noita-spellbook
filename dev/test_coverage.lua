@@ -1,6 +1,6 @@
 -- Which of the mod's lines and functions do the tests run? Runs every test in tests/ with a hook
 -- that notes each line reached and each function called, and prints, for init.lua, settings.lua
--- and each file in files/: lines the game could run, lines reached, functions, functions called;
+-- and every .lua file under files/: lines the game could run, lines reached, functions, functions called;
 -- then the functions never called and the lines never reached.
 --
 -- A line counts as reached if any part of it ran: `if a then b end` on one line is reached even
@@ -33,14 +33,35 @@ if arg[1] == "--one" then
   return
 end
 
+if not io.open("tests/support/stubs.lua") then
+  print("Run this from the mod folder: luajit dev/test_coverage.lua")
+  os.exit(1)
+end
+
 local windows = package.config:sub(1, 1) == "\\"
-local function list(dir)
+-- the names in a folder: its .lua files, or its folders
+local function names_in(dir, folders)
+  local cmd
+  if windows then cmd = 'dir /b ' .. (folders and '/ad' or '/a-d') .. ' "' .. dir:gsub("/", "\\") .. '" 2>nul'
+  else cmd = 'ls -p "' .. dir .. '" | grep ' .. (folders and '' or '-v ') .. '/$' end
   local names = {}
-  local p = io.popen(windows and ('dir /b "' .. dir:gsub("/", "\\") .. '\\*.lua"') or ('ls "' .. dir .. '"'))
-  for name in p:lines() do if name:match("%.lua$") then names[#names + 1] = dir .. "/" .. name end end
+  local p = io.popen(cmd)
+  for name in p:lines() do
+    name = name:gsub("/$", "")
+    if folders or name:match("%.lua$") then names[#names + 1] = dir .. "/" .. name end
+  end
   p:close()
   table.sort(names)
   return names
+end
+-- the .lua files directly in a folder
+local function list(dir) return names_in(dir, false) end
+-- and those in its folders too, however deep: a folder's own files first
+local function list_all(dir, into)
+  into = into or {}
+  for _, f in ipairs(list(dir)) do into[#into + 1] = f end
+  for _, d in ipairs(names_in(dir, true)) do list_all(d, into) end
+  return into
 end
 
 -- every test, each in a LuaJIT of its own, as tests/run_tests.sh runs them
@@ -84,9 +105,7 @@ local function walk(f, lines, funcs, top)
 end
 
 local files = { "init.lua", "settings.lua" }
-for _, f in ipairs(list("files")) do files[#files + 1] = f end
-for _, f in ipairs(list("files/ui")) do files[#files + 1] = f end
-for _, f in ipairs(list("files/appends")) do files[#files + 1] = f end
+for _, f in ipairs(list_all("files")) do files[#files + 1] = f end
 
 local total = { 0, 0, 0, 0 }
 local detail = {}

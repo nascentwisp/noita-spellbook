@@ -1,8 +1,8 @@
-# Do the tests notice when the mod's code is broken? This makes small changes to the code in
-# files/, one at a time ("==" turned into "~=", "and" into "or", "+ 1" into "+ 2" and so on), and
-# runs the tests on each. A change no test notices is printed as SURVIVED: either the change
-# makes no difference (log text, a guard against something the stand-in never does), or the
-# tests are missing a check.
+# Do the tests notice when the mod's code is broken? This makes small changes to the mod's code
+# (init.lua, settings.lua and every .lua file under files/), one at a time ("==" turned into
+# "~=", "and" into "or", "+ 1" into "+ 2" and so on), and runs the tests on each. A change no
+# test notices is printed as SURVIVED: either the change makes no difference (log text, a guard
+# against something the stand-in never does), or the tests are missing a check.
 #
 # Nothing in this folder is touched: it works on a copy of the project in a temporary folder.
 # A run of 120 changes takes about five minutes. Needs luajit.
@@ -81,7 +81,7 @@ try:
 
     sites = []   # (path, line index, from column, to column, what it is turned into)
     if retry is None:
-        for path in sorted(glob.glob("files/*.lua") + glob.glob("files/ui/*.lua") + glob.glob("files/appends/*.lua")):
+        for path in ["init.lua", "settings.lua"] + sorted(glob.glob("files/**/*.lua", recursive=True)):
             path = path.replace("\\", "/")
             for i, line in enumerate(read(path).split("\n")):
                 end = code_end(line)

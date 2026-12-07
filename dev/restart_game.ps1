@@ -5,7 +5,7 @@
 #
 # A running game is asked to close (as clicking its window's X does) and the script waits for
 # it to exit. Nothing is forced: if it hasn't closed within the wait, it is left running. The
-# script says whether the run was saved as it closed (the save file's time changed).
+# script says whether the run was saved as it closed (dev/close_game.ps1 does this).
 # Usage: powershell -ExecutionPolicy Bypass -File dev/restart_game.ps1 [-Dev]
 #
 # -Dev starts the game's dev build, noita_dev.exe, instead. It keeps its own save, key bindings
@@ -15,25 +15,9 @@ param([int]$WaitSeconds = 30, [switch]$Dev)
 
 $gameDir = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
 $exe = Join-Path $gameDir $(if ($Dev) { "noita_dev.exe" } else { "noita.exe" })
-$saveFile = Join-Path $env:USERPROFILE "AppData\LocalLow\Nolla_Games_Noita\save00\world_state.xml"
-function SavedAt { if (Test-Path $saveFile) { (Get-Item $saveFile).LastWriteTime } else { $null } }
+. (Join-Path $PSScriptRoot "close_game.ps1")
 
-$game = Get-Process noita, noita_dev -ErrorAction SilentlyContinue | Select-Object -First 1
-if ($game) {
-	$before = SavedAt
-	if (-not $game.CloseMainWindow()) {
-		Write-Output "Couldn't ask Noita to close (no window found); left running."
-		exit 1
-	}
-	if (-not $game.WaitForExit($WaitSeconds * 1000)) {
-		Write-Output "Noita didn't close within $WaitSeconds seconds; left running."
-		exit 1
-	}
-	$after = SavedAt
-	if ($after -ne $before) { Write-Output "Noita closed; the run was saved ($after)." }
-	else { Write-Output "Noita closed; the save file didn't change (last saved $before)." }
-	Start-Sleep -Seconds 1
-}
+if (-not (Close-Noita $WaitSeconds)) { exit 1 }
 # The game gets this script's environment, which may be older than the account's (a variable set
 # with setx only reaches programs started afterwards). Take the account's current values of the
 # variables the game cares about, such as SDL_VIDEO_MINIMIZE_ON_FOCUS_LOSS (0: the game doesn't

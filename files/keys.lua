@@ -32,7 +32,7 @@ local function lines()
 end
 
 -- Selects another page. by "page": the next or previous page of the selected page's line, round
--- from its last page to its first and back (the user's choice: these stay in the line). by
+-- from its last page to its first and back (chosen in play: these stay in the line). by
 -- "line": the first page of the next or previous line, round from the last line to the first.
 local function turn(player, by, step)
 	local all = lines()

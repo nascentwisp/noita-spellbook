@@ -11,7 +11,7 @@
 local W = SB.widgets
 local List = SB.page_list
 
--- The panel's usual place and width are where the user put it in play (2026-11-30): under the
+-- The panel's usual place and width are where it was put in play: under the
 -- spell row's panel, its right edge in line with that panel's right edge (the panel's area ends
 -- at x 511, its top is at y 50), and wide enough for eleven page numbers on one row, 3 apart
 -- (Projectile modifiers with every spell shown and the Sampo carried). Its usual height has room
@@ -23,14 +23,14 @@ local List = SB.page_list
 local PANEL_RIGHT = 513    -- the right end of its border, in its usual place
 local PANEL_TOP = 50       -- its top, in its usual place (its border is drawn 2 above)
 local PANEL_TEXT_W = 96    -- its usual width (PANEL_W, below) gives the text beside a card this much: room
-                           -- for those eleven numbers (121 wide with the padding at 3, as the user had it)
+                           -- for those eleven numbers (121 wide with the padding at 3, as it was then)
 local PANEL_LINES = 8      -- its usual height: room for this many lines of the page list
 local PANEL_BORDER = 2     -- the game's panel graphic draws its border 2 outside the area given (seen in screenshots)
 -- One measure, PAD, is both the space around what each part of the panel holds (the title bar,
 -- the boxes, the page list, the search box) and the space between the things in it, as a web
--- page's padding and gap would be (the user's choice). It is measured to what is seen (a
+-- page's padding and gap would be (chosen in play). It is measured to what is seen (a
 -- letter, a card's frame, the search box's frame), from the border's line or a divider.
--- It is the mod setting "Panel padding", 4 unless set (the user asked for both): set_measures,
+-- It is the mod setting "Panel padding", 4 unless set: set_measures,
 -- below, works out each frame what depends on it here, and gives it to the page list, which
 -- has its own measures (page_list.lua):
 local PAD                -- the measure itself
@@ -255,7 +255,7 @@ local function focus_frame(gui, px, py, w, h)
 	for i, l in ipairs(lines) do W.rect(gui, W.ID.FOCUS_EDGE + i - 1, l[1], l[2], l[3], l[4], 1, W.Z_PANEL + 29, FOCUS_EDGE) end
 end
 
--- The two boxes at the top. They have no tooltips (the user had them removed); the mod settings
+-- The two boxes at the top. They have no tooltips (removed on purpose); the mod settings
 -- of the same names say what they do.
 local MERGE_BOX, HIDE_BOX = "Merge chapters", "Hide unowned"
 local function box_label(name, on) return (on and "[x] " or "[ ] ") .. name end
@@ -286,7 +286,7 @@ function SB.draw_panel(gui, player, sw, sh)
 	-- divider. Its bottom part: the divider, PAD, the search box, PAD to the border's line
 	local head_h = (TITLE_H - INSIDE) + 1 + PAD + 2 * TEXT_PITCH + 1
 	local foot_h = 1 + PAD + LINE_H + PAD - INSIDE
-	-- (at its least height the list shows its first line and no more: the user's choice. A line's
+	-- (at its least height the list shows its first line and no more: chosen in play. A line's
 	-- height depends on the panel's width, as its numbers take one row or two)
 	local rows
 	local function min_h_at(w)
@@ -299,7 +299,7 @@ function SB.draw_panel(gui, player, sw, sh)
 	local height = collapsed and (TITLE_H - PANEL_BORDER) or full_h   -- (collapsed: the title bar, from border to border)
 	-- the page list scrolls when its lines don't all fit; the panel is then wider by the scroll
 	-- bar's gutter, on its right (its place is worked out without it, so the list doesn't move).
-	-- Collapsed too, so the title bar is as wide as the panel it opens to (the user asked for this)
+	-- Collapsed too, so the title bar is as wide as the panel it opens to (chosen in play)
 	local avail = full_h - head_h - foot_h
 	local scrolling = List.height(rows) > avail
 	local drawn_w = width + (scrolling and List.gutter() or 0)

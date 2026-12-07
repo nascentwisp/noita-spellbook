@@ -27,7 +27,7 @@ end
 -- behind the panel's top part (the title bar and the boxes) and its bottom part (the search box):
 -- each is a solid black cover in front of the list, and what it holds is drawn in front of it.
 -- (The covers are always there, so the panel looks the same whether the list scrolls or not; a
--- thin divider on each, at the list's edge, shows where the list's part ends: the user's choice.)
+-- thin divider on each, at the list's edge, shows where the list's part ends: chosen in play.)
 -- A part of a line (its card, its name, a number) is only drawn while what is out of view fits
 -- behind a cover:
 -- the top part is taller than any of them, and the bottom part as tall as a card's frame and
@@ -58,7 +58,7 @@ end
 --     a line is added (Copies, Search) or one is made taller: so what was just opened is seen
 --     (with the space above the first line, or below the last, when it is one of those).
 --     Not when a line has gone (a search cleared, the copies closed): the list then stays where it
---     is, at its end if it was scrolled there to show that line (the user asked for this).
+--     is, at its end if it was scrolled there to show that line (chosen in play).
 -- SB.ui.list_lines: the selected line and each line's height, as they were the frame before.
 local function list_scroll(rows, avail, total, focus)
 	local max = total - avail

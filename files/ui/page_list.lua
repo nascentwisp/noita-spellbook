@@ -33,7 +33,7 @@ local NUM_GAPS = { 3, 2 }        -- space between a line's page numbers: the fir
 local ARROW_GAPS = { 3, 2 }      -- space between the parts of "« < 11/62 > »": the first that fits
 local MAX_NUM_ROWS = 2           -- a line whose numbers would take more rows has "« < 11/62 > »" instead
 local LIST_W = 56                -- the least width of the page list's text: as wide as "Proj. modifiers"
-                                 -- (the user's choice), which leaves room beside the card for
+                                 -- (chosen in play), which leaves room beside the card for
                                  -- "« < 00/28 > »" with its parts 2 apart: 58 wide as the game reports
                                  -- them (the numbers and arrows have CARD_INSET more than the text)
 local ARROW_TRIM = 2             -- the font reports "<" and ">" 2 wider than it draws them (measured: 6
@@ -143,8 +143,8 @@ end
 -- together ("<<" looked like two separate buttons). The arrows are white; the
 -- number is the selected page's (gold) if it is one of this line's pages; otherwise it is the page
 -- of this line that was selected last (SB.line_page, see view.lua; page 1 if none was), dark
--- grey and a button that selects that page again, and the arrows count from it (the user asked
--- for this: a line with the arrows doesn't lose its page when another line's page is clicked). The
+-- grey and a button that selects that page again, and the arrows count from it (so that
+-- a line with the arrows doesn't lose its page when another line's page is clicked). The
 -- "/62" (the last page's number) is dark grey. The number has as many digits as the last
 -- ("< 00/20 >", "< 000/124 >"),
 -- and is right-aligned in the width of the widest (the font's digits may differ in width), so "/63"
@@ -357,7 +357,7 @@ end
 function List.width_for_text(text_w) return ICON_COL + text_w end
 
 -- Heights, each with the space above the first line and below the last: what these lines take;
--- the least a list of them is given (room for its first line and no more: the user's choice);
+-- the least a list of them is given (room for its first line and no more: chosen in play);
 -- and what n lines with one row of numbers take.
 function List.height(rows) return top_of(rows, #rows + 1) + LIST_PAD_TOP + LIST_PAD_BOTTOM end
 function List.least_height(rows) return (rows[1] and rows[1].height or ROW_H) + LIST_PAD_TOP + LIST_PAD_BOTTOM end

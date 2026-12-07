@@ -3,10 +3,10 @@
 --
 -- Clicking the box gives it the keyboard; clicking again (anywhere), Enter or Escape gives the
 -- keyboard back, and so does closing the inventory. A right-click on it clears it. While it is
--- empty it says "Search spells...", until something is typed, with the keyboard too (the user
--- asked for this), exactly where typed text is drawn (measured in screenshots: the same left
--- edge, the text's top at the box's top). It has no tooltip: one would cover the box (the
--- user had it removed).
+-- empty it says "Search spells...", until something is typed, with the keyboard too (chosen in
+-- play), exactly where typed text is drawn (measured in screenshots: the same left
+-- edge, the text's top at the box's top). It has no tooltip: one would cover the box (it
+-- had one, removed on purpose).
 -- The game's text box only takes typing while the mouse is over it, and then even without a click
 -- (seen in play: running left with the mouse over it typed "aaaa"; with the mouse off it,
 -- nothing). So the game's box only shows the text (drawn non-interactive), and while it has the

@@ -103,8 +103,8 @@ end
 -- A press on one of the panel's controls that are dragged (its title bar, an edge that resizes
 -- it, the scroll bar) holds the mouse until the button is let go: SB.ui.grab = { kind = "move",
 -- "resize" or "scroll", and what that control keeps for its drag }. One control holds it at a
--- time. While it is held, nothing else of the spellbook's reacts to the mouse (the user asked for
--- this: dragging the scroll bar lit the lines it passed over, showed the resize marker at the
+-- time. While it is held, nothing else of the spellbook's reacts to the mouse (before this,
+-- dragging the scroll bar lit the lines it passed over, showed the resize marker at the
 -- panel's edge, and selected the page whose number it was let go over):
 --   * no area has the mouse in it (W.mouse_in, W.hit_area, W.hovered);
 --   * buttons are drawn as plain text, so the game doesn't light them up or click them, and

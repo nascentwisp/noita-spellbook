@@ -20,8 +20,8 @@
 SB.SEARCH, SB.COPIES, SB.ALL = 8, 9, 10   -- page types after the spell types (0 to 7)
 SB.LIST_ORDER = { 10, 0, 1, 2, 3, 4, 5, 6, 7, 9, 8 }   -- the order of the lines in the page list
 -- Each kind of page's name: its line in the page list, and its pages ("Projectiles 2": a page has
--- the same name above the spell row as its line has in the list, the user's rule, with one
--- exception of the user's: a copies page also says whose copies, "Copies of Bomb 0". A search
+-- the same name above the spell row as its line has in the list (a rule chosen in play), with
+-- one exception: a copies page also says whose copies, "Copies of Bomb 0". A search
 -- page doesn't say what was searched for, which can be long). The game's
 -- own names for the spell types (inventory_actiontype_* in its translations), written out in
 -- full: it shortens some ("Static proj.", "Proj. modifier").

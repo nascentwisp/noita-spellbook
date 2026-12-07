@@ -3,7 +3,7 @@
 -- empty slot the game does nothing, seen in play). The player can't pick a spell up with the
 -- inventory open, but a script or another mod can put one in the inventory then. Whatever arrives
 -- there is stored, so the slot is empty again a moment later. The spellbook never puts a card
--- there; it draws a faint red bookmark in it, whose tooltip says why (in the user's words).
+-- there; it draws a faint red bookmark in it, whose tooltip says why (in the author's words).
 EXTRA_ACTIONS = {}
 for i = 1, 14 do EXTRA_ACTIONS[i] = { id = "P" .. i, name = "p" .. i, description = "", sprite = "p" .. i .. ".png", type = 0 } end
 dofile("tests/support/stubs.lua")

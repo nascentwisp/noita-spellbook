@@ -137,8 +137,8 @@ local function shortcut(id, name, description)
 	return { id = "key_" .. id, ui_name = name, ui_description = description, value_default = "",
 		scope = MOD_SETTING_SCOPE_RUNTIME, ui_fn = shortcut_ui }
 end
--- The settings' tooltips (ui_description, and a shortcut's first line) are the user's own
--- wording and line breaks (2026-12-04): full sentences. Don't reword them.
+-- The settings' tooltips (ui_description, and a shortcut's first line) are the author's own
+-- wording and line breaks: full sentences. Don't reword them.
 mod_settings_version = 5
 mod_settings =
 {

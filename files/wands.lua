@@ -64,7 +64,7 @@ local function in_workshop(player)
 	return false
 end
 
--- How much the player may edit wands, as a level (the user's understanding of the game; not
+-- How much the player may edit wands, as a level (how the game is understood to work; not
 -- confirmed): a Holy Mountain's workshop area counts 1, each EDIT_WANDS_EVERYWHERE effect
 -- ("Tinker With Wands Everywhere": the perk, the potion effect, the meditation cube) adds 1,
 -- and each NO_WAND_EDITING effect ("No Wand Tinkering": the perk, or its potion effect) takes 1

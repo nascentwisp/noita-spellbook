@@ -13,7 +13,7 @@ local DRAG_START = 3        -- how far the mouse moves from a press on a card be
 -- "Store all: Held wand / All wands": "Store all:" and "/" the grey of SPELLS; the two buttons white while
 -- they can be used, with no tooltip. Otherwise a button is dark grey plain text (not a button, so
 -- the game doesn't light it up under the mouse), and its tooltip says why it can't be used:
--- only that (the user's choice). A button that a click on it has just greyed out (its wands now
+-- only that (chosen in play). A button that a click on it has just greyed out (its wands now
 -- empty) doesn't show that tooltip until the mouse has moved off it (SB.ui.store_clicked: which
 -- one).
 local STORE_PARTS = {
@@ -157,7 +157,7 @@ local function placeholder(gui, snap, i, en)
 end
 
 -- The open slot (row.lua), which every page leaves empty: a red bookmark, faint, whose tooltip
--- says why (the user's own wording, 2026-12-04). Not while a spell is in it (one the game has
+-- says why (the author's own wording). Not while a spell is in it (one the game has
 -- just moved there, about to be stored).
 -- The picture is 16 x 16 (dev/make_icons.py). The bookmark's body, without its string above and
 -- the longer point of its notch below, is the picture's columns 3 to 11 and rows 3 to 14: 9 wide

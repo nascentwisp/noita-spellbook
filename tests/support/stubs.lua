@@ -1,6 +1,6 @@
 -- Stand-ins for the parts of the Noita API that Spellbook uses, so its logic can be run
 -- outside the game with LuaJIT (the Lua Noita uses). Run the tests from the mod folder:
---   sh tests/run.sh
+--   sh tests/run_tests.sh
 --
 -- Entities, components, globals and mod settings are plain tables. GUI calls record what
 -- would be drawn into `gui_log`, and tests "click" or "hover" widgets by label or sprite

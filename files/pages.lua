@@ -20,7 +20,9 @@
 SB.SEARCH, SB.COPIES, SB.ALL = 8, 9, 10   -- page types after the spell types (0 to 7)
 SB.LIST_ORDER = { 10, 0, 1, 2, 3, 4, 5, 6, 7, 9, 8 }   -- the order of the lines in the page list
 -- Each kind of page's name: its line in the page list, and its pages ("Projectiles 2": a page has
--- the same name above the spell row as its line has in the list, the user's rule). The game's
+-- the same name above the spell row as its line has in the list, the user's rule, with one
+-- exception of the user's: a copies page also says whose copies, "Copies of Bomb 0". A search
+-- page doesn't say what was searched for, which can be long). The game's
 -- own names for the spell types (inventory_actiontype_* in its translations), written out in
 -- full: it shortens some ("Static proj.", "Proj. modifier").
 SB.TYPE_NAMES = {
@@ -79,18 +81,18 @@ local function layout_key()
 end
 
 -- Cuts a list of entries into pages of one spell row each, named after their type: "<name> 0",
--- "<name> 1", ...
+-- "<name> 1", ... (name: another name than the type's, for the copies pages)
 -- (shown numbers start at 0, so a line's first ten pages have one digit; keys count from 1),
 -- the slots items are in left free (SB.RESERVED). A search with no results still has its page,
 -- empty, and so does a copies page whose last copy has gone: it stays until another page is
 -- selected.
-local function add_pages(L, t, entries)
+local function add_pages(L, t, entries, name)
 	local special = is_special_type(t)
 	L.by_type[t] = {}
 	local k = 1   -- the next entry to place
 	while k <= #entries or (special and #L.by_type[t] == 0) do
 		local n = #L.by_type[t] + 1
-		local page = { key = SB.page_key(t, n), type = t, number = n, entries = {}, name = SB.TYPE_NAMES[t] .. " " .. (n - 1) }
+		local page = { key = SB.page_key(t, n), type = t, number = n, entries = {}, name = (name or SB.TYPE_NAMES[t]) .. " " .. (n - 1) }
 		for slot = 1, SB.capacity do
 			if k > #entries then break end
 			if SB.reserved and SB.reserved[slot] then
@@ -175,7 +177,7 @@ function SB.layout()
 		for _, g in ipairs(by_id[SB.copies_of] or {}) do
 			copies[#copies + 1] = { id = g.id, group = g, groups = { g }, one_group = true }
 		end
-		add_pages(L, SB.COPIES, copies)
+		add_pages(L, SB.COPIES, copies, "Copies of " .. SB.info(SB.copies_of).name)
 	end
 
 	if #L.pages == 0 then L.by_key[EMPTY.key] = EMPTY end

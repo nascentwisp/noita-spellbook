@@ -447,8 +447,8 @@ From 1.2.2:
 - [ ] The search's line reading "Search Results", and "Search" with the panel at its least
   width.
 - [ ] "Page: No pages yet" above the row with an empty spellbook and "Hide unowned" ticked.
-- [ ] A search page and a copies page named as their lines are: "Page: Search Results 0",
-  "Page: Copies 0".
+- [ ] A search page named as its line is, "Page: Search Results 0"; a copies page still
+  saying whose, "Page: Copies of Bomb 0".
 
 From 1.2.0, the spell row and the search box:
 

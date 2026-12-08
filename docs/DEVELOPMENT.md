@@ -34,7 +34,7 @@ it define.
 | `files/ui/search.lua` | The search box (to players, "Filter by name"). |
 | `files/ui/list_view.lua` | The page list's view: which part of the list is in sight, how far it is scrolled, the scroll bar. What the page list uses from it is `SB.list_view`. |
 | `files/ui/page_list.lua` | The page list in the panel: each line's layout, its card, name, numbers and arrows. What the panel uses from it is `SB.page_list`. |
-| `files/ui/panel.lua` | The SPELLBOOK panel itself: place and size, resizing, the title bar, the three boxes, the background. It gives the page list its area and draws the search box under it. |
+| `files/ui/panel.lua` | The SPELLBOOK panel itself: place and size, resizing, the title bar and its two buttons, the three boxes, the background. It gives the page list its area and draws the search box under it. |
 | `files/ui/flights.lua` | Stored spells drawn flying to their page's button. |
 | `files/ui/draw.lua` | Each frame's drawing in order (`SB.draw_ui`), the mouse position. |
 | `files/appends/` | Scripts added to the game's own (`ModLuaFileAppend` in `init.lua`), which run in another Lua state and can't see `SB`. `spell_refresh.lua` is added to the spell refresher's script and signals a pickup through a global value. |
@@ -187,6 +187,15 @@ it define.
   tails) is above the border's line (`shown`: chosen in play, over a strip under the list
   only there to hide things). The game still reports clicks on a button's hidden part, so a
   partly hidden button only acts with the mouse in the list (`acts`).
+- **The options hidden.** The title bar's button left of the arrow (`options_button`: three
+  lines, with an area for the mouse as tall as the title bar) sets the hidden mod setting
+  `panel_options_hidden`. While it is set the search box and the boxes aren't drawn, the top
+  part is the title bar and its line alone (the line is then the list's divider), and the list
+  starts under it: the panel's usual height is worked out from the whole top part either way,
+  so the panel stays the size it is and the list has the room; its least height is the title
+  bar and the list's first line. The controls still apply, so the button is gold while they
+  are hidden with text in the search box. `SB.focus_search` shows them again; hiding them
+  gives back the search box's keyboard. The button isn't drawn while the panel is collapsed.
 - **Focus.** The panel has focus (`SB.ui.panel_focus`) from a press of either mouse button on
   it until a press anywhere else, or the inventory closing; the "Filter by name" shortcut gives it too.
   With focus a brighter line is drawn over its border (`focus_frame`), its title bar is
@@ -402,6 +411,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `panel_padding.lua` | The setting "Panel padding": every space in the panel at each value, the usual and least sizes, the scroll bar. |
 | `panel_grab.lua` | The scroll bar, an edge or the title bar dragged: nothing else lights up, shows its marker or is shown in the row, and letting go over a button isn't a click on it. |
 | `panel_collapse.lua` | The title bar's arrow. |
+| `panel_options.lua` | The title bar's button that hides and shows the search box and the boxes: the list in their room, the filter still applied, the least height, each padding. |
 | `shortcuts.lua` | Keyboard shortcuts: setting a key, and each shortcut. |
 | `saves.lua` | Loading, a save with the inventory open, the refresher. |
 | `refresher_script.lua` | The file appended to the game's refresher script: the game's own function still runs, the player's pickup is signalled, and the spellbook refills. |
@@ -506,7 +516,6 @@ From before 1.2.0:
 - [ ] Spells added by other mods.
 - [ ] Polymorph, with the inventory open or closed.
 - [ ] No Wand Tinkering cancelling Tinker With Wands Everywhere for the Store all buttons.
-- [ ] The Unlimited spells perk.
 - [ ] The edge cases in `tests/edge_*.lua`.
 - [ ] The game set to pause while the inventory is open: the spellbook working as usual.
 
@@ -531,9 +540,6 @@ From 1.3.0:
   the title bar.
 - [ ] The settings menu's "Reset all settings": a button once a setting is changed, a second
   click to reset, and the menu showing the defaults afterwards.
-- [ ] The Unlimited spells perk taken: the spells it never makes unlimited refilled. The
-  perk removed (the dev tools' button, or the game's perk remover): every limited-uses spell
-  at full uses, at once, with no page flicking; taken and removed again and again.
 - [ ] "Hide unowned spells" ticked in 1.2.2 carried over as "Show unowned spells" unticked,
   in the menu and in a run.
 - [ ] The settings menu's line "Panel layer (z-index)": a click, then digits, "-" and
@@ -541,6 +547,9 @@ From 1.3.0:
   typed; Enter, a second click and the mouse leaving the line ending it; the line staying
   under the mouse while digits are deleted; a right-click putting -400 back; the menu's arrow
   beside it.
+- [ ] The title bar's button for the options: the search box and the boxes hidden and shown,
+  the list in their room, the button gold while a hidden search box has text, the panel at
+  its least width and height with them hidden, and the "Filter by name" shortcut showing them.
 
 ## Ideas not built
 

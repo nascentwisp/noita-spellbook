@@ -77,6 +77,7 @@ W.ID = {
 	FOCUS_EDGE = 248,                   -- + 0..3: the panel's border, brighter while it has focus
 	DIVIDER = 252,                      -- the line above the page list
 	ARROW_HIT = 206, ARROW = 230,       -- + 0..3: the title bar's arrow, its rows
+	OPTIONS_HIT = 210, OPTIONS = 234,   -- + 0..1, + 0..2: the title bar's button for the options, its rows
 	PAGE_PREV = 300, PAGE_NEXT = 320,   -- + type: the "<" and ">" of a line with too many pages
 	SEARCH_FRAME = 340,                 -- + 1..4: the white frame around the search box
 	SEARCH_CURSOR = 346,

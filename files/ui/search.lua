@@ -66,10 +66,12 @@ local function type_keys(text, has_focus)
 end
 
 -- Gives the search box the keyboard without a click on it (a keyboard shortcut; code: its key,
--- which isn't typed into the box). The panel is expanded if it was collapsed, so the box is there.
+-- which isn't typed into the box). The panel is expanded if it was collapsed, and its options
+-- shown if they were hidden, so the box is there.
 function SB.focus_search(player, code)
 	if SB.ui.search_focus then return end
 	if SB.panel_collapsed() then SB.set_panel_collapsed(player, false) end
+	if SB.options_hidden() then SB.set_options_hidden(player, false) end
 	SB.ui.search_focus = true
 	SB.ui.panel_focus = true   -- (as a click on the box would give the panel)
 	SB.ui.backspace_since = nil

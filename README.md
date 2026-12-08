@@ -43,7 +43,8 @@ running out of room.
 ![Show unowned and Merge chapters](docs/media/options.gif)
 
 **The panel.** Drag it by its title bar, resize it by its right edge, bottom edge or corner, and
-collapse it with the arrow. The page list scrolls when it has more chapters than fit.
+collapse it with the arrow. The button beside the arrow hides the filter box and the boxes.
+The page list scrolls when it has more chapters than fit.
 
 ![Moving and collapsing the panel](docs/media/panel.gif)
 

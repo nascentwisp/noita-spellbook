@@ -335,6 +335,13 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
+		-- (hidden: whether the spellbook panel's options, the search box and the three boxes, are hidden, by the button on its title bar)
+		id = "panel_options_hidden",
+		value_default = false,
+		hidden = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
 		id = "reset_panel_pos",
 		ui_name = "Reset panel position and size",
 		ui_description = "The SPELLBOOK panel can be dragged around by its title bar,\nand resized by dragging the bottom right edges and corner.\nThis button resets the size and position to the default.",

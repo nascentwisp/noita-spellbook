@@ -16,7 +16,7 @@ it define.
 
 | File | What it holds |
 |---|---|
-| `init.lua` | Entry point: loads the files and hands the game's three callbacks to `files/game.lua`. Nothing else is in it. |
+| `init.lua` | Entry point: loads the files and hands the game's three callbacks to `files/game.lua`. Its one other line loads the dev tools' test controls while the mod "Spellbook dev tools" is enabled (see Dev tools). |
 | `settings.lua` | The mod settings, and the menu's own drawing: the folding headings, a shortcut's line taking a key, the panel layer's line taking a typed number, the button that resets every setting, the log's last lines; and carrying over a setting renamed since 1.2.2. It runs in the menu's own Lua and can't see `SB`, and it stands on its own: it loads none of the mod's files (see "What the code relies on"), so the version is written in it too. |
 | `files/version.lua` | The version (`SPELLBOOK_VERSION`). `settings.lua` has it too. |
 | `files/core.lua` | Shared: settings (`SB.setting`, `SB.set_setting`), the log (`SB.log`), messages, the mouse buttons and wheel (`SB.buttons`). |
@@ -396,6 +396,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `unlimited.lua` | The Unlimited spells perk. |
 | `new_player.lua` | A replaced player entity. |
 | `debug_log.lua` | The log: kept, capped, shown in the settings. |
+| `dev_test_controls.lua` | The dev tools' test controls for the uses of spells: the perk taken and removed, a refresher, copies given, and Undo changing uses but never how many copies there are. |
 | `version.lua` | The version agreeing with the changelog and the settings. |
 | `pictures.lua` | Every picture of the mod's that the code names is in `files/gfx/`, and the file is there (the stand-in doesn't open pictures). |
 | `workshop_text.lua` | The Workshop description: Markdown turned into BBCode, and what the README as it is gives. |
@@ -414,6 +415,14 @@ Two scripts say how good the tests are; neither changes anything in the project:
   there is no player entity. Its helpers: `describe_wands()`, `spellbook()`,
   `always_cast(n, id)`, `add_to_wand(n, id, slot)`, `give(id, count)`. Put the Lua in a file:
   quotes and backslashes don't survive `-Code` (use `string.char(10)` for a newline).
+- Test controls for the uses of spells: `dev/spellbook_dev/in_spellbook.lua`. Unlike the rest
+  of the dev tools it runs inside Spellbook, where it can reach `SB`: `init.lua` loads it while
+  "Spellbook dev tools" is enabled. With the inventory open it draws buttons at the bottom left
+  of the screen: take or remove the Unlimited spells perk (what the perk's own script does,
+  without recording the perk in the progress), spawn a spell refresher where the player
+  stands, give six copies of Bomb, Firebolt or Black hole (never made unlimited) with various
+  uses left, and Undo, which puts the perk and the uses of every copy in the spellbook and the
+  wands back as they were before the last of the first two. Its first comment has the details.
 - The game's own pictures are packed away, and a mod can read their pixels only while the mods
   load (`ModImageMakeEditable`). The dev tools do: list pictures in
   `dev/spellbook_dev/io/images.txt`, one name on a line, and after the next restart their

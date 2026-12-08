@@ -31,10 +31,16 @@ function GameIsInventoryOpen() return inventory_open end
 keys_down = {}
 function InputIsKeyDown(k) return keys_down[k] == true end
 
+-- the other mods enabled, by id: the dev tools ("spellbook_dev") are not, unless a test says so
+mods_enabled = {}
+function ModIsEnabled(id) return mods_enabled[id] == true end
+
 local loaded = {}
 function dofile_once(p)
   if loaded[p] then return end; loaded[p] = true
   if p:match("^mods/spellbook/") then dofile(MOD_ROOT .. p:gsub("^mods/spellbook/", ""))
+  -- (the dev tools' mod is this folder's dev/spellbook_dev, linked into the game's mods folder)
+  elseif p:match("^mods/spellbook_dev/") then dofile(MOD_ROOT .. "dev/" .. p:gsub("^mods/", ""))
   elseif p:match("gun_enums") then
     ACTION_TYPE_PROJECTILE, ACTION_TYPE_MODIFIER, ACTION_TYPE_UTILITY = 0, 2, 6
   elseif p:match("gun_actions") then

@@ -209,6 +209,7 @@ SB.panel_collapsed = panel_collapsed
 local function set_panel_collapsed(player, on)
 	SB.set_setting("panel_collapsed", on)
 	SB.log("spellbook panel " .. (on and "collapsed" or "expanded"))
+	SB.message("panel " .. (on and "collapsed" or "expanded"))
 	if on and SB.ui.search_focus then
 		SB.ui.search_focus = false
 		SB.set_controls(player, true)
@@ -230,6 +231,7 @@ end
 local function set_show_options(player, on)
 	SB.set_setting("show_options", on)
 	SB.log("spellbook panel: options " .. (on and "shown" or "hidden"))
+	SB.message("panel options " .. (on and "shown" or "hidden"))
 	if not on then drop_search_focus(player) end
 end
 SB.set_show_options = set_show_options
@@ -313,7 +315,8 @@ end
 
 -- The boxes. They have no tooltips (removed on purpose); the mod settings of the same
 -- names say what they do.
-local SHOW_BOX, FAVES_BOX, MERGE_BOX, USES_BOX = "Show unowned", "Favorites only", "Merge chapters", "Group uses"
+local SHOW_BOX, FAVES_BOX, MERGE_BOX, USES_BOX =
+	SB.BOX_NAMES.show_unowned, SB.BOX_NAMES.only_faves, SB.BOX_NAMES.merge_categories, SB.BOX_NAMES.group_uses
 local BOXES = 4
 local function box_label(name, on) return (on and "[x] " or "[ ] ") .. name end
 

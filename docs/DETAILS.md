@@ -9,7 +9,7 @@ Contents: [The idea](#the-idea) · [Pages](#pages) · [Copies](#copies) ·
 [Moving spells](#moving-spells) · [The SPELLS inventory](#the-spells-inventory) ·
 [The SPELLBOOK panel](#the-spellbook-panel) · [Filter by name](#filter-by-name) ·
 [Store all](#store-all) ·
-[Keyboard shortcuts](#keyboard-shortcuts) · [Settings](#settings) · [Saving](#saving) ·
+[Keyboard shortcuts](#keyboard-shortcuts) · [Messages](#messages) · [Settings](#settings) · [Saving](#saving) ·
 [Other mods](#other-mods) · [Troubleshooting](#troubleshooting) ·
 [Reporting a problem](#reporting-a-problem)
 
@@ -248,6 +248,14 @@ use.
 | Filter by name | Gives the filter box the keyboard. |
 
 Shortcuts don't act while you are typing in the filter box or holding a mouse button.
+
+## Messages
+
+The spellbook says what it has just done in the game's messages at the bottom left of the
+screen, each starting "Spellbook:". There is one for a spell stored when you pick it up, for
+a wand's spells stored, for a page selected, for a spell added to or removed from your
+favorites, for a box ticked or unticked, and for the panel collapsed or expanded and its
+options hidden or shown. A Store all shortcut that can't be used says why.
 
 ## Settings
 

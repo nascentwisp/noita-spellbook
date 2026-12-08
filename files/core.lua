@@ -127,6 +127,10 @@ function SB.publish_log()
 end
 
 -- A message at the bottom left of the screen, like the game's own.
+-- A message at the bottom left of the screen. One is printed for each thing the player does
+-- with the spellbook (chosen in play): a spell stored, a page selected, a favourite made or
+-- unmade, a box ticked, the panel collapsed or its options hidden. None for what follows by
+-- itself (a page that goes away, a page only looked at). Short, with no full stop.
 function SB.message(text) GamePrint("Spellbook: " .. text) end
 
 -- Mouse buttons --------------------------------------------------------------------------

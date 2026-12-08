@@ -39,6 +39,9 @@ Not released yet.
 - A new button on the panel's title bar, left of the arrow, hides the filter box and the
   boxes and shows them again; the panel is shorter while they are hidden. They still
   apply while hidden. It has a setting, "Show panel options", and a keyboard shortcut.
+- More messages at the bottom left of the screen: for a page selected, a spell added to or
+  removed from your favorites, a box ticked or unticked, and the panel collapsed or expanded
+  and its options hidden or shown.
 - A new button in the mod's settings, "Reset all settings", puts every setting back to its
   default. It leaves the panel's position and size and your favorites alone: each has a
   button of its own.

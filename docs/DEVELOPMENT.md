@@ -424,6 +424,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `pager.lua` | The arrows and counter for a line with many pages. |
 | `search.lua` | The search box: its text leaving only the spells it names on every line's pages, the page selected as it is typed and staying when it is emptied; the box's keyboard. |
 | `merge_categories.lua` | The boxes: Show unowned and Merge chapters, where the four boxes are and their own rows. |
+| `messages.lua` | The messages at the bottom left of the screen: one for a page selected, a favourite made or unmade, a box ticked, the panel collapsed or its options hidden, by a click or a shortcut; none for a page only looked at or one that went away. |
 | `favourites.lua` | The star in a spell's slot: when it is drawn, a click on it and what isn't one, the favourites kept in the mod's settings; the box "Favorites only" with the other controls, its setting and shortcut. |
 | `settings_menu.lua` | The settings menu's "Reset all settings" and "Remove all favorites" buttons, and the settings carried over from 1.2.2 ("Hide unowned spells" and its shortcut). |
 | `own_rows.lua` | Text buttons closer together than a line of text is tall: between two rows of numbers, two lines, the boxes and the list, only what the mouse is on is a button, and a click selects one thing. |
@@ -602,6 +603,9 @@ From 1.3.0:
   second click, greyed out with none); "Favorites only" ticked and unticked, with the
   filter box and the other boxes; a star clicked off while it is ticked; the favourites
   still there in a new run.
+- [ ] The messages at the bottom left for a page selected, a favourite added or removed, a
+  box ticked or unticked, the panel collapsed or expanded and its options hidden or shown:
+  their wording, and whether there are too many of them while turning pages.
 
 ## Ideas not built
 

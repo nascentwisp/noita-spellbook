@@ -75,19 +75,23 @@ function SB.update_display(player)
 	SB.relayout(player, function() SB.shown = want end)
 end
 
--- Selects a page: it stays shown.
+-- Selects a page: it stays shown. A message names it, unless it was the selected page already.
 function SB.switch_page(player, key)
 	if not SB.layout().by_key[key] then return end
+	if key ~= SB.selected then SB.message(SB.page(key).name .. " selected") end
 	SB.selected = key
 	SB.preview, SB.hover_cand, SB.hover_since = nil, key, SB.frame
 	SB.save()
 	SB.update_display(player)
 end
 
--- The panel's boxes, the same as the mod settings of those names.
+-- The panel's boxes, the same as the mod settings of those names. SB.BOX_NAMES: each box's
+-- name as the panel draws it, by its setting's id. A message says which was ticked or unticked.
+SB.BOX_NAMES = { show_unowned = "Show unowned", only_faves = "Favorites only", merge_categories = "Merge chapters", group_uses = "Group uses" }
 local function set_box(player, id, on)
 	SB.set_setting(id, on)
 	SB.log(id .. " " .. (on and "on" or "off"))
+	SB.message(SB.BOX_NAMES[id] .. (on and " ticked" or " unticked"))
 	SB.keep_line_page()
 	SB.update_display(player)
 end
@@ -107,6 +111,7 @@ function SB.set_fave(player, id, on)
 	table.sort(ids)
 	SB.set_setting("faves", table.concat(ids, ","))
 	SB.log(SB.info(id).name .. (on and ": marked as a favourite" or ": no longer a favourite") .. " (" .. #ids .. " now)")
+	SB.message(SB.info(id).name .. (on and " added to favorites" or " removed from favorites"))
 	if SB.only_faves() then
 		SB.keep_line_page()
 		SB.update_display(player)

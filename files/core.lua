@@ -60,6 +60,28 @@ function SB.faves()
 end
 function SB.is_fave(id) return SB.faves()[id] == true end
 
+-- The spells never stored: the list "Spells never stored" in the mod settings (settings.lua), a
+-- hidden setting with one entry on each line. An entry is part of a spell's name: it names every
+-- spell whose name holds it, in any case, as the search box's text does. A card of such a spell
+-- is left where it is, in the row (row.lua: an item there, as the Sampo is) and in a wand
+-- (wands.lua: Store all). It is for spells of other mods that keep something of their own on
+-- the card, which a stored copy would lose: the spellbook keeps a spell's id and its uses only.
+-- (The entries are read again only when the setting's text changes.)
+local never_text, never_entries = nil, {}
+function SB.never_stored(id)
+	local text = tostring(SB.setting("never_store") or "")
+	if text ~= never_text then
+		never_text, never_entries = text, {}
+		for entry in string.gmatch(text, "[^\r\n]+") do never_entries[#never_entries + 1] = string.lower(entry) end
+	end
+	if #never_entries == 0 then return false end
+	local name = string.lower(SB.info(id).name)
+	for _, entry in ipairs(never_entries) do
+		if string.find(name, entry, 1, true) then return true end
+	end
+	return false
+end
+
 -- The log ---------------------------------------------------------------------------------
 -- What the spellbook does, kept while the mod setting "Keep a log" is on (as it is to begin with),
 -- so a problem can be reported with what led to it. The normal game (noita.exe) doesn't write

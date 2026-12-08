@@ -31,7 +31,7 @@ check(order.reset_panel_pos == order.reset_all + 1 and order.remove_faves == ord
 -- hidden setting that holds the log's lines is between them)
 check(order.keep_log == order.remove_faves + 1 and order.log_view == order.keep_log + 1 and by_id.log_view.hidden
   and order.heading_log == order.log_view + 1, "Keep a log is under them, just above the log")
-local TIP = "Resets every setting to its default, including the keyboard shortcuts.\nThe panel's position and size and your favorites are left alone:\neach has a button of its own below."
+local TIP = "Resets every setting to its default, including the keyboard shortcuts.\nLeft alone: the list of spells never stored, and the panel's position\nand size and your favorites, which have buttons of their own below."
 for line in (TIP .. "\n"):gmatch("(.-)\n") do check(#line <= 74, "its tooltip's lines fit in the menu: " .. #line) end
 local function draw() gui_log = {}; reset.ui_fn("spellbook", 1, false, 1, reset) end
 
@@ -48,8 +48,9 @@ local CHANGED = {
   merge_categories = true, group_uses = false, show_unowned = false, show_locked = true, uses_order = "fewest", on_store = "keep", show_options = false, only_faves = true,
   panel_z = "-650", panel_pad = 6.4, key_store_all = "10", key_search = "9", keep_log = false,
 }
--- (the panel's place and size and the favourite spells have buttons of their own: not reset here)
-local OWN_BUTTON = { panel_pos = "100,80", panel_width = "150", panel_height = "120", faves = "BOMB,DAMAGE" }
+-- (the panel's place and size and the favourite spells have buttons of their own: not reset
+-- here. Nor is the list of spells never stored, which is emptied line by line)
+local OWN_BUTTON = { panel_pos = "100,80", panel_width = "150", panel_height = "120", faves = "BOMB,DAMAGE", never_store = "bom\nred magic" }
 local function kept()
   for id, v in pairs(OWN_BUTTON) do
     if settings["spellbook." .. id] ~= v or next_settings["spellbook." .. id] ~= v then return false end
@@ -69,7 +70,7 @@ settings["spellbook.panel_collapsed"], settings["spellbook.log_view"] = true, "a
 for id, v in pairs(OWN_BUTTON) do settings["spellbook." .. id], next_settings["spellbook." .. id] = v, v end
 draw()
 check(find("text", "Reset all settings") and not find("button", "Reset all settings"),
-  "the panel moved and resized, and two favourites: still greyed out (those aren't its to reset)")
+  "the panel moved and resized, two favourites, and two spells never stored: still greyed out (those aren't its to reset)")
 for id in pairs(CHANGED) do
   settings["spellbook." .. id], next_settings["spellbook." .. id] = CHANGED[id], CHANGED[id]
   draw()
@@ -97,7 +98,7 @@ click = nil; draw()
 click = { match = "Click again to reset all settings" }; draw()
 check(all_default() == nil, "the second click: every setting at its default, in the menu too (" .. tostring(all_default()) .. ")")
 check(settings["spellbook.panel_collapsed"] == true and settings["spellbook.log_view"] == "a line", "the panel stays collapsed, and the log's lines stay")
-check(kept(), "the panel's place and size and the favourites stay as they were, in the menu too")
+check(kept(), "the panel's place and size, the favourites and the spells never stored stay as they were, in the menu too")
 click = nil; draw()
 check(find("text", "Reset all settings") and not find("button", "Reset all settings"), "and it is greyed out again")
 

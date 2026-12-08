@@ -118,7 +118,8 @@ its full uses.
   stored at once. That is why a page holds 15 spells and not 16.
 - **Items in it** (the Sampo) stay where they are, and no spell is put under them. With
   the Sampo carried a page holds 14 spells. The game puts it in the first slot; you can drag it
-  to another.
+  to another. A spell on the list of [spells never stored](#spells-never-stored) is treated
+  the same way.
 - **Beside the SPELLS label** are the name of the page shown ("Page: Projectiles 0") and the
   [Store all](#store-all) buttons.
 - The spellbook never changes the SPELLS inventory while a mouse button is held, so it doesn't
@@ -229,6 +230,27 @@ wands can't be edited here, no wand is held, or there is nothing to store. A but
 just clicked, now grey because its wands are empty, shows it once the mouse has moved off it
 and back.
 
+## Spells never stored
+
+The mod's settings have a list, "Spells never stored". A spell on it is left alone, as the
+Sampo is: picked up, it stays in the SPELLS inventory, in the slot the game put it in, and
+every page leaves that slot free, so each such spell takes one slot from every page. You can
+drag it to another slot or into a wand as usual, and Store all leaves it in its wand.
+
+It is for spells from other mods that keep something of their own on the spell, which is lost
+when the spell is stored (see [Other mods](#other-mods)): the Compressed Spells and the Red,
+Green and Blue Magic of Goki's Things, for example.
+
+- **To add to the list**, unfold it, click "Add a spell...", type part of the spell's name and
+  press Enter. Every spell whose name contains what you typed is then on the list, in any
+  case, as with the [filter box](#filter-by-name): type the same text there to see which
+  spells it names.
+- **To take an entry off**, right-click it. A spell in the SPELLS inventory that is no longer
+  on the list is stored.
+- The Sampo is the list's first line: it is never stored, and can't be taken off.
+- Copies stored before their spell was put on the list stay in the spellbook.
+- "Reset all settings" leaves the list alone.
+
 ## Keyboard shortcuts
 
 Every button can have a key. None has one to begin with, so nothing clashes with the game's
@@ -273,8 +295,9 @@ In the game's Mods menu, under the mod's settings:
 | Show panel options | On | The panel's options section: the filter box and the four boxes. The same as the button left of the arrow on its title bar. |
 | Panel layer (z-index) | -400 | The layer the panel is drawn at, for when another mod's interface is in front of it or behind it. A lower number is further in front; below about -500 the panel covers the game's tooltips. Click the line, then type a number; Enter, or moving the mouse off the line, ends the typing. A right-click puts -400 back. |
 | Panel padding | 4 | The space around and between the things in the panel, from 2 to 8. |
+| + Spells never stored | (folded) | A list of spells the spellbook leaves in the SPELLS inventory and in wands. See [Spells never stored](#spells-never-stored). |
 | + Keyboard shortcuts | (folded) | A key for each button. See [Keyboard shortcuts](#keyboard-shortcuts). |
-| Reset all settings | (a button) | Puts every setting back to its default, the keyboard shortcuts too. It asks for a second click. The panel's position and size and your favorites are left alone: each has a button of its own, under this one. A right-click on a single setting resets only that one. |
+| Reset all settings | (a button) | Puts every setting back to its default, the keyboard shortcuts too. It asks for a second click. The list of spells never stored is left alone, and so are the panel's position and size and your favorites: each of those has a button of its own, under this one. A right-click on a single setting resets only that one. |
 | Reset panel position and size | (a button) | Puts the panel back in its usual place at its usual size. |
 | Remove all favorites | (a button) | Makes no spell a favorite. It asks for a second click. |
 | Keep a log | On | Records what the spellbook does, for [reporting a problem](#reporting-a-problem). |
@@ -300,7 +323,8 @@ keeps the spellbook.
   end of Other, shown faded; they come back when the mod is turned on again.
 - The spellbook remembers a spell by its name and uses, and makes a new card when you take it
   out. A spell that keeps something else on its card (for example one that absorbs other
-  spells) loses that when it is stored.
+  spells) loses that when it is stored. Put such a spell on the list of
+  [spells never stored](#spells-never-stored).
 
 ## Troubleshooting
 

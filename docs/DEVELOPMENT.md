@@ -17,7 +17,7 @@ it define.
 | File | What it holds |
 |---|---|
 | `init.lua` | Entry point: loads the files and hands the game's three callbacks to `files/game.lua`. Nothing else is in it. |
-| `settings.lua` | The mod settings, and the menu's own drawing: the folding headings, a shortcut's line taking a key, the panel layer's line taking a typed number, the button that resets every setting, the log's last lines; and carrying over a setting renamed since 1.2.2. It runs in the menu's own Lua and can't see `SB`, and it stands on its own: it loads none of the mod's files (see "What the code relies on"), so the version is written in it too. |
+| `settings.lua` | The mod settings, and the menu's own drawing: the folding headings, a shortcut's line taking a key, the panel layer's line taking a typed number, the list of spells never stored, the button that resets every setting, the log's last lines; and carrying over a setting renamed since 1.2.2. It runs in the menu's own Lua and can't see `SB`, and it stands on its own: it loads none of the mod's files (see "What the code relies on"), so the version is written in it too. |
 | `files/version.lua` | The version (`SPELLBOOK_VERSION`). `settings.lua` has it too. |
 | `files/core.lua` | Shared: settings (`SB.setting`, `SB.set_setting`), the log (`SB.log`), messages, the mouse buttons and wheel (`SB.buttons`). |
 | `files/spells.lua` | The game's spell list (`SB.actions`, `SB.info`), locked spells, the Unlimited spells perk. |
@@ -73,6 +73,13 @@ it define.
   the settings menu's "Remove all favorites" empties it, and "Reset all settings" leaves it
   alone, as it does the panel's place and size (chosen in play: each has a button of its own). `SB.faves()` gives them as a set, `SB.set_fave` (view.lua)
   changes them.
+- **Spells never stored** are the hidden mod setting `never_store`: the entries of the
+  settings menu's list, one on each line, each part of a spell's name. `SB.never_stored(id)`
+  (core.lua) says whether a spell's name holds one of them, in any case. A card of such a
+  spell that isn't one of the spellbook's own (not in `SB.reps`, not marked) is an item in
+  `SB.row_snapshot`, as the Sampo is: left where it is and not counted, its slot reserved.
+  `SB.from_wands_cards` leaves such cards out. Copies stored before stay in their groups.
+  "Reset all settings" leaves the list alone: it resets no hidden setting.
 - **Selection.** `SB.selected` is the selected page's key. `SB.line_page[type]` is the number
   of each line's page that was selected last (`SB.keep_line_page`), kept for every line
   however it is drawn; a line with the arrows shows it and goes back to it. Only a page there
@@ -107,7 +114,8 @@ it define.
      `SB.store`, which also selects their page.
   4. If the page shown still holds what the row was filled with, empty slots that should show a
      card get one. Otherwise `SB.update_display` refills the whole row.
-- **Reserved slots** (`SB.set_reserved`): the slots of items in the row (the Sampo), and the
+- **Reserved slots** (`SB.set_reserved`): the slots of items in the row (the Sampo, a spell
+  another mod hasn't handed over, a spell on the list of spells never stored), and the
   open slot, which is the last slot no item is in. No page puts a spell there. The open slot
   gives the game somewhere to move a double-clicked or Shift-clicked wand spell; step 3 stores
   what arrives.
@@ -304,6 +312,11 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   lists it.
 - The Sampo is an item with `preferred_inventory="FULL"` and no `ItemActionComponent`, so it
   goes in the spell row and can be dragged within it. Other items like it are treated the same.
+- Goki's Things' spells that change (Compressed Spells, Red, Green and Blue Magic, Divide by
+  X) keep what they hold in named `VariableStorageComponent`s on the card, and change its
+  `ItemComponent`'s name and picture to match. Read in that mod's code, not tried in play.
+  A card with a `VariableStorageComponent` can't be taken for such a spell: Entangled Worlds
+  and the spellbook itself add one, and the game's own Touch of Grass card has one.
 - Polymorph replaces the player entity; the new one's row holds copies of the old row's cards.
 - `GameRegenItemActionsInPlayer` (the refresher's script calls it, and so do the Unlimited
   spells perk's `func` and `func_remove`) sets the uses of the spell cards the player carries
@@ -417,6 +430,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `items_in_row.lua` | An item in the row (the Sampo): its slot left free, the pages following it. |
 | `pickups.lua` | Pickups with the inventory closed; a spell a script adds while it is open; one picked up as it opens. |
 | `entangled_worlds.lua` | A picked-up spell that Entangled Worlds still manages (tag `ew_des`): left alone until the tag is gone, then stored. The same for Store all on a wand with the tag, and `SB.remove_card` refusing such a card. |
+| `never_stored.lua` | The list of spells never stored: a spell on it left in the row as an item is, and in its wand by Store all; copies stored before; taken off the list; a game loaded. The list's lines in the settings menu: Sampo, an entry and its right-click, the typed "Add a spell..." line. |
 | `store_all.lua` | Store all, and where wands can be edited. |
 | `follow_stored.lua` | The "Upon storing a spell" setting. |
 | `flights.lua` | A stored spell flying to its page's button, which blinks. |
@@ -608,6 +622,13 @@ From 1.3.0:
 - [ ] The messages at the bottom left for a page selected, a favourite added or removed, a
   box ticked or unticked, the panel collapsed or expanded and its options hidden or shown:
   their wording, and whether there are too many of them while turning pages.
+- [ ] The settings menu's list "Spells never stored": unfolding it, "Add a spell..." clicked
+  and typed into (letters, a held key, Enter, a second click, the mouse leaving the line),
+  an entry removed by a right-click, the line staying under the mouse while it is typed
+  into. A spell on the list picked up: left in the row, its slot free on every page, dragged
+  to another slot and into a wand and back; Store all leaving it in its wand; stored once
+  it is off the list. With Goki's Things: its Compressed Spells and Red, Green and Blue
+  Magic keeping what they hold while on the list, under the names they have there.
 
 ## Ideas not built
 

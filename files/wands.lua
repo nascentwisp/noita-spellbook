@@ -92,7 +92,8 @@ end
 -- The spells "Store all" would take: from the held wand (which = "held") or from every wand
 -- ("all"). Returns the cards, or nil and why the button can't be used now (short: for its
 -- tooltip). A wand another mod hasn't finished with (SB.other_mod_has: one another player
--- dropped, just picked up) is left alone until that mod has.
+-- dropped, just picked up) is left alone until that mod has. A spell on the list of spells
+-- never stored (SB.never_stored) is not among the cards: it stays in its wand.
 function SB.from_wands_cards(player, which, short)
 	local wands
 	if which == "held" then
@@ -112,7 +113,7 @@ function SB.from_wands_cards(player, which, short)
 			if mod then
 				return nil, mod .. " has not handed " .. (which == "held" and "this wand" or "one of your wands") .. " over yet"
 			end
-			cards[#cards + 1] = c
+			if not SB.never_stored(c.id) then cards[#cards + 1] = c end
 		end
 	end
 	if #cards == 0 then

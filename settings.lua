@@ -14,13 +14,13 @@ local PANEL_Z_DEFAULT = "-400"
 
 -- Groups ----------------------------------------------------------------------------------------
 -- A group of settings under a heading that folds: one button, "+ Name" while folded and "- Name"
--- while not, white like a setting's name and with no tooltip; a click unfolds or folds it. Both
--- groups are folded to begin with. (The game's own groups draw their heading half-transparent and
+-- while not, white like a setting's name and with no tooltip; a click unfolds or folds it. Every
+-- group is folded to begin with. (The game's own groups draw their heading half-transparent and
 -- with a tooltip, so these are drawn here: the heading is a line of its own, and each line of the
 -- group draws nothing while its group is folded. No arrow picture beside the name: the menu's own
 -- yellow arrow for the line under the mouse is drawn there, over it, seen in play.)
 
-local folded = { shortcuts = true, log = true }
+local folded = { never_store = true, shortcuts = true, log = true }
 local GROUP_INDENT = 6   -- how far a group's lines are in from its heading
 
 local function heading(group, name)
@@ -117,16 +117,34 @@ local LAYER_KEYS = { { KEY_BACKSPACE } }
 for _, k in ipairs(DIGIT_KEYS) do LAYER_KEYS[#LAYER_KEYS + 1] = k end
 local REPEAT_DELAY, REPEAT_EVERY = 18, 3   -- a key held: drawings of the line before it repeats, and between repeats
 
+-- The keys of a line that is typed into (this one, and "Add a spell..." below). Each line has
+-- { drawn = how many times it was drawn (once a frame): the clock for a held key; held = the
+-- key that repeats, { key = one of its keys, since =, last = } }. read_keys calls press(key)
+-- for each of the line's keys ({ a key, its character }) that went down, and for the one held.
+local function new_typing() return { drawn = 0, held = nil } end
+local function read_keys(t, keys, press)
+	if t.held and not (InputIsKeyDown and InputIsKeyDown(t.held.key[1])) then t.held = nil end
+	for _, k in ipairs(keys) do
+		if InputIsKeyJustDown(k[1]) then
+			press(k)
+			t.held = { key = k, since = t.drawn, last = t.drawn }
+		end
+	end
+	if t.held and t.drawn - t.held.since >= REPEAT_DELAY and t.drawn - t.held.last >= REPEAT_EVERY then
+		press(t.held.key)
+		t.held.last = t.drawn
+	end
+end
+
 local typing_layer = false   -- the line was clicked: keys go to it
-local layer_drawn = 0        -- how many times the line was drawn (once a frame): the clock for a held key
-local layer_held = nil       -- the key that repeats: { key = one of LAYER_KEYS, since =, last = }
+local layer_typing = new_typing()
 
 local function layer_ui(_, gui, _, im_id, setting)
 	local key = mod_id .. "." .. setting.id
 	local value = tostring(ModSettingGetNextValue(key) or setting.value_default)
 	local label = setting.ui_name .. ": " .. value
-	layer_drawn = layer_drawn + 1
-	if not typing_layer then layer_held = nil end
+	layer_typing.drawn = layer_typing.drawn + 1
+	if not typing_layer then layer_typing.held = nil end
 	if typing_layer then
 		label = label .. "_"
 		local least = GuiGetTextDimensions(gui, setting.ui_name .. ": " .. string.rep("0", LAYER_LENGTH) .. "_")
@@ -152,24 +170,13 @@ local function layer_ui(_, gui, _, im_id, setting)
 		done()
 	elseif typing_layer and InputIsKeyJustDown then
 		local typed = value
-		local function press(k)
+		read_keys(layer_typing, LAYER_KEYS, function(k)
 			if not k[2] then
 				typed = string.sub(typed, 1, -2)
 			elseif #typed < LAYER_LENGTH then
 				typed = typed .. k[2]
 			end
-		end
-		if layer_held and not (InputIsKeyDown and InputIsKeyDown(layer_held.key[1])) then layer_held = nil end
-		for _, k in ipairs(LAYER_KEYS) do
-			if InputIsKeyJustDown(k[1]) then
-				press(k)
-				layer_held = { key = k, since = layer_drawn, last = layer_drawn }
-			end
-		end
-		if layer_held and layer_drawn - layer_held.since >= REPEAT_DELAY and layer_drawn - layer_held.last >= REPEAT_EVERY then
-			press(layer_held.key)
-			layer_held.last = layer_drawn
-		end
+		end)
 		if InputIsKeyJustDown(KEY_MINUS) or InputIsKeyJustDown(KEY_KEYPAD_MINUS) then
 			if string.sub(typed, 1, 1) == "-" then
 				typed = string.sub(typed, 2)
@@ -182,6 +189,98 @@ local function layer_ui(_, gui, _, im_id, setting)
 			value = typed
 			done()
 		end
+	end
+end
+
+-- Spells never stored ---------------------------------------------------------------------------
+-- A list of the spells the spellbook leaves alone (SB.never_stored, files/core.lua), under a
+-- heading that folds. Each entry is part of a spell's name. Its lines:
+--   * "Sampo", grey text: the Sampo is never stored either, and it can't be taken off the list;
+--   * one button for each entry: a right-click removes it;
+--   * "Add a spell...": click it, then type (letters, digits, space, - ' , . and Backspace; a
+--     key held down repeats) and press Enter, or click the line again: what was typed is put at
+--     the list's end, unless it is nothing or already there. The mouse leaving the line, a
+--     right-click on it, or folding the group gives the typing up.
+-- The entries are kept in the hidden setting "never_store", one on each line. While it is typed
+-- into, the line has spaces after it, as the layer's line has, so that it stays under the mouse.
+-- (The spells can't be picked from a list here: the menu doesn't have the spells of the mods
+-- a run has.)
+
+local ENTRY_LENGTH = 24   -- the most characters of an entry
+local ENTRY_KEYS = { { KEY_BACKSPACE }, { 44, " " }, { 45, "-" }, { 52, "'" }, { 54, "," }, { 55, "." } }
+for i = 0, 25 do ENTRY_KEYS[#ENTRY_KEYS + 1] = { 4 + i, string.char(97 + i) } end
+for _, k in ipairs(DIGIT_KEYS) do ENTRY_KEYS[#ENTRY_KEYS + 1] = k end
+local ENTRY_IDS = 9000   -- widget IDs: the Add line's, and an entry's is this plus its number
+local SAMPO_TIP = "The Sampo is never stored, and can't be taken off this list."
+local ENTRY_TIP = "Spells with this in their name are never stored: one you pick up stays\nin the SPELLS inventory, in the same slot on every page."
+
+local adding = nil                 -- what was typed into the Add line so far; nil while it isn't typed into
+local add_typing = new_typing()
+
+local function never_store_ui(_, gui, _, _, setting)
+	add_typing.drawn = add_typing.drawn + 1
+	if folded.never_store then adding = nil end
+	if not adding then add_typing.held = nil end
+	if folded.never_store then return end
+	local x = mod_setting_group_x_offset + GROUP_INDENT
+	local key = mod_id .. ".never_store"
+	local entries = {}
+	for entry in string.gmatch(tostring(ModSettingGetNextValue(key) or ""), "[^\r\n]+") do entries[#entries + 1] = entry end
+	local function save()
+		local text = table.concat(entries, "\n")
+		ModSettingSetNextValue(key, text, false)
+		ModSettingSet(key, text)
+	end
+
+	GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
+	GuiText(gui, x, 0, "Sampo")
+	GuiTooltip(gui, SAMPO_TIP, "")
+	local removed = nil
+	for i, entry in ipairs(entries) do
+		local _, right_clicked = GuiButton(gui, ENTRY_IDS + i, x, 0, entry)
+		GuiTooltip(gui, ENTRY_TIP, "Right-click to remove")
+		if right_clicked then removed = i end
+	end
+	if removed then
+		table.remove(entries, removed)
+		save()
+	end
+
+	local label = "Add a spell..."
+	if adding then
+		label = "Add: " .. adding .. "_"
+		local least = GuiGetTextDimensions(gui, "Add: " .. string.rep("0", ENTRY_LENGTH) .. "_")
+		while GuiGetTextDimensions(gui, label) < least do label = label .. " " end
+	end
+	local clicked, right_clicked = GuiButton(gui, ENTRY_IDS, x, 0, label)
+	local _, _, hovered = GuiGetPreviousWidgetInfo(gui)
+	GuiTooltip(gui, setting.ui_description, "Left-click, type part of a spell's name, then press Enter")
+	-- (what was typed, without the spaces at its ends, goes on the list)
+	local function add()
+		local entry = string.match(adding, "^%s*(.-)%s*$")
+		adding = nil
+		if entry == "" then return end
+		for _, e in ipairs(entries) do
+			if e == entry then return end
+		end
+		entries[#entries + 1] = entry
+		save()
+	end
+	if right_clicked then
+		adding = nil
+	elseif clicked then
+		if adding then add() else adding = "" end
+	elseif adding and not hovered then
+		adding = nil
+	elseif adding and InputIsKeyJustDown then
+		read_keys(add_typing, ENTRY_KEYS, function(k)
+			if not k[2] then
+				adding = string.sub(adding, 1, -2)
+			elseif #adding < ENTRY_LENGTH then
+				adding = adding .. k[2]
+			end
+		end)
+		if InputIsKeyJustDown(KEY_ENTER) or InputIsKeyJustDown(KEY_KEYPAD_ENTER) then add() end
 	end
 end
 
@@ -237,7 +336,8 @@ end
 -- Reset all settings --------------------------------------------------------------------------
 -- A button that puts every setting back to its default: the ones the menu lists and the
 -- keyboard shortcuts (no key). Not the panel's place and size or the favourite spells, which
--- have buttons of their own (chosen in play). It asks for a second click with the mouse
+-- have buttons of their own (chosen in play), or the list of spells never stored, which is
+-- emptied line by line: none of the hidden settings. It asks for a second click with the mouse
 -- still on it, so that one click by mistake changes nothing; while every setting is at its
 -- default it is dark grey text. (The game's own menu also resets a single setting on a
 -- right-click; nothing in the menu says so, which is why the tooltip here does.)
@@ -442,6 +542,21 @@ mod_settings =
 		value_display_formatting = " $0",
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
+	heading("never_store", "Spells never stored"),
+	{
+		id = "never_store_list",
+		ui_name = "Spells never stored",
+		ui_description = "Add spells that the spellbook should never store, by part of their name.\nA spell on this list stays in the SPELLS inventory when you pick it up,\nand Store all leaves it in its wand. It is for spells from other mods\nthat keep something of their own, which they would lose when stored.",
+		not_setting = true,
+		ui_fn = never_store_ui,
+	},
+	{
+		-- (hidden: the entries of the list above, one on each line)
+		id = "never_store",
+		value_default = "",
+		hidden = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
 	heading("shortcuts", "Keyboard shortcuts"),
 	shortcut("store_held", "Store all: Held wand", "Stores every spell in your held wand"),
 	shortcut("store_all", "Store all: All wands", "Stores every spell in all your wands"),
@@ -459,7 +574,7 @@ mod_settings =
 	{
 		id = "reset_all",
 		ui_name = "Reset all settings",
-		ui_description = "Resets every setting to its default, including the keyboard shortcuts.\nThe panel's position and size and your favorites are left alone:\neach has a button of its own below.",
+		ui_description = "Resets every setting to its default, including the keyboard shortcuts.\nLeft alone: the list of spells never stored, and the panel's position\nand size and your favorites, which have buttons of their own below.",
 		not_setting = true,
 		ui_fn = reset_all_ui,
 	},

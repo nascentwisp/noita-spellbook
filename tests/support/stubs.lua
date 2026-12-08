@@ -4,7 +4,8 @@
 --
 -- Entities, components, globals and mod settings are plain tables. GUI calls record what
 -- would be drawn into `gui_log`, and tests "click" or "hover" widgets by label or sprite
--- (`click`, `hover_label`, `hover_xy`). Mouse buttons: `mouse_down`, `right_down`.
+-- (`click`, `hover_label`, `hover_xy`; `hover_pattern` for a text button whose label changes
+-- as it is typed into). Mouse buttons: `mouse_down`, `right_down`.
 -- What the game itself does (moving a card into a wand, dropping it on the ground, stale
 -- positions for a frame) is acted out by each test with `set_parent` and slot changes;
 -- see the comments in the tests. These stand-ins are a model of the game, not the game:
@@ -186,6 +187,7 @@ HB_SPRITE = "mods/spellbook/files/gfx/hit_area.png"
 input_reported_h = 11   -- the height the game reports for a text input
 input_reported_dy = 0   -- and how far under where it was asked for the game reports its top
 hover_label = nil
+hover_pattern = nil
 last_widget = nil
 function GuiGetPreviousWidgetInfo()
   -- (the game reports a text input about 3.5 wider than it draws it)
@@ -203,6 +205,8 @@ function GuiGetPreviousWidgetInfo()
   if hover_xy and last_widget and (last_widget[1] == "image" or last_widget[1] == "imagebutton" or last_widget[1] == "button") then
     return false, false, (last_widget[2] == hover_label and last_widget[3] == hover_xy[1] and last_widget[4] == hover_xy[2])
   end
+  -- hover_pattern: the text button whose label holds it (a Lua pattern)
+  if hover_pattern and last_widget and last_widget[1] == "button" and last_widget[2]:find(hover_pattern) then return false, false, true end
   return false, false, (hover_label ~= nil and last_widget ~= nil and last_widget[2] == hover_label)
 end
 function GuiGetImageDimensions(g, s, scale) return 20 * (scale or 1), 20 * (scale or 1) end

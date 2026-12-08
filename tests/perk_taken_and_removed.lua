@@ -5,10 +5,11 @@
 --   * the perk taken: a limited-uses spell becomes unlimited; one the perk never makes unlimited
 --     (never_unlimited: Black hole) gets its full uses instead;
 --   * the perk removed (the game's perk remover): every limited-uses spell with uses left to
---     count gets its full uses. A card already unlimited is left so, but the game gives a card
---     of a limited-uses spell made unlimited its full uses when it comes into the inventory
---     without the perk (seen in the log: each card the spellbook placed for an unlimited Bomb
---     read 3 uses a frame later).
+--     count gets its full uses. That function leaves a card already unlimited as it is, but
+--     without the perk the player carries no unlimited card of a limited-uses spell (seen in
+--     play): one in a wand has its full uses at once, one on the ground stays unlimited until
+--     it is picked up, and each card the spellbook placed for an unlimited Bomb read 3 uses a
+--     frame later.
 -- The spellbook's copies are counts, so the same is done to its groups: on taking, the ones the
 -- perk leaves limited are refilled; on removing, every limited-uses spell is at full uses, the
 -- unlimited copies too. Without the perk no copy of a limited-uses spell is kept as unlimited.

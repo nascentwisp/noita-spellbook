@@ -275,9 +275,11 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   one of a spell marked `never_unlimited` gets its full uses; with the flag off every
   limited-uses card gets its full uses. A card already unlimited (-1) is left so either way.
   It does nothing for an entity without an `Inventory2Component`.
-- Without the perk, a card of a limited-uses spell set to unlimited reads its full uses a
-  frame after it is put in the row (seen in the log: an unlimited group's copies went to full
-  uses one card a frame).
+- Without the perk, the player carries no unlimited card of a limited-uses spell (seen in
+  play): when the perk is removed, an unlimited copy in a wand has its full uses at once; one
+  lying on the ground stays unlimited, and has its full uses once it is picked up (the log
+  had it arrive in the row with them). A card the spellbook puts in the row as unlimited
+  reads its full uses a frame later.
 - Wands can be edited while a level is above 0: a Holy Mountain (an entity tagged
   `workshop_aabb` with a `HitboxComponent`) counts 1, each `EDIT_WANDS_EVERYWHERE` effect adds 1
   and each `NO_WAND_EDITING` takes 1 away. (That is how the game is understood to combine

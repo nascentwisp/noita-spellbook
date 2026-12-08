@@ -193,6 +193,8 @@ spell isn't listed. With "Merge chapters" ticked they are all on the pages of Al
 - While the box has text it has an "x" at its right end: click it to clear the box. A
   right-click anywhere on the box clears it too. Neither changes whether the box has the
   keyboard.
+- A text too long for the box is shown in part: its end while you type, its start
+  otherwise. All of it still filters.
 - A spell stored while the text leaves it out is in the spellbook, on no page until the box is
   cleared.
 - Keys are read by their position, so another keyboard layout types what a QWERTY keyboard

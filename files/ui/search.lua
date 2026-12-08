@@ -15,6 +15,10 @@
 -- nothing). So the game's box only shows the text (drawn non-interactive), and while it has the
 -- keyboard the spellbook reads the keys itself, wherever the mouse is, and draws the cursor. A
 -- transparent area over the box tells when the mouse is on it.
+-- The game's box doesn't cut its text off either (seen in play: 24 letters ran over the "x",
+-- out of the box, and with a narrow panel out of the panel), so it is given only as much of
+-- the text as fits left of the "x" (shown_part): the end of it while it has the keyboard, so
+-- what is typed is seen, and its start otherwise.
 
 local W = SB.widgets
 
@@ -83,6 +87,17 @@ end
 
 -- The box ----------------------------------------------------------------------------------------
 
+local INSET = 2   -- from the box's edge to its text (measured in screenshots), and from the "x" to the text
+local CLEAR = "x"
+
+-- The part of the text the box shows: all of it if it is no wider than room, otherwise its end
+-- (tail) or its start, a whole character at a time.
+local function shown_part(gui, text, room, tail)
+	local cut = tail and "^[%z\1-\127\194-\244][\128-\191]*" or "[%z\1-\127\194-\244][\128-\191]*$"
+	while text ~= "" and W.text_width(gui, text) > room do text = (string.gsub(text, cut, "")) end
+	return text
+end
+
 -- The box's top and height as the game reports them, if they look right; otherwise where it was
 -- asked for and the usual height (seen in play: the box counted as under the mouse far below it;
 -- a height of 0 would do that, as an image's height scale of 0 means "the same as its width
@@ -104,10 +119,10 @@ end
 -- white frame over the game's own border (which can't be recoloured), at the box's edges. The
 -- game draws the box as wide as asked, but reports it about 3.5 wider (seen in a screenshot), so
 -- the width given is used; its top and height are as reported.
-local function draw_focus(gui, x, by, w, bh)
+local function draw_focus(gui, x, by, w, bh, shown)
 	local z = W.z - 2
 	if math.floor(SB.frame / 30) % 2 == 0 then
-		W.rect(gui, W.ID.SEARCH_CURSOR, x + 2 + W.text_width(gui, SB.search_text), by + 2, 1, bh - 4, 1, z)
+		W.rect(gui, W.ID.SEARCH_CURSOR, x + INSET + W.text_width(gui, shown), by + 2, 1, bh - 4, 1, z)
 	end
 	local lines = { { x, by, w, 1 }, { x, by + bh - 1, w, 1 }, { x, by, 1, bh }, { x + w - 1, by, 1, bh } }
 	for i, l in ipairs(lines) do W.rect(gui, W.ID.SEARCH_FRAME + i, l[1], l[2], l[3], l[4], 1, z) end
@@ -116,9 +131,13 @@ end
 function SB.draw_search_box(gui, player, x, y, w)
 	local had_focus = SB.ui.search_focus == true
 
+	-- (what fits between the text's left edge and the "x", INSET from each; the cursor, 1 wide,
+	-- is in that space before the "x")
+	local clear_x = x + w - INSET - W.text_width(gui, CLEAR)
+	local shown = shown_part(gui, SB.search_text, clear_x - INSET - (x + INSET), had_focus)
 	GuiZSetForNextWidget(gui, W.z)
 	GuiOptionsAddForNextWidget(gui, W.NON_INTERACTIVE)
-	GuiTextInput(gui, W.ID.SEARCH, x, y, SB.search_text, w, SEARCH_MAX)
+	GuiTextInput(gui, W.ID.SEARCH, x, y, shown, w, SEARCH_MAX)
 	local by, bh = box_top_and_height(gui, y)
 	local hovered = W.hit_area(gui, W.ID.SEARCH_HIT, x, by, w, bh, W.z - 3)
 	if hovered then SB.hover_ui = true end
@@ -135,7 +154,7 @@ function SB.draw_search_box(gui, player, x, y, w)
 	if SB.search_text ~= "" then
 		on_clear = W.hit_area(gui, W.ID.SEARCH_CLEAR_HIT, x + w - bh, by, bh, bh, W.z - 4)
 		if had_focus then on_clear = W.mouse_in(x + w - bh, by, bh, bh) end
-		W.text(gui, x + w - 2 - W.text_width(gui, "x"), by, "x", on_clear and W.WHITE or W.DIM, W.z - 1)
+		W.text(gui, clear_x, by, CLEAR, on_clear and W.WHITE or W.DIM, W.z - 1)
 	end
 	local clear = on_clear and SB.buttons.pressed
 
@@ -166,6 +185,7 @@ function SB.draw_search_box(gui, player, x, y, w)
 		SB.log("search box: cleared (its x)")
 	end
 	if typed ~= SB.search_text then SB.set_search(player, typed) end
-	if SB.search_text == "" then W.text(gui, x + 2, by, "Filter by name...", W.DIM, W.z - 1) end
-	if focus then draw_focus(gui, x, by, w, bh) end
+	if SB.search_text == "" then W.text(gui, x + INSET, by, "Filter by name...", W.DIM, W.z - 1) end
+	-- (the cursor after what the box showed this frame; a key typed this frame shows from the next)
+	if focus then draw_focus(gui, x, by, w, bh, shown) end
 end

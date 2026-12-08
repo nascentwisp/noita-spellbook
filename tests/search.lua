@@ -172,6 +172,47 @@ do
   type_text("d")
   mouse_at_ui(b.x + 10, b.y + 5); step()
 end
+
+-- Text too long for the box (seen in play: the game's box doesn't cut its text off, so it ran
+-- over the x, out of the box, and at a small width out of the panel). The box shows only as
+-- much as fits left of the x: the end of the text while it has the keyboard, so what is typed
+-- is seen, with the cursor after it; its start otherwise. The whole text still filters.
+do
+  local W = SB.widgets
+  local function width(s) return (GuiGetTextDimensions(nil, s)) end
+  local function mark() for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == "x" then return w end end end
+  local function cursor_image()
+    for _ = 1, 61 do
+      for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == W.ID.SEARCH_CURSOR then return w end end
+      step()
+    end
+  end
+  SB.set_setting("panel_width", "1"); step(3)
+  type_text("abcdefghijklmnopqrstuvwx")
+  local full = SB.search_text
+  local box = find("input")
+  -- (from the text's left edge, 2 in, to 2 left of the x, which is 2 in from the box's right edge)
+  local room = mark()[3] - 2 - (box.x + 2)
+  check(#full == 24 and width(full) > box.w, "(24 letters are wider than the box at the panel's least width: " .. width(full) .. " in " .. box.w .. ")")
+  local shown = box[3]
+  check(shown ~= "" and shown ~= full and full:sub(-#shown) == shown, "with the keyboard: the box shows the end of the text: " .. shown)
+  check(width(shown) <= room and width(full:sub(-#shown - 1)) > room, "as much of it as fits left of the x (" .. width(shown) .. " in " .. room .. ")")
+  local cur = cursor_image()
+  check(cur and cur[3] == box.x + 2 + width(shown) and cur[3] + 1 <= mark()[3] - 1, "the cursor right after it, left of the x")
+  check(page_str("0:1") == "" or not page_str("0:1"):find("BOMB"), "the whole text is what filters: nothing has that name")
+  -- the keyboard given back: the start of the text
+  mouse_at_ui(box.x + 10, box.y + 5); step(); mouse_down = true; step(); mouse_down = false; step(2)
+  check(not SB.ui.search_focus and SB.search_text == full, "(the keyboard given back, the text kept)")
+  shown = find("input")[3]
+  check(shown ~= full and full:sub(1, #shown) == shown and width(shown) <= room and width(full:sub(1, #shown + 1)) > room,
+    "without the keyboard: the box shows the start of the text, as much as fits left of the x: " .. shown)
+  -- a short text is shown whole, as it was
+  type_text("bo")
+  check(find("input")[3] == "bo", "a text that fits is shown whole")
+  SB.set_setting("panel_width", ""); step(3)
+  type_text("d")
+  mouse_at_ui(b.x + 10, b.y + 5); step()
+end
 mouse_down = true; step(); mouse_down = false; step(); type_text(""); mouse_down = true; step(); mouse_down = false; step(2)
 
 -- the keyboard: controls off while the box has it

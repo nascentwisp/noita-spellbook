@@ -559,8 +559,10 @@ From 1.3.0:
   under the mouse while digits are deleted; a right-click putting -400 back; the menu's arrow
   beside it.
 - [ ] The search box's "x": there while the box has text, white under the mouse, a click on
-  it emptying the box with and without the keyboard (the keyboard staying where it was), and
-  how it looks beside text long enough to reach it.
+  it emptying the box with and without the keyboard (the keyboard staying where it was).
+- [ ] Text too long for the search box: its end shown while the box has the keyboard, the
+  cursor after it and left of the "x"; its start shown otherwise; nothing outside the box, at
+  the panel's least width too.
 - [ ] The title bar's button for the options: the search box and the boxes hidden and shown,
   the panel shorter and taller by their part (at its usual height, after a drag of the bottom
   edge with them hidden, and at its least height), the button gold while a hidden search box

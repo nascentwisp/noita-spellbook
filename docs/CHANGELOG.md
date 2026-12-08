@@ -14,6 +14,8 @@ Not released yet.
   pages of All spells, and without it they stay in their own chapters. You stay on the page you are on
   while it has spells left, and clearing the box leaves you on the page you are on.
 - While the filter box has text it has an "x" at its right end: click it to clear the box.
+- Text too long for the filter box no longer runs out of the box and the panel: the box shows
+  the part that fits.
 - The chapter "All" is now "All spells".
 - A chapter no longer remembers a page that went away: it is on its last page then, and stays
   there if it gets more pages again.

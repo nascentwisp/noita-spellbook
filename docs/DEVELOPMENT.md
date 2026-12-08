@@ -17,7 +17,7 @@ it define.
 | File | What it holds |
 |---|---|
 | `init.lua` | Entry point: loads the files and hands the game's three callbacks to `files/game.lua`. Nothing else is in it. |
-| `settings.lua` | The mod settings, and the menu's own drawing: the folding headings, a shortcut's line taking a key, the button that resets every setting, the log's last lines; and carrying over a setting renamed since 1.2.2. It runs in the menu's own Lua and can't see `SB`, and it stands on its own: it loads none of the mod's files (see "What the code relies on"), so the version is written in it too. |
+| `settings.lua` | The mod settings, and the menu's own drawing: the folding headings, a shortcut's line taking a key, the panel layer's line taking a typed number, the button that resets every setting, the log's last lines; and carrying over a setting renamed since 1.2.2. It runs in the menu's own Lua and can't see `SB`, and it stands on its own: it loads none of the mod's files (see "What the code relies on"), so the version is written in it too. |
 | `files/version.lua` | The version (`SPELLBOOK_VERSION`). `settings.lua` has it too. |
 | `files/core.lua` | Shared: settings (`SB.setting`, `SB.set_setting`), the log (`SB.log`), messages, the mouse buttons and wheel (`SB.buttons`). |
 | `files/spells.lua` | The game's spell list (`SB.actions`, `SB.info`), locked spells, the Unlimited spells perk. |
@@ -383,7 +383,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `page_numbers.lua` | The areas of a line's page numbers. |
 | `row_icons.lua` | The card, name and first number of a line as one button. |
 | `full_spell_list.lua` | The panel at its least width with the game's own spells: its width, numbers on two rows, the arrows fitting. |
-| `panel_position.lua` | The panel's usual place, dragging it, partly off the screen, the reset button. |
+| `panel_position.lua` | The panel's usual place, dragging it, partly off the screen, the reset button; the settings menu's line for the panel's layer. |
 | `panel_resize.lua` | The right edge: the width, and each line's layout as it changes. |
 | `panel_height.lua` | The fixed height; scrolling by pixels, the covers, the gutter, focus from a click (the brighter border and title bar, the wheel, the held item kept); the list staying put when a line goes; the bottom edge, the corner, the markers. |
 | `panel_padding.lua` | The setting "Panel padding": every space in the panel at each value, the usual and least sizes, the scroll bar. |
@@ -509,6 +509,11 @@ From 1.3.0:
   click to reset, and the menu showing the defaults afterwards.
 - [ ] "Hide unowned spells" ticked in 1.2.2 carried over as "Show unowned spells" unticked,
   in the menu and in a run.
+- [ ] The settings menu's line "Panel layer (z-index)": a click, then digits, "-" and
+  Backspace from the top row and the keypad, the panel moving between layers as they are
+  typed; Enter, a second click and the mouse leaving the line ending it; the line staying
+  under the mouse while digits are deleted; a right-click putting -400 back; the menu's arrow
+  beside it.
 
 ## Ideas not built
 

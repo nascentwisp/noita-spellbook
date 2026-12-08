@@ -130,8 +130,8 @@ local reset
 for _, st in ipairs(mod_settings) do
   if st.id == "reset_panel_pos" then reset = st end
   if st.id == "panel_z" then
-    check(st.value_default == "-400" and st.allowed_characters == "-0123456789" and st.scope == MOD_SETTING_SCOPE_RUNTIME and not st.hidden,
-      "the setting \"Panel layer (z-index)\": a number typed in, -400 to begin with, applied at once")
+    check(st.value_default == "-400" and st.scope == MOD_SETTING_SCOPE_RUNTIME and not st.hidden and st.ui_fn ~= nil,
+      "the setting \"Panel layer (z-index)\": -400 to begin with, applied at once, drawn by the mod")
   end
 end
 gui_log = {}
@@ -148,25 +148,89 @@ check(not find("button", "Reset panel position and size") and find("text", "Rese
 step()
 check(at() == "387,50", "back in its usual place")
 
--- the mod settings button "Reset panel layer (z-index)": puts the layer back to -400; greyed out
--- while it is there
-local reset_z
-for _, st in ipairs(mod_settings) do if st.id == "reset_panel_z" then reset_z = st end end
-local Z_TIP = "This button resets the panel layer (z-index) to the default, -400."
+-- The mod setting "Panel layer (z-index)" is one line, a button, like a shortcut's: "Panel
+-- layer (z-index): -400". (It was the game's text box for a setting: the menu drew its arrow
+-- between the name and the box, and a right-click on the box did nothing, seen in play.) A
+-- click, then a number typed: digits, "-" for below zero, Backspace. What is typed is the
+-- setting at once. Enter, another click, or the mouse leaving the line ends the typing; a
+-- right-click puts -400 back. There is no button "Reset panel layer (z-index)" any more.
+-- While it is typed into, the line ends in _ and then spaces, up to the width it has with seven
+-- digits: a button is as wide as its text with the spaces (measured in the game), so the line
+-- stays under the mouse while digits are deleted
+local layer
+for _, st in ipairs(mod_settings) do
+  if st.id == "panel_z" then layer = st end
+  check(st.id ~= "reset_panel_z", "(no Reset panel layer button: " .. tostring(st.id) .. ")")
+end
+local Z_TIP = "Making this number lower causes the SPELLBOOK panel\nto be drawn in front of more things in the UI.\nMaking it higher causes it to be drawn behind more things in the UI."
+local just_down = {}
+function InputIsKeyJustDown(k) return just_down[k] == true end
+local function z() return settings["spellbook.panel_z"] end
+local function draw() gui_log = {}; layer.ui_fn("spellbook", 1, false, 1, layer) end
+local function line(text)
+  local s = "Panel layer (z-index): " .. text
+  if text:sub(-1) == "_" then
+    while GuiGetTextDimensions(nil, s) < GuiGetTextDimensions(nil, "Panel layer (z-index): 0000000_") do s = s .. " " end
+  end
+  return s
+end
+-- (a key goes down for a frame, with the mouse on the line as it is drawn then)
+local function tap(code, shown) hover_label = line(shown); just_down[code] = true; draw(); just_down = {}; end
+local KEY = { ["0"] = 39, ["-"] = 45, back = 42, enter = 40, keypad_5 = 93, keypad_minus = 86 }
+for i = 1, 9 do KEY[tostring(i)] = 29 + i end
 settings["spellbook.panel_z"], next_settings["spellbook.panel_z"] = "-400", "-400"
-gui_log = {}; reset_z.ui_fn("spellbook", 1, false, 1, reset_z)
-check(not find("button", "Reset panel layer (z-index)") and find("text", "Reset panel layer (z-index)")
-  and find_tip(Z_TIP, "^%(The panel layer is already at its default%.%)$"), "at -400: greyed out (plain grey text), its tooltip saying so")
-settings["spellbook.panel_z"], next_settings["spellbook.panel_z"] = "-650", "-650"
-gui_log = {}; reset_z.ui_fn("spellbook", 1, false, 1, reset_z)
-check(find("button", "Reset panel layer (z-index)") and find_tip(Z_TIP, "^$"), "at -650: a button")
+draw()
+check(find("button", line("-400")) and #gui_log == 2 and not find("input"), "one button, Panel layer (z-index): -400, and its tooltip: no text box")
+check(find_tip(Z_TIP, "^Left%-click, then type a number%. Right%-click to reset$"), "its tooltip: what the number does, then how to set it")
+-- keys typed without a click do nothing
+tap(KEY["5"], "-400")
+check(z() == "-400", "a key with no click first: nothing")
+-- a click: it takes typing, the text ending in _
+hover_label = line("-400"); click = { match = line("-400") }; draw()
+hover_label = line("-400_"); draw()
+check(find("button", line("-400_")), "clicked: it shows where typing goes on")
+check(line("-400_"):match("_   +$") and line("-_"):match("_      +$") and line("-465012_") == "Panel layer (z-index): -465012_",
+  "(with spaces after it while it is shorter than it can get)")
+tap(KEY.back, "-400_"); tap(KEY.back, "-40_")
+check(z() == "-4" and next_settings["spellbook.panel_z"] == "-4", "Backspace twice: -4, the setting at once, in the menu too")
+tap(KEY["6"], "-4_"); tap(KEY.keypad_5, "-46_"); tap(KEY["0"], "-465_")
+check(z() == "-4650", "6, keypad 5, 0: -4650")
 step()
-check(find("text", "SPELLBOOK").z == -650, "(the panel is drawn at -650)")
-gui_log = {}; click = { match = "Reset panel layer (z-index)" }; reset_z.ui_fn("spellbook", 1, false, 1, reset_z)
-check(settings["spellbook.panel_z"] == "-400" and next_settings["spellbook.panel_z"] == "-400", "clicked: the setting is -400 again, in the menu too")
+check(find("text", "SPELLBOOK").z == -4650, "and the panel is drawn there")
+tap(KEY["-"], "-4650_")
+check(z() == "4650", "-: above zero")
+tap(KEY.keypad_minus, "4650_")
+check(z() == "-4650", "- again (the keypad's): below zero")
+tap(KEY["1"], "-4650_"); tap(KEY["2"], "-46501_"); tap(KEY["3"], "-465012_")
+check(z() == "-465012", "at most seven characters: no more are typed")
+-- Enter ends the typing
+tap(KEY.enter, "-465012_")
+hover_label = line("-465012"); draw()
+check(find("button", line("-465012")), "Enter: the typing is over")
+tap(KEY["7"], "-465012")
+check(z() == "-465012", "keys after that do nothing")
+-- a right-click puts the default back, while typing too
+hover_label = line("-465012"); click = { match = line("-465012"), right = true }; draw()
+check(z() == "-400" and next_settings["spellbook.panel_z"] == "-400", "right-click: -400 again, in the menu too")
 step()
 check(find("text", "SPELLBOOK").z == -400, "and the panel is drawn at -400")
-next_settings["spellbook.panel_z"] = ""
-gui_log = {}; reset_z.ui_fn("spellbook", 1, false, 1, reset_z)
-check(find("button", "Reset panel layer (z-index)"), "the box emptied: a button again (it puts -400 back in the box)")
+hover_label = line("-400"); click = { match = line("-400") }; draw()
+tap(KEY["9"], "-400_")
+hover_label = line("-4009_"); click = { match = line("-4009_"), right = true }; draw()
+hover_label = line("-400"); draw()
+check(z() == "-400" and find("button", line("-400")), "right-click while typing: -400, and the typing is over")
+-- typing ended with no number: the default again
+hover_label = line("-400"); click = { match = line("-400") }; draw()
+tap(KEY.back, "-400_"); tap(KEY.back, "-40_"); tap(KEY.back, "-4_"); tap(KEY.back, "-_")
+check(z() == "", "everything deleted: nothing, for now")
+step()
+check(find("text", "SPELLBOOK").z == -400, "(the panel is drawn at -400 meanwhile)")
+hover_label = line("_"); click = { match = line("_") }; draw()
+check(z() == "-400", "a second click ends the typing: with no number typed, -400 again")
+-- the mouse leaving the line ends the typing, keeping what was typed
+hover_label = line("-400"); click = { match = line("-400") }; draw()
+tap(KEY["1"], "-400_")
+hover_label = nil; draw(); draw()
+check(z() == "-4001" and find("button", line("-4001")), "the mouse off the line: the typing is over, -4001 kept")
+settings["spellbook.panel_z"], next_settings["spellbook.panel_z"] = nil, nil
 print("\nall checks passed")

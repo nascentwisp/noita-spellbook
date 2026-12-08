@@ -10,7 +10,7 @@ local VERSION = "1.3.0"
 
 local mod_id = "spellbook"
 local PANEL_POS, PANEL_WIDTH, PANEL_HEIGHT = "spellbook.panel_pos", "spellbook.panel_width", "spellbook.panel_height"
-local PANEL_Z, PANEL_Z_DEFAULT = "spellbook.panel_z", "-400"
+local PANEL_Z_DEFAULT = "-400"
 
 -- Groups ----------------------------------------------------------------------------------------
 -- A group of settings under a heading that folds: one button, "+ Name" while folded and "- Name"
@@ -85,6 +85,76 @@ local function shortcut_ui(_, gui, _, im_id, setting)
 				set(tostring(k))
 				break
 			end
+		end
+	end
+end
+
+-- The panel's layer ----------------------------------------------------------------------------
+-- A whole number, typed. Its line is a button, as a shortcut's is: "Panel layer (z-index): -400".
+-- Click it, then type: digits, "-" to put the number under zero or back over it, Backspace. What
+-- is typed is the setting at once, so the panel can be watched as it changes. Enter, a second
+-- click, or the mouse leaving the line ends the typing; ended with no number there, the default
+-- is put back. Right-click for the default. (Not the game's own text box for a setting: that
+-- one has no right-click, and the menu's arrow for the line under the mouse is drawn between
+-- its name and its box, seen in play.)
+-- While it is typed into, the line has spaces after it up to the width it has with every
+-- character typed: a button is as wide as its text, spaces and all (measured in the game), and
+-- so the line doesn't get shorter than where the mouse is as digits are deleted.
+
+local LAYER_LENGTH = 7   -- the most characters of it
+local KEY_ENTER, KEY_KEYPAD_ENTER, KEY_BACKSPACE, KEY_MINUS, KEY_KEYPAD_MINUS = 40, 88, 42, 45, 86
+local DIGIT_KEYS = { { 39, "0" }, { 98, "0" } }   -- { a key, its digit }: the top row's and the keypad's
+for i = 1, 9 do
+	DIGIT_KEYS[#DIGIT_KEYS + 1] = { 29 + i, tostring(i) }
+	DIGIT_KEYS[#DIGIT_KEYS + 1] = { 88 + i, tostring(i) }
+end
+
+local typing_layer = false   -- the line was clicked: keys go to it
+
+local function layer_ui(_, gui, _, im_id, setting)
+	local key = mod_id .. "." .. setting.id
+	local value = tostring(ModSettingGetNextValue(key) or setting.value_default)
+	local label = setting.ui_name .. ": " .. value
+	if typing_layer then
+		label = label .. "_"
+		local least = GuiGetTextDimensions(gui, setting.ui_name .. ": " .. string.rep("0", LAYER_LENGTH) .. "_")
+		while GuiGetTextDimensions(gui, label) < least do label = label .. " " end
+	end
+	local clicked, right_clicked = GuiButton(gui, im_id, mod_setting_group_x_offset, 0, label)
+	local _, _, hovered = GuiGetPreviousWidgetInfo(gui)
+	GuiTooltip(gui, setting.ui_description, "Left-click, then type a number. Right-click to reset")
+	local function set(v)
+		ModSettingSetNextValue(key, v, false)
+		ModSettingSet(key, v)
+	end
+	local function done()
+		typing_layer = false
+		if not string.match(value, "^%-?%d+$") then set(setting.value_default) end
+	end
+	if right_clicked then
+		typing_layer = false
+		set(setting.value_default)
+	elseif clicked then
+		if typing_layer then done() else typing_layer = true end
+	elseif typing_layer and not hovered then
+		done()
+	elseif typing_layer and InputIsKeyJustDown then
+		local typed = value
+		if InputIsKeyJustDown(KEY_BACKSPACE) then typed = string.sub(typed, 1, -2) end
+		if InputIsKeyJustDown(KEY_MINUS) or InputIsKeyJustDown(KEY_KEYPAD_MINUS) then
+			if string.sub(typed, 1, 1) == "-" then
+				typed = string.sub(typed, 2)
+			elseif #typed < LAYER_LENGTH then
+				typed = "-" .. typed
+			end
+		end
+		for _, k in ipairs(DIGIT_KEYS) do
+			if InputIsKeyJustDown(k[1]) and #typed < LAYER_LENGTH then typed = typed .. k[2] end
+		end
+		if typed ~= value then set(typed) end
+		if InputIsKeyJustDown(KEY_ENTER) or InputIsKeyJustDown(KEY_KEYPAD_ENTER) then
+			value = typed
+			done()
 		end
 	end
 end
@@ -293,29 +363,8 @@ mod_settings =
 		ui_name = "Panel layer (z-index)",
 		ui_description = "Making this number lower causes the SPELLBOOK panel\nto be drawn in front of more things in the UI.\nMaking it higher causes it to be drawn behind more things in the UI.",
 		value_default = PANEL_Z_DEFAULT,
-		text_max_length = 7,
-		allowed_characters = "-0123456789",
 		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
-	{
-		id = "reset_panel_z",
-		ui_name = "Reset panel layer (z-index)",
-		ui_description = "This button resets the panel layer (z-index) to the default, " .. PANEL_Z_DEFAULT .. ".",
-		not_setting = true,
-		-- a button while the layer isn't the default; dark grey text otherwise
-		ui_fn = function(_, gui, _, im_id, setting)
-			if ModSettingGetNextValue(PANEL_Z) ~= PANEL_Z_DEFAULT then
-				if GuiButton(gui, im_id, mod_setting_group_x_offset, 0, setting.ui_name) then
-					ModSettingSetNextValue(PANEL_Z, PANEL_Z_DEFAULT, false)
-					ModSettingSet(PANEL_Z, PANEL_Z_DEFAULT)
-				end
-				GuiTooltip(gui, setting.ui_description, "")
-			else
-				GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
-				GuiText(gui, mod_setting_group_x_offset, 0, setting.ui_name)
-				GuiTooltip(gui, setting.ui_description, "(The panel layer is already at its default.)")
-			end
-		end,
+		ui_fn = layer_ui,
 	},
 	{
 		-- the space around and between what the spellbook panel holds (files/ui/panel.lua: PAD). The

@@ -246,6 +246,8 @@ end
 -- A frame while the game is paused (OnPausePreUpdate). If the game is set to pause while the
 -- inventory is open, world updates stop, so the spellbook runs from here instead.
 function SB.paused_frame()
+	-- (the mod settings, on the pause screen, ask which spells the entries of a list name)
+	SB.answer_names_asked()
 	if inventory_pause then
 		SB.run_frame()
 	elseif gui ~= nil then

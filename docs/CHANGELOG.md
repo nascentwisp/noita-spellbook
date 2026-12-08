@@ -46,7 +46,7 @@ Not released yet.
   inventory when you pick it up, as the Sampo does, and Store all leaves it in its wand. It
   is for spells from other mods that keep something of their own on the spell, which they
   lose when stored. Add a spell by typing part of its name; right-click an entry to remove
-  it.
+  it. While a game is running, the list says which spells each entry names.
 - A new button in the mod's settings, "Reset all settings", puts every setting back to its
   default. It leaves the list of spells never stored alone, and the panel's position and
   size and your favorites, which have buttons of their own.

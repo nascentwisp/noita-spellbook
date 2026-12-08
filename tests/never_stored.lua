@@ -8,8 +8,13 @@
 -- Taken off the list, a card in the row is stored like any other.
 -- The list's lines in the menu: "Sampo" first, grey, which can't be removed; an entry, removed
 -- by a right-click; "Add a spell...", clicked and then typed into, Enter adding what was typed.
+-- While a game is running, each entry's line, and a line under what is being typed, say which
+-- spells it names.
 -- (a spell whose name has capitals, as the game's names have: the stand-in's own are lower case)
 EXTRA_ACTIONS = { { id = "RED_MAGIC", name = "Red Magic", description = "", sprite = "red.png", type = 0 } }
+-- (and spells with long names, eight and seventy of them, for the lines that say which spells an entry names)
+for i = 1, 8 do EXTRA_ACTIONS[#EXTRA_ACTIONS + 1] = { id = "LONG" .. i, name = "Long spell name number " .. i, description = "", sprite = "long.png", type = 6 } end
+for i = 1, 70 do EXTRA_ACTIONS[#EXTRA_ACTIONS + 1] = { id = "FILL" .. i, name = string.format("Filler spell number %02d", i), description = "", sprite = "fill.png", type = 6 } end
 dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
 add_comp(WAND, "ItemComponent", { inventory_slot = { 0, 0 } })
@@ -146,9 +151,10 @@ for i, st in ipairs(mod_settings) do if st.id then by_id[st.id], order[st.id] = 
 local head, lines = by_id.heading_never_store, by_id.never_store_list
 check(head and lines and head.not_setting and lines.not_setting and by_id.never_store and by_id.never_store.hidden,
   "the menu has a heading and the list's lines, neither a setting, and a hidden setting that holds the list")
-check(order.heading_never_store == order.panel_pad + 1 and order.never_store_list == order.heading_never_store + 1
-  and order.heading_shortcuts > order.never_store_list and order.heading_shortcuts <= order.never_store_list + 2,
-  "they are under Panel padding and above the keyboard shortcuts")
+local only_hidden = order.heading_shortcuts > order.never_store_list
+for i = order.never_store_list + 1, order.heading_shortcuts - 1 do only_hidden = only_hidden and mod_settings[i].hidden == true end
+check(order.heading_never_store == order.panel_pad + 1 and order.never_store_list == order.heading_never_store + 1 and only_hidden,
+  "they are under Panel padding and above the keyboard shortcuts (only hidden settings between)")
 local just_down = {}
 function InputIsKeyJustDown(k) return just_down[k] == true end
 local function draw() gui_log = {}; lines.ui_fn("spellbook", 1, false, 1, lines) end
@@ -308,6 +314,107 @@ keys_down[KEY.e] = nil
 check(find("button", typing("")), "a key held since before the click: nothing typed")
 hover_pattern = nil; draw(); draw()
 check(saved() == "bom\nlight", "(given up: nothing added)")
+
+-- Shift types a capital (either Shift), as in the panel's search box. An entry is kept as it
+-- was typed; which spells it names doesn't depend on its capitals, and neither does whether
+-- it is on the list already
+local function tap_shift(key, shown, right)
+  keys_down[right and 229 or 225] = true; tap(key, shown); keys_down[225], keys_down[229] = nil, nil
+end
+start(); tap_shift("r", ""); type_word("ed ", "R"); tap_shift("m", "Red ", true); type_word("agic", "Red M")
+hover_label = typing("Red Magic"); draw()
+check(find("button", typing("Red Magic")), "r and m typed with Shift held (the left one, then the right): Add: Red Magic_")
+tap("enter", "Red Magic")
+check(saved() == "bom\nlight\nRed Magic" and SB.never_stored("RED_MAGIC"), "Enter: Red Magic is on the list as it was typed")
+start(); type_word("red magic", ""); tap("enter", "red magic")
+start(); tap_shift("b", ""); type_word("om", "B"); tap("enter", "Bom")
+check(saved() == "bom\nlight\nRed Magic", "red magic and Bom typed then: neither is added (they are there already, capitals or not)")
+
+-- Which spells an entry names is shown on its line, while a game is running: the menu's Lua
+-- can't see the run's spells, so it asks for them in a hidden setting (never_store_ask: a
+-- number, then what it asks about, one on each line), and the mod answers in another on a
+-- paused frame (never_store_names). An entry's line is then "entry: the names" while they
+-- fit, or "entry: N spells" with the names in its tooltip, or "entry: no spell"
+local ASK, NAMES = "spellbook.never_store_ask", "spellbook.never_store_names"
+hover_label = nil; draw()
+check(find("button", "bom") and find("button", "light") and find("button", "Red Magic") and settings[NAMES] == nil,
+  "no answer so far (no frame of the run since the menu asked): the entries alone")
+check(settings[ASK] and settings[ASK]:match("^%d+\nbom\nlight\nRed Magic$"), "the menu has asked about its three entries: " .. tostring(settings[ASK]):gsub("\n", " / "))
+step_paused(); draw()
+check(find("button", "bom: bomb") and find("button", "light: light_bullet") and find("button", "Red Magic: Red Magic") and not find("button", "bom"),
+  "a paused frame later: each entry's line has the spell it names")
+check(#gui_log == 10 and tips_fit(), "(Sampo, three entries, Add a spell..., each with its tooltip)")
+click = { match = "light: light_bullet", right = true }; draw(); click = nil
+check(saved() == "bom\nRed Magic", "a right-click on such a line removes the entry all the same")
+list("bom\nzzz\nt"); draw(); step_paused(); draw()
+check(find("button", "zzz: no spell"), "an entry that names none: no spell")
+check(find("button", "t: light_bullet, splitter, acid_trail, teleport"), "one that names four: all four, in the game's order")
+-- more names than fit on the line: how many, and the names in the tooltip, on lines that fit
+list("long spell\nfiller"); draw(); step_paused(); draw()
+check(find("button", "long spell: 8 spells") and find("button", "filler: 70 spells"), "eight long names, and seventy: how many, in place of the names")
+local long_tip, filler_tip
+for _, w in ipairs(gui_log) do
+  if w[1] == "tooltip" and w[3]:find("^Names 8 spells: ") then long_tip = w[3] end
+  if w[1] == "tooltip" and w[3]:find("^Names 70 spells: ") then filler_tip = w[3] end
+end
+local function count(text, pattern) local n = 0 for _ in text:gmatch(pattern) do n = n + 1 end return n end
+check(long_tip and count(long_tip, "Long spell name number %d") == 8 and long_tip:find("number 8\nRight%-click to remove$") and tips_fit(),
+  "the eight are in its tooltip, on lines that fit, above how to remove it")
+local shown = filler_tip and count(filler_tip, "Filler spell number %d+") or 0
+check(shown > 6 and shown < 70 and count(filler_tip, "\n") == 7 and filler_tip:find(",\nand " .. (70 - shown) .. " more\nRight%-click to remove$"),
+  "the seventy: six lines of names (" .. shown .. " of them), then how many more")
+local answer = settings[NAMES]:match("\nfiller\t([^\n]*)")
+check(answer and answer:match("^70\t") and count(answer, "Filler spell number %d+") == 60, "(the mod hands over at most 60 names for an entry, with how many there are)")
+
+-- What is being typed into the Add line is asked about too: a grey line under it says which
+-- spells it names. It keeps what it says while the next answer is on its way, so it doesn't
+-- flick as each letter is typed
+list("bom"); hover_label = nil; draw(); step_paused()
+local function names_line() for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("^Names ") then return w end end end
+-- (a key going down, and the next drawing of the line: what is typed is asked about as the
+-- line is drawn with it)
+local function key(k) just_down[KEY[k]] = true; draw(); just_down = {}; draw() end
+start(); hover_pattern = "^Add: "
+draw()
+check(not names_line(), "nothing typed yet: no line under it")
+key("s"); key("p"); key("l")
+check(not names_line() and settings[ASK]:match("^%d+\nbom\nspl$"), "s, p, l: the menu asks about spl too; no answer yet, so no line")
+step_paused(); draw()
+local line = names_line()
+check(line and line[2] == "Names 1 spell: splitter" and line.color and line.color[1] == 0.6 and gui_log[#gui_log] == line,
+  "a paused frame later: Names 1 spell: splitter, grey, under the Add line")
+check(find("button", "bom: bomb"), "(the entries keep their names meanwhile)")
+key("back"); key("back")
+check(names_line() and names_line()[2] == "Names 1 spell: splitter", "Backspace twice (s is left): the line stays as it was until the answer comes")
+step_paused(); draw()
+line = names_line()
+check(line and line[2]:find("^Names 79 spells: splitter, Long spell name number 1, ") and line[2]:find("%.%.%.$") and GuiGetTextDimensions(nil, line[2]) <= 300,
+  "then: Names 79 spells, and as many names as fit on the line: " .. tostring(line and line[2]))
+key("z"); key("q"); step_paused(); draw()
+check(names_line() and names_line()[2] == "Names no spell", "s, z, q: Names no spell")
+key("back"); key("back"); key("back"); step_paused(); draw()
+check(not names_line(), "everything deleted: no line")
+key("b"); step_paused(); draw()
+check(names_line(), "(b: a line again)")
+hover_pattern = nil; draw(); draw()
+check(not names_line() and find("button", ADD), "the typing given up: no line")
+
+-- An answer from before the game was started isn't shown: the mods, and so the spells, may be
+-- others now. (The menu's Lua is new then; it asks with the next number, and shows nothing
+-- until that one is answered.) So at the main menu, with no run, the entries are alone
+settings[ASK], settings[NAMES] = "3\nbom", "3\nbom\t1\tsomething else"
+next_settings[ASK], next_settings[NAMES] = nil, nil
+load_settings()
+for _, st in ipairs(mod_settings) do
+  if st.id == "heading_never_store" then head = st end
+  if st.id == "never_store_list" then lines = st end
+end
+click = { match = "+ Spells never stored" }; draw_head(); click = nil
+draw(); draw()
+check(find("button", "bom") and not find("button", "bom: something else") and settings[ASK] == "4\nbom",
+  "the game started again, an old answer still in the settings: not shown, and the menu asks again")
+step_paused(); draw()
+check(find("button", "bom: bomb") and settings[NAMES]:match("^4\n"), "answered in a run: shown")
 
 -- "Reset all settings" leaves the list alone (tests/settings_menu.lua)
 list("")

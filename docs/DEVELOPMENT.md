@@ -80,6 +80,11 @@ it define.
   `SB.row_snapshot`, as the Sampo is: left where it is and not counted, its slot reserved.
   `SB.from_wands_cards` leaves such cards out. Copies stored before stay in their groups.
   "Reset all settings" leaves the list alone: it resets no hidden setting.
+  The menu shows which spells each entry names, and what is being typed. It has its own
+  Lua and can't see the run's spells, so it asks in the hidden setting `never_store_ask` (a
+  number that goes up, then the texts) and `SB.answer_names_asked` (core.lua), called on
+  each frame of the pause screen, answers in `never_store_names`. The menu shows only an
+  answer to something asked since it was loaded, so nothing at the main menu.
 - **Selection.** `SB.selected` is the selected page's key. `SB.line_page[type]` is the number
   of each line's page that was selected last (`SB.keep_line_page`), kept for every line
   however it is drawn; a line with the arrows shows it and goes back to it. Only a page there
@@ -430,7 +435,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `items_in_row.lua` | An item in the row (the Sampo): its slot left free, the pages following it. |
 | `pickups.lua` | Pickups with the inventory closed; a spell a script adds while it is open; one picked up as it opens. |
 | `entangled_worlds.lua` | A picked-up spell that Entangled Worlds still manages (tag `ew_des`): left alone until the tag is gone, then stored. The same for Store all on a wand with the tag, and `SB.remove_card` refusing such a card. |
-| `never_stored.lua` | The list of spells never stored: a spell on it left in the row as an item is, and in its wand by Store all; copies stored before; taken off the list; a game loaded. The list's lines in the settings menu: Sampo, an entry and its right-click, the typed "Add a spell..." line. |
+| `never_stored.lua` | The list of spells never stored: a spell on it left in the row as an item is, and in its wand by Store all; copies stored before; taken off the list; a game loaded. The list's lines in the settings menu: Sampo, an entry and its right-click, the typed "Add a spell..." line (capitals with Shift); which spells an entry and the typed text name, asked of the mod and answered on a paused frame. |
 | `store_all.lua` | Store all, and where wands can be edited. |
 | `follow_stored.lua` | The "Upon storing a spell" setting. |
 | `flights.lua` | A stored spell flying to its page's button, which blinks. |
@@ -629,6 +634,10 @@ From 1.3.0:
   to another slot and into a wand and back; Store all leaving it in its wand; stored once
   it is off the list. With Goki's Things: its Compressed Spells and Red, Green and Blue
   Magic keeping what they hold while on the list, under the names they have there.
+- [ ] The list saying which spells an entry names: the mod answering while the settings
+  are open on the pause screen (`OnPausePreUpdate` called there), the names on an entry's
+  line or in its tooltip, the grey line under what is typed not flicking as letters are
+  typed, and nothing shown at the main menu. Shift typing a capital in the Add line.
 
 ## Ideas not built
 

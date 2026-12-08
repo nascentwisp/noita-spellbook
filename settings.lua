@@ -196,11 +196,15 @@ end
 -- A list of the spells the spellbook leaves alone (SB.never_stored, files/core.lua), under a
 -- heading that folds. Each entry is part of a spell's name. Its lines:
 --   * "Sampo", grey text: the Sampo is never stored either, and it can't be taken off the list;
---   * one button for each entry: a right-click removes it;
---   * "Add a spell...": click it, then type (letters, digits, space, - ' , . and Backspace; a
---     key held down repeats) and press Enter, or click the line again: what was typed is put at
---     the list's end, unless it is nothing or already there. The mouse leaving the line, a
---     right-click on it, or folding the group gives the typing up.
+--   * one button for each entry: a right-click removes it. While a game is running it says
+--     which spells the entry names (see below): "entry: the names" while they fit on the
+--     line, otherwise "entry: 8 spells" with the names in its tooltip; "entry: no spell";
+--   * "Add a spell...": click it, then type (letters, capitals with Shift, digits, space,
+--     - ' , . and Backspace; a key held down repeats) and press Enter, or click the line
+--     again: what was typed is put at the list's end, unless it is nothing or already there
+--     (in any capitals). The mouse leaving the line, a right-click on it, or folding the
+--     group gives the typing up. While a game is running, a grey line under it says which
+--     spells what was typed so far names; it keeps what it says until the next answer comes.
 -- The entries are kept in the hidden setting "never_store", one on each line. While it is typed
 -- into, the line has spaces after it, as the layer's line has, so that it stays under the mouse.
 -- (The spells can't be picked from a list here: the menu doesn't have the spells of the mods
@@ -211,11 +215,103 @@ local ENTRY_KEYS = { { KEY_BACKSPACE }, { 44, " " }, { 45, "-" }, { 52, "'" }, {
 for i = 0, 25 do ENTRY_KEYS[#ENTRY_KEYS + 1] = { 4 + i, string.char(97 + i) } end
 for _, k in ipairs(DIGIT_KEYS) do ENTRY_KEYS[#ENTRY_KEYS + 1] = k end
 local ENTRY_IDS = 9000   -- widget IDs: the Add line's, and an entry's is this plus its number
+local KEY_LSHIFT, KEY_RSHIFT = 225, 229
 local SAMPO_TIP = "The Sampo is never stored, and can't be taken off this list."
 local ENTRY_TIP = "Spells with this in their name are never stored: one you pick up stays\nin the SPELLS inventory, in the same slot on every page."
 
 local adding = nil                 -- what was typed into the Add line so far; nil while it isn't typed into
 local add_typing = new_typing()
+
+-- Which spells an entry names. The menu can't see the spells of a run (it has its own Lua, and
+-- at the main menu no mod's spells are loaded), so it asks the mod, which answers on a frame
+-- of the pause screen (SB.answer_names_asked, files/core.lua): the hidden setting
+-- "never_store_ask" has a number and the texts asked about (the entries, and what is being
+-- typed), "never_store_names" the same number and each text's spells. The number goes up with
+-- each thing asked. Only an answer to something asked since this file was loaded is shown: an
+-- older one is from before the game was started, when the mods may have been others. So with
+-- no run (the main menu) the entries are shown alone.
+local NAMES_WIDTH = 300      -- the widest a line with names is drawn
+local NAMES_TIP_LINES = 6    -- the most lines of names in a tooltip
+local TIP_LENGTH = 74        -- the most characters of a tooltip's line
+local asked, asked_number, first_number = nil, nil, nil
+local names_text, names_number, names_by_text = nil, nil, {}
+
+local function ask_names(texts)
+	local body = table.concat(texts, "\n")
+	if body == asked then return end
+	local key = mod_id .. ".never_store_ask"
+	if not asked_number then
+		asked_number = tonumber(string.match(tostring(ModSettingGet(key) or ""), "^%d+")) or 0
+	end
+	asked_number = asked_number + 1
+	first_number = first_number or asked_number
+	asked = body
+	ModSettingSetNextValue(key, asked_number .. "\n" .. body, false)
+	ModSettingSet(key, asked_number .. "\n" .. body)
+end
+
+-- { count = how many spells, names = their names (not all, if there are many) }, or nil while
+-- there is no answer for the text.
+local function names_of(text)
+	local answer = tostring(ModSettingGet(mod_id .. ".never_store_names") or "")
+	if answer ~= names_text then
+		names_text, names_number, names_by_text = answer, nil, {}
+		local first = true
+		for line in string.gmatch(answer, "[^\n]+") do
+			if first then
+				names_number = tonumber(line)
+				first = false
+			else
+				local parts = {}
+				for part in string.gmatch(line, "[^\t]+") do parts[#parts + 1] = part end
+				if parts[1] and tonumber(parts[2]) then
+					local names = {}
+					for i = 3, #parts do names[#names + 1] = parts[i] end
+					names_by_text[parts[1]] = { count = tonumber(parts[2]), names = names }
+				end
+			end
+		end
+	end
+	if not (first_number and names_number and names_number >= first_number) then return nil end
+	return names_by_text[text]
+end
+
+local function how_many(info) return info.count .. (info.count == 1 and " spell" or " spells") end
+
+-- The names for a tooltip: "Names 8 spells: a, b," and so on, on lines of at most TIP_LENGTH
+-- characters, broken between names; after NAMES_TIP_LINES lines, "and 52 more".
+local function names_tip(info)
+	local lines, line, shown = {}, "Names " .. how_many(info) .. ":", 0
+	for i, name in ipairs(info.names) do
+		local piece = name .. (i < info.count and "," or "")
+		if #line + 1 + #piece > TIP_LENGTH then
+			if #lines + 1 == NAMES_TIP_LINES then break end
+			lines[#lines + 1] = line
+			line = piece
+		else
+			line = line .. " " .. piece
+		end
+		shown = i
+	end
+	lines[#lines + 1] = line
+	if shown < info.count then lines[#lines + 1] = "and " .. (info.count - shown) .. " more" end
+	return table.concat(lines, "\n")
+end
+
+-- The line under what is being typed: "Names 3 spells: a, b, c", with "..." in place of the
+-- names that don't fit in NAMES_WIDTH.
+local function names_line(gui, info)
+	if info.count == 0 then return "Names no spell" end
+	local s = "Names " .. how_many(info) .. ": " .. table.concat(info.names, ", ")
+	if GuiGetTextDimensions(gui, s) <= NAMES_WIDTH then return s end
+	local n = math.min(#s, math.floor(#s * NAMES_WIDTH / GuiGetTextDimensions(gui, s)))
+	while n > 1 and GuiGetTextDimensions(gui, string.sub(s, 1, n) .. "...") > NAMES_WIDTH do n = n - 1 end
+	-- (never cut inside a character)
+	while n > 1 and string.byte(s, n + 1) and string.byte(s, n + 1) >= 128 and string.byte(s, n + 1) < 192 do n = n - 1 end
+	return string.sub(s, 1, n) .. "..."
+end
+
+local typed_names = nil   -- the line under what is being typed, as last worked out
 
 local function never_store_ui(_, gui, _, _, setting)
 	add_typing.drawn = add_typing.drawn + 1
@@ -232,13 +328,35 @@ local function never_store_ui(_, gui, _, _, setting)
 		ModSettingSet(key, text)
 	end
 
+	-- (what the mod is asked about: the entries, and what is being typed)
+	local typed = adding and string.match(adding, "^%s*(.-)%s*$") or ""
+	local texts, there = {}, typed == ""
+	for i, entry in ipairs(entries) do
+		texts[i] = entry
+		if entry == typed then there = true end
+	end
+	if not there then texts[#texts + 1] = typed end
+	ask_names(texts)
+
 	GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
 	GuiText(gui, x, 0, "Sampo")
 	GuiTooltip(gui, SAMPO_TIP, "")
 	local removed = nil
 	for i, entry in ipairs(entries) do
-		local _, right_clicked = GuiButton(gui, ENTRY_IDS + i, x, 0, entry)
-		GuiTooltip(gui, ENTRY_TIP, "Right-click to remove")
+		local line, how = entry, "Right-click to remove"
+		local info = names_of(entry)
+		if info and info.count == 0 then
+			line = entry .. ": no spell"
+		elseif info then
+			line = entry .. ": " .. table.concat(info.names, ", ")
+			-- (too wide: also whenever the mod left names out, which it does past 60 of them)
+			if GuiGetTextDimensions(gui, line) > NAMES_WIDTH then
+				line = entry .. ": " .. how_many(info)
+				how = names_tip(info) .. "\n" .. how
+			end
+		end
+		local _, right_clicked = GuiButton(gui, ENTRY_IDS + i, x, 0, line)
+		GuiTooltip(gui, ENTRY_TIP, how)
 		if right_clicked then removed = i end
 	end
 	if removed then
@@ -255,13 +373,23 @@ local function never_store_ui(_, gui, _, _, setting)
 	local clicked, right_clicked = GuiButton(gui, ENTRY_IDS, x, 0, label)
 	local _, _, hovered = GuiGetPreviousWidgetInfo(gui)
 	GuiTooltip(gui, setting.ui_description, "Left-click, type part of a spell's name, then press Enter")
+	if typed == "" then
+		typed_names = nil
+	else
+		local info = names_of(typed)
+		if info then typed_names = names_line(gui, info) end
+	end
+	if typed_names then
+		GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
+		GuiText(gui, x, 0, typed_names)
+	end
 	-- (what was typed, without the spaces at its ends, goes on the list)
 	local function add()
 		local entry = string.match(adding, "^%s*(.-)%s*$")
 		adding = nil
 		if entry == "" then return end
 		for _, e in ipairs(entries) do
-			if e == entry then return end
+			if string.lower(e) == string.lower(entry) then return end
 		end
 		entries[#entries + 1] = entry
 		save()
@@ -273,11 +401,12 @@ local function never_store_ui(_, gui, _, _, setting)
 	elseif adding and not hovered then
 		adding = nil
 	elseif adding and InputIsKeyJustDown then
+		local shift = InputIsKeyDown and (InputIsKeyDown(KEY_LSHIFT) or InputIsKeyDown(KEY_RSHIFT))
 		read_keys(add_typing, ENTRY_KEYS, function(k)
 			if not k[2] then
 				adding = string.sub(adding, 1, -2)
 			elseif #adding < ENTRY_LENGTH then
-				adding = adding .. k[2]
+				adding = adding .. (shift and string.upper(k[2]) or k[2])
 			end
 		end)
 		if InputIsKeyJustDown(KEY_ENTER) or InputIsKeyJustDown(KEY_KEYPAD_ENTER) then add() end
@@ -553,6 +682,19 @@ mod_settings =
 	{
 		-- (hidden: the entries of the list above, one on each line)
 		id = "never_store",
+		value_default = "",
+		hidden = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		-- (hidden: what the list asks the mod, which spells its entries name; and the mod's answer)
+		id = "never_store_ask",
+		value_default = "",
+		hidden = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		id = "never_store_names",
 		value_default = "",
 		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,

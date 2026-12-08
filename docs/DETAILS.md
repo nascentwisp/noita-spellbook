@@ -243,8 +243,11 @@ Green and Blue Magic of Goki's Things, for example.
 
 - **To add to the list**, unfold it, click "Add a spell...", type part of the spell's name and
   press Enter. Every spell whose name contains what you typed is then on the list, in any
-  case, as with the [filter box](#filter-by-name): type the same text there to see which
-  spells it names.
+  case, as with the [filter box](#filter-by-name). Shift types a capital.
+- **Which spells an entry names** is on its line, while a game is running (the settings
+  opened from the pause screen): their names, or how many there are, with the names in its
+  tooltip. A line under what you are typing says the same for it. At the main menu the
+  entries are shown alone: the mods' spells aren't loaded there.
 - **To take an entry off**, right-click it. A spell in the SPELLS inventory that is no longer
   on the list is stored.
 - The Sampo is the list's first line: it is never stored, and can't be taken off.

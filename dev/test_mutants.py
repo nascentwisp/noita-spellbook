@@ -65,7 +65,7 @@ try:
     os.makedirs(os.path.join(work, "dev"))
     shutil.copy(os.path.join(mod, "dev", "workshop_description.lua"), os.path.join(work, "dev", "workshop_description.lua"))
     os.makedirs(os.path.join(work, "dev", "spellbook_dev"))
-    shutil.copy(os.path.join(mod, "dev", "spellbook_dev", "in_spellbook.lua"), os.path.join(work, "dev", "spellbook_dev", "in_spellbook.lua"))
+    shutil.copy(os.path.join(mod, "dev", "spellbook_dev", "test_controls.lua"), os.path.join(work, "dev", "spellbook_dev", "test_controls.lua"))
     os.chdir(work)
 
     tests = sorted(glob.glob("tests/*.lua"))

@@ -13,10 +13,6 @@ end
 
 ModLuaFileAppend("data/scripts/items/spell_refresh.lua", "mods/spellbook/files/appends/spell_refresh.lua")
 
--- For development only: while the mod "Spellbook dev tools" is enabled (dev/spellbook_dev, which
--- isn't part of the released mod), its test controls are loaded here, where they can reach SB.
-if ModIsEnabled and ModIsEnabled("spellbook_dev") then dofile_once("mods/spellbook_dev/in_spellbook.lua") end
-
 function OnWorldPostUpdate() SB.run_frame() end
 function OnPausedChanged(is_paused, is_inventory_pause) SB.paused_changed(is_paused, is_inventory_pause) end
 function OnPausePreUpdate() SB.paused_frame() end

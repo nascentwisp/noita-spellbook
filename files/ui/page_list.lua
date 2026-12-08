@@ -372,7 +372,7 @@ function List.draw(gui, player, rows, area, focus)
 	if SB.buttons.pressed then SB.ui.pager_pressed = nil end   -- (a new press: see pager)
 	View.set(area)
 	local x = area.x + area.inset
-	if #rows == 0 then W.text(gui, x, area.y + PAD - TEXT_TOP, "All spells hidden", W.DIM) end
+	if #rows == 0 then W.text(gui, x, area.y + PAD - TEXT_TOP, SB.text.panel.list_empty, W.DIM) end
 	local scroll = View.scroll(gui, rows, List.height(rows), focus)
 	local z = W.z
 	W.z = area.z

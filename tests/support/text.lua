@@ -1,0 +1,398 @@
+-- The wording the tests run on: files/text.lua as it was on 2026-12-08. The tests of the mod
+-- load this in place of files/text.lua (tests/support/stubs.lua), and put it in place of the
+-- menu's text in settings.lua (load_settings, tests/support/helpers.lua), so that they can say
+-- which words they expect, and a change of wording in files/text.lua doesn't fail them.
+-- tests/text.lua is the one test that reads files/text.lua itself: it checks that it has the
+-- same pieces as this file, with the same {words}, and that each still fits where it is shown.
+-- So this file changes only when a piece is added, removed or renamed: not when one is reworded.
+
+SPELLBOOK_TEXT = {}
+local T = SPELLBOOK_TEXT
+
+-- [menu text: start]
+-- =============================================================================================
+-- THE MOD SETTINGS MENU
+-- =============================================================================================
+-- A setting's `name` is its line in the menu (the game adds ": On", ": Off" or the choice after
+-- it), and its `tip` is the tooltip shown while the mouse is on that line. The menu draws a
+-- tooltip to the right of its line and doesn't keep it on the screen: a tooltip's line can have
+-- up to 74 characters.
+
+T.set = {}
+
+-- The first line. It reads "Panel: Expanded" or "Panel: Collapsed".
+T.set.panel_collapsed = {
+	name = "Panel",
+	expanded = "Expanded",
+	collapsed = "Collapsed",
+	tip = "Whether the SPELLBOOK panel is expanded, or collapsed to its title bar.",
+}
+
+-- A tick box.
+T.set.show_options = {
+	name = "Show panel options",
+	tip = "Show the options section of the SPELLBOOK panel",
+}
+
+-- A line that is typed into. It reads "Filter by name: bomb", or "Filter by name: (nothing)"
+-- while the filter is empty. This line gets long, so its tooltip's lines are short: up to 46
+-- characters. `how` is the tooltip's last line.
+T.set.filter_text = {
+	name = "Filter by name",
+	nothing = "(nothing)",
+	tip = {
+		"Lists only the spells with this in their name.",
+		"The same as the filter box in the panel.",
+	},
+	how = "Left-click, then type. Right-click to clear",
+}
+
+-- A tick box.
+T.set.show_unowned = {
+	name = "Show unowned spells",
+	tip = "Show placeholders in the SPELLS inventory for spells you don't own",
+}
+
+-- A tick box.
+T.set.only_faves = {
+	name = "Favorites only",
+	tip = {
+		"Only show the spells you have marked as favorites, with the star",
+		"in the top right corner of a spell in the SPELLS inventory",
+	},
+}
+
+-- A tick box.
+T.set.merge_categories = {
+	name = "Merge chapters",
+	tip = {
+		"Merge chapters for each spell type in the SPELLBOOK panel,",
+		"into a single chapter for all spells",
+	},
+}
+
+-- A tick box.
+T.set.group_uses = {
+	name = "Group uses",
+	tip = {
+		"Group copies of a limited-uses spell with different numbers of uses left,",
+		"into a single slot of the SPELLS inventory",
+	},
+}
+
+-- A choice of two. It reads "Show limited-uses spells with: Most uses on top".
+T.set.uses_order = {
+	name = "Show limited-uses spells with",
+	most = "Most uses on top",
+	fewest = "Least uses on top",
+	tip = {
+		"When limited-uses spells are grouped in a single slot of the SPELLS",
+		"inventory, the mod has to decide what order to show them in.",
+		"Either copies with most uses left should be shown on top,",
+		"or copies with least uses left.",
+		"(You can also untick 'Group uses' to give each number of uses left",
+		"a slot of its own.)",
+	},
+}
+
+-- A tick box.
+T.set.show_locked = {
+	name = "Show locked spells",
+	tip = "Show spells you haven't unlocked yet in the SPELLBOOK panel",
+}
+
+-- A choice of two. It reads "Upon storing a spell: Switch to that spell's page".
+T.set.on_store = {
+	name = "Upon storing a spell",
+	switch = "Switch to that spell's page",
+	keep = "Keep the currently selected page",
+	tip = {
+		"When a spell is stored, the mod can automatically switch to the",
+		"page it was stored at so it remains visible in the SPELLS inventory.",
+		"Or it can stay on the page you currently have selected.",
+	},
+}
+
+-- A line that is typed into. It reads "Panel layer (z-index): -400". `how` is the tooltip's
+-- last line.
+T.set.panel_z = {
+	name = "Panel layer (z-index)",
+	tip = {
+		"Making this number lower causes the SPELLBOOK panel",
+		"to be drawn in front of more things in the UI.",
+		"Making it higher causes it to be drawn behind more things in the UI.",
+	},
+	how = "Left-click, then type a number. Right-click to reset",
+}
+
+-- A slider.
+T.set.panel_pad = {
+	name = "Panel padding",
+	tip = "The space around and between the things in the SPELLBOOK panel.",
+}
+
+-- The list "Unmanaged spells", under a heading that folds ("+ Unmanaged spells").
+T.unmanaged = {
+	heading = "Unmanaged spells",
+	-- The list's first line, grey, and the last lines of its tooltip (its first lines are
+	-- `exact_tip`, below).
+	sampo = "Sampo (exact match)",
+	sampo_how = {
+		"Matches 1 spell: Sampo",
+		"Sampo can't be removed from this list",
+	},
+	-- An entry's line is the keyword alone ("bomb"), or this once a left-click has made it an
+	-- exact match. {keyword}: what was typed.
+	exact = "{keyword} (exact match)",
+	-- An entry's tooltip begins with one of these two: for a keyword, and for an exact match.
+	part_tip = {
+		"Spells with this keyword in their name are unmanaged: one you pick up",
+		"stays in the SPELLS inventory, in the same slot on every page.",
+	},
+	exact_tip = {
+		"The spell with exactly this name is unmanaged: one you pick up stays",
+		"in the SPELLS inventory, in the same slot on every page.",
+	},
+	-- Then, while a game is running, which spells it matches: one of these three, with the
+	-- spells' names after the last two ("Matches 6 spells: Bomb, Glitter bomb, ..."), and after
+	-- six lines of names, `more`. {n}: how many.
+	matches_none = "Matches no spells",
+	matches_one = "Matches 1 spell:",
+	matches_many = "Matches {n} spells:",
+	more = "and {n} more",
+	-- And an entry's tooltip ends with one of these two: for a keyword, and for an exact match.
+	part_how = {
+		"Left-click to make it an exact match",
+		"Right-click to remove",
+	},
+	exact_how = {
+		"Left-click to match part of a name again",
+		"Right-click to remove",
+	},
+	-- The list's last line, which is clicked and then typed into, and what it reads while it is
+	-- typed into. {typed}: what was typed so far.
+	add = "Add a keyword...",
+	typing = "Add: {typed}",
+	-- That line's tooltip while it isn't typed into, and the tooltip's last line.
+	tip = {
+		"Add a keyword: the spellbook does not manage a spell with it in its name.",
+		"An unmanaged spell stays in the SPELLS inventory when you pick it up,",
+		"and Store all leaves it in its wand. It is for spells from other mods",
+		"that store extra data to enable special functionality, which they would",
+		"lose in the spellbook.",
+	},
+	add_how = "Left-click, type a keyword, then press Enter",
+}
+
+-- The keyboard shortcuts, under a heading that folds ("+ Keyboard shortcuts"). A shortcut's
+-- line reads "Next page: F", "Next page: none", or "Next page: press a key..." once it is
+-- clicked. {code}: the number of a key that has no name. `how` is the last line of every
+-- shortcut's tooltip.
+T.shortcuts = {
+	heading = "Keyboard shortcuts",
+	none = "none",
+	waiting = "press a key...",
+	unknown_key = "key {code}",
+	how = "Left-click, then press a key. Right-click to unbind",
+}
+
+-- Each shortcut's line and the first line of its tooltip.
+T.key = {
+	store_held = { name = "Store all: Held wand", tip = "Stores every spell in your held wand" },
+	store_all = { name = "Store all: All wands", tip = "Stores every spell in all your wands" },
+	page_prev = { name = "Previous page", tip = "Switches to the previous page in the current chapter" },
+	page_next = { name = "Next page", tip = "Switches to the next page in the current chapter" },
+	line_prev = { name = "Previous chapter", tip = "Switches to the first page of the previous chapter" },
+	line_next = { name = "Next chapter", tip = "Switches to the first page of the next chapter" },
+	merge_categories = { name = "Merge chapters", tip = "Triggers 'Merge chapters' setting above" },
+	group_uses = { name = "Group uses", tip = "Triggers 'Group uses' setting above" },
+	show_unowned = { name = "Show unowned", tip = "Triggers 'Show unowned' setting above" },
+	only_faves = { name = "Favorites only", tip = "Triggers 'Favorites only' setting above" },
+	show_options = { name = "Show panel options", tip = "Triggers 'Show panel options' setting above" },
+	collapse = { name = "Collapse or expand the panel", tip = "Collapses/expands the panel" },
+	search = { name = "Filter by name", tip = "Focuses the 'Filter by name' bar" },
+}
+
+-- A button. Clicked once it reads `again`. Its tooltip is `tip`, then `hint`; while there is
+-- nothing to reset the button is grey and the tooltip ends with `at_default`.
+T.set.reset_all = {
+	name = "Reset all settings",
+	again = "Click again to reset all settings",
+	tip = {
+		"Resets every setting to its default, including the keyboard shortcuts.",
+		"Left alone: the unmanaged spells, and the panel's position and size",
+		"and your favorites, which have buttons of their own below.",
+	},
+	hint = "Right-click a single setting to reset only that one.",
+	at_default = "(Every setting is already at its default.)",
+}
+
+-- A button. While the panel is where it is to begin with, the button is grey and its tooltip
+-- ends with `at_default`.
+T.set.reset_panel_pos = {
+	name = "Reset panel position and size",
+	tip = {
+		"The SPELLBOOK panel can be dragged around by its title bar,",
+		"and resized by dragging the bottom right edges and corner.",
+		"This button resets the size and position to the default.",
+	},
+	at_default = "(The panel is already at its default size and position.)",
+}
+
+-- A button. Clicked once it reads `again`. Its tooltip is `tip`, then how many favorites
+-- there are: `none` (the button is grey then), `one` or `many`. {n}: how many.
+T.set.remove_faves = {
+	name = "Remove all favorites",
+	again = "Click again to remove all favorites",
+	tip = "Remove the star from every spell you have marked as a favorite.",
+	none = "(You have no favorites.)",
+	one = "You have 1 favorite.",
+	many = "You have {n} favorites.",
+}
+
+-- A tick box.
+T.set.keep_log = {
+	name = "Keep a log",
+	tip = "Keep a log of the mod's behaviour, for debugging and reporting issues.",
+}
+
+-- The log's last lines, under a heading that folds ("+ Log"). `empty` is shown, grey, while
+-- there are no lines.
+T.log = {
+	heading = "Log",
+	empty = "Nothing yet: the lines are filled in when a game is paused",
+}
+
+-- The menu's last line, grey. {version}: the mod's version, such as 1.3.0.
+T.set.version = {
+	name = "Version {version}",
+	tip = {
+		"The version of Spellbook Inventory you have",
+		"Please give it when reporting a problem",
+	},
+}
+-- [menu text: end]
+
+-- =============================================================================================
+-- IN THE GAME
+-- =============================================================================================
+-- Tooltips drawn in the game have no full stops, and the game doesn't keep one on the screen:
+-- a line of one can be as wide as the bookmark's first line below (67 characters), and no wider.
+
+-- The SPELLBOOK panel: its title, on the title bar; what the filter box says while it is
+-- empty; and what the page list says when it has no chapter to list.
+T.panel = {
+	title = "SPELLBOOK",
+	filter_empty = "Filter by name...",
+	list_empty = "All spells hidden",
+}
+
+-- The panel's four boxes, each drawn after "[x] " or "[ ] ". The panel is never narrower than
+-- its widest box: with these it is as narrow as "Proj. modifiers" beside a card allows, and
+-- "Merge chapters" is the longest that fits in that.
+T.box = {
+	show_unowned = "Show unowned",
+	only_faves = "Favorites only",
+	merge_categories = "Merge chapters",
+	group_uses = "Group uses",
+}
+
+-- The chapters' names, in the page list. A page has its chapter's name and its number
+-- ("Projectiles 2") in the page list's messages and above the SPELLS inventory.
+-- `all` is the one chapter that "Merge chapters" makes.
+T.chapter = {
+	all = "All spells",
+	projectiles = "Projectiles",
+	static = "Static projectiles",
+	modifiers = "Projectile modifiers",
+	multicasts = "Multicasts",
+	materials = "Materials",
+	other = "Other",
+	utility = "Utility",
+	passives = "Passives",
+	-- The shorter names the page list uses for two of them while the panel is too narrow for
+	-- the full ones. The panel's least width is what `modifiers_short` needs beside a card.
+	static_short = "Static proj.",
+	modifiers_short = "Proj. modifiers",
+}
+
+-- The line above the SPELLS inventory. It reads "Page: Projectiles 2" (or "Page: All pages
+-- hidden" with no page to show), and at its right end "Store all: Held wand / All wands",
+-- of which "Held wand" and "All wands" are buttons.
+T.row = {
+	page = "Page:",
+	no_pages = "All pages hidden",
+	store_all = "Store all:",
+	held = "Held wand",
+	between = "/",
+	all = "All wands",
+}
+
+-- Why a Store all button is grey: its tooltip, and the message when its shortcut is pressed.
+-- {perk}: the game's name for the perk. {mod}: another mod's name.
+T.store = {
+	no_held = "Select a wand in the quickbar first",
+	no_wands = "You have no wands",
+	not_here = "You cannot tinker with wands here",
+	blocked = "Wand editing is blocked by {perk}",
+	only_mountain = "Wands can only be edited in a Holy Mountain, or anywhere with {perk}",
+	other_mod_held = "{mod} has not handed this wand over yet",
+	other_mod_all = "{mod} has not handed one of your wands over yet",
+	empty_held = "Your held wand has no spells to store",
+	empty_all = "Your wands have no spells to store",
+}
+
+-- The tooltip of a faded slot in the SPELLS inventory, under the spell's name in capitals.
+-- A spell you have no copy of: `unowned`, and under it `locked` if it isn't unlocked yet.
+-- A spell whose copies can't be shown as a card: `unknown` or `not_shown`, and under it
+-- `stays_one` or `stays_many`. {id}: the spell's id. {n}: how many copies.
+T.slot = {
+	unowned = "You own no copies of this spell",
+	locked = "Not unlocked yet",
+	unknown = {
+		"Not in the game's spell list (ID {id})",
+		"The mod that added it may be disabled",
+	},
+	not_shown = "The game didn't show this spell",
+	stays_one = "Its 1 copy stays in the spellbook",
+	stays_many = "Its {n} copies stay in the spellbook",
+}
+
+-- The tooltip of the bookmark in the SPELLS inventory's last slot.
+T.bookmark = {
+	title = "SPELLBOOK BOOKMARK",
+	tip = {
+		"This bookmark stops the SPELLS inventory from filling up completely",
+		"The game can't move a spell into a full inventory,",
+		"even one organised by a magical spellbook",
+	},
+}
+
+-- The messages at the bottom left of the screen. Every one is written as `all` says, with the
+-- message in place of {message}. {page}: a page's name ("Projectiles 2"). {box}: a box's name.
+-- {spell}: a spell's name. {n}: how many spells.
+T.message = {
+	all = "Spellbook: {message}",
+	-- a page selected in the page list, or with a shortcut
+	page_selected = "{page} selected",
+	-- one of the panel's boxes clicked
+	ticked = "{box} ticked",
+	unticked = "{box} unticked",
+	-- a spell's star clicked
+	fave_added = "{spell} added to favorites",
+	fave_removed = "{spell} removed from favorites",
+	-- the title bar's arrow, and the button beside it
+	collapsed = "panel collapsed",
+	expanded = "panel expanded",
+	options_shown = "panel options shown",
+	options_hidden = "panel options hidden",
+	-- a spell picked up with the inventory closed: with the page it went to, or with none
+	-- (the filter leaves the spell out)
+	picked_up = "{spell} stored ({page})",
+	picked_up_no_page = "{spell} stored",
+	-- Store all
+	stored_one_held = "stored 1 spell from your held wand",
+	stored_many_held = "stored {n} spells from your held wand",
+	stored_one_all = "stored 1 spell from your wands",
+	stored_many_all = "stored {n} spells from your wands",
+}

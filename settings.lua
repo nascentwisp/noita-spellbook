@@ -12,6 +12,293 @@ local mod_id = "spellbook"
 local PANEL_POS, PANEL_WIDTH, PANEL_HEIGHT = "spellbook.panel_pos", "spellbook.panel_width", "spellbook.panel_height"
 local PANEL_Z_DEFAULT = "-400"
 
+-- The menu's text ---------------------------------------------------------------------------------
+-- Every piece of text a player reads is in files/text.lua, which says where each is shown. This
+-- file can't load that one, so the menu's part is copied in here, between the two marked lines,
+-- by dev/copy_text.lua (tests/text.lua fails while the copy is out of date). Don't edit it here:
+-- edit files/text.lua and copy again.
+local T = {}
+-- [menu text: start]
+-- =============================================================================================
+-- THE MOD SETTINGS MENU
+-- =============================================================================================
+-- A setting's `name` is its line in the menu (the game adds ": On", ": Off" or the choice after
+-- it), and its `tip` is the tooltip shown while the mouse is on that line. The menu draws a
+-- tooltip to the right of its line and doesn't keep it on the screen: a tooltip's line can have
+-- up to 74 characters.
+
+T.set = {}
+
+-- The first line. It reads "Panel: Expanded" or "Panel: Collapsed".
+T.set.panel_collapsed = {
+	name = "Panel",
+	expanded = "Expanded",
+	collapsed = "Collapsed",
+	tip = "Whether the SPELLBOOK panel is expanded, or collapsed to its title bar.",
+}
+
+-- A tick box.
+T.set.show_options = {
+	name = "Show panel options",
+	tip = "Show the options section of the SPELLBOOK panel",
+}
+
+-- A line that is typed into. It reads "Filter by name: bomb", or "Filter by name: (nothing)"
+-- while the filter is empty. This line gets long, so its tooltip's lines are short: up to 46
+-- characters. `how` is the tooltip's last line.
+T.set.filter_text = {
+	name = "Filter by name",
+	nothing = "(nothing)",
+	tip = {
+		"Lists only the spells with this in their name.",
+		"The same as the filter box in the panel.",
+	},
+	how = "Left-click, then type. Right-click to clear",
+}
+
+-- A tick box.
+T.set.show_unowned = {
+	name = "Show unowned spells",
+	tip = "Show placeholders in the SPELLS inventory for spells you don't own",
+}
+
+-- A tick box.
+T.set.only_faves = {
+	name = "Favorites only",
+	tip = {
+		"Only show the spells you have marked as favorites, with the star",
+		"in the top right corner of a spell in the SPELLS inventory",
+	},
+}
+
+-- A tick box.
+T.set.merge_categories = {
+	name = "Merge chapters",
+	tip = {
+		"Merge chapters for each spell type in the SPELLBOOK panel,",
+		"into a single chapter for all spells",
+	},
+}
+
+-- A tick box.
+T.set.group_uses = {
+	name = "Group uses",
+	tip = {
+		"Group copies of a limited-uses spell with different numbers of uses left,",
+		"into a single slot of the SPELLS inventory",
+	},
+}
+
+-- A choice of two. It reads "Show limited-uses spells with: Most uses on top".
+T.set.uses_order = {
+	name = "Show limited-uses spells with",
+	most = "Most uses on top",
+	fewest = "Least uses on top",
+	tip = {
+		"When limited-uses spells are grouped in a single slot of the SPELLS",
+		"inventory, the mod has to decide what order to show them in.",
+		"Either copies with most uses left should be shown on top,",
+		"or copies with least uses left.",
+		"(You can also untick 'Group uses' to give each number of uses left",
+		"a slot of its own.)",
+	},
+}
+
+-- A tick box.
+T.set.show_locked = {
+	name = "Show locked spells",
+	tip = "Show spells you haven't unlocked yet in the SPELLBOOK panel",
+}
+
+-- A choice of two. It reads "Upon storing a spell: Switch to that spell's page".
+T.set.on_store = {
+	name = "Upon storing a spell",
+	switch = "Switch to that spell's page",
+	keep = "Keep the currently selected page",
+	tip = {
+		"When a spell is stored, the mod can automatically switch to the",
+		"page it was stored at so it remains visible in the SPELLS inventory.",
+		"Or it can stay on the page you currently have selected.",
+	},
+}
+
+-- A line that is typed into. It reads "Panel layer (z-index): -400". `how` is the tooltip's
+-- last line.
+T.set.panel_z = {
+	name = "Panel layer (z-index)",
+	tip = {
+		"Making this number lower causes the SPELLBOOK panel",
+		"to be drawn in front of more things in the UI.",
+		"Making it higher causes it to be drawn behind more things in the UI.",
+	},
+	how = "Left-click, then type a number. Right-click to reset",
+}
+
+-- A slider.
+T.set.panel_pad = {
+	name = "Panel padding",
+	tip = "The space around and between the things in the SPELLBOOK panel.",
+}
+
+-- The list "Unmanaged spells", under a heading that folds ("+ Unmanaged spells").
+T.unmanaged = {
+	heading = "Unmanaged spells",
+	-- The list's first line, grey, and the last lines of its tooltip (its first lines are
+	-- `exact_tip`, below).
+	sampo = "Sampo (exact match)",
+	sampo_how = {
+		"Matches 1 spell: Sampo",
+		"Sampo can't be removed from this list",
+	},
+	-- An entry's line is the keyword alone ("bomb"), or this once a left-click has made it an
+	-- exact match. {keyword}: what was typed.
+	exact = "{keyword} (exact match)",
+	-- An entry's tooltip begins with one of these two: for a keyword, and for an exact match.
+	part_tip = {
+		"Spells with this keyword in their name are unmanaged: one you pick up",
+		"stays in the SPELLS inventory, in the same slot on every page.",
+	},
+	exact_tip = {
+		"The spell with exactly this name is unmanaged: one you pick up stays",
+		"in the SPELLS inventory, in the same slot on every page.",
+	},
+	-- Then, while a game is running, which spells it matches: one of these three, with the
+	-- spells' names after the last two ("Matches 6 spells: Bomb, Glitter bomb, ..."), and after
+	-- six lines of names, `more`. {n}: how many.
+	matches_none = "Matches no spells",
+	matches_one = "Matches 1 spell:",
+	matches_many = "Matches {n} spells:",
+	more = "and {n} more",
+	-- And an entry's tooltip ends with one of these two: for a keyword, and for an exact match.
+	part_how = {
+		"Left-click to make it an exact match",
+		"Right-click to remove",
+	},
+	exact_how = {
+		"Left-click to match part of a name again",
+		"Right-click to remove",
+	},
+	-- The list's last line, which is clicked and then typed into, and what it reads while it is
+	-- typed into. {typed}: what was typed so far.
+	add = "Add a keyword...",
+	typing = "Add: {typed}",
+	-- That line's tooltip while it isn't typed into, and the tooltip's last line.
+	tip = {
+		"Add a keyword: the spellbook does not manage a spell with it in its name.",
+		"An unmanaged spell stays in the SPELLS inventory when you pick it up,",
+		"and Store all leaves it in its wand. It is for spells from other mods",
+		"that store extra data to enable special functionality, which they would",
+		"lose in the spellbook.",
+	},
+	add_how = "Left-click, type a keyword, then press Enter",
+}
+
+-- The keyboard shortcuts, under a heading that folds ("+ Keyboard shortcuts"). A shortcut's
+-- line reads "Next page: F", "Next page: none", or "Next page: press a key..." once it is
+-- clicked. {code}: the number of a key that has no name. `how` is the last line of every
+-- shortcut's tooltip.
+T.shortcuts = {
+	heading = "Keyboard shortcuts",
+	none = "none",
+	waiting = "press a key...",
+	unknown_key = "key {code}",
+	how = "Left-click, then press a key. Right-click to unbind",
+}
+
+-- Each shortcut's line and the first line of its tooltip.
+T.key = {
+	store_held = { name = "Store all: Held wand", tip = "Stores every spell in your held wand" },
+	store_all = { name = "Store all: All wands", tip = "Stores every spell in all your wands" },
+	page_prev = { name = "Previous page", tip = "Switches to the previous page in the current chapter" },
+	page_next = { name = "Next page", tip = "Switches to the next page in the current chapter" },
+	line_prev = { name = "Previous chapter", tip = "Switches to the first page of the previous chapter" },
+	line_next = { name = "Next chapter", tip = "Switches to the first page of the next chapter" },
+	merge_categories = { name = "Merge chapters", tip = "Triggers 'Merge chapters' setting above" },
+	group_uses = { name = "Group uses", tip = "Triggers 'Group uses' setting above" },
+	show_unowned = { name = "Show unowned", tip = "Triggers 'Show unowned' setting above" },
+	only_faves = { name = "Favorites only", tip = "Triggers 'Favorites only' setting above" },
+	show_options = { name = "Show panel options", tip = "Triggers 'Show panel options' setting above" },
+	collapse = { name = "Collapse or expand the panel", tip = "Collapses/expands the panel" },
+	search = { name = "Filter by name", tip = "Focuses the 'Filter by name' bar" },
+}
+
+-- A button. Clicked once it reads `again`. Its tooltip is `tip`, then `hint`; while there is
+-- nothing to reset the button is grey and the tooltip ends with `at_default`.
+T.set.reset_all = {
+	name = "Reset all settings",
+	again = "Click again to reset all settings",
+	tip = {
+		"Resets every setting to its default, including the keyboard shortcuts.",
+		"Left alone: the unmanaged spells, and the panel's position and size",
+		"and your favorites, which have buttons of their own below.",
+	},
+	hint = "Right-click a single setting to reset only that one.",
+	at_default = "(Every setting is already at its default.)",
+}
+
+-- A button. While the panel is where it is to begin with, the button is grey and its tooltip
+-- ends with `at_default`.
+T.set.reset_panel_pos = {
+	name = "Reset panel position and size",
+	tip = {
+		"The SPELLBOOK panel can be dragged around by its title bar,",
+		"and resized by dragging the bottom right edges and corner.",
+		"This button resets the size and position to the default.",
+	},
+	at_default = "(The panel is already at its default size and position.)",
+}
+
+-- A button. Clicked once it reads `again`. Its tooltip is `tip`, then how many favorites
+-- there are: `none` (the button is grey then), `one` or `many`. {n}: how many.
+T.set.remove_faves = {
+	name = "Remove all favorites",
+	again = "Click again to remove all favorites",
+	tip = "Remove the star from every spell you have marked as a favorite.",
+	none = "(You have no favorites.)",
+	one = "You have 1 favorite.",
+	many = "You have {n} favorites.",
+}
+
+-- A tick box.
+T.set.keep_log = {
+	name = "Keep a log",
+	tip = "Keep a log of the mod's behaviour, for debugging and reporting issues.",
+}
+
+-- The log's last lines, under a heading that folds ("+ Log"). `empty` is shown, grey, while
+-- there are no lines.
+T.log = {
+	heading = "Log",
+	empty = "Nothing yet: the lines are filled in when a game is paused",
+}
+
+-- The menu's last line, grey. {version}: the mod's version, such as 1.3.0.
+T.set.version = {
+	name = "Version {version}",
+	tip = {
+		"The version of Spellbook Inventory you have",
+		"Please give it when reporting a problem",
+	},
+}
+-- [menu text: end]
+
+-- (a piece with several lines is written as a list of them: each list is made one text)
+local function join_lines(t)
+	for k, v in pairs(t) do
+		if type(v) == "table" then
+			if type(v[1]) == "string" then t[k] = table.concat(v, "\n") else join_lines(v) end
+		end
+	end
+end
+join_lines(T)
+
+-- A piece of text with its {words} filled in: fill("Version {version}", { version = "1.3.0" }).
+local function fill(text, values)
+	return (string.gsub(text, "{(%w+)}", function(word)
+		if values[word] ~= nil then return tostring(values[word]) end
+	end))
+end
+
 -- Groups ----------------------------------------------------------------------------------------
 -- A group of settings under a heading that folds: one button, "+ Name" while folded and "- Name"
 -- while not, white like a setting's name and with no tooltip; a click unfolds or folds it. Every
@@ -52,7 +339,7 @@ for i = 0, 25 do KEY_NAMES[4 + i] = string.char(65 + i) end
 for i = 1, 9 do KEY_NAMES[29 + i] = tostring(i); KEY_NAMES[88 + i] = "Keypad " .. i end
 KEY_NAMES[39] = "0"
 for i = 1, 12 do KEY_NAMES[57 + i] = "F" .. i end
-local function key_name(code) return KEY_NAMES[code] or ("key " .. code) end
+local function key_name(code) return KEY_NAMES[code] or fill(T.shortcuts.unknown_key, { code = code }) end
 
 local binding = nil   -- the id of the shortcut waiting for a key
 
@@ -64,10 +351,10 @@ local function shortcut_ui(_, gui, _, im_id, setting)
 	local key = mod_id .. "." .. setting.id
 	local code = tonumber(ModSettingGetNextValue(key))
 	local waiting = binding == setting.id
-	local shown = waiting and "press a key..." or (code and key_name(code) or "none")
+	local shown = waiting and T.shortcuts.waiting or (code and key_name(code) or T.shortcuts.none)
 	local clicked, right_clicked = GuiButton(gui, im_id, mod_setting_group_x_offset + GROUP_INDENT, 0, setting.ui_name .. ": " .. shown)
 	local _, _, hovered = GuiGetPreviousWidgetInfo(gui)
-	GuiTooltip(gui, setting.ui_description, "Left-click, then press a key. Right-click to unbind")
+	GuiTooltip(gui, setting.ui_description, T.shortcuts.how)
 	local function set(value)
 		ModSettingSetNextValue(key, value, false)
 		ModSettingSet(key, value)
@@ -152,7 +439,7 @@ local function layer_ui(_, gui, _, im_id, setting)
 	end
 	local clicked, right_clicked = GuiButton(gui, im_id, mod_setting_group_x_offset, 0, label)
 	local _, _, hovered = GuiGetPreviousWidgetInfo(gui)
-	GuiTooltip(gui, setting.ui_description, "Left-click, then type a number. Right-click to reset")
+	GuiTooltip(gui, setting.ui_description, T.set.panel_z.how)
 	local function set(v)
 		ModSettingSetNextValue(key, v, false)
 		ModSettingSet(key, v)
@@ -231,11 +518,7 @@ for i = 0, 25 do ENTRY_KEYS[#ENTRY_KEYS + 1] = { 4 + i, string.char(97 + i) } en
 for _, k in ipairs(DIGIT_KEYS) do ENTRY_KEYS[#ENTRY_KEYS + 1] = k end
 local ENTRY_IDS = 9000   -- widget IDs: the Add line's, and an entry's is this plus its number
 local KEY_LSHIFT, KEY_RSHIFT = 225, 229
-local ENTRY_TIP = "Spells with this keyword in their name are unmanaged: one you pick up\nstays in the SPELLS inventory, in the same slot on every page."
-local EXACT_TIP = "The spell with exactly this name is unmanaged: one you pick up stays\nin the SPELLS inventory, in the same slot on every page."
-local PART_HOW = "Left-click to make it an exact match\nRight-click to remove"
-local EXACT_HOW = "Left-click to match part of a name again\nRight-click to remove"
-local SAMPO_HOW = "Matches 1 spell: Sampo\nSampo can't be removed from this list"
+local U = T.unmanaged   -- the list's text
 
 local adding = nil                 -- what was typed into the Add line so far; nil while it isn't typed into
 local add_typing = new_typing()
@@ -293,14 +576,12 @@ local function names_of(text)
 	return names_by_text[text]
 end
 
-local function how_many(info) return info.count .. (info.count == 1 and " spell" or " spells") end
-
 -- The names for a tooltip: "Matches 8 spells: a, b," and so on, on lines of at most TIP_LENGTH
 -- characters, broken between names; after NAMES_TIP_LINES lines, "and 52 more". With none,
 -- "Matches no spells".
 local function names_tip(info)
-	if info.count == 0 then return "Matches no spells" end
-	local lines, line, shown = {}, "Matches " .. how_many(info) .. ":", 0
+	if info.count == 0 then return U.matches_none end
+	local lines, line, shown = {}, info.count == 1 and U.matches_one or fill(U.matches_many, { n = info.count }), 0
 	for i, name in ipairs(info.names) do
 		local piece = name .. (i < info.count and "," or "")
 		if #line + 1 + #piece > TIP_LENGTH then
@@ -313,7 +594,7 @@ local function names_tip(info)
 		shown = i
 	end
 	lines[#lines + 1] = line
-	if shown < info.count then lines[#lines + 1] = "and " .. (info.count - shown) .. " more" end
+	if shown < info.count then lines[#lines + 1] = fill(U.more, { n = info.count - shown }) end
 	return table.concat(lines, "\n")
 end
 
@@ -345,16 +626,16 @@ local function unmanaged_ui(_, gui, _, _, setting)
 	ask_names(texts)
 
 	GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
-	GuiText(gui, x, 0, "Sampo (exact match)")
-	GuiTooltip(gui, EXACT_TIP, SAMPO_HOW)
+	GuiText(gui, x, 0, U.sampo)
+	GuiTooltip(gui, U.exact_tip, U.sampo_how)
 	local removed, switched = nil, nil
 	for i, entry in ipairs(entries) do
 		local exact = string.sub(entry, 1, 1) == "="
-		local how = exact and EXACT_HOW or PART_HOW
+		local how = exact and U.exact_how or U.part_how
 		local info = names_of(entry)
 		if info then how = names_tip(info) .. "\n" .. how end
-		local clicked, right_clicked = GuiButton(gui, ENTRY_IDS + i, x, 0, exact and (string.sub(entry, 2) .. " (exact match)") or entry)
-		GuiTooltip(gui, exact and EXACT_TIP or ENTRY_TIP, how)
+		local clicked, right_clicked = GuiButton(gui, ENTRY_IDS + i, x, 0, exact and fill(U.exact, { keyword = string.sub(entry, 2) }) or entry)
+		GuiTooltip(gui, exact and U.exact_tip or U.part_tip, how)
 		if right_clicked then removed = i elseif clicked then switched = i end
 	end
 	if removed then
@@ -373,10 +654,10 @@ local function unmanaged_ui(_, gui, _, _, setting)
 		end
 	end
 
-	local label = "Add a keyword..."
+	local label = U.add
 	if adding then
-		label = "Add: " .. adding .. "_"
-		local least = GuiGetTextDimensions(gui, "Add: " .. string.rep("0", ENTRY_LENGTH) .. "_")
+		label = fill(U.typing, { typed = adding .. "_" })
+		local least = GuiGetTextDimensions(gui, fill(U.typing, { typed = string.rep("0", ENTRY_LENGTH) .. "_" }))
 		while GuiGetTextDimensions(gui, label) < least do label = label .. " " end
 	end
 	local clicked, right_clicked = GuiButton(gui, ENTRY_IDS, x, 0, label)
@@ -385,7 +666,7 @@ local function unmanaged_ui(_, gui, _, _, setting)
 	-- answer, until the next one comes)
 	if not adding then
 		typed_tip = nil
-		GuiTooltip(gui, setting.ui_description, "Left-click, type a keyword, then press Enter")
+		GuiTooltip(gui, setting.ui_description, U.add_how)
 	else
 		local info = typed ~= "" and names_of(typed)
 		if typed == "" then typed_tip = nil elseif info then typed_tip = names_tip(info) end
@@ -439,7 +720,7 @@ local function filter_ui(_, gui, _, im_id, setting)
 	local value = tostring(ModSettingGetNextValue(key) or "")
 	filter_typing.drawn = filter_typing.drawn + 1
 	if not typing_filter then filter_typing.held = nil end
-	local label = setting.ui_name .. ": " .. (value ~= "" and value or "(nothing)")
+	local label = setting.ui_name .. ": " .. (value ~= "" and value or T.set.filter_text.nothing)
 	if typing_filter then
 		label = setting.ui_name .. ": " .. value .. "_"
 		local least = GuiGetTextDimensions(gui, setting.ui_name .. ": " .. string.rep("0", ENTRY_LENGTH) .. "_")
@@ -447,7 +728,7 @@ local function filter_ui(_, gui, _, im_id, setting)
 	end
 	local clicked, right_clicked = GuiButton(gui, im_id, mod_setting_group_x_offset, 0, label)
 	local _, _, hovered = GuiGetPreviousWidgetInfo(gui)
-	GuiTooltip(gui, setting.ui_description, "Left-click, then type. Right-click to clear")
+	GuiTooltip(gui, setting.ui_description, T.set.filter_text.how)
 	local function set(v)
 		ModSettingSetNextValue(key, v, false)
 		ModSettingSet(key, v)
@@ -514,12 +795,12 @@ local function log_ui(_, gui)
 	end
 	if first then
 		GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
-		GuiText(gui, x, 0, "Nothing yet: the lines are filled in when a game is paused")
+		GuiText(gui, x, 0, T.log.empty)
 	end
 end
 
-local function shortcut(id, name, description)
-	return { id = "key_" .. id, ui_name = name, ui_description = description, value_default = "",
+local function shortcut(id)
+	return { id = "key_" .. id, ui_name = T.key[id].name, ui_description = T.key[id].tip, value_default = "",
 		scope = MOD_SETTING_SCOPE_RUNTIME, ui_fn = shortcut_ui }
 end
 
@@ -574,11 +855,11 @@ local function reset_all_ui(_, gui, _, im_id, setting)
 		if armed == setting.id then armed = nil end
 		GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
 		GuiText(gui, mod_setting_group_x_offset, 0, setting.ui_name)
-		GuiTooltip(gui, setting.ui_description, "(Every setting is already at its default.)")
+		GuiTooltip(gui, setting.ui_description, T.set.reset_all.at_default)
 		return
 	end
-	local reset = two_clicks(gui, im_id, setting.id, setting.ui_name, "Click again to reset all settings")
-	GuiTooltip(gui, setting.ui_description, "Right-click a single setting to reset only that one.")
+	local reset = two_clicks(gui, im_id, setting.id, setting.ui_name, T.set.reset_all.again)
+	GuiTooltip(gui, setting.ui_description, T.set.reset_all.hint)
 	if reset then
 		for _, r in ipairs(resettable()) do
 			ModSettingSetNextValue(r[1], r[2], false)
@@ -600,11 +881,11 @@ local function remove_faves_ui(_, gui, _, im_id, setting)
 		if armed == setting.id then armed = nil end
 		GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
 		GuiText(gui, mod_setting_group_x_offset, 0, setting.ui_name)
-		GuiTooltip(gui, setting.ui_description, "(You have no favorites.)")
+		GuiTooltip(gui, setting.ui_description, T.set.remove_faves.none)
 		return
 	end
-	local remove = two_clicks(gui, im_id, setting.id, setting.ui_name, "Click again to remove all favorites")
-	GuiTooltip(gui, setting.ui_description, "You have " .. n .. (n == 1 and " favorite." or " favorites."))
+	local remove = two_clicks(gui, im_id, setting.id, setting.ui_name, T.set.remove_faves.again)
+	GuiTooltip(gui, setting.ui_description, n == 1 and T.set.remove_faves.one or fill(T.set.remove_faves.many, { n = n }))
 	if remove then
 		ModSettingSetNextValue(key, "", false)
 		ModSettingSet(key, "")
@@ -619,7 +900,7 @@ end
 local function collapsed_ui(_, gui, _, im_id, setting)
 	local key = mod_id .. "." .. setting.id
 	local collapsed = ModSettingGetNextValue(key) == true
-	local clicked, right_clicked = GuiButton(gui, im_id, mod_setting_group_x_offset, 0, setting.ui_name .. ": " .. (collapsed and "Collapsed" or "Expanded"))
+	local clicked, right_clicked = GuiButton(gui, im_id, mod_setting_group_x_offset, 0, setting.ui_name .. ": " .. (collapsed and T.set.panel_collapsed.collapsed or T.set.panel_collapsed.expanded))
 	GuiTooltip(gui, setting.ui_description, "")
 	local value = collapsed
 	if right_clicked then value = false elseif clicked then value = not collapsed end
@@ -629,8 +910,8 @@ local function collapsed_ui(_, gui, _, im_id, setting)
 	end
 end
 
--- The settings' tooltips (ui_description, and a shortcut's first line) are the author's own
--- wording and line breaks: full sentences. Don't reword them.
+-- The settings' names and tooltips are in the menu's text, above (T.set, by a setting's id;
+-- T.key for the shortcuts): the author's own wording and line breaks.
 mod_settings_version = 5
 mod_settings =
 {
@@ -640,8 +921,8 @@ mod_settings =
 	{
 		-- whether the spellbook panel is collapsed to its title bar: the arrow on it changes it too
 		id = "panel_collapsed",
-		ui_name = "Panel",
-		ui_description = "Whether the SPELLBOOK panel is expanded, or collapsed to its title bar.",
+		ui_name = T.set.panel_collapsed.name,
+		ui_description = T.set.panel_collapsed.tip,
 		value_default = false,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 		ui_fn = collapsed_ui,
@@ -650,60 +931,60 @@ mod_settings =
 		-- whether the spellbook panel shows its options, the search box and the four boxes: the
 		-- button on its title bar changes it too
 		id = "show_options",
-		ui_name = "Show panel options",
-		ui_description = "Show the options section of the SPELLBOOK panel",
+		ui_name = T.set.show_options.name,
+		ui_description = T.set.show_options.tip,
 		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
 		-- the text of the panel's filter box (SB.search_text): emptied when a game starts
 		id = "filter_text",
-		ui_name = "Filter by name",
-		ui_description = "Lists only the spells with this in their name.\nThe same as the filter box in the panel.",
+		ui_name = T.set.filter_text.name,
+		ui_description = T.set.filter_text.tip,
 		value_default = "",
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 		ui_fn = filter_ui,
 	},
 	{
 		id = "show_unowned",
-		ui_name = "Show unowned spells",
-		ui_description = "Show placeholders in the SPELLS inventory for spells you don't own",
+		ui_name = T.set.show_unowned.name,
+		ui_description = T.set.show_unowned.tip,
 		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
 		id = "only_faves",
-		ui_name = "Favorites only",
-		ui_description = "Only show the spells you have marked as favorites, with the star\nin the top right corner of a spell in the SPELLS inventory",
+		ui_name = T.set.only_faves.name,
+		ui_description = T.set.only_faves.tip,
 		value_default = false,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
 		id = "merge_categories",
-		ui_name = "Merge chapters",
-		ui_description = "Merge chapters for each spell type in the SPELLBOOK panel,\ninto a single chapter for all spells",
+		ui_name = T.set.merge_categories.name,
+		ui_description = T.set.merge_categories.tip,
 		value_default = false,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
 		id = "group_uses",
-		ui_name = "Group uses",
-		ui_description = "Group copies of a limited-uses spell with different numbers of uses left,\ninto a single slot of the SPELLS inventory",
+		ui_name = T.set.group_uses.name,
+		ui_description = T.set.group_uses.tip,
 		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
 		id = "uses_order",
-		ui_name = "Show limited-uses spells with",
-		ui_description = "When limited-uses spells are grouped in a single slot of the SPELLS\ninventory, the mod has to decide what order to show them in.\nEither copies with most uses left should be shown on top,\nor copies with least uses left.\n(You can also untick 'Group uses' to give each number of uses left\na slot of its own.)",
+		ui_name = T.set.uses_order.name,
+		ui_description = T.set.uses_order.tip,
 		value_default = "most",
-		values = { { "most", "Most uses on top" }, { "fewest", "Least uses on top" } },
+		values = { { "most", T.set.uses_order.most }, { "fewest", T.set.uses_order.fewest } },
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
 		id = "show_locked",
-		ui_name = "Show locked spells",
-		ui_description = "Show spells you haven't unlocked yet in the SPELLBOOK panel",
+		ui_name = T.set.show_locked.name,
+		ui_description = T.set.show_locked.tip,
 		value_default = false,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
@@ -717,10 +998,10 @@ mod_settings =
 	},
 	{
 		id = "on_store",
-		ui_name = "Upon storing a spell",
-		ui_description = "When a spell is stored, the mod can automatically switch to the\npage it was stored at so it remains visible in the SPELLS inventory.\nOr it can stay on the page you currently have selected.",
+		ui_name = T.set.on_store.name,
+		ui_description = T.set.on_store.tip,
 		value_default = "switch",
-		values = { { "switch", "Switch to that spell's page" }, { "keep", "Keep the currently selected page" } },
+		values = { { "switch", T.set.on_store.switch }, { "keep", T.set.on_store.keep } },
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
@@ -747,8 +1028,8 @@ mod_settings =
 	{
 		-- the spellbook panel's layer (files/ui/widgets.lua: W.read_panel_z); not a whole number: the usual
 		id = "panel_z",
-		ui_name = "Panel layer (z-index)",
-		ui_description = "Making this number lower causes the SPELLBOOK panel\nto be drawn in front of more things in the UI.\nMaking it higher causes it to be drawn behind more things in the UI.",
+		ui_name = T.set.panel_z.name,
+		ui_description = T.set.panel_z.tip,
 		value_default = PANEL_Z_DEFAULT,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 		ui_fn = layer_ui,
@@ -757,19 +1038,19 @@ mod_settings =
 		-- the space around and between what the spellbook panel holds (files/ui/panel.lua: PAD). The
 		-- slider gives fractions; the panel takes the nearest whole number
 		id = "panel_pad",
-		ui_name = "Panel padding",
-		ui_description = "The space around and between the things in the SPELLBOOK panel.",
+		ui_name = T.set.panel_pad.name,
+		ui_description = T.set.panel_pad.tip,
 		value_default = 4,
 		value_min = 2,
 		value_max = 8,
 		value_display_formatting = " $0",
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
-	heading("unmanaged", "Unmanaged spells"),
+	heading("unmanaged", U.heading),
 	{
 		id = "unmanaged_list",
-		ui_name = "Unmanaged spells",
-		ui_description = "Add a keyword: the spellbook does not manage a spell with it in its name.\nAn unmanaged spell stays in the SPELLS inventory when you pick it up,\nand Store all leaves it in its wand. It is for spells from other mods\nthat store extra data to enable special functionality, which they would\nlose in the spellbook.",
+		ui_name = U.heading,
+		ui_description = U.tip,
 		not_setting = true,
 		ui_fn = unmanaged_ui,
 	},
@@ -793,24 +1074,24 @@ mod_settings =
 		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
-	heading("shortcuts", "Keyboard shortcuts"),
-	shortcut("store_held", "Store all: Held wand", "Stores every spell in your held wand"),
-	shortcut("store_all", "Store all: All wands", "Stores every spell in all your wands"),
-	shortcut("page_prev", "Previous page", "Switches to the previous page in the current chapter"),
-	shortcut("page_next", "Next page", "Switches to the next page in the current chapter"),
-	shortcut("line_prev", "Previous chapter", "Switches to the first page of the previous chapter"),
-	shortcut("line_next", "Next chapter", "Switches to the first page of the next chapter"),
-	shortcut("merge_categories", "Merge chapters", "Triggers 'Merge chapters' setting above"),
-	shortcut("group_uses", "Group uses", "Triggers 'Group uses' setting above"),
-	shortcut("show_unowned", "Show unowned", "Triggers 'Show unowned' setting above"),
-	shortcut("only_faves", "Favorites only", "Triggers 'Favorites only' setting above"),
-	shortcut("show_options", "Show panel options", "Triggers 'Show panel options' setting above"),
-	shortcut("collapse", "Collapse or expand the panel", "Collapses/expands the panel"),
-	shortcut("search", "Filter by name", "Focuses the 'Filter by name' bar"),
+	heading("shortcuts", T.shortcuts.heading),
+	shortcut("store_held"),
+	shortcut("store_all"),
+	shortcut("page_prev"),
+	shortcut("page_next"),
+	shortcut("line_prev"),
+	shortcut("line_next"),
+	shortcut("merge_categories"),
+	shortcut("group_uses"),
+	shortcut("show_unowned"),
+	shortcut("only_faves"),
+	shortcut("show_options"),
+	shortcut("collapse"),
+	shortcut("search"),
 	{
 		id = "reset_all",
-		ui_name = "Reset all settings",
-		ui_description = "Resets every setting to its default, including the keyboard shortcuts.\nLeft alone: the unmanaged spells, and the panel's position and size\nand your favorites, which have buttons of their own below.",
+		ui_name = T.set.reset_all.name,
+		ui_description = T.set.reset_all.tip,
 		not_setting = true,
 		ui_fn = reset_all_ui,
 	},
@@ -818,8 +1099,8 @@ mod_settings =
 	-- own order)
 	{
 		id = "reset_panel_pos",
-		ui_name = "Reset panel position and size",
-		ui_description = "The SPELLBOOK panel can be dragged around by its title bar,\nand resized by dragging the bottom right edges and corner.\nThis button resets the size and position to the default.",
+		ui_name = T.set.reset_panel_pos.name,
+		ui_description = T.set.reset_panel_pos.tip,
 		not_setting = true,
 		-- a button while the panel has been moved or resized; dark grey text otherwise
 		ui_fn = function(_, gui, _, im_id, setting)
@@ -835,22 +1116,22 @@ mod_settings =
 			else
 				GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
 				GuiText(gui, mod_setting_group_x_offset, 0, setting.ui_name)
-				GuiTooltip(gui, setting.ui_description, "(The panel is already at its default size and position.)")
+				GuiTooltip(gui, setting.ui_description, T.set.reset_panel_pos.at_default)
 			end
 		end,
 	},
 	{
 		id = "remove_faves",
-		ui_name = "Remove all favorites",
-		ui_description = "Remove the star from every spell you have marked as a favorite.",
+		ui_name = T.set.remove_faves.name,
+		ui_description = T.set.remove_faves.tip,
 		not_setting = true,
 		ui_fn = remove_faves_ui,
 	},
 	-- ("Keep a log" is the last line above the log: the author's own order)
 	{
 		id = "keep_log",
-		ui_name = "Keep a log",
-		ui_description = "Keep a log of the mod's behaviour, for debugging and reporting issues.",
+		ui_name = T.set.keep_log.name,
+		ui_description = T.set.keep_log.tip,
 		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
@@ -861,12 +1142,12 @@ mod_settings =
 		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
-	heading("log", "Log"),
+	heading("log", T.log.heading),
 	{ id = "log_lines", ui_name = "The log's last lines", ui_description = "", not_setting = true, ui_fn = log_ui },
 	{
 		id = "version",
-		ui_name = "Version " .. VERSION,
-		ui_description = "The version of Spellbook Inventory you have\nPlease give it when reporting a problem",
+		ui_name = fill(T.set.version.name, { version = VERSION }),
+		ui_description = T.set.version.tip,
 		not_setting = true,
 		ui_fn = function(_, gui, _, _, setting)
 			GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)

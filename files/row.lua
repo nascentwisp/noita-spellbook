@@ -426,7 +426,8 @@ function SB.store_pickups(snap)
 		if not c.dead and not SB.reps[c.entity] then
 			local _, on = SB.store(c.id, c.uses, "picked up")
 			-- (with no page: the search box's text leaves the spell out)
-			SB.message(SB.info(c.id).name .. " stored" .. (on and (" (" .. SB.page(on).name .. ")") or ""))
+			SB.message(SB.fill(on and SB.text.message.picked_up or SB.text.message.picked_up_no_page,
+				{ spell = SB.info(c.id).name, page = on and SB.page(on).name }))
 			kill_card(snap, c)
 			changed = true
 		end

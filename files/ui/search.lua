@@ -199,7 +199,7 @@ function SB.draw_search_box(gui, player, x, y, w)
 		SB.log("search box: cleared (its x)")
 	end
 	if typed ~= SB.search_text then SB.set_search(player, typed) end
-	if SB.search_text == "" then W.text(gui, x + INSET, by, "Filter by name...", W.DIM, W.z - 1) end
+	if SB.search_text == "" then W.text(gui, x + INSET, by, SB.text.panel.filter_empty, W.DIM, W.z - 1) end
 	-- (the cursor after what the box showed this frame; a key typed this frame shows from the next)
 	if focus then draw_focus(gui, x, by, w, bh, shown) end
 end

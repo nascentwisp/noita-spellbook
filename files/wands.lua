@@ -21,7 +21,7 @@ function SB.selected_wand(player)
 	local inv2 = SB.inventory2(player)
 	local item = inv2 and ComponentGetValue2(inv2, "mActiveItem")
 	if not item or item == 0 or not EntityGetIsAlive(item) or not EntityHasTag(item, "wand") then
-		return nil, "Select a wand in the quickbar first"
+		return nil, SB.text.store.no_held
 	end
 	return item
 end
@@ -80,11 +80,11 @@ end
 -- the button does: just that it can't be done here.
 function SB.wand_edit_blocked(player, short)
 	if SB.wand_edit_level(player) > 0 then return nil end
-	if short then return "You cannot tinker with wands here" end
+	if short then return SB.text.store.not_here end
 	if GameGetGameEffectCount(player, "NO_WAND_EDITING") > 0 then
-		return "Wand editing is blocked by " .. GameTextGetTranslatedOrNot("$perk_no_wand_editing")
+		return SB.fill(SB.text.store.blocked, { perk = GameTextGetTranslatedOrNot("$perk_no_wand_editing") })
 	end
-	return "Wands can only be edited in a Holy Mountain, or anywhere with " .. GameTextGetTranslatedOrNot("$perk_edit_wands_everywhere")
+	return SB.fill(SB.text.store.only_mountain, { perk = GameTextGetTranslatedOrNot("$perk_edit_wands_everywhere") })
 end
 
 -- Storing from wands ----------------------------------------------------------------------
@@ -102,7 +102,7 @@ function SB.from_wands_cards(player, which, short)
 		wands = { wand }
 	else
 		wands = SB.all_wands(player)
-		if #wands == 0 then return nil, "You have no wands" end
+		if #wands == 0 then return nil, SB.text.store.no_wands end
 	end
 	local why = SB.wand_edit_blocked(player, short)
 	if why then return nil, why end
@@ -111,13 +111,13 @@ function SB.from_wands_cards(player, which, short)
 		for _, c in ipairs(SB.wand_spells(w)) do
 			local mod = SB.other_mod_has(c.entity)
 			if mod then
-				return nil, mod .. " has not handed " .. (which == "held" and "this wand" or "one of your wands") .. " over yet"
+				return nil, SB.fill(which == "held" and SB.text.store.other_mod_held or SB.text.store.other_mod_all, { mod = mod })
 			end
 			if not SB.unmanaged(c.id) then cards[#cards + 1] = c end
 		end
 	end
 	if #cards == 0 then
-		return nil, which == "held" and "Your held wand has no spells to store" or "Your wands have no spells to store"
+		return nil, which == "held" and SB.text.store.empty_held or SB.text.store.empty_all
 	end
 	return cards
 end
@@ -140,7 +140,9 @@ function SB.from_wands(player, which)
 		SB.save()
 	end
 	SB.refresh_wands(player)
-	local where = which == "held" and "your held wand" or "your wands"
-	SB.log("from " .. where .. ": " .. #cards .. " spells stored")
-	SB.message("stored " .. #cards .. (#cards == 1 and " spell" or " spells") .. " from " .. where)
+	SB.log("from " .. (which == "held" and "your held wand" or "your wands") .. ": " .. #cards .. " spells stored")
+	local M = SB.text.message
+	local one, many = M.stored_one_all, M.stored_many_all
+	if which == "held" then one, many = M.stored_one_held, M.stored_many_held end
+	SB.message(#cards == 1 and one or SB.fill(many, { n = #cards }))
 end

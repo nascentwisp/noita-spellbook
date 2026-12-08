@@ -211,7 +211,7 @@ SB.panel_collapsed = panel_collapsed
 local function set_panel_collapsed(player, on)
 	SB.set_setting("panel_collapsed", on)
 	SB.log("spellbook panel " .. (on and "collapsed" or "expanded"))
-	SB.message("panel " .. (on and "collapsed" or "expanded"))
+	SB.message(on and SB.text.message.collapsed or SB.text.message.expanded)
 	if on and SB.ui.search_focus then
 		SB.ui.search_focus = false
 		SB.set_controls(player, true)
@@ -233,7 +233,7 @@ end
 local function set_show_options(player, on)
 	SB.set_setting("show_options", on)
 	SB.log("spellbook panel: options " .. (on and "shown" or "hidden"))
-	SB.message("panel options " .. (on and "shown" or "hidden"))
+	SB.message(on and SB.text.message.options_shown or SB.text.message.options_hidden)
 	if not on then drop_search_focus(player) end
 end
 SB.set_show_options = set_show_options
@@ -305,7 +305,7 @@ local function title_bar(gui, player, x, y, width, collapsed, focus, hidden)
 	W.rect(gui, W.ID.TITLE_BAR, left, top, across, TITLE_H, (focus and 0.45 or 0.22) + (strong and 0.18 or 0), Z_TITLE, W.TITLE_TINT)
 	if not collapsed then W.rect(gui, W.ID.TITLE_LINE, left, top + TITLE_H, across, 1, focus and 1 or 0.6, Z_TITLE, W.TITLE_TINT) end
 	-- (unfocused: the grey of the inventory's own WANDS, ITEMS and SPELLS)
-	W.text(gui, x + PANEL_PAD_X, top + PAD - TEXT_TOP, "SPELLBOOK", focus and W.WHITE or W.LABEL)
+	W.text(gui, x + PANEL_PAD_X, top + PAD - TEXT_TOP, SB.text.panel.title, focus and W.WHITE or W.LABEL)
 	local pressed, on_arrow = collapse_arrow(gui, x + width, top, collapsed)
 	local options_pressed, on_options = options_button(gui, x + width, top, hidden, collapsed)
 	if pressed then

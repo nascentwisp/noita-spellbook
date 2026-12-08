@@ -63,7 +63,8 @@ try:
     for name in ["files", "tests", "docs"]:
         shutil.copytree(os.path.join(mod, name), os.path.join(work, name), ignore=shutil.ignore_patterns("media"))
     os.makedirs(os.path.join(work, "dev"))
-    shutil.copy(os.path.join(mod, "dev", "workshop_description.lua"), os.path.join(work, "dev", "workshop_description.lua"))
+    for name in ["workshop_description.lua", "copy_text.lua"]:
+        shutil.copy(os.path.join(mod, "dev", name), os.path.join(work, "dev", name))
     os.makedirs(os.path.join(work, "dev", "spellbook_dev"))
     shutil.copy(os.path.join(mod, "dev", "spellbook_dev", "test_controls.lua"), os.path.join(work, "dev", "spellbook_dev", "test_controls.lua"))
     os.chdir(work)

@@ -2,7 +2,7 @@
 -- hands the game's callbacks to them: files/game.lua has what runs each frame.
 
 for _, file in ipairs({
-	"version", "core",                       -- the version; settings, the log, messages, mouse buttons
+	"version", "text", "core",               -- the version; every text players read; settings, the log, messages, mouse buttons
 	"spells", "groups", "pages",             -- the spell list, what the spellbook holds, the pages
 	"cards", "row", "wands",                 -- entities: cards, the spell row's sync, wands
 	"view", "keys", "game",                  -- the page selected and shown; keyboard shortcuts; each frame's order

@@ -16,11 +16,12 @@ local DRAG_START = 3        -- how far the mouse moves from a press on a card be
 -- only that (chosen in play). A button that a click on it has just greyed out (its wands now
 -- empty) doesn't show that tooltip until the mouse has moved off it (SB.ui.store_clicked: which
 -- one).
+local ROW = SB.text.row   -- (the words themselves are in files/text.lua)
 local STORE_PARTS = {
-	"Store all: ",
-	{ id = W.ID.FROM_HELD, which = "held", label = "Held wand" },
-	" / ",
-	{ id = W.ID.FROM_ALL, which = "all", label = "All wands" },
+	ROW.store_all .. " ",
+	{ id = W.ID.FROM_HELD, which = "held", label = ROW.held },
+	" " .. ROW.between .. " ",
+	{ id = W.ID.FROM_ALL, which = "all", label = ROW.all },
 }
 
 local function store_button(gui, player, b, x, y)
@@ -48,8 +49,8 @@ end
 -- long).
 local function toolbar(gui, player, snap, x, y)
 	local shown = SB.page(SB.shown or SB.selected)
-	W.text(gui, x, y, "Page:", W.LABEL)   -- the grey of the SPELLS label
-	local nx = x + W.text_width(gui, "Page: ")
+	W.text(gui, x, y, ROW.page, W.LABEL)   -- the grey of the SPELLS label
+	local nx = x + W.text_width(gui, ROW.page .. " ")
 	W.text(gui, nx, y, shown.name, shown.key == "none" and W.DIM or (SB.previewing() and W.VIEW or W.GOLD))
 	local right = nx + W.text_width(gui, shown.name)
 	local function part_text(p) return type(p) == "table" and p.label or p end
@@ -152,12 +153,12 @@ local function placeholder(gui, snap, i, en)
 	faded_icon(gui, i, x, y, info)
 	if g then
 		local n = entry_count(en)
-		local why = info.unknown and ("Not in the game's spell list (ID " .. en.id .. ")\nThe mod that added it may be disabled")
-			or "The game didn't show this spell"
-		W.tooltip(gui, string.upper(info.name), why .. "\nIts " .. n .. (n == 1 and " copy stays" or " copies stay") .. " in the spellbook")
+		local SLOT = SB.text.slot
+		local why = info.unknown and SB.fill(SLOT.unknown, { id = en.id }) or SLOT.not_shown
+		W.tooltip(gui, string.upper(info.name), why .. "\n" .. (n == 1 and SLOT.stays_one or SB.fill(SLOT.stays_many, { n = n })))
 		count_label(gui, x, y, n)
 	else
-		W.tooltip(gui, string.upper(info.name), "You own no copies of this spell" .. (SB.is_locked(info) and "\nNot unlocked yet" or ""))
+		W.tooltip(gui, string.upper(info.name), SB.text.slot.unowned .. (SB.is_locked(info) and ("\n" .. SB.text.slot.locked) or ""))
 	end
 end
 
@@ -170,10 +171,7 @@ end
 -- drawn 1.5 right of the box's corner and level with its top.
 local OPEN_SLOT_ICON = "mods/spellbook/files/gfx/bookmark_icon.png"
 local OPEN_SLOT_DX, OPEN_SLOT_DY = 1.5, 0
-local OPEN_SLOT_TIP = { "SPELLBOOK BOOKMARK",
-	"This bookmark stops the SPELLS inventory from filling up completely\n"
-	.. "The game can't move a spell into a full inventory,\n"
-	.. "even one organised by a magical spellbook" }
+local OPEN_SLOT_TIP = { SB.text.bookmark.title, SB.text.bookmark.tip }   -- (files/text.lua)
 local function open_slot_mark(gui, snap)
 	local slot = SB.open_slot
 	if not slot or slot > snap.cap or snap.by_slot[slot] then return end

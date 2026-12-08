@@ -9,7 +9,10 @@
 -- else is set). Mouse buttons: `mouse_down`, `right_down`.
 -- What the game itself does (moving a card into a wand, dropping it on the ground, stale
 -- positions for a frame) is acted out by each test with `set_parent` and slot changes;
--- see the comments in the tests. These stand-ins are a model of the game, not the game:
+-- see the comments in the tests. The mod's text (files/text.lua) is not what the tests run on:
+-- they get tests/support/text.lua, a copy of the wording as it once was, so that a change of
+-- wording fails none of them (LIVE_TEXT = true before this file is loaded gives the mod's own:
+-- tests/text.lua). These stand-ins are a model of the game, not the game:
 -- behaviour confirmed in play is listed in docs/DEVELOPMENT.md ("What the code relies on").
 MOD_ROOT = "./"  -- tests are run from the mod folder
 globals, settings, printed = {}, {}, {}
@@ -36,7 +39,8 @@ function InputIsKeyDown(k) return keys_down[k] == true end
 local loaded = {}
 function dofile_once(p)
   if loaded[p] then return end; loaded[p] = true
-  if p:match("^mods/spellbook/") then dofile(MOD_ROOT .. p:gsub("^mods/spellbook/", ""))
+  if p == "mods/spellbook/files/text.lua" and not LIVE_TEXT then dofile("tests/support/text.lua")
+  elseif p:match("^mods/spellbook/") then dofile(MOD_ROOT .. p:gsub("^mods/spellbook/", ""))
   elseif p:match("gun_enums") then
     ACTION_TYPE_PROJECTILE, ACTION_TYPE_MODIFIER, ACTION_TYPE_UTILITY = 0, 2, 6
   elseif p:match("gun_actions") then

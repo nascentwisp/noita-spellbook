@@ -23,14 +23,16 @@ SB.LIST_ORDER = { 10, 0, 1, 2, 3, 4, 5, 6, 7 }   -- the order of the lines in th
 -- above the spell row as its line has in the list, a rule chosen in play). The game's
 -- own names for the spell types (inventory_actiontype_* in its translations), written out in
 -- full: it shortens some ("Static proj.", "Proj. modifier").
+-- (the names themselves are in files/text.lua)
+local CHAPTER = SB.text.chapter
 SB.TYPE_NAMES = {
-	[0] = "Projectiles", "Static projectiles", "Projectile modifiers", "Multicasts", "Materials",
-	"Other", "Utility", "Passives",
-	[SB.ALL] = "All spells",
+	[0] = CHAPTER.projectiles, CHAPTER.static, CHAPTER.modifiers, CHAPTER.multicasts, CHAPTER.materials,
+	CHAPTER.other, CHAPTER.utility, CHAPTER.passives,
+	[SB.ALL] = CHAPTER.all,
 }
 -- The shorter names the page list shows where the panel is too narrow for the full ones (the
 -- game's own short forms, from a spell's tooltip). Everything else uses the full names.
-SB.SHORT_NAMES = { [1] = "Static proj.", [2] = "Proj. modifiers" }
+SB.SHORT_NAMES = { [1] = CHAPTER.static_short, [2] = CHAPTER.modifiers_short }
 SB.FIRST_PAGE = "0:1"
 SB.capacity = SB.capacity or 16   -- slots on a page: the spell row's (read by SB.row_snapshot)
 
@@ -50,7 +52,7 @@ function SB.key_type(key) return tonumber(string.match(key or "", "^(%d+):")) en
 -- (There are no pages only while something hides them: with unowned spells shown, as they
 -- are to begin with, every spell has a slot.)
 
-local EMPTY = { key = "none", number = 1, name = "All pages hidden", entries = {} }
+local EMPTY = { key = "none", number = 1, name = SB.text.row.no_pages, entries = {} }
 SB.RESERVED = { reserved = true }   -- the entry for a slot no page uses (an item's, or the open slot)
 
 -- Which spells are unlocked, as a string, while it matters to the pages (unowned spells

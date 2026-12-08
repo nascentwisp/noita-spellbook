@@ -120,15 +120,39 @@ end
 -- files is to be found (it has to stand on its own; tests/version.lua checks the list this
 -- gives back is empty). The game's library isn't loaded: the stand-in has what the file uses of
 -- it. The settings are then in `mod_settings`.
+-- The menu's text in settings.lua (between its two marked lines) is replaced by the tests' own
+-- copy of the wording, tests/support/text.lua, as the mod's is (stubs.lua), unless LIVE_TEXT is
+-- set: one line that hands the copy over and empty lines for the rest, so that every line after
+-- it keeps its number (dev/test_coverage.lua goes by them).
+local function settings_chunk(real_dofile)
+  if LIVE_TEXT then return function() real_dofile("settings.lua") end end
+  local f = assert(io.open("settings.lua", "rb"))
+  local src = f:read("*a"):gsub("\r\n", "\n")
+  f:close()
+  local _, s2 = src:find("-- [menu text: start]", 1, true)
+  local e1 = s2 and src:find("-- [menu text: end]", s2, true)
+  if not e1 then error("settings.lua doesn't have the two lines that mark the menu's text") end
+  local _, lines = src:sub(s2 + 1, e1 - 1):gsub("\n", "")
+  src = src:sub(1, s2) .. "\nT = TEST_MENU_TEXT()" .. string.rep("\n", lines - 1) .. src:sub(e1)
+  function TEST_MENU_TEXT()
+    local mods_text = SPELLBOOK_TEXT
+    real_dofile("tests/support/text.lua")
+    local copy = SPELLBOOK_TEXT
+    SPELLBOOK_TEXT = mods_text
+    return copy
+  end
+  return assert(loadstring(src, "@settings.lua"))
+end
 function load_settings()
   local real_dofile, asked = dofile, {}
+  local chunk = settings_chunk(real_dofile)
   dofile = function(p)
     if p:match("mod_settings") then return end
     if p:match("^mods/spellbook/") then asked[#asked + 1] = p; error("file not found: " .. p) end
     return real_dofile(p)
   end
   mod_setting_group_x_offset = 0
-  local ok, err = pcall(real_dofile, "settings.lua")
+  local ok, err = pcall(chunk)
   dofile = real_dofile
   if not ok then error(err, 0) end
   return asked

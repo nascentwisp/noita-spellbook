@@ -19,6 +19,7 @@ it define.
 | `init.lua` | Entry point: loads the files and hands the game's three callbacks to `files/game.lua`. Nothing else is in it. |
 | `settings.lua` | The mod settings, and the menu's own drawing: the folding headings, a shortcut's line taking a key, the lines for the panel collapsed, the filter's text and the panel's layer, the list of unmanaged spells, the button that resets every setting, the log's last lines; and carrying over a setting renamed since 1.2.2. It runs in the menu's own Lua and can't see `SB`, and it stands on its own: it loads none of the mod's files (see "What the code relies on"), so the version is written in it too. |
 | `files/version.lua` | The version (`SPELLBOOK_VERSION`). `settings.lua` has it too. |
+| `files/text.lua` | Every piece of text a player reads (`SPELLBOOK_TEXT`, which the code knows as `SB.text`), with where each is shown. No code. See Text, below. |
 | `files/core.lua` | Shared: settings (`SB.setting`, `SB.set_setting`), the log (`SB.log`), messages, the mouse buttons and wheel (`SB.buttons`). |
 | `files/spells.lua` | The game's spell list (`SB.actions`, `SB.info`), locked spells, the Unlimited spells perk. |
 | `files/groups.lua` | What the spellbook holds, as groups; the refresher and the perk changing them; saving and loading. No entity code. |
@@ -43,6 +44,35 @@ it define.
 | `workshop_id.txt`, `mod_id.txt`, `compatibility.xml` | Written by the Workshop upload. `workshop_id.txt` is the Workshop item's number, written once by the first upload: it is kept in git, because without it an upload makes a new Workshop item instead of updating this one, and nothing can make the file again. `mod_id.txt` (the folder name the game gives the Workshop copy) and `compatibility.xml` (the game version the mod was built with) are written again by every upload, so git ignores them. |
 | `dev/` | Scripts: restarting the game, releasing, the dev tools mod, the title picture, the Workshop description's text, measuring the tests. |
 | `tests/` | The tests, one to a file, and `run_tests.sh`, which runs them. What they share is in `tests/support/`: the stand-in for the Noita API, the helpers, the game's sizes. |
+
+## Text
+
+Every piece of text a player reads is in `files/text.lua`, so the wording can be changed there
+without touching the code: the settings' names and tooltips, the panel's labels, the chapters'
+names, the tooltips in the game, the messages. Above each piece is where it is shown. The code
+writes none itself: it asks for a piece by its name (`SB.text.box.group_uses`), and fills in
+the `{words}` of one that has them with `SB.fill`. A piece with several lines is a list of them,
+which `files/core.lua` makes one text. Not there: the names of keys (settings.lua), the log's
+lines, mod.xml and the docs.
+
+The settings menu can't load the mod's files for a Workshop subscriber, so the menu's part of
+the file, between the lines `-- [menu text: start]` and `-- [menu text: end]`, is in
+`settings.lua` too, between the same two lines. `luajit dev/copy_text.lua` copies it there
+(`--check` only says whether it is up to date), and `dev/restart_game.ps1` runs that first. The
+copy in `settings.lua` is never edited by hand.
+
+The tests of the mod don't run on that file. They get `tests/support/text.lua`, the wording as
+it was on the day the file was made, in its place (and in place of the menu's text in
+`settings.lua`), so they can say which words they expect and a change of wording fails none of
+them. `tests/text.lua` is the one that reads the file itself: the copy in `settings.lua` is up
+to date; the file has the same pieces as the tests' copy, with the same `{words}`; and each
+piece fits where it is shown (a settings tooltip's line up to 74 characters, 46 on the "Filter
+by name" line; a tooltip's line in the game up to 260 wide; the panel's least width, at every
+padding, what it was). Widths there are the game's: `tests/support/font.lua` has its font's
+letter widths, which add up to what `GuiGetTextDimensions` gives in the game.
+
+A new piece goes in both files, `files/text.lua` and `tests/support/text.lua`; a piece that is
+only reworded goes in the first alone.
 
 ## Data model
 
@@ -419,7 +449,8 @@ Every `.lua` file directly in `tests/` is a test, run on its own; what the tests
 recorded in `gui_log`. `helpers.lua` has the shared helpers, among them `load_settings()`,
 which loads `settings.lua` as the settings menu does for a Workshop subscriber. `game_sizes.lua`
 gives a test the panel as the game lays it out: the game's own text widths and its number of
-spells of each type.
+spells of each type. `text.lua` is the wording the tests run on, and `font.lua` the game's
+letter widths (see Text).
 
 `step()` runs a frame (`step_paused()` one while the game is paused), and checks one thing on
 every frame of every test: a frame that changed what the spellbook holds has saved it.
@@ -485,6 +516,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `new_player.lua` | A replaced player entity. |
 | `debug_log.lua` | The log: kept, capped, shown in the settings. |
 | `dev_test_controls.lua` | The dev tools' test controls for the uses of spells: the perk taken, and removed as the game's perk remover does, a refresher, copies given. |
+| `text.lua` | The mod's text as it is in `files/text.lua`: the menu's copy in `settings.lua` up to date, the same pieces as the tests' copy, each fitting where it is shown. |
 | `version.lua` | The version agreeing with the changelog and the settings. |
 | `pictures.lua` | Every picture of the mod's that the code names is in `files/gfx/`, and the file is there (the stand-in doesn't open pictures). |
 | `workshop_text.lua` | The Workshop description: the README's shared parts put into WORKSHOP.md, Markdown turned into BBCode, and what the two files give as they are. |
@@ -492,6 +524,9 @@ Two scripts say how good the tests are; neither changes anything in the project:
 
 ## Dev tools
 
+- `luajit dev/copy_text.lua` copies the settings menu's text from `files/text.lua` into
+  `settings.lua` (see Text). Run it after changing a piece of the menu's text; the restart
+  below does.
 - `dev/restart_game.ps1` closes the game the way its window's X does (which saves the run) and
   starts it straight into the run, so it loads the mod's latest files. The scripts that need
   the game closed share `dev/close_game.ps1`, which closes every copy that is running and

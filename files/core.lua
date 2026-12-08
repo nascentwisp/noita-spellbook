@@ -5,6 +5,28 @@ SB = SB or {}
 SB.frame = SB.frame or 0   -- frames run so far (counted by SB.tick); the log's clock
 SB.VERSION = SPELLBOOK_VERSION or "?"   -- files/version.lua
 
+-- Text -------------------------------------------------------------------------------------
+-- Every piece of text a player reads is in files/text.lua (SPELLBOOK_TEXT), which says where
+-- each is shown: the code asks for a piece by its name there, SB.text.box.group_uses, and
+-- writes none itself. A piece with several lines is written there as a list of them: each list
+-- is made one text here.
+SB.text = SPELLBOOK_TEXT
+local function join_lines(t)
+	for k, v in pairs(t) do
+		if type(v) == "table" then
+			if type(v[1]) == "string" then t[k] = table.concat(v, "\n") else join_lines(v) end
+		end
+	end
+end
+join_lines(SB.text)
+
+-- A piece of text with its {words} filled in: SB.fill("{n} spells", { n = 3 }).
+function SB.fill(text, values)
+	return (string.gsub(text, "{(%w+)}", function(word)
+		if values[word] ~= nil then return tostring(values[word]) end
+	end))
+end
+
 -- Mod settings ---------------------------------------------------------------------------
 -- (the ids are those in settings.lua)
 
@@ -192,7 +214,7 @@ end
 -- with the spellbook (chosen in play): a spell stored, a page selected, a favourite made or
 -- unmade, a box ticked, the panel collapsed or its options hidden. None for what follows by
 -- itself (a page that goes away, a page only looked at). Short, with no full stop.
-function SB.message(text) GamePrint("Spellbook: " .. text) end
+function SB.message(text) GamePrint(SB.fill(SB.text.message.all, { message = text })) end
 
 -- Mouse buttons --------------------------------------------------------------------------
 

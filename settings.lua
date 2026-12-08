@@ -449,20 +449,6 @@ mod_settings =
 	shortcut("collapse", "Collapse or expand the panel", "Collapses/expands the panel"),
 	shortcut("search", "Filter by name", "Focuses the 'Filter by name' bar"),
 	{
-		id = "keep_log",
-		ui_name = "Keep a log",
-		ui_description = "Keep a log of the mod's behaviour, for debugging and reporting issues.",
-		value_default = true,
-		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
-	{
-		-- (hidden: the log's newest lines, handed over by the mod each time the game is paused)
-		id = "log_view",
-		value_default = "",
-		hidden = true,
-		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
-	{
 		id = "reset_all",
 		ui_name = "Reset all settings",
 		ui_description = "This button resets every setting of the mod to its default,\nincluding the keyboard shortcuts. The panel's position and size\nand your favorites are left alone: each has a button of its own below.",
@@ -500,6 +486,21 @@ mod_settings =
 		ui_description = "This button removes the star from every spell\nyou have marked as a favorite.",
 		not_setting = true,
 		ui_fn = remove_faves_ui,
+	},
+	-- ("Keep a log" is the last line above the log: the author's own order)
+	{
+		id = "keep_log",
+		ui_name = "Keep a log",
+		ui_description = "Keep a log of the mod's behaviour, for debugging and reporting issues.",
+		value_default = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		-- (hidden: the log's newest lines, handed over by the mod each time the game is paused)
+		id = "log_view",
+		value_default = "",
+		hidden = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	heading("log", "Log"),
 	{ id = "log_lines", ui_name = "The log's last lines", ui_description = "", not_setting = true, ui_fn = log_ui },

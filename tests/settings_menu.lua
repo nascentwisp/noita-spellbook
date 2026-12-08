@@ -16,17 +16,21 @@ for i, st in ipairs(mod_settings) do if st.id then by_id[st.id], order[st.id] = 
 local FIRST = { "merge_categories", "group_uses", "uses_order", "show_unowned", "show_locked", "only_faves", "faves", "on_store" }
 for i, id in ipairs(FIRST) do check(order[id] == i, "setting " .. i .. " in the menu is " .. id .. " (it is number " .. tostring(order[id]) .. ")") end
 
--- Reset all settings: after every setting, above the log
+-- Reset all settings: after every setting but "Keep a log", which is at the bottom with the log
 local reset = by_id.reset_all
 check(reset and reset.not_setting and reset.ui_name == "Reset all settings", "the menu has a line \"Reset all settings\", which isn't a setting itself")
 for id, i in pairs(order) do
   local st = by_id[id]
-  if not st.not_setting and not st.hidden then check(i < order.reset_all, id .. " is above it") end
+  if not st.not_setting and not st.hidden and id ~= "keep_log" then check(i < order.reset_all, id .. " is above it") end
 end
 check(order.reset_all < order.heading_log and order.reset_all < order.version, "it is above the log and the version")
 -- (the author's own order) right under it, the two buttons for what it leaves alone
 check(order.reset_panel_pos == order.reset_all + 1 and order.remove_faves == order.reset_all + 2 and order.remove_faves < order.heading_log,
   "right under it: Reset panel position and size, then Remove all favorites, above the log")
+-- (the author's own order) "Keep a log" under those, the last line above the log (only the
+-- hidden setting that holds the log's lines is between them)
+check(order.keep_log == order.remove_faves + 1 and order.log_view == order.keep_log + 1 and by_id.log_view.hidden
+  and order.heading_log == order.log_view + 1, "Keep a log is under them, just above the log")
 local TIP = "This button resets every setting of the mod to its default,\nincluding the keyboard shortcuts. The panel's position and size\nand your favorites are left alone: each has a button of its own below."
 for line in (TIP .. "\n"):gmatch("(.-)\n") do check(#line <= 74, "its tooltip's lines fit in the menu: " .. #line) end
 local function draw() gui_log = {}; reset.ui_fn("spellbook", 1, false, 1, reset) end

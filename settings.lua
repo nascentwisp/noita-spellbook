@@ -199,8 +199,9 @@ end
 --   * "Sampo (exact match)", written as an entry is, but grey text and not a button: the
 --     Sampo is unmanaged too, and it can't be taken off the list. Its tooltip is an exact
 --     match's, and says that where an entry's says what the clicks do (the author's own
---     wording). It doesn't say which spells are matched: the Sampo isn't one of the run's
---     spells, so the mod has no answer for it;
+--     wording), after "Matches 1 spell: Sampo", as an entry's has. That line is written
+--     here and is always there: the Sampo isn't one of the run's spells, so the mod would
+--     answer that nothing is matched;
 --   * one button for each entry: a left-click switches it between part of a name ("bomb":
 --     Glitter bomb too) and an exact match ("bomb (exact match)": Bomb alone), unless the
 --     list has it the other way already; a right-click removes it. While a game is running,
@@ -234,7 +235,7 @@ local ENTRY_TIP = "Spells with this keyword in their name are unmanaged: one you
 local EXACT_TIP = "The spell with exactly this name is unmanaged: one you pick up stays\nin the SPELLS inventory, in the same slot on every page."
 local PART_HOW = "Left-click to make it an exact match\nRight-click to remove"
 local EXACT_HOW = "Left-click to match part of a name again\nRight-click to remove"
-local SAMPO_HOW = "Sampo can't be removed from this list"
+local SAMPO_HOW = "Matches 1 spell: Sampo\nSampo can't be removed from this list"
 
 local adding = nil                 -- what was typed into the Add line so far; nil while it isn't typed into
 local add_typing = new_typing()

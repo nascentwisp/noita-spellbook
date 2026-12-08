@@ -8,8 +8,8 @@
 -- Copies stored before the spell was put on the list stay in the spellbook, as its own cards.
 -- Taken off the list, a card in the row is stored like any other.
 -- The list's lines in the menu: "Sampo (exact match)" first, written as an entry is but grey
--- and not a button, with an exact match's tooltip that ends "Sampo can't be removed from this
--- list" where an entry's says what the clicks do; an entry (a
+-- and not a button, with an exact match's tooltip that says "Matches 1 spell: Sampo" and ends
+-- "Sampo can't be removed from this list" where an entry's says what the clicks do; an entry (a
 -- left-click switches it between part of a name and an exact match, a right-click removes
 -- it); "Add a keyword...", clicked and then typed into, Enter adding what was typed. While a
 -- game is running, an entry's tooltip, and the Add line's while it is typed into, say which
@@ -208,8 +208,8 @@ local EXACT_TIP = "The spell with exactly this name is unmanaged: one you pick u
 local sampo = find("text", SAMPO)
 check(sampo and sampo.color and sampo.color[1] == 0.6 and not find("button", SAMPO) and not find("text", "Sampo") and gui_log[1] == sampo,
   "its first line is Sampo (exact match), written as an entry is, but grey text and no button: it can't be removed")
-check(gui_log[2][1] == "tooltip" and gui_log[2][2] == EXACT_TIP and gui_log[2][3] == "Sampo can't be removed from this list",
-  "its tooltip: an exact match's, and where that says what the clicks do, that it can't be removed (the author's own wording)")
+check(gui_log[2][1] == "tooltip" and gui_log[2][2] == EXACT_TIP and gui_log[2][3] == "Matches 1 spell: Sampo\nSampo can't be removed from this list",
+  "its tooltip: an exact match's, with what it matches, and where that says what the clicks do, that it can't be removed (the author's own wording)")
 check(find("button", ADD) and #gui_log == 4, "then the line Add a keyword..., and each of the two has a tooltip")
 check(find_tip(lines.ui_description, "^Left%-click, type a keyword, then press Enter$"), "the Add line's tooltip: what the list is for, then how to add to it")
 check(lines.ui_description:find("^Add a keyword: "), "(it is a keyword that is added: it matches several spells)")

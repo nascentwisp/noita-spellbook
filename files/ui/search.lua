@@ -1,4 +1,4 @@
--- Spellbook: the search box at the bottom of the panel, which players know as "Filter by name":
+-- Spellbook: the search box under the panel's title bar, which players know as "Filter by name":
 -- while it has text, only the spells whose name holds the text are listed, on every line's
 -- pages (SB.set_search, in view.lua). While it has the keyboard the player's controls are
 -- switched off (SB.set_controls, in cards.lua).

@@ -70,13 +70,13 @@ W.let_go()
 GuiButton(gui, 9100, 0, 0, "a button")
 ok(W.hovered(gui) == true and W.mouse_in(10, 20, 5, 5), "let go: as before")
 
--- The page list's view (files/ui/list_view.lua): a part of a line is drawn while it starts
--- above the list's bottom, ends below its top, and what hangs out under the list still fits
--- behind the panel's part there.
+-- The page list's view (files/ui/list_view.lua): a part of a line is drawn while it ends
+-- below the list's top (what is above it is behind the panel's top part) and all of it is
+-- above the list's bottom (nothing is there to hide the rest).
 local View = SB.list_view
-View.area.top, View.area.bottom, View.area.under = 100, 200, 20
+View.area.top, View.area.bottom = 100, 200
 ok(View.shown(150, 11), "a part inside the list: drawn")
-ok(View.shown(199, 5) and not View.shown(200, 5), "one that starts on the list's last row: drawn; on the row after it: not")
+ok(View.shown(195, 5) and not View.shown(196, 5), "one that ends on the list's last row: drawn; a row further: not")
 ok(View.shown(95, 6) and not View.shown(95, 5), "one that ends on the list's first row: drawn; on the row before it: not")
-ok(View.shown(190, 30) and not View.shown(190, 31), "one that ends where the part under the list ends: drawn; a row further: not")
+ok(not View.shown(200, 5), "one under the list: not")
 io.write("\nall checks passed\n")

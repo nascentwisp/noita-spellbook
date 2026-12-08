@@ -31,7 +31,7 @@ takes its place.
 For a spell with limited uses, untick "Merge uses" to give each number of uses left a slot of
 its own, and take the copy you want.
 
-**Filter by name.** Type part of a name in the box at the bottom of the panel: every chapter
+**Filter by name.** Type part of a name in the box at the top of the panel: every chapter
 then holds only the spells that match.
 
 ![Filtering by name](docs/media/search.gif)

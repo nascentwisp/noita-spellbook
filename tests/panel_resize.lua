@@ -42,10 +42,11 @@ ok(page_numbers("Projectiles", "Static proj.") == "0 1 2 3 4 5 6 | 7 8" and page
 -- at its least height the list shows its first line, whatever that line's height: two rows of
 -- numbers here, one row once the panel is wide enough for them
 SB.set_setting("panel_height", "1"); step(2)
--- (the top part 39, the bottom part 29; a line 20, or 29 with a second row of numbers, and 4 more above the first)
-ok(panel()[5] == 39 + 29 + 4 + 29, "its least height at this width: room for the first line with its two rows of numbers")
+-- (the top part 64; a line 20, or 29 with a second row of numbers, and 4 more above the first;
+-- the border's line under the list is 1 past the panel's area)
+ok(panel()[5] == 64 + 29 + 4 - 1, "its least height at this width: room for the first line with its two rows of numbers")
 SB.set_setting("panel_width", "200"); step(2)
-ok(panel()[5] == 39 + 20 + 4 + 29, "wider, the first line's numbers on one row: its least height is that line's, 9 less")
+ok(panel()[5] == 64 + 20 + 4 - 1, "wider, the first line's numbers on one row: its least height is that line's, 9 less")
 SB.set_setting("panel_width", "0"); SB.set_setting("panel_height", "300"); step(2)
 
 -- the mouse on its right edge: the edge lights up, and a press there isn't one in the inventory

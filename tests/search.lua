@@ -95,14 +95,14 @@ SB.set_merge_categories(PLAYER, false); step(3)
 type_text("zzz")
 check(row_str() == "" and find("text", "No matching spells") and not find("button", "Projectiles"), "nothing found: no line, and \"Page: No matching spells\"")
 
--- the order in the panel: the two boxes for how spells are laid out, the page list, then the
--- box and the search box for which spells are listed
+-- the order in the panel: the search box and the box for which spells are listed, the two
+-- boxes for how they are laid out, then the page list
 type_text("bomb")
 do
   local merge, uses, proj, hide, input = find("button", "[ ] Merge chapters"), find("button", "[x] Merge uses"), find("button", "Projectiles"),
     find("button", "[x] Hide unowned"), find("input")
-  check(merge and uses and proj and hide and merge[4] < uses[4] and uses[4] < proj[4] and proj[4] < hide[4] and hide[4] < input.y,
-    "Merge chapters, Merge uses, the list, Hide unowned, then the search box at the bottom")
+  check(merge and uses and proj and hide and input.y < hide[4] and hide[4] < merge[4] and merge[4] < uses[4] and uses[4] < proj[4],
+    "the search box, Hide unowned, Merge chapters, Merge uses, then the list")
 end
 
 -- a page selected while the box has text, then the box emptied: that page stays

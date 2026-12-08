@@ -1,9 +1,10 @@
 -- Spellbook: the SPELLBOOK panel: a title bar to drag it by (with an arrow that collapses the
--- panel to it), the page list, and four controls in two parts. Above the list, how the spells
--- are laid out: the boxes "Merge chapters" and "Merge uses". Below it, which spells are listed:
--- the box "Hide unowned" and the search box ("Filter by name"). This file has the panel itself:
--- its place and size, resizing, the title bar, the boxes and the background. The page list is
--- in page_list.lua, the search box in search.lua.
+-- panel to it), four controls, and under them the page list, down to the panel's border. The
+-- controls, in the order chosen in play: the search box ("Filter by name") and the box "Hide
+-- unowned", which say which spells are listed, then the boxes "Merge chapters" and "Merge
+-- uses", which say how they are laid out. This file has the panel itself: its place and size,
+-- resizing, the title bar, the boxes and the background. The page list is in page_list.lua,
+-- the search box in search.lua.
 --
 -- The panel has focus (SB.ui.panel_focus) from a press of a mouse button on it until a press
 -- anywhere else, or the inventory closing. With focus its border and title bar are brighter, and
@@ -46,8 +47,8 @@ local INSIDE = PANEL_BORDER - 1   -- the panel's inside reaches this far outside
 local LINE_H = W.LINE_H
 -- Its background: the border of the game's panel around a wand, and the inside of the one around
 -- the held wand, black and partly see-through (dev/make_icons.py draws it and has both). That
--- shows behind the page list; the parts above and below the list are solid black, with a thin
--- line between each and the list.
+-- shows behind the page list; the part above the list is solid black, with a thin line
+-- between it and the list.
 local PANEL_PICTURE = "mods/spellbook/files/gfx/panel.png"
 local RESIZE_W = 4               -- the strips along the panel's right and bottom edges that it is resized by
 local CORNER = 8                 -- this close to the bottom-right corner, either strip resizes both ways
@@ -283,27 +284,26 @@ function SB.draw_panel(gui, player, sw, sh)
 	set_measures(pad_setting())
 	local L = SB.layout()
 	SB.keep_line_page()
-	-- the title bar, two boxes, the page list, then a box and the search box. Its top part,
-	-- within its area: the title bar and the line under it, PAD, the two boxes' letters PAD apart,
-	-- PAD, the divider. Its bottom part: the divider, PAD, the box's letters, PAD, the search box,
-	-- PAD to the border's line
-	local head_h = (TITLE_H - INSIDE) + 1 + PAD + 2 * TEXT_PITCH + 1
-	local foot_h = 1 + PAD + TEXT_PITCH + LINE_H + PAD - INSIDE
+	-- the title bar, the search box, three boxes, then the page list. Its top part, within its
+	-- area: the title bar and the line under it, PAD, the search box, PAD, the three boxes'
+	-- letters PAD apart, PAD, the divider. The list is the rest, to the border's line, which is
+	-- INSIDE past the area's bottom (so the last card's frame is PAD from it, as from a divider)
+	local head_h = (TITLE_H - INSIDE) + 1 + PAD + LINE_H + PAD + 3 * TEXT_PITCH + 1
 	-- (at its least height the list shows its first line and no more: chosen in play. A line's
 	-- height depends on the panel's width, as its numbers take one row or two)
 	local rows
 	local function min_h_at(w)
 		rows = List.rows(gui, L, w - PANEL_PAD_X * 2)
-		return head_h + List.least_height(rows) + foot_h
+		return head_h + List.least_height(rows) - INSIDE
 	end
 	local width, full_h = panel_size(min_width(gui), min_h_at,
-		head_h + List.height_of_lines(PANEL_LINES) + foot_h, math.floor(sw) - 2 * PANEL_BORDER, sh - 2 * PANEL_BORDER)
+		head_h + List.height_of_lines(PANEL_LINES) - INSIDE, math.floor(sw) - 2 * PANEL_BORDER, sh - 2 * PANEL_BORDER)
 	local collapsed = panel_collapsed()
 	local height = collapsed and (TITLE_H - PANEL_BORDER) or full_h   -- (collapsed: the title bar, from border to border)
 	-- the page list scrolls when its lines don't all fit; the panel is then wider by the scroll
 	-- bar's gutter, on its right (its place is worked out without it, so the list doesn't move).
 	-- Collapsed too, so the title bar is as wide as the panel it opens to (chosen in play)
-	local avail = full_h - head_h - foot_h
+	local avail = full_h - head_h + INSIDE
 	local scrolling = List.height(rows) > avail
 	local drawn_w = width + (scrolling and List.gutter() or 0)
 	local px, py = place_panel(width, sw, sh)
@@ -312,18 +312,13 @@ function SB.draw_panel(gui, player, sw, sh)
 	-- the background, behind everything else here (the same picture with the mouse on it)
 	GuiZSetForNextWidget(gui, W.Z_PANEL + 30)
 	GuiImageNinePiece(gui, W.ID.PANEL, px, py, drawn_w, height, 1, PANEL_PICTURE, PANEL_PICTURE)
-	-- its top and bottom parts, the covers: solid black out to the border's line (collapsed, the
-	-- title bar is all there is). On each, at the list's edge, a divider: a line of the border's
-	-- tan from one side of the border to the other, in the top part's last row and the bottom
-	-- part's first
+	-- its top part, the cover: solid black out to the border's line (collapsed, the title bar
+	-- is all there is). In its last row, at the list's edge, a divider: a line of the border's
+	-- tan from one side of the border to the other
 	local edge = PANEL_BORDER - 1
-	local cx, cw, foot_y = px - edge, drawn_w + 2 * edge, py + full_h - foot_h
+	local cx, cw = px - edge, drawn_w + 2 * edge
 	W.rect(gui, W.ID.COVER, cx, py - edge, cw, (collapsed and height + edge or head_h) + edge, 1, Z_COVER, W.PANEL_BG)
-	if not collapsed then
-		W.rect(gui, W.ID.COVER + 1, cx, foot_y, cw, foot_h + edge, 1, Z_COVER, W.PANEL_BG)
-		W.rect(gui, W.ID.DIVIDER, cx, py + head_h - 1, cw, 1, 1, Z_TITLE, W.PANEL_EDGE)
-		W.rect(gui, W.ID.DIVIDER + 1, cx, foot_y, cw, 1, 1, Z_TITLE, W.PANEL_EDGE)
-	end
+	if not collapsed then W.rect(gui, W.ID.DIVIDER, cx, py + head_h - 1, cw, 1, 1, Z_TITLE, W.PANEL_EDGE) end
 	-- a transparent area over the whole panel: a press on it isn't a press in the inventory
 	SB.ui.list_box = { px, py }
 	SB.ui.page_spots = {}
@@ -346,36 +341,39 @@ function SB.draw_panel(gui, player, sw, sh)
 		return
 	end
 	resize_edges(gui, px, py, drawn_w, height, width)
-	local x, y = px + PANEL_PAD_X, py - INSIDE + TITLE_H + 1 + PAD - TEXT_TOP
+	local x = px + PANEL_PAD_X
 
-	-- The boxes. They can be closer together, and to the page list and the search box, than the
-	-- game takes a line of text to be tall, and it then has the mouse on two buttons at once (see
-	-- W.button). So each has rows of its own: the first from under the title bar to the middle
-	-- between the top two boxes' letters, the second from there to the list, the third from the
-	-- list to the middle between its letters and the search box. With the mouse on the panel's
-	-- other rows a box is plain text.
+	-- The search box: PAD under the title bar's line, PAD from the border's line at its sides.
+	local search_top = py - INSIDE + TITLE_H + 1 + PAD
+	SB.draw_search_box(gui, player, x, search_top, drawn_w - PANEL_PAD_X * 2)
+
+	-- The boxes, their letters PAD under the search box and PAD apart. They can be closer
+	-- together, and to the search box and the page list, than the game takes a line of text to
+	-- be tall, and it then has the mouse on two buttons at once (see W.button). So each has rows
+	-- of its own: from the middle between its letters and what is above them (the search box,
+	-- or the box before) to the middle between them and the next box's, and the last to the
+	-- list. With the mouse on the panel's other rows a box is plain text.
 	local list_top = py + head_h
-	local boxes_top, middle = py - INSIDE + TITLE_H + 1, y + TEXT_TOP + TEXT_INK + PAD / 2
-	local function plain(top, bottom)
-		return W.mouse_in(px, py - INSIDE, drawn_w, height + 2 * INSIDE) and not W.mouse_in(px, top, drawn_w, bottom - top)
+	local top = search_top + LINE_H + PAD     -- the first box's letters
+	local rows_top = top - PAD / 2            -- its rows
+	local function plain(from, to)
+		return W.mouse_in(px, py - INSIDE, drawn_w, height + 2 * INSIDE) and not W.mouse_in(px, from, drawn_w, to - from)
 	end
-	-- above the list, how the spells are laid out
-	local merged = not SB.categorize()
-	if box(gui, W.ID.MERGE, x, y, MERGE_BOX, merged, plain(boxes_top, middle)) then SB.set_merge_categories(player, not merged) end
-	y = y + TEXT_PITCH
-	local together = SB.merge_uses()
-	if box(gui, W.ID.MERGE_USES, x, y, USES_BOX, together, plain(middle, list_top)) then SB.set_merge_uses(player, not together) end
-
-	-- the page list, between the two parts
-	List.draw(gui, player, rows, { x = px, y = list_top, w = width, h = avail, above = head_h + INSIDE, under = foot_h,
-		inset = PANEL_PAD_X, z = Z_LIST }, focus)
-	-- below the list, which spells are listed: the box, its letters PAD under the divider, then
-	-- the search box, PAD under those and PAD from the border's line on its other sides
-	local hide_top = foot_y + 1 + PAD
-	local hidden = not SB.show_unowned()
-	if box(gui, W.ID.HIDE_UNOWNED, x, hide_top - TEXT_TOP, HIDE_BOX, hidden, plain(foot_y, hide_top + TEXT_INK + PAD / 2)) then
+	local hidden, merged, together = not SB.show_unowned(), not SB.categorize(), SB.merge_uses()
+	if box(gui, W.ID.HIDE_UNOWNED, x, top - TEXT_TOP, HIDE_BOX, hidden, plain(rows_top, rows_top + TEXT_PITCH)) then
 		SB.set_hide_unowned(player, not hidden)
 	end
-	SB.draw_search_box(gui, player, x, hide_top + TEXT_PITCH, drawn_w - PANEL_PAD_X * 2)
+	top, rows_top = top + TEXT_PITCH, rows_top + TEXT_PITCH
+	if box(gui, W.ID.MERGE, x, top - TEXT_TOP, MERGE_BOX, merged, plain(rows_top, rows_top + TEXT_PITCH)) then
+		SB.set_merge_categories(player, not merged)
+	end
+	top, rows_top = top + TEXT_PITCH, rows_top + TEXT_PITCH
+	if box(gui, W.ID.MERGE_USES, x, top - TEXT_TOP, USES_BOX, together, plain(rows_top, list_top)) then
+		SB.set_merge_uses(player, not together)
+	end
+
+	-- the page list, from the divider to the border's line
+	List.draw(gui, player, rows, { x = px, y = list_top, w = width, h = avail, above = head_h + INSIDE,
+		inset = PANEL_PAD_X, z = Z_LIST }, focus)
 	W.z = W.Z_HUD
 end

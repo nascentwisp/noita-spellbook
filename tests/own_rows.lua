@@ -82,7 +82,7 @@ check(is_button("[x] Merge uses") and is_text("[ ] Merge chapters") and is_text(
 click_here()
 check(settings["spellbook.merge_uses"] == false, "a click there unticks Merge uses")
 away()
--- (Hide unowned, below the list: on its letters it is the button)
+-- (Hide unowned, under the search box: on its letters it is the button)
 hide = find("button", "[ ] Hide unowned")
 at(hide[3] + 10, hide[4] + 4); step(2)
 check(is_button("[ ] Hide unowned") and is_text("[ ] Merge uses") and is_text("Projectiles"), "the mouse on Hide unowned's letters: it is the button, the other boxes and the list plain text")

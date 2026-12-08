@@ -37,6 +37,11 @@ local ARROW_TRIM = 2             -- the font reports "<" and ">" 2 wider than it
 -- "«" and "»" (UTF-8): the font draws each as two chevrons 2 apart, filling its width
 local FIRST_ARROW, LAST_ARROW = "\194\171", "\194\187"
 local LINE_H, TEXT_TOP, TEXT_INK = W.LINE_H, W.TEXT_TOP, W.TEXT_INK
+-- What is seen of a line's parts, from their tops: a text's letters with the tails of g and p
+-- (2 under them), and a card's frame. A part is drawn while that much of it is above the list's
+-- bottom (View.shown); the rest of what the game takes it to be tall is empty.
+local TEXT_SEEN = TEXT_TOP + TEXT_INK + 2
+local CARD_H = CARD_INSET + CARD_SEEN
 
 -- What depends on the panel's padding, PAD: the space around what each part of the panel holds
 -- and between the things in it (a mod setting; panel.lua reads it and gives it here each frame).
@@ -44,7 +49,8 @@ local PAD                -- the measure itself
 local ROW_H              -- height of a line of the page list: PAD between the cards' frames
 local ICON_COL           -- from a card's left edge to the text: PAD after its frame
 local LIST_PAD_TOP, LIST_PAD_BOTTOM   -- the list's lines start this far under its top and end this far above
-                         -- its bottom: the first card's frame PAD under the divider, the last PAD above the next
+                         -- its bottom: the first card's frame PAD under the divider, the last PAD above the
+                         -- border's line
 local NUM_ROW_H          -- from one row of a line's page numbers to the next
 function List.set_padding(pad)
 	PAD = pad
@@ -124,7 +130,7 @@ end
 -- top, h: the button's own rows, those of its area; with the mouse on the panel's other rows it
 -- is plain text (View.plain). Returns its width.
 local function page_button(gui, player, x, y, page, label, id, color, top, h)
-	if not shown(y, LINE_H) then return W.text_width(gui, label) end
+	if not shown(y, TEXT_SEEN) then return W.text_width(gui, label) end
 	local selected = page.key == SB.resolve(SB.selected)
 	local clicked, hovered = W.button(gui, id or (W.ID.PAGE + page.type * 1000 + page.number), x, y, label,
 		color or (selected and W.GOLD or W.DIM), View.plain(top, h))
@@ -156,7 +162,7 @@ end
 -- Returns whether the mouse is on the counter, an arrow or "»"'s area.
 local function pager(gui, player, x, y, row, right_end, bottom)
 	local list, cur, here, over = row.list, 1, false, false
-	if not shown(y, LINE_H) then return false end
+	if not shown(y, TEXT_SEEN) then return false end
 	local rows = bottom - y
 	local plain = View.plain(y, rows)
 	local start = x
@@ -229,7 +235,7 @@ end
 -- The card at the start of a line: a spell typical of the line's type on the type's card
 -- background.
 local function row_card(gui, row, x, y)
-	if not shown(y, ROW_H) then return end
+	if not shown(y, CARD_H) then return end
 	local info = SB.actions and SB.actions[TYPE_ICONS[row.type] or ""]
 	if not info then return end
 	W.image(gui, W.ID.ROW_CARD + row.type, x, y, W.CARD_BG[info.type] or W.CARD_BG[SB.TYPE_OTHER], 1, W.z + 1)
@@ -264,7 +270,7 @@ local function first_page_button(gui, player, row, x, y)
 	local color = (page.key == selected and W.GOLD) or (first_hot and W.VIEW) or W.DIM
 	local name_color = (SB.key_type(selected) == row.type and W.GOLD) or (line_hot and W.VIEW) or W.DIM
 	-- the card: a transparent button over its picture (its rows: the line's)
-	if shown(y, ROW_H) and not View.plain(y, row.height) then
+	if shown(y, CARD_H) and not View.plain(y, row.height) then
 		local clicked, hovered = W.hitbox_button(gui, card_id, x + 1, y + 1, W.z - 1)
 		if hovered and acts(y, ROW_H) then SB.hover_target = page.key end
 		if clicked and acts(y, ROW_H) then SB.switch_page(player, page.key) end
@@ -273,7 +279,7 @@ local function first_page_button(gui, player, row, x, y)
 	-- others to their numbers, set where those are drawn, or to the card on a line with
 	-- "< 11/62 >"; and the button that blinks)
 	-- (not for a line whose card is scrolled out of view: its spells fly to the title bar)
-	for k, p in ipairs(shown(y, ROW_H) and row.list or {}) do
+	for k, p in ipairs(shown(y, CARD_H) and row.list or {}) do
 		SB.ui.page_spots[p.key] = { x = x + 10, y = y + 10, scale = 1, lit = k == 1 and name_id or (W.ID.PAGE + p.type * 1000 + k) }
 	end
 	-- (the name's rows: down to the numbers or arrows under it; alone, the line's)
@@ -357,9 +363,9 @@ function List.gutter() return View.gutter() end
 
 -- Draws the list: its lines (rows, from List.rows) and, when they don't all fit, its scroll bar.
 -- area: { x, y, w, h: the list's part of the panel, from the panel's left edge to its right
--- (the scroll bar's gutter not counted); under: the height of the panel's part below it, which
--- hides what is scrolled out there, and above: of its part above it; inset: from the area's
--- sides to the cards' frames and the text; z: the layer for its lines, behind the panel's covers }.
+-- (the scroll bar's gutter not counted), down to the border's line; above: the height of the
+-- panel's part above it, which hides what is scrolled out there; inset: from the area's
+-- sides to the cards' frames and the text; z: the layer for its lines, behind the panel's cover }.
 -- focus: whether the panel has
 -- it (the mouse wheel scrolls the list then).
 function List.draw(gui, player, rows, area, focus)
@@ -388,7 +394,7 @@ function List.draw(gui, player, rows, area, focus)
 					local w = page_button(gui, player, nx, ny, row.list[k], SB.page_label(k), nil, nil, ny, number_rows(row, k, ny, y))
 					spots[k] = { x = nx, y = ny }
 					local spot = SB.ui.page_spots[row.list[k].key]
-					if spot and shown(ny, LINE_H) then spot.x, spot.y, spot.scale = nx + w / 2, ny + 5, 0.4 end
+					if spot and shown(ny, TEXT_SEEN) then spot.x, spot.y, spot.scale = nx + w / 2, ny + 5, 0.4 end
 					nx = nx + w
 				end
 				over = number_areas(player, row, spots, px, right_edge, y)

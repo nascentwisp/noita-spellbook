@@ -43,7 +43,7 @@ W.VIEW  = { 1, 1, 0.7 }        -- the game's own yellow for a button under the m
 W.LABEL = { 0.8, 0.8, 0.8 }    -- the grey of the inventory's own WANDS, ITEMS and SPELLS (measured: 200 of 255)
 W.WHITE = { 1, 1, 1 }
 W.TITLE_TINT = { 0.85, 0.6, 0.25 }   -- the panel's title bar: amber (a muted gold)
-W.PANEL_BG = { 0, 0, 0 }      -- the panel's inside: black (see-through behind the page list, solid above and below it)
+W.PANEL_BG = { 0, 0, 0 }      -- the panel's inside: black (see-through behind the page list, solid above it)
 W.PANEL_EDGE = { 148 / 255, 128 / 255, 100 / 255 }   -- the tan of the panel's border, and of its dividers
 
 -- Layers: lower z is drawn in front; negative values sit above the vanilla inventory. The game's
@@ -73,9 +73,9 @@ W.ID = {
 	RESIZE_EDGE = 240,                  -- + 0..1: the panel's right and bottom edges, lit while the mouse is on them
 	CURSOR_MARK = 242,                  -- the marker at the mouse where a press resizes or moves the panel
 	SCROLL_TRACK = 244, SCROLL_THUMB = 245,   -- the page list's scroll bar
-	COVER = 246,                        -- + 0..1: what hides the lines scrolled out of the page list
+	COVER = 246,                        -- what hides the lines scrolled out of the page list's top
 	FOCUS_EDGE = 248,                   -- + 0..3: the panel's border, brighter while it has focus
-	DIVIDER = 252,                      -- + 0..1: the lines above and below the page list
+	DIVIDER = 252,                      -- the line above the page list
 	ARROW_HIT = 206, ARROW = 230,       -- + 0..3: the title bar's arrow, its rows
 	PAGE_PREV = 300, PAGE_NEXT = 320,   -- + type: the "<" and ">" of a line with too many pages
 	SEARCH_FRAME = 340,                 -- + 1..4: the white frame around the search box

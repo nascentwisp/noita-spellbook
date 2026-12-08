@@ -1,8 +1,9 @@
--- The panel's two boxes and their defaults. To begin with neither is ticked: a line per spell
--- type, with every unlocked spell, faded where you own none, so the panel reads as a table of
--- contents. "Merge categories" ticked: one line for all the spells, "All", in the same order as
--- the type pages give (by type, then the game's order); the Copies and Search lines are as usual.
--- "Hide unowned" ticked: only the spells you own.
+-- The panel's boxes "Hide unowned" and "Merge chapters" (with "Merge uses", tests/merge_uses.lua,
+-- under them), and where the three are: under the search box, above the page list, each with
+-- rows of its own. Here neither is ticked to begin with: a line per spell type, with every
+-- unlocked spell, faded where you own none, so the panel reads as a table of contents.
+-- "Hide unowned" ticked: only the spells you own. "Merge chapters" ticked: one line for all the
+-- spells, "All", in the same order as the type pages give (by type, then the game's order).
 dofile("tests/support/stubs.lua")
 settings["spellbook.hide_unowned"] = nil   -- the defaults: neither box ticked
 EXTRA_ACTIONS = {
@@ -24,71 +25,76 @@ check(find("button", "Projectiles") and find("button", "Utility") and find("butt
   "to begin with: a line per type, Utility too (you own none)")
 check(page_str("0:1"):find("^LIGHT_BULLET#%-1 BOMB#3 %-SPLITTER %-ACID_TRAIL %-P1 ") ~= nil and not page_str("0:1"):find("NUKE"),
   "Projectiles 1: yours and the ones you own none of: " .. page_str("0:1"))
--- Above the page list, the two boxes for how the spells are laid out; below it, with the search
--- box, the one for which spells are listed
-local collapse, uses, hide = find("button", "[ ] Merge chapters"), find("button", "[x] Merge uses"), find("button", "[ ] Hide unowned")
-check(collapse and uses and collapse[3] == uses[3] and collapse[4] < uses[4] and uses[4] < find("button", "Projectiles")[4]
-  and table.concat(collapse.color, ",") == "0.6,0.6,0.6" and table.concat(uses.color, ",") == "1,1,1",
-  "\"[ ] Merge chapters\" above \"[x] Merge uses\", above the list: the first unticked, dark grey; the second ticked, white")
-check(hide and hide[3] == collapse[3] and hide[4] > find("button", "Passives")[4] and hide[4] + 2 + 6 + 4 == find("input").y
-  and table.concat(hide.color, ",") == "0.6,0.6,0.6",
-  "\"[ ] Hide unowned\" below the list, its letters 4 above the search box: unticked, dark grey")
+-- Under the title bar, above the page list: the search box, then the three boxes, in the order
+-- chosen in play: which spells are listed (Hide unowned), then how they are laid out (Merge
+-- chapters, Merge uses)
+local hide, collapse, uses = find("button", "[ ] Hide unowned"), find("button", "[ ] Merge chapters"), find("button", "[x] Merge uses")
+local title, input = find("text", "SPELLBOOK"), find("input")
+check(hide and collapse and uses and input.y > title[4] and hide[4] + 2 == input.y + 11 + 4 and collapse[4] == hide[4] + 10
+  and uses[4] == collapse[4] + 10 and uses[4] < find("button", "Projectiles")[4],
+  "under the title bar: the search box, Hide unowned, Merge chapters, Merge uses, their letters 4 apart, then the list")
+check(hide[3] == collapse[3] and collapse[3] == uses[3], "the boxes start at the same place")
+check(table.concat(hide.color, ",") == "0.6,0.6,0.6" and table.concat(collapse.color, ",") == "0.6,0.6,0.6" and table.concat(uses.color, ",") == "1,1,1",
+  "the unticked ones dark grey, the ticked one white")
 check(not find_text("^Show all spells") and not find("tooltip", "Hide the placeholders for spells you own no copies of"),
   "they have no tooltips")
-local title = find("text", "SPELLBOOK")
-check(collapse[4] > title[4], "under the title bar")
 check(collapse[3] + #"[x] Merge chapters" * 5 <= find("panel")[2] + find("panel")[4], "the panel wide enough for \"[x] Merge chapters\"")
 
--- The top boxes' letters are 4 apart, so the boxes are 10 apart, and the game takes a line of
--- text to be 11 tall: on the rows the two texts share it has the mouse on the first box, and
--- reports a click there on it (seen in play with the padding at 2, where they share three rows:
--- Merge chapters lit up there, and a click did nothing). So each box has rows of its own, up to
--- the middle between their letters, and with the mouse on the panel's other rows it is plain
--- text (tests/own_rows.lua has the same for the page list). Hide unowned has its rows too: down
--- to the middle between its letters and the search box.
-check(uses[4] - collapse[4] == 10, "the top boxes are 10 apart")
+-- The boxes' letters are 4 apart, so the boxes are 10 apart, and the game takes a line of text
+-- to be 11 tall: on the rows two texts share it has the mouse on the first box, and reports a
+-- click there on it (seen in play with the padding at 2, where they share three rows: Merge
+-- chapters lit up there, and a click did nothing). So each box has rows of its own, from the
+-- middle between its letters and what is above them to the middle between them and the next
+-- box's, and with the mouse on the panel's other rows it is plain text (tests/own_rows.lua has
+-- the same for the page list).
 local function ticked()
   return (settings["spellbook.merge_categories"] == true and "merge " or "") .. (settings["spellbook.merge_uses"] == false and "uses off " or "")
     .. (settings["spellbook.hide_unowned"] == true and "hide" or "")
 end
 local function untick()
   settings["spellbook.merge_categories"], settings["spellbook.merge_uses"], settings["spellbook.hide_unowned"] = false, true, false
-  click = nil; step(2)
+  click = nil; mouse_at_ui(-1000, -1000); step(2)
 end
+local PAIRS = {   -- two boxes, one under the other, and what ticked() says after a click on each
+  { "[ ] Hide unowned", "[ ] Merge chapters", "hide", "merge " },
+  { "[ ] Merge chapters", "[x] Merge uses", "merge ", "uses off " },
+}
 for _, pad in ipairs({ 4, 2, 3 }) do
   settings["spellbook.panel_pad"] = pad; mouse_at_ui(-1000, -1000); step(2)
-  local m, u = find("button", "[ ] Merge chapters"), find("button", "[x] Merge uses")
-  check(m and u and u[4] - m[4] == 6 + pad, "padding " .. pad .. ", the mouse elsewhere: both top boxes are buttons, " .. (6 + pad) .. " apart")
-  local middle = m[4] + 2 + 6 + pad / 2
-  -- just below the middle: a row both texts hold
-  check(middle + 0.25 < m[4] + 11 and middle + 0.25 >= u[4], "padding " .. pad .. ": just below the middle between their letters is a row both texts hold")
-  mouse_at_ui(u[3] + 10, middle + 0.25); step(2)
-  check(find("button", "[x] Merge uses") and not find("button", "[ ] Merge chapters") and find("text", "[ ] Merge chapters")
-    and find("text", "[ ] Merge chapters")[3] == m[3] and find("text", "[ ] Merge chapters")[4] == m[4],
-    "the mouse there: Merge uses is the button, Merge chapters plain text in the same place")
-  click = { at_mouse = true }; step(3)
-  check(ticked() == "uses off ", "a click there unticks Merge uses and nothing else (" .. ticked() .. ")")
-  untick()
-  -- just above the middle
-  mouse_at_ui(m[3] + 10, middle - 0.25); step(2)
-  check(find("button", "[ ] Merge chapters") and not find("button", "[x] Merge uses") and find("text", "[x] Merge uses")[4] == u[4],
-    "the mouse just above the middle: Merge chapters is the button, Merge uses plain text")
-  click = { at_mouse = true }; step(3)
-  check(ticked() == "merge ", "a click there ticks Merge chapters and nothing else (" .. ticked() .. ")")
-  untick()
-  -- Hide unowned and the search box under it
-  mouse_at_ui(-1000, -1000); step(2)
-  local h, box = find("button", "[ ] Hide unowned"), find("input")
-  check(h and box.y - h[4] == 2 + 6 + pad, "padding " .. pad .. ": Hide unowned's letters are " .. pad .. " above the search box")
-  middle = h[4] + 2 + 6 + pad / 2
-  mouse_at_ui(h[3] + 10, middle + 0.25); step(2)
+  local box = find("input")
+  local h, m, u = find("button", "[ ] Hide unowned"), find("button", "[ ] Merge chapters"), find("button", "[x] Merge uses")
+  check(h and m and u and h[4] + 2 == box.y + 11 + pad and m[4] - h[4] == 6 + pad and u[4] - m[4] == 6 + pad,
+    "padding " .. pad .. ", the mouse elsewhere: the three boxes are buttons, their letters " .. pad .. " under the search box and apart")
+  for _, pair in ipairs(PAIRS) do
+    local a, b = find("button", pair[1]), find("button", pair[2])
+    local middle = a[4] + 2 + 6 + pad / 2
+    -- just below the middle: a row both texts hold
+    check(middle + 0.25 < a[4] + 11 and middle + 0.25 >= b[4], "padding " .. pad .. ": just below the middle between their letters is a row both texts hold")
+    mouse_at_ui(b[3] + 10, middle + 0.25); step(2)
+    check(find("button", pair[2]) and not find("button", pair[1]) and find("text", pair[1])
+      and find("text", pair[1])[3] == a[3] and find("text", pair[1])[4] == a[4],
+      "the mouse there: " .. pair[2] .. " is the button, " .. pair[1] .. " plain text in the same place")
+    click = { at_mouse = true }; step(3)
+    check(ticked() == pair[4], "a click there changes the lower box and nothing else (" .. ticked() .. ")")
+    untick()
+    -- just above the middle
+    mouse_at_ui(a[3] + 10, middle - 0.25); step(2)
+    check(find("button", pair[1]) and not find("button", pair[2]) and find("text", pair[2])[4] == b[4],
+      "the mouse just above the middle: " .. pair[1] .. " is the button, " .. pair[2] .. " plain text")
+    click = { at_mouse = true }; step(3)
+    check(ticked() == pair[3], "a click there changes the upper box and nothing else (" .. ticked() .. ")")
+    untick()
+  end
+  -- the search box and Hide unowned under it: its rows start in the middle between them
+  local middle = box.y + 11 + pad / 2
+  mouse_at_ui(h[3] + 10, middle - 0.25); step(2)
   check(not find("button", "[ ] Hide unowned") and find("text", "[ ] Hide unowned") and find("text", "[ ] Hide unowned")[4] == h[4],
-    "the mouse just below the middle between its letters and the search box: Hide unowned is plain text")
+    "the mouse just above the middle between the search box and its letters: Hide unowned is plain text")
   click = { at_mouse = true }; step(3)
   check(ticked() == "", "a click there ticks nothing (" .. ticked() .. ")")
   click = nil
-  mouse_at_ui(h[3] + 10, middle - 0.25); step(2)
-  check(find("button", "[ ] Hide unowned"), "just above it: a button")
+  mouse_at_ui(h[3] + 10, middle + 0.25); step(2)
+  check(find("button", "[ ] Hide unowned"), "just below it: a button")
   click = { at_mouse = true }; step(3)
   check(ticked() == "hide", "a click there ticks Hide unowned and nothing else (" .. ticked() .. ")")
   untick()

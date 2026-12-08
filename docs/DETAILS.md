@@ -106,9 +106,9 @@ it affects become unlimited in the spellbook too, as do ones you store later.
 
 ## The SPELLBOOK panel
 
-The panel lists the pages. From top to bottom: the title bar; the "Merge chapters" and "Merge
-uses" boxes, for how the spells are laid out; the page list; then the "Hide unowned" box and
-the filter box, for which spells are listed.
+The panel lists the pages. From top to bottom: the title bar; the filter box and the "Hide
+unowned" box, for which spells are listed; the "Merge chapters" and "Merge uses" boxes, for
+how they are laid out; then the page list, down to the panel's border.
 
 **The page list** has a line for each chapter that has pages. A line starts with a card showing
 a spell typical of the chapter, then the chapter's name (a shorter one where the panel is
@@ -152,7 +152,9 @@ list shows its first chapter and no more.
 scroll bar appears down its right side; the panel is a little wider while it does, so the bar
 doesn't crowd the list. Drag the bar, or turn the mouse wheel while the panel has focus. The
 list also scrolls by itself to the line of a page you have just selected. When a chapter goes
-away (the filter leaves none of its spells), the list stays where it is.
+away (the filter leaves none of its spells), the list stays where it is. A chapter scrolled
+partly out at the top slides under the boxes; at the bottom edge its card, name and numbers
+show once each is wholly in view.
 
 **Collapsing it.** The arrow at the right end of the title bar collapses the panel to its
 title bar, and expands it again. Collapsed, it is as wide as it was.
@@ -162,7 +164,7 @@ its usual size.
 
 ## Filter by name
 
-Click the filter box at the bottom of the panel ("Filter by name...") and type part of a
+Click the filter box under the panel's title bar ("Filter by name...") and type part of a
 spell's name. While the box has text, every chapter holds only the spells whose names contain
 it, including ones you don't have (unless "Hide unowned" is ticked), and a chapter with no such
 spell isn't listed. With "Merge chapters" ticked they are all on All's pages.

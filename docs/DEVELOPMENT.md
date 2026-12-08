@@ -128,7 +128,7 @@ it define.
 - **The panel**'s background is `files/gfx/panel.png`, drawn with `GuiImageNinePiece`: the border
   of the game's panel around a wand, and the black, partly see-through inside of the one around
   the held wand (`dev/make_icons.py` draws it). That shows behind
-  the page list; the parts above and below it are solid black ("Hiding what is scrolled
+  the page list; the part above it is solid black ("Hiding what is scrolled
   out", below). Its size
   comes from `panel_size`: the saved width and height, clamped between the least its contents
   need and the screen's size. The least width is what the name "Proj. modifiers" needs beside
@@ -150,7 +150,7 @@ it define.
   picture), the search box's frame; and from the border's line or a divider. So at 4: the
   title bar is 14 tall and starts at the border's line (top and sides); the boxes are 10
   apart; a line of the list is 20 tall (29 with a second row of numbers) and the list has 4
-  more, above its first card; the scroll bar is 4 from the list, the border and the dividers.
+  more, above its first card; the scroll bar is 4 from the list, the border and the divider.
 - **Text buttons have rows of their own.** The panel's texts are closer together than the game
   takes a line of text to be tall (see "The GUI"), so the game can have the mouse on two of
   them at once. Each text button therefore has rows of its own, the same as its area's: a box
@@ -168,17 +168,21 @@ it define.
   that it doesn't jump as the search box's text takes lines away). `scroll_bar`
   draws the bar in a gutter right of the list (the panel is that much wider while it scrolls)
   and handles dragging it.
-- **Hiding what is scrolled out.** The game can't clip a drawing, so the list is drawn behind
-  two covers, over the panel's top part and its bottom part; the title bar, the boxes and the
-  search box are drawn in front of the covers. A cover has to be solid (a see-through one
-  would hide nothing), so the two parts are solid black, out to the border's line, and only
-  the list between them is see-through. They are drawn whether the list scrolls or not, and
-  collapsed (behind the title bar). On each, at the list's edge, is a divider: a line of the
-  border's tan from one side of the border to the other, which shows where the list's part
-  ends (a brown for the two parts looked bad under text). A part of a line is drawn
-  only while what is out of view fits behind a cover (`shown`). The game still reports clicks on
-  a button's hidden part, so a partly hidden button only acts with the mouse in the list
-  (`acts`).
+- **Hiding what is scrolled out.** The panel's controls are all above the list (the search
+  box, then the boxes "Hide unowned", "Merge chapters", "Merge uses": the order chosen in
+  play), and the list reaches down to the border's line. The game can't clip a drawing, so the
+  list is drawn behind a cover over the panel's top part; the title bar, the search box and
+  the boxes are drawn in front of the cover. A cover has to be solid (a see-through one would
+  hide nothing), so the top part is solid black, out to the border's line, and only the list
+  is see-through. It is drawn whether the list scrolls or not, and collapsed (behind the
+  title bar). In its last row, at the list's edge, is a divider: a line of the border's tan
+  from one side of the border to the other, which shows where the list's part starts (a brown
+  for the part looked bad under text). At the list's top a part of a line is drawn while any
+  of it is in view, the rest behind the cover; at its bottom nothing can hide the rest, so a
+  part is drawn once all that is seen of it (a card's frame; a text's letters and their
+  tails) is above the border's line (`shown`: chosen in play, over a strip under the list
+  only there to hide things). The game still reports clicks on a button's hidden part, so a
+  partly hidden button only acts with the mouse in the list (`acts`).
 - **Focus.** The panel has focus (`SB.ui.panel_focus`) from a press of either mouse button on
   it until a press anywhere else, or the inventory closing; the "Filter by name" shortcut gives it too.
   With focus a brighter line is drawn over its border (`focus_frame`), its title bar is
@@ -495,7 +499,9 @@ From 1.3.0:
   the list's scroll meanwhile.
 - [ ] "Merge uses" unticked: a slot for each number of uses left; taking and storing copies
   there; the pages moving along as groups come and go.
-- [ ] "Hide unowned" below the page list: its own rows above the search box at each padding.
+- [ ] The four controls in one block above the page list: each box's own rows at each
+  padding, and the search box's clicks beside them. The list down to the border's line: a
+  line's parts at its bottom edge, drawn once wholly in view while it scrolls.
 - [ ] A spell stored while the search box's text leaves it out: stored, on no page, flying to
   the title bar.
 

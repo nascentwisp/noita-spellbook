@@ -19,9 +19,9 @@ Not released yet.
   of uses left among its copies, on its usual pages. It takes the place of the Copies pages:
   right-clicking a spell no longer does anything, and the right-click hint and its setting are
   gone.
-- The panel's boxes are in two groups. Above the page list, how the spells are laid out:
-  "Merge chapters" and "Merge uses". Below it, which spells are listed: "Hide unowned" and the
-  filter box. The panel is one line of text taller for it.
+- The panel's controls are all above the page list, in this order: the filter box, "Hide
+  unowned", "Merge chapters", "Merge uses". The list reaches down to the panel's border; when
+  it scrolls, a chapter at its bottom edge shows once it is wholly in view.
 - "Merge uses" has a setting and a keyboard shortcut of its own; the shortcut "Search" is now
   "Filter by name".
 

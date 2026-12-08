@@ -14,7 +14,7 @@ Spellbook is a mod for Noita. It keeps every spell you store, sorts them into ch
 
 For a spell with limited uses, untick 'Merge uses' to give each number of uses left a slot of its own, and take the copy you want.
 
-[b]Filter by name.[/b] Type part of a name in the box at the bottom of the panel: every chapter then holds only the spells that match.
+[b]Filter by name.[/b] Type part of a name in the box at the top of the panel: every chapter then holds only the spells that match.
 [img]https://raw.githubusercontent.com/nascentwisp/noita-spellbook/main/docs/media/search.gif[/img]
 
 [b]Options.[/b] 'Hide unowned' shows only the spells you have. 'Merge chapters' puts every spell in one chapter. With both ticked, the SPELLS inventory works much like the game's own, without running out of room.

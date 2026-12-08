@@ -23,20 +23,22 @@ end
 
 -- Scrolling the page list ---------------------------------------------------------------------
 -- When its lines don't all fit in the panel's height, the list is scrolled, by pixels: a line can
--- be partly in view. The game can't clip a drawing, so what is scrolled out of the list is hidden
--- behind the panel's top part (the title bar and two boxes) and its bottom part (a box and the search box):
--- each is a solid black cover in front of the list, and what it holds is drawn in front of it.
--- (The covers are always there, so the panel looks the same whether the list scrolls or not; a
--- thin divider on each, at the list's edge, shows where the list's part ends: chosen in play.)
--- A part of a line (its card, its name, a number) is only drawn while what is out of view fits
--- behind a cover:
--- the top part is taller than any of them, and the bottom part as tall as a card's frame and
--- the space under it. A click on a part that is partly hidden only counts with the mouse in the list.
+-- be partly in view at its top. The game can't clip a drawing, so what is scrolled out of the
+-- list's top is hidden behind the panel's top part (the title bar, the search box and the
+-- boxes): a solid black cover in front of the list, taller than any part of a line, and what
+-- it holds is drawn in front of it. (The cover is always there, so the panel looks the same
+-- whether the list scrolls or not; a thin divider on it, at the list's edge, shows where the
+-- list's part ends: chosen in play.) Nothing is below the list to hide what is scrolled out of
+-- its bottom (the controls are all above it: chosen in play, knowing this), so a part of a
+-- line (its card, its name, a number) is only drawn there once all that is seen of it is
+-- above the border's line. A click on a part that is partly hidden only counts with the mouse
+-- in the list.
 
--- The list's area this frame. above, under: the heights of the panel's parts above and below it
--- (the covers); inset: from the area's sides to the cards' frames and the text.
-local view = { top = 0, bottom = 0, left = 0, right = 0, above = 0, under = 0, inset = 0 }
-local function shown(y, h) return y < view.bottom and y + h > view.top and y + h <= view.bottom + view.under end
+-- The list's area this frame, down to the border's line. above: the height of the panel's part
+-- above it (the cover); inset: from the area's sides to the cards' frames and the text.
+local view = { top = 0, bottom = 0, left = 0, right = 0, above = 0, inset = 0 }
+-- Whether a part of a line at y, h tall as seen, is drawn.
+local function shown(y, h) return y < view.bottom and y + h > view.top and y + h <= view.bottom end
 local function mouse_in_view() return W.mouse_in(view.left, view.top, view.right - view.left, view.bottom - view.top) end
 -- Whether the game's click on, or its mouse over, a button at y, h tall, counts: always for one
 -- wholly in view; for one partly hidden, only with the mouse in the list (the game would also
@@ -90,7 +92,7 @@ local function list_scroll(rows, avail, total, focus)
 end
 
 -- The scroll bar, in the gutter right of the list (x: the bar's left; top, avail: the list's top
--- and height): a track, PAD from the dividers above and below the list, and a thumb as tall as
+-- and height): a track, PAD from the divider above the list and the border's line below it, and a thumb as tall as
 -- the part of the list that is in view, lit (the hover yellow) under the mouse and while dragged. A press on the
 -- thumb drags it; a press elsewhere in the gutter brings the thumb's middle there, and drags it
 -- (the mouse held by "scroll": at, how far below the thumb's top the mouse holds it).
@@ -128,17 +130,17 @@ View.area = view
 View.shown, View.mouse_in, View.acts, View.top_of = shown, mouse_in_view, acts, top_of
 
 -- Where the list is this frame: { x, y, w, h: its part of the panel, from the panel's left edge
--- to its right (the scroll bar's gutter not counted); above, under, inset: as in view, above }.
+-- to its right (the scroll bar's gutter not counted); above, inset: as in view, above }.
 function View.set(area)
 	view.top, view.bottom, view.left, view.right = area.y, area.y + area.h, area.x, area.x + area.w
-	view.above, view.under, view.inset = area.above, area.under, area.inset
+	view.above, view.inset = area.above, area.inset
 end
 
 -- Whether a text button whose own rows are top to top + h is plain text this frame (see
 -- W.button): while the mouse is on the panel, on other rows than those.
 function View.plain(top, h)
 	local x, w, panel_top = view.left, view.right - view.left + SCROLL_GUTTER, view.top - view.above
-	return W.mouse_in(x, panel_top, w, view.bottom + view.under - panel_top) and not W.mouse_in(x, top, w, h)
+	return W.mouse_in(x, panel_top, w, view.bottom - panel_top) and not W.mouse_in(x, top, w, h)
 end
 
 -- How much wider the panel is while the list scrolls.

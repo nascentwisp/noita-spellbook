@@ -494,12 +494,14 @@ To release: raise the version, add its heading to the changelog, commit, close t
 powershell -ExecutionPolicy Bypass -File dev/release.ps1 -Notes "What changed"
 ```
 
-It checks the changelog, that no tag exists for the version, that everything is committed, that
-the tests pass and that the game isn't running. Then it uploads to the Workshop with the note
+It checks the changelog, that no tag exists for the version, that everything is committed on
+`main` with nothing on GitHub's `main` that isn't here, that the tests pass and that the game
+isn't running. Then it uploads to the Workshop with the note
 "<version>: <notes>", and tags the commit once the upload is seen to have happened: it asks
 Steam's public API when the Workshop item was last updated, before and after, and tags when
-that time has moved (`-NoConfirm` goes by the upload's exit code alone). `-CheckOnly` runs the
-checks alone. Push the commit and the tag afterwards.
+that time has moved (`-NoConfirm` goes by the upload's exit code alone). Then it pushes `main`
+and the tag to GitHub, so every version on the Workshop is there under its tag; if the push
+fails it says so, with the command to run by hand. `-CheckOnly` runs the checks alone.
 
 The Workshop page's description goes up with it: the game's upload takes it from `workshop.xml`
 when the description there isn't empty (the game's `tools_modding/READ_ME_FIRST.txt`), so the
@@ -532,6 +534,8 @@ From 1.2.2:
   `files/appends/`.
 - [ ] The release tagging only once Steam shows the Workshop item as updated: first used with
   the next release.
+- [ ] The release pushing `main` and the tag to GitHub itself, after the upload: first used
+  with the next release.
 
 From 1.3.0:
 

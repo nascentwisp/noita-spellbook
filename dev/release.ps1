@@ -1,10 +1,13 @@
 # Releases the version in files/version.lua to the Steam Workshop: checks first, then the upload
-# (noita_dev.exe -workshop_upload, with the change note "<version>: <notes>"), then a git tag.
+# (noita_dev.exe -workshop_upload, with the change note "<version>: <notes>"), then a git tag,
+# then the commit and the tag pushed to GitHub, so that what is on the Workshop is always there
+# under its version (1.2.2 was tagged here and not pushed: the push was a step by hand then).
 #
 # Before it uploads anything it makes sure that: the version has a heading in docs/CHANGELOG.md;
 # there is no tag for it yet (raise the version for every release); the notes are one line of
-# plain ASCII (what the upload takes); everything is committed; the tests pass; the game isn't
-# running. Files in the mod's folder that aren't part of the mod (CLAUDE.md) are moved into dev,
+# plain ASCII (what the upload takes); everything is committed, on the branch main, with
+# nothing on GitHub's main that isn't here (so the push afterwards can't be refused); the
+# tests pass; the game isn't running. Files in the mod's folder that aren't part of the mod (CLAUDE.md) are moved into dev,
 # a folder the upload leaves out (workshop.xml), while it runs, and put back after.
 #
 # The Workshop page's description goes up too. The game's upload takes it from workshop.xml
@@ -21,8 +24,7 @@
 # the exit code alone, for when Steam's record can't be read.
 #
 # Usage: powershell -ExecutionPolicy Bypass -File dev/release.ps1 -Notes "What changed"
-#        (-CheckOnly: just the checks). Push the commit and the tag afterwards:
-#        git push origin main v<version>
+#        (-CheckOnly: just the checks).
 param([Parameter(Mandatory = $true)][string]$Notes, [switch]$CheckOnly, [switch]$NoDescription, [switch]$NoConfirm)
 
 $mod = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
@@ -56,6 +58,11 @@ if (-not (Select-String -Path "docs/CHANGELOG.md" -Pattern ("^## " + [regex]::Es
 if ($Notes -notmatch '^[\x20-\x7E]+$' -or $Notes.Contains('"')) { Fail "the notes must be one line of plain ASCII, without double quotes" }
 if (git tag --list "v$version") { Fail "there is already a tag v$version; raise the version in files/version.lua" }
 if (git status --porcelain) { Fail "there are changes that aren't committed" }
+# (the release is pushed afterwards, as main and the tag)
+if ((git rev-parse --abbrev-ref HEAD) -ne "main") { Fail "the branch isn't main (the release is pushed as main)" }
+git fetch --quiet origin main
+if ($LASTEXITCODE -ne 0) { Fail "GitHub couldn't be reached (git fetch origin main): the release is pushed there afterwards" }
+if ([int](git rev-list --count HEAD..origin/main) -ne 0) { Fail "GitHub's main has commits that aren't here: bring them in first, or the push afterwards would be refused" }
 # (the tests: tests/run_tests.sh, run with the sh that comes with Git when PowerShell doesn't know one)
 if (-not (Get-Command luajit -ErrorAction SilentlyContinue)) { Fail "LuaJIT not found (it runs the tests)" }
 $sh = (Get-Command sh -ErrorAction SilentlyContinue).Source
@@ -120,12 +127,18 @@ if ($before) {
 	}
 	if (-not $after) {
 		Write-Output "Not tagged: the upload ended without an error, but Steam still has the Workshop item as last updated $(TimeOf $before)."
-		Write-Output "Look at the item's change notes on the Workshop. If $version is there, tag it by hand: git tag v$version"
+		Write-Output "Look at the item's change notes on the Workshop. If $version is there, tag and push it by hand: git tag v$version; git push origin main v$version"
 		exit 1
 	}
 }
 git tag "v$version"
-Write-Output "Uploaded $version ($note) and tagged v$version. Push with: git push origin main v$version"
+Write-Output "Uploaded $version ($note) and tagged v$version."
+git push --quiet origin main "v$version"
+if ($LASTEXITCODE -eq 0) {
+	Write-Output "Pushed main and the tag v$version to GitHub."
+} else {
+	Write-Output "NOT PUSHED: the release is on the Workshop and tagged here, but GitHub doesn't have it. Push by hand: git push origin main v$version"
+}
 if ($after) { Write-Output "Steam has the Workshop item as updated $(TimeOf $after)." }
 
 # The page's description, read back from Steam (the page can be a little behind)

@@ -254,7 +254,8 @@ the Red, Green and Blue Magic of Goki's Things, for example.
   this: the mods' spells aren't loaded there.
 - **To take an entry off**, right-click it. A spell in the SPELLS inventory that is no longer
   unmanaged is taken into the spellbook.
-- The Sampo is the list's first line: it is always unmanaged, and can't be taken off.
+- The Sampo is the list's first line, greyed out: it is always unmanaged, and can't be
+  taken off.
 - Copies that were in the spellbook before their spell was put on the list stay there.
 - "Reset all settings" leaves the list alone.
 

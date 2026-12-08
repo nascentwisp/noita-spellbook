@@ -196,7 +196,11 @@ end
 -- A list of the spells the spellbook leaves alone (SB.unmanaged, files/core.lua), under a
 -- heading that folds. An entry is a keyword: part of a spell's name, or, as an exact match,
 -- a spell's whole name. Its lines:
---   * "Sampo", grey text: the Sampo is unmanaged too, and it can't be taken off the list;
+--   * "Sampo (exact match)", written as an entry is, but grey text and not a button: the
+--     Sampo is unmanaged too, and it can't be taken off the list. Its tooltip is an exact
+--     match's, and says that where an entry's says what the clicks do (the author's own
+--     wording). It doesn't say which spells are matched: the Sampo isn't one of the run's
+--     spells, so the mod has no answer for it;
 --   * one button for each entry: a left-click switches it between part of a name ("bomb":
 --     Glitter bomb too) and an exact match ("bomb (exact match)": Bomb alone), unless the
 --     list has it the other way already; a right-click removes it. While a game is running,
@@ -226,11 +230,11 @@ for i = 0, 25 do ENTRY_KEYS[#ENTRY_KEYS + 1] = { 4 + i, string.char(97 + i) } en
 for _, k in ipairs(DIGIT_KEYS) do ENTRY_KEYS[#ENTRY_KEYS + 1] = k end
 local ENTRY_IDS = 9000   -- widget IDs: the Add line's, and an entry's is this plus its number
 local KEY_LSHIFT, KEY_RSHIFT = 225, 229
-local SAMPO_TIP = "The Sampo is always unmanaged, and can't be taken off this list."
 local ENTRY_TIP = "Spells with this keyword in their name are unmanaged: one you pick up\nstays in the SPELLS inventory, in the same slot on every page."
 local EXACT_TIP = "The spell with exactly this name is unmanaged: one you pick up stays\nin the SPELLS inventory, in the same slot on every page."
 local PART_HOW = "Left-click to make it an exact match\nRight-click to remove"
 local EXACT_HOW = "Left-click to match part of a name again\nRight-click to remove"
+local SAMPO_HOW = "Sampo can't be removed from this list"
 
 local adding = nil                 -- what was typed into the Add line so far; nil while it isn't typed into
 local add_typing = new_typing()
@@ -340,8 +344,8 @@ local function unmanaged_ui(_, gui, _, _, setting)
 	ask_names(texts)
 
 	GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
-	GuiText(gui, x, 0, "Sampo")
-	GuiTooltip(gui, SAMPO_TIP, "")
+	GuiText(gui, x, 0, "Sampo (exact match)")
+	GuiTooltip(gui, EXACT_TIP, SAMPO_HOW)
 	local removed, switched = nil, nil
 	for i, entry in ipairs(entries) do
 		local exact = string.sub(entry, 1, 1) == "="

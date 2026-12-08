@@ -450,7 +450,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `items_in_row.lua` | An item in the row (the Sampo): its slot left free, the pages following it. |
 | `pickups.lua` | Pickups with the inventory closed; a spell a script adds while it is open; one picked up as it opens. |
 | `entangled_worlds.lua` | A picked-up spell that Entangled Worlds still manages (tag `ew_des`): left alone until the tag is gone, then stored. The same for Store all on a wand with the tag, and `SB.remove_card` refusing such a card. |
-| `unmanaged_spells.lua` | The unmanaged spells: a spell on the list left in the row as an item is, and in its wand by Store all; an entry for part of a name and for an exact match; copies stored before; taken off the list; a game loaded. The list's lines in the settings menu: Sampo, an entry with its left-click and right-click, the typed "Add a keyword..." line (capitals with Shift); which spells an entry and the typed text match, asked of the mod and answered on a paused frame, in their tooltips. |
+| `unmanaged_spells.lua` | The unmanaged spells: a spell on the list left in the row as an item is, and in its wand by Store all; an entry for part of a name and for an exact match; copies stored before; taken off the list; a game loaded. The list's lines in the settings menu: Sampo (grey, an exact match that can't be removed), an entry with its left-click and right-click, the typed "Add a keyword..." line (capitals with Shift); which spells an entry and the typed text match, asked of the mod and answered on a paused frame, in their tooltips. |
 | `filter_setting.lua` | The filter's text as the mod setting "Filter by name": the panel's box and the setting following each other, emptied when a game starts, the row left empty while the inventory is closed; the menu's typed line. |
 | `store_all.lua` | Store all, and where wands can be edited. |
 | `follow_stored.lua` | The "Upon storing a spell" setting. |
@@ -649,7 +649,7 @@ From 1.3.0:
 - [ ] The settings menu's list "Unmanaged spells": "Add a keyword..." typed into (a held
   key, Enter, a second click, the mouse leaving the line), an entry removed by a right-click
   and switched to "(exact match)" and back by a left-click, the tooltips staying on the
-  screen. An unmanaged spell picked up: left in the row, its slot free on every page, dragged
+  screen; its first line "Sampo (exact match)", grey, with its tooltip. An unmanaged spell picked up: left in the row, its slot free on every page, dragged
   to another slot and into a wand and back; Store all leaving it in its wand; taken into the
   spellbook once it is off the list. With Goki's Things: its Compressed Spells and Red,
   Green and Blue Magic keeping what they hold while unmanaged, under the names they have

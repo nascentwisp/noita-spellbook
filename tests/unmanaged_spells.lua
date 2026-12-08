@@ -7,7 +7,9 @@
 -- lose: the spellbook keeps a spell's id and its uses, nothing else.
 -- Copies stored before the spell was put on the list stay in the spellbook, as its own cards.
 -- Taken off the list, a card in the row is stored like any other.
--- The list's lines in the menu: "Sampo" first, grey, which can't be removed; an entry (a
+-- The list's lines in the menu: "Sampo (exact match)" first, written as an entry is but grey
+-- and not a button, with an exact match's tooltip that ends "Sampo can't be removed from this
+-- list" where an entry's says what the clicks do; an entry (a
 -- left-click switches it between part of a name and an exact match, a right-click removes
 -- it); "Add a keyword...", clicked and then typed into, Enter adding what was typed. While a
 -- game is running, an entry's tooltip, and the Add line's while it is typed into, say which
@@ -201,16 +203,20 @@ click = { match = "+ Unmanaged spells" }; draw_head(); click = nil
 draw_head()
 check(find("button", "- Unmanaged spells"), "clicked: - Unmanaged spells")
 draw()
-local sampo = find("text", "Sampo")
-check(sampo and sampo.color and sampo.color[1] == 0.6 and not find("button", "Sampo") and gui_log[1] == sampo,
-  "its first line is Sampo, grey text and no button: it can't be removed")
+local SAMPO = "Sampo (exact match)"
+local EXACT_TIP = "The spell with exactly this name is unmanaged: one you pick up stays\nin the SPELLS inventory, in the same slot on every page."
+local sampo = find("text", SAMPO)
+check(sampo and sampo.color and sampo.color[1] == 0.6 and not find("button", SAMPO) and not find("text", "Sampo") and gui_log[1] == sampo,
+  "its first line is Sampo (exact match), written as an entry is, but grey text and no button: it can't be removed")
+check(gui_log[2][1] == "tooltip" and gui_log[2][2] == EXACT_TIP and gui_log[2][3] == "Sampo can't be removed from this list",
+  "its tooltip: an exact match's, and where that says what the clicks do, that it can't be removed (the author's own wording)")
 check(find("button", ADD) and #gui_log == 4, "then the line Add a keyword..., and each of the two has a tooltip")
 check(find_tip(lines.ui_description, "^Left%-click, type a keyword, then press Enter$"), "the Add line's tooltip: what the list is for, then how to add to it")
 check(lines.ui_description:find("^Add a keyword: "), "(it is a keyword that is added: it matches several spells)")
 -- (the author's own wording: the spells are unmanaged, not "never stored", as they are still
 -- stored in the SPELLS inventory; and what the list is for)
 check(lines.ui_description:find("that store extra data to enable special functionality", 1, true) and lines.ui_description:find("unmanaged", 1, true)
-  and find_tip("The Sampo is always unmanaged, and can't be taken off this list.", "^$"), "the tooltips say unmanaged, and what the list is for")
+  and find_tip(EXACT_TIP, ""), "the tooltips say unmanaged, and what the list is for")
 local said_stored = false
 for _, w in ipairs(gui_log) do if w[1] == "tooltip" and (w[2] .. w[3]):find("never stor") then said_stored = true end end
 check(not said_stored, "none says never stored")
@@ -293,7 +299,7 @@ click = { match = string.rep("z", 24), right = true }; draw(); click = nil
 click = { match = "a-b'c,d.e 0189", right = true }; draw(); click = nil
 hover_label = nil; draw()
 check(saved() == "bom" and not find("button", "red magic") and #gui_log == 6, "two more removed: only bom is left")
-check(not find("button", "Sampo"), "(Sampo is still text: nothing to right-click)")
+check(not find("button", SAMPO) and find("text", SAMPO), "(Sampo is still text: nothing to right-click)")
 
 -- typing is given up by the mouse leaving the line, a right-click on it, or folding the group:
 -- nothing is added, and the next click starts with nothing typed
@@ -397,7 +403,7 @@ local function tip_under(label)
   end
 end
 local function no_names_line()
-  for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] ~= "Sampo" then return false end end
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] ~= SAMPO then return false end end
   return true
 end
 hover_label = nil; draw()

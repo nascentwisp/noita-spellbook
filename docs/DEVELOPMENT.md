@@ -70,7 +70,7 @@ it define.
   has no pages and isn't listed.
 - **Favourites** are the hidden mod setting `faves`: the spells' IDs in order, with commas
   between them. A mod setting and not a value of the run, so they are the same in every run;
-  "Reset all settings" leaves them. `SB.faves()` gives them as a set, `SB.set_fave` (view.lua)
+  the settings menu's "Remove all favorites" and "Reset all settings" empty it. `SB.faves()` gives them as a set, `SB.set_fave` (view.lua)
   changes them.
 - **Selection.** `SB.selected` is the selected page's key. `SB.line_page[type]` is the number
   of each line's page that was selected last (`SB.keep_line_page`), kept for every line
@@ -194,10 +194,12 @@ it define.
   only there to hide things). The game still reports clicks on a button's hidden part, so a
   partly hidden button only acts with the mouse in the list (`acts`).
 - **The stars** (`stars` in spell_row.lua). Each slot of the page shown that has a spell, a
-  card's or a faded one's, has a star in its top-right corner (`star.png`, 9 x 9 with its
-  outline, its corner the slot box's). A favourite's is amber and always drawn; another's is
-  drawn only while the mouse is on its slot, white, faint until the mouse is on the star
-  itself. The star is on a card the game drags, so a click is a press and a release both on
+  card's or a faded one's, has a star at its top-right corner (`star.png`, 9 x 9 with its
+  outline), drawn 3 up and 3 right of the slot box's corner (chosen in play: further from the
+  middle of the spell's picture, where a card is pressed to drag it), so that over half of it
+  is outside the box. A favourite's is amber and always drawn; another's is
+  drawn only while the mouse is on its slot or the star, white, faint until the mouse is on
+  the star itself. The star is partly on a card the game drags, so a click is a press and a release both on
   the star with the mouse moved less than lifts the card (`SB.ui.star_press`); where the
   mouse is comes from its position (`W.mouse_in`), with no area of its own. No tooltip. With
   "Favorites only" ticked the click changes the pages, so the row is laid out again once
@@ -420,7 +422,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `search.lua` | The search box: its text leaving only the spells it names on every line's pages, the page selected as it is typed and staying when it is emptied; the box's keyboard. |
 | `merge_categories.lua` | The boxes: Show unowned and Merge chapters, where the four boxes are and their own rows. |
 | `favourites.lua` | The star in a spell's slot: when it is drawn, a click on it and what isn't one, the favourites kept in the mod's settings; the box "Favorites only" with the other controls, its setting and shortcut. |
-| `settings_menu.lua` | The settings menu's "Reset all settings" button, and the settings carried over from 1.2.2 ("Hide unowned spells" and its shortcut). |
+| `settings_menu.lua` | The settings menu's "Reset all settings" and "Remove all favorites" buttons, and the settings carried over from 1.2.2 ("Hide unowned spells" and its shortcut). |
 | `own_rows.lua` | Text buttons closer together than a line of text is tall: between two rows of numbers, two lines, the boxes and the list, only what the mouse is on is a button, and a click selects one thing. |
 | `widgets.lua` | The mouse helpers: the edges of an area, the squares a hit area is made of, none of them answering during a grab; which parts of a line the list draws. |
 | `mouse_position.lua` | Where the mouse is in interface pixels: from its place on the screen, or from its place in the world where the game has no function for the first. |
@@ -589,12 +591,14 @@ From 1.3.0:
   has text, faded and doing nothing while the panel is collapsed, the "Filter by name"
   shortcut showing them. The setting "Show panel options" ticked and unticked in the
   menu, its shortcut, and "Reset all settings" ticking it again.
-- [ ] Favourites: the star in a slot's top-right corner (faint white with the mouse on the
-  slot, white on the star, amber and always shown once clicked), on cards and on faded
-  slots, how it looks over a card's picture and beside the uses count; a card dragged by
-  that corner not counting as a click; "Favorites only" ticked and unticked, with the
+- [ ] Favourites: the star at a slot's top-right corner, partly outside it (faint white with
+  the mouse on the slot, white on the star, amber and always shown once clicked), on cards
+  and on faded slots, how it looks over a card's picture and over the next card's edge; a
+  click on its part above the row doing nothing else in the game; a card dragged by
+  that corner not counting as a click; the settings menu's "Remove all favorites" (its
+  second click, greyed out with none) and "Reset all settings" removing them; "Favorites only" ticked and unticked, with the
   filter box and the other boxes; a star clicked off while it is ticked; the favourites
-  still there in a new run and after "Reset all settings".
+  still there in a new run.
 
 ## Ideas not built
 

@@ -119,12 +119,13 @@ marker(["".join(row[i] for row in ACROSS) for i in range(len(ACROSS[0]))], "resi
 marker(SLANTED, "resize_both.png")
 marker(MOVE, "move.png")
 
-# files/gfx/star.png: the star in the top-right corner of a spell's slot in the spell row, which
+# files/gfx/star.png: the star at the top-right corner of a spell's slot in the spell row, which
 # marks the spell as a favourite (files/ui/spell_row.lua): white with the same dark outline, so
-# it shows on any spell's picture; the mod tints it amber for a favourite.
+# it shows on any spell's picture; the mod tints it amber for a favourite. Its top point is 3
+# wide in its second row (chosen in play: 1 wide for both rows, it looked like a short line).
 STAR = [
     "...w...",
-    "...w...",
+    "..www..",
     "wwwwwww",
     ".wwwww.",
     "..www..",

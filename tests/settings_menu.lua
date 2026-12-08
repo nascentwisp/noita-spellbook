@@ -1,4 +1,4 @@
--- The mod settings menu: the button "Reset all settings", and the settings carried over from
+-- The mod settings menu: the buttons "Reset all settings" and "Remove all favorites", and the settings carried over from
 -- an older version ("Hide unowned spells" and its shortcut, to 1.2.2, are now "Show unowned
 -- spells").
 dofile("tests/support/stubs.lua")
@@ -13,7 +13,7 @@ for i, st in ipairs(mod_settings) do if st.id then by_id[st.id], order[st.id] = 
 
 -- The order of the first settings (the author's own): "Group uses" right above the setting for
 -- which of a slot's copies is shown, then "Show unowned spells" and "Show locked spells"
-local FIRST = { "merge_categories", "group_uses", "uses_order", "show_unowned", "show_locked", "only_faves", "faves", "on_store" }
+local FIRST = { "merge_categories", "group_uses", "uses_order", "show_unowned", "show_locked", "only_faves", "remove_faves", "faves", "on_store" }
 for i, id in ipairs(FIRST) do check(order[id] == i, "setting " .. i .. " in the menu is " .. id .. " (it is number " .. tostring(order[id]) .. ")") end
 
 -- Reset all settings: after every setting, above the log
@@ -24,7 +24,7 @@ for id, i in pairs(order) do
   if not st.not_setting and not st.hidden then check(i < order.reset_all, id .. " is above it") end
 end
 check(order.reset_all < order.heading_log and order.reset_all < order.version, "it is above the log and the version")
-local TIP = "This button resets every setting of the mod to its default,\nincluding the keyboard shortcuts and the panel's position and size."
+local TIP = "This button resets every setting of the mod to its default, including the\nkeyboard shortcuts, the panel's position and size, and your favorites."
 for line in (TIP .. "\n"):gmatch("(.-)\n") do check(#line <= 74, "its tooltip's lines fit in the menu: " .. #line) end
 local function draw() gui_log = {}; reset.ui_fn("spellbook", 1, false, 1, reset) end
 
@@ -36,11 +36,12 @@ check(text and not find("button", "Reset all settings") and find_tip(TIP, "^%(Ev
 -- (a tick box that was never touched has no value: that is its default too)
 check(settings["spellbook.merge_categories"] == nil, "(Merge chapters has no value yet)")
 
--- settings changed: a button. Each kind of setting, a shortcut, and the panel's place and size
+-- settings changed: a button. Each kind of setting, a shortcut, the panel's place and size, and
+-- the favourite spells
 local CHANGED = {
   merge_categories = true, group_uses = false, show_unowned = false, show_locked = true, uses_order = "fewest", on_store = "keep", show_options = false, only_faves = true,
   panel_z = "-650", panel_pad = 6.4, key_store_all = "10", key_search = "9", keep_log = false,
-  panel_pos = "100,80", panel_width = "150", panel_height = "120",
+  panel_pos = "100,80", panel_width = "150", panel_height = "120", faves = "BOMB,DAMAGE",
 }
 local function change() for id, v in pairs(CHANGED) do settings["spellbook." .. id], next_settings["spellbook." .. id] = v, v end end
 local function all_default()
@@ -50,8 +51,8 @@ local function all_default()
   end
   return nil
 end
--- (the panel's being collapsed, the favourite spells and the log's lines aren't settings to reset)
-settings["spellbook.panel_collapsed"], settings["spellbook.log_view"], settings["spellbook.faves"] = true, "a line", "BOMB"
+-- (the panel's being collapsed and the log's lines aren't settings to reset)
+settings["spellbook.panel_collapsed"], settings["spellbook.log_view"] = true, "a line"
 for id in pairs(CHANGED) do
   settings["spellbook." .. id], next_settings["spellbook." .. id] = CHANGED[id], CHANGED[id]
   draw()
@@ -83,6 +84,50 @@ hover_label = "Reset all settings"; click = { match = hover_label }; draw()
 check(all_default() ~= nil, "a click then: still nothing reset")
 click = nil; hover_label = nil; draw()
 for id in pairs(CHANGED) do settings["spellbook." .. id], next_settings["spellbook." .. id] = nil, nil end
+
+-- Remove all favorites: under "Favorites only". Plain grey text while there is no favourite; a
+-- button while there are some, which asks for a second click and then removes them all
+local remove, F = by_id.remove_faves, "spellbook.faves"
+local RTIP = "This button removes the star from every spell\nyou have marked as a favorite."
+check(remove and remove.not_setting and remove.ui_name == "Remove all favorites" and remove.ui_description == RTIP,
+  "the menu has a line \"Remove all favorites\", which isn't a setting itself")
+for line in (RTIP .. "\n"):gmatch("(.-)\n") do check(#line <= 74, "its tooltip's lines fit in the menu: " .. #line) end
+local function draw_remove() gui_log = {}; remove.ui_fn("spellbook", 1, false, 2, remove) end
+local function faves(text) settings[F], next_settings[F] = text, text end
+for _, none in ipairs({ "", false }) do
+  faves(none or nil); draw_remove()
+  check(find("text", "Remove all favorites") and not find("button", "Remove all favorites") and find_tip(RTIP, "^%(You have no favorites%.%)$"),
+    "no favourites (" .. (none and "none left" or "never any") .. "): greyed out (plain grey text), its tooltip saying so")
+end
+faves("BOMB"); draw_remove()
+check(find("button", "Remove all favorites") and find_tip(RTIP, "^You have 1 favorite%.$"), "one favourite: a button, its tooltip saying how many")
+faves("BOMB,DAMAGE,LIGHT_BULLET"); draw_remove()
+check(find("button", "Remove all favorites") and find_tip(RTIP, "^You have 3 favorites%.$"), "three: You have 3 favorites.")
+hover_label = "Remove all favorites"; click = { match = hover_label }; draw_remove()
+check(settings[F] == "BOMB,DAMAGE,LIGHT_BULLET" and SB.is_fave("DAMAGE"), "one click: nothing is removed yet")
+click = nil; hover_label = "Click again to remove all favorites"; draw_remove()
+check(find("button", "Click again to remove all favorites") and not find("button", "Remove all favorites"), "the button asks for a second click")
+click = { match = "Click again to remove all favorites" }; draw_remove()
+check(settings[F] == "" and next_settings[F] == "" and not SB.is_fave("DAMAGE") and next(SB.faves()) == nil,
+  "the second click: no favourite is left, in the menu and in the run")
+click = nil; draw_remove()
+check(find("text", "Remove all favorites") and not find("button", "Remove all favorites"), "and it is greyed out again")
+-- the mouse moved off it after the first click: the next click is a first click again
+faves("BOMB"); draw_remove()
+hover_label = "Remove all favorites"; click = { match = hover_label }; draw_remove()
+click = nil; hover_label = nil; draw_remove(); draw_remove()
+check(find("button", "Remove all favorites"), "one click, then the mouse off the button: it says Remove all favorites again")
+hover_label = "Remove all favorites"; click = { match = hover_label }; draw_remove()
+check(settings[F] == "BOMB", "a click then: still nothing removed")
+click = nil; hover_label = nil; draw_remove()
+-- one button asking for its second click doesn't make the other's first click a second
+hover_label = "Remove all favorites"; click = { match = hover_label }; draw_remove()
+settings["spellbook.merge_categories"], next_settings["spellbook.merge_categories"] = true, true
+click = { match = "Reset all settings" }; hover_label = "Reset all settings"; draw()
+check(settings["spellbook.merge_categories"] == true and settings[F] == "BOMB", "Remove all favorites clicked once, then Reset all settings once: nothing reset or removed")
+click = nil; hover_label = nil; draw(); draw_remove()
+settings["spellbook.merge_categories"], next_settings["spellbook.merge_categories"] = nil, nil
+faves(nil)
 
 -- Carried over from 1.2.2: "Hide unowned spells" ticked is "Show unowned spells" unticked, and
 -- its shortcut keeps its key. Done when the game reads the settings (settings.lua), and when a

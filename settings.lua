@@ -236,14 +236,25 @@ end
 
 -- Reset all settings --------------------------------------------------------------------------
 -- A button that puts every setting back to its default: the ones the menu lists, the keyboard
--- shortcuts (no key) and the panel's place and size (not the favourite spells, which aren't a
--- setting to the player). It asks for a second click with the mouse
+-- shortcuts (no key), the panel's place and size and the favourite spells (none). It asks for
+-- a second click with the mouse
 -- still on it, so that one click by mistake changes nothing; while every setting is at its
 -- default it is dark grey text. (The game's own menu also resets a single setting on a
 -- right-click; nothing in the menu says so, which is why the tooltip here does.)
 
-local RESET_HIDDEN = { panel_pos = true, panel_width = true, panel_height = true }   -- the hidden settings it resets too
-local reset_armed = false   -- clicked once: the next click resets
+local RESET_HIDDEN = { panel_pos = true, panel_width = true, panel_height = true, faves = true }   -- the hidden settings it resets too
+
+-- A button that asks for a second click: clicked once it reads `again` until it is clicked
+-- again or the mouse leaves it. True on the second click. (armed: which button was clicked
+-- once, by its setting's id.)
+local armed = nil
+local function two_clicks(gui, im_id, id, label, again)
+	local clicked = GuiButton(gui, im_id, mod_setting_group_x_offset, 0, armed == id and again or label)
+	local _, _, hovered = GuiGetPreviousWidgetInfo(gui)
+	if clicked and armed == id then armed = nil; return true end
+	if clicked then armed = id elseif not hovered and armed == id then armed = nil end
+	return false
+end
 
 -- Each setting it resets: { its key, its default }.
 local function resettable()
@@ -263,25 +274,43 @@ local function reset_all_ui(_, gui, _, im_id, setting)
 		if v ~= nil and v ~= r[2] then changed = true end
 	end
 	if not changed then
-		reset_armed = false
+		if armed == setting.id then armed = nil end
 		GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
 		GuiText(gui, mod_setting_group_x_offset, 0, setting.ui_name)
 		GuiTooltip(gui, setting.ui_description, "(Every setting is already at its default.)")
 		return
 	end
-	local clicked = GuiButton(gui, im_id, mod_setting_group_x_offset, 0, reset_armed and "Click again to reset all settings" or setting.ui_name)
-	local _, _, hovered = GuiGetPreviousWidgetInfo(gui)
+	local reset = two_clicks(gui, im_id, setting.id, setting.ui_name, "Click again to reset all settings")
 	GuiTooltip(gui, setting.ui_description, "Right-click a single setting to reset only that one.")
-	if clicked and reset_armed then
+	if reset then
 		for _, r in ipairs(resettable()) do
 			ModSettingSetNextValue(r[1], r[2], false)
 			ModSettingSet(r[1], r[2])
 		end
-		reset_armed = false
-	elseif clicked then
-		reset_armed = true
-	elseif not hovered then
-		reset_armed = false
+	end
+end
+
+-- Remove all favorites ------------------------------------------------------------------------
+-- A button that makes no spell a favourite (the hidden setting `faves`, below). It asks for a
+-- second click, as "Reset all settings" does; with no favourite it is dark grey text. Its
+-- tooltip's second line says how many there are.
+
+local function remove_faves_ui(_, gui, _, im_id, setting)
+	local key = mod_id .. ".faves"
+	local n = 0
+	for _ in string.gmatch(tostring(ModSettingGetNextValue(key) or ""), "[^,]+") do n = n + 1 end
+	if n == 0 then
+		if armed == setting.id then armed = nil end
+		GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
+		GuiText(gui, mod_setting_group_x_offset, 0, setting.ui_name)
+		GuiTooltip(gui, setting.ui_description, "(You have no favorites.)")
+		return
+	end
+	local remove = two_clicks(gui, im_id, setting.id, setting.ui_name, "Click again to remove all favorites")
+	GuiTooltip(gui, setting.ui_description, "You have " .. n .. (n == 1 and " favorite." or " favorites."))
+	if remove then
+		ModSettingSetNextValue(key, "", false)
+		ModSettingSet(key, "")
 	end
 end
 -- The settings' tooltips (ui_description, and a shortcut's first line) are the author's own
@@ -331,6 +360,13 @@ mod_settings =
 		ui_description = "Only show the spells you have marked as favorites, with the star\nin the top right corner of a spell in the SPELLS inventory",
 		value_default = false,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		id = "remove_faves",
+		ui_name = "Remove all favorites",
+		ui_description = "This button removes the star from every spell\nyou have marked as a favorite.",
+		not_setting = true,
+		ui_fn = remove_faves_ui,
 	},
 	{
 		-- (hidden: the favourite spells, their ids with commas between them. Kept here and not with
@@ -460,7 +496,7 @@ mod_settings =
 	{
 		id = "reset_all",
 		ui_name = "Reset all settings",
-		ui_description = "This button resets every setting of the mod to its default,\nincluding the keyboard shortcuts and the panel's position and size.",
+		ui_description = "This button resets every setting of the mod to its default, including the\nkeyboard shortcuts, the panel's position and size, and your favorites.",
 		not_setting = true,
 		ui_fn = reset_all_ui,
 	},

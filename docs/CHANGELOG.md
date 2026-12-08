@@ -27,11 +27,12 @@ Not released yet.
 - "Hide unowned" is now "Show unowned", ticked to begin with: untick it to list only the
   spells you have. If you had "Hide unowned" ticked, it starts unticked, and its shortcut
   keeps its key.
-- Favorite spells: every spell's slot in the SPELLS inventory has a star in its top-right
+- Favorite spells: every spell's slot in the SPELLS inventory has a star at its top-right
   corner while the mouse is on the slot. Click the star to make the spell a favorite; its
   star then stays shown. Click it again to undo that. A new box, "Favorites only", leaves
   only your favorites on the pages; it has a setting and a keyboard shortcut of the same
-  name. Favorites are the same in every run.
+  name. Favorites are the same in every run; the settings' "Remove all favorites" button
+  removes them all.
 - The panel's controls are all above the page list, in this order: the filter box, "Show
   unowned", "Favorites only", "Merge chapters", "Group uses". The list reaches down to the panel's border; when
   it scrolls, a chapter at its bottom edge shows once it is wholly in view.

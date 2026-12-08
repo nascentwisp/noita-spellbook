@@ -1,5 +1,5 @@
--- Favourite spells. Every spell's slot of the page shown in the spell row has a star in its
--- top-right corner: not drawn until the mouse is on the slot (white, faint; full white with the
+-- Favourite spells. Every spell's slot of the page shown in the spell row has a star at its
+-- top-right corner, partly outside the slot (up and to the right): not drawn until the mouse is on the slot (white, faint; full white with the
 -- mouse on the star itself). A click on it makes the spell a favourite: its star is amber, and
 -- drawn wherever the mouse is. A click again and it is no favourite. The favourites are kept
 -- in a mod setting, so for every run. The panel's box "Favorites only" (under "Show unowned"),
@@ -19,8 +19,9 @@ SB.add("LIGHT_BULLET", -1, 2); SB.add("BOMB", 3, 1); SB.add("DAMAGE", -1, 1)
 inventory_open = true; step(3)
 ok(SB.shown == "0:1" and row_str() == "LIGHT_BULLET#-1 BOMB#3", "Projectiles 0 in the row: " .. row_str())
 
--- the stars drawn, by slot; a slot's box (18 x 18) and its star (the picture 9 x 9, its corner
--- the box's top-right corner)
+-- the stars drawn, by slot; a slot's box (18 x 18) and its star (the picture 9 x 9, 3 up and
+-- 3 right of the box's top-right corner: the star's own 7 x 7 reaches 1 into the next card's
+-- background on the right, and starts 1 above the card's own)
 local function stars()
   local by_slot, n = {}, 0
   for _, w in ipairs(gui_log) do
@@ -29,7 +30,7 @@ local function stars()
   return by_slot, n
 end
 local function box(slot) return 191 + (slot - 1) * 20, 21 end
-local function at_star(slot) local x, y = box(slot); return x + 9, y end
+local function at_star(slot) local x, y = box(slot); return x + 12, y - 3 end
 local function drawn(slot, alpha, color)
   local s = stars()[slot]
   local x, y = at_star(slot)
@@ -51,6 +52,14 @@ mouse_on_slot(1); step()
 ok(drawn(1, 0.5) and select(2, stars()) == 1, "the mouse on a spell's slot: its star in the slot's top-right corner, white and faint; no other")
 mouse_on_star(1); step()
 ok(drawn(1, 1) and select(2, stars()) == 1, "the mouse on the star: white, not faint")
+-- the star's part outside the slot's box, where no card is under the mouse
+local sx1, sy1 = at_star(1)
+hover_none(); mouse_at_ui(sx1 + 4, sy1 + 1); step()
+ok(sy1 + 1 < 21 and drawn(1, 1) and select(2, stars()) == 1, "the mouse on the star's part above the slot: the star, white")
+mouse_at_ui(sx1 + 7, sy1 + 4); step()
+ok(sx1 + 7 >= 191 + 18 and drawn(1, 1) and select(2, stars()) == 1, "and on its part right of the slot")
+mouse_at_ui(sx1 + 4, sy1 - 1); step()
+ok(select(2, stars()) == 0, "just above the star: no star")
 for _, w in ipairs(gui_log) do ok(not (w[1] == "tooltip" and tostring(w[2]):lower():find("fav")), "(no tooltip for it)") end
 mouse_on_slot(2); step()
 ok(drawn(2, 0.5) and not stars()[1], "the mouse on the next slot: that slot's star, the first one's gone")
@@ -100,6 +109,10 @@ mouse_at_ui(sx - 1, sy + 4); step(); mouse_down = false; step(2)
 ok(SB.is_fave("LIGHT_BULLET"), "pressed on the star's left edge, let go 1 left of it: no click")
 click_star(1)
 ok(not SB.is_fave("LIGHT_BULLET") and settings[FAVES] == "BOMB", "(a click: no favourite again)")
+hover_none(); mouse_at_ui(sx1 + 4, sy1 + 1); step(); mouse_down = true; step(); mouse_down = false; step(2)
+ok(SB.is_fave("LIGHT_BULLET") and drawn(1, 1, W.AMBER), "a click on the star's part above the slot: a favourite")
+click_star(1)
+ok(not SB.is_fave("LIGHT_BULLET") and settings[FAVES] == "BOMB", "(and no favourite again)")
 ok(row_str() == before and where("LIGHT_BULLET").total == 2 and where("BOMB").total == 1, "the row and the copies as they were")
 
 -- while a button is held, no star appears under the mouse (a card is being dragged over the slot)

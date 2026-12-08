@@ -67,8 +67,8 @@ count in the top-left.
 
 ## Favorites
 
-Every spell's slot in the SPELLS inventory has a star in its top-right corner, shown while the
-mouse is on the slot. Click the star to make the spell a favorite: the star lights up and
+Every spell's slot in the SPELLS inventory has a star at its top-right corner, partly outside
+the slot, shown while the mouse is on the slot. Click the star to make the spell a favorite: the star lights up and
 stays shown wherever the mouse is. Click it again and the spell is no longer a favorite.
 A spell you have no copy of (a faded slot) can be a favorite too.
 
@@ -76,7 +76,9 @@ A spell you have no copy of (a faded slot) can be a favorite too.
   is ticked, a spell whose star you click off leaves the pages, and a spell you store that is
   no favorite is stored without being shown.
 - Only a click on the star counts: dragging a card by that corner moves the card as usual.
-- Your favorites are kept with the mod's settings, so they are the same in every run.
+- Your favorites are kept with the mod's settings, so they are the same in every run. The
+  settings' "Remove all favorites" button removes every star at once, and "Reset all settings"
+  does too.
 
 ## Moving spells
 
@@ -259,6 +261,7 @@ In the game's Mods menu, under the mod's settings:
 | Show unowned spells | On | Faded slots for spells you have no copy of. The same as the box in the panel. |
 | Show locked spells | Off | With Show unowned on, also slots for spells you haven't unlocked. |
 | Favorites only | Off | Only your [favorites](#favorites) are listed. The same as the box in the panel. |
+| Remove all favorites | (a button) | Makes no spell a favorite. It asks for a second click. |
 | Upon storing a spell | Switch to that spell's page | Or "Keep the currently selected page". |
 | Show panel options | On | The panel's options section: the filter box and the four boxes. The same as the button left of the arrow on its title bar. |
 | Reset panel position and size | (a button) | Puts the panel back in its usual place at its usual size. |
@@ -266,7 +269,7 @@ In the game's Mods menu, under the mod's settings:
 | Panel padding | 4 | The space around and between the things in the panel, from 2 to 8. |
 | + Keyboard shortcuts | (folded) | A key for each button. See [Keyboard shortcuts](#keyboard-shortcuts). |
 | Keep a log | On | Records what the spellbook does, for [reporting a problem](#reporting-a-problem). |
-| Reset all settings | (a button) | Puts every setting back to its default, the keyboard shortcuts and the panel's position and size too. It asks for a second click. Your favorite spells stay. A right-click on a single setting resets only that one. |
+| Reset all settings | (a button) | Puts every setting back to its default, the keyboard shortcuts and the panel's position and size too, and removes your favorites. It asks for a second click. A right-click on a single setting resets only that one. |
 | + Log | (folded) | The log's last 30 lines, for a screenshot. |
 | Version | | The version of the mod you have. |
 

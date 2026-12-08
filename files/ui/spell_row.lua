@@ -183,22 +183,26 @@ local function open_slot_mark(gui, snap)
 	W.tooltip(gui, OPEN_SLOT_TIP[1], OPEN_SLOT_TIP[2])
 end
 
--- The star in the top-right corner of a spell's slot: every slot of the page shown, a spell's
+-- The star at the top-right corner of a spell's slot: every slot of the page shown, a spell's
 -- you have or a faded one. A favourite's (SB.is_fave) is amber and always drawn. Any other is
--- drawn only while the mouse is on its slot: white, faint until the mouse is on the star
--- itself. A click on it makes the spell a favourite, or no longer one.
--- The star is on a card the game drags, so a click is a press and a release, both on the
--- star, with the mouse not moved as far as lifts the card (DRAG_START): a card dragged by that
--- corner isn't a click. Where the mouse is comes from its position (W.mouse_in). No tooltip.
--- The picture (dev/make_icons.py) is 9 x 9: a star 7 x 7 with a dark outline. Its outline's
--- corner is the slot box's, so the star is 1 in from the corner, as the count is.
+-- drawn only while the mouse is on its slot or on the star: white, faint until the mouse is on
+-- the star itself. A click on it makes the spell a favourite, or no longer one.
+-- The star is partly on a card the game drags, so a click is a press and a release, both on
+-- the star, with the mouse not moved as far as lifts the card (DRAG_START): a card dragged by
+-- that corner isn't a click. Where the mouse is comes from its position (W.mouse_in). No tooltip.
+-- The picture (dev/make_icons.py) is 9 x 9: a star 7 x 7 with a dark outline. It is drawn
+-- STAR_OUT up and right of where its corner would be the slot box's (chosen in play: further
+-- from the middle of the spell's picture, where a card is pressed to drag it): the star then
+-- reaches 1 into the next card's background on the right (its border), and starts 1 above
+-- the card's own.
 local STAR = "mods/spellbook/files/gfx/star.png"
 local STAR_SIZE = 9
+local STAR_OUT = 3
 local STAR_FAINT = 0.5
 local function stars(gui, player, snap, entries)
 	local function star_pos(slot)
 		local x, y = W.slot_pos(snap, slot)
-		return x + W.SLOT_BOX - STAR_SIZE, y, x
+		return x + W.SLOT_BOX - STAR_SIZE + STAR_OUT, y - STAR_OUT, x, y
 	end
 	local function on_star(slot)
 		local sx, sy = star_pos(slot)
@@ -221,14 +225,14 @@ local function stars(gui, player, snap, entries)
 	for i = 1, snap.cap do
 		local id = spell_in(i)
 		if id then
-			local sx, sy, x = star_pos(i)
+			local sx, sy, x, y = star_pos(i)
 			local over = on_star(i)
 			if over and SB.buttons.pressed then
 				SB.ui.star_press = { id = id, slot = i, from = { SB.mouse[1], SB.mouse[2] } }
 			end
 			if SB.is_fave(id) then
 				W.image(gui, W.ID.STAR + i, sx, sy, STAR, 1, W.Z_HUD - 2, W.AMBER)
-			elseif W.mouse_in(x, sy, W.SLOT_BOX, W.SLOT_BOX) and (not held or (SB.ui.star_press and SB.ui.star_press.slot == i)) then
+			elseif (over or W.mouse_in(x, y, W.SLOT_BOX, W.SLOT_BOX)) and (not held or (SB.ui.star_press and SB.ui.star_press.slot == i)) then
 				W.image(gui, W.ID.STAR + i, sx, sy, STAR, over and 1 or STAR_FAINT, W.Z_HUD - 2)
 			end
 		end

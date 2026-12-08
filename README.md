@@ -36,7 +36,7 @@ then holds only the spells that match.
 
 ![Filtering by name](docs/media/search.gif)
 
-**Favorites.** Each spell's slot has a star in its top-right corner while the mouse is on
+**Favorites.** Each spell's slot has a star at its top-right corner while the mouse is on
 it. Click it to make the spell a favorite; tick "Favorites only" to list only those.
 
 **Options.** Untick "Show unowned" to list only the spells you have. "Merge chapters" puts every

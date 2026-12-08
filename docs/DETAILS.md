@@ -171,8 +171,8 @@ spell isn't listed. With "Merge chapters" ticked they are all on All's pages.
 
 - Typing only filters the pages: you stay on the page you are on while there is such a page.
   If it is filtered away you are on the chapter's last page, or on the first page there is if
-  the chapter has none left. If nothing matches, the line beside SPELLS reads "Page: No
-  matching spells".
+  the chapter has none left. If nothing matches, the line beside SPELLS reads "Page: All
+  pages hidden".
 - A page that was filtered away isn't gone back to when you clear the box: you stay on the
   page you are on.
 - The box only takes typing after you click it. While it has the keyboard its border is white

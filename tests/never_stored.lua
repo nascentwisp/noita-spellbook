@@ -8,6 +8,8 @@
 -- Taken off the list, a card in the row is stored like any other.
 -- The list's lines in the menu: "Sampo" first, grey, which can't be removed; an entry, removed
 -- by a right-click; "Add a spell...", clicked and then typed into, Enter adding what was typed.
+-- (a spell whose name has capitals, as the game's names have: the stand-in's own are lower case)
+EXTRA_ACTIONS = { { id = "RED_MAGIC", name = "Red Magic", description = "", sprite = "red.png", type = 0 } }
 dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
 add_comp(WAND, "ItemComponent", { inventory_slot = { 0, 0 } })
@@ -19,7 +21,7 @@ local K = "spellbook.never_store"
 local function list(text) settings[K], next_settings[K] = text, text end
 local function listed(ids)
   local o = {}
-  for _, id in ipairs({ "LIGHT_BULLET", "BOMB", "DAMAGE", "NUKE", "SPLITTER", "ACID_TRAIL", "TELEPORT_PROJECTILE" }) do
+  for _, id in ipairs({ "LIGHT_BULLET", "BOMB", "DAMAGE", "NUKE", "SPLITTER", "ACID_TRAIL", "TELEPORT_PROJECTILE", "RED_MAGIC" }) do
     if SB.never_stored(id) then o[#o + 1] = id end
   end
   return table.concat(o, " ")
@@ -31,6 +33,8 @@ list("Bom")
 check(listed() == "BOMB", "Bom: the spell whose name has it, in any case: " .. listed())
 list("zzz\nlight\nacid")
 check(listed() == "LIGHT_BULLET ACID_TRAIL", "three entries, one on each line: the spells any of them names: " .. listed())
+list("red magic")
+check(listed() == "RED_MAGIC", "red magic: the spell named Red Magic, capitals or not: " .. listed())
 list("t")
 check(listed() == "LIGHT_BULLET SPLITTER ACID_TRAIL TELEPORT_PROJECTILE", "t: every spell with a t in its name: " .. listed())
 list("")
@@ -125,6 +129,9 @@ end
 local n, own = splitters()
 check(not ents[s].dead and n == 2 and own == 1 and group("SPLITTER", -1).count == 1,
   "a Splitter picked up while Splitter is on the list, with one stored before: both in the row, one the spellbook's own: " .. row_str())
+-- (a loaded game has a new Lua state: the spellbook has no record of its own cards then, only
+-- the mark on each)
+for card in pairs(SB.reps) do SB.reps[card] = nil end
 SB.prepare(PLAYER); step(4)
 n, own = splitters()
 check(not ents[s].dead and EntityGetParent(s) == INV_FULL and n == 2 and own == 1 and group("SPLITTER", -1).count == 1 and where("SPLITTER").total == 2,
@@ -283,6 +290,16 @@ check(find("button", typing("a")), "Backspace held as long: four characters gone
 just_down[KEY.d] = true; draw(); just_down = {}
 for _ = 1, 30 do draw() end
 check(find("button", typing("ad")), "a key pressed and let go: typed once")
+hover_pattern = nil; draw(); draw()
+-- (nor does one that was repeating when the typing was given up, still held at the next click)
+start(); hover_pattern = "^Add: "
+just_down[KEY.f] = true; keys_down[KEY.f] = true; draw(); just_down = {}
+for _ = 1, 20 do draw() end
+hover_pattern = nil; draw(); draw()
+start(); hover_pattern = "^Add: "
+for _ = 1, 30 do draw() end
+keys_down[KEY.f] = nil
+check(find("button", typing("")), "a key that was repeating when the typing was given up, held on into the next: nothing typed")
 hover_pattern = nil; draw(); draw()
 keys_down[KEY.e] = true
 start(); hover_pattern = "^Add: "

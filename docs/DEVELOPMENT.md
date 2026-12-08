@@ -76,7 +76,7 @@ it define.
 - **Spells never stored** are the hidden mod setting `never_store`: the entries of the
   settings menu's list, one on each line, each part of a spell's name. `SB.never_stored(id)`
   (core.lua) says whether a spell's name holds one of them, in any case. A card of such a
-  spell that isn't one of the spellbook's own (not in `SB.reps`, not marked) is an item in
+  spell that isn't one of the spellbook's own (not marked) is an item in
   `SB.row_snapshot`, as the Sampo is: left where it is and not counted, its slot reserved.
   `SB.from_wands_cards` leaves such cards out. Copies stored before stay in their groups.
   "Reset all settings" leaves the list alone: it resets no hidden setting.

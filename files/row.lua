@@ -61,8 +61,8 @@ local waiting = {}
 -- counted, and is a card like any other, to be stored, once that mod lets go of it.
 -- So is a card of a spell on the list of spells never stored (SB.never_stored), for as long as
 -- the spell is on it, unless it is one of the spellbook's own cards: a copy stored before the
--- spell was put on the list stays in the spellbook. (One of its own is in SB.reps; when a
--- game is loaded, before that is filled, it is the marked ones.)
+-- spell was put on the list stays in the spellbook. (Its own cards are the marked ones, also
+-- when a game is loaded, before SB.reps is filled.)
 -- nil without an inventory.
 function SB.row_snapshot(player)
 	local full = SB.inventory_full(player)
@@ -79,7 +79,7 @@ function SB.row_snapshot(player)
 		if ic then x, y = ComponentGetValue2(ic, "inventory_slot") end
 		local slot = (y or 0) * sx + (x or 0) + 1
 		local mod = id and SB.other_mod_has(child)
-		local listed = id and not mod and SB.never_stored(id) and not SB.reps[child] and not SB.is_marked(child)
+		local listed = id and not mod and SB.never_stored(id) and not SB.is_marked(child)
 		if mod then
 			if not waiting[child] then
 				SB.log(SB.info(id).name .. " in slot " .. slot .. ": left alone until " .. mod .. " has taken it over (it is another player's)")

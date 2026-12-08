@@ -89,6 +89,22 @@ function SB.make_unlimited()
 	return #list
 end
 
+-- Without the perk: the unlimited groups of spells with limited uses. The game has no such
+-- card then: it gives one its full uses when it comes into the inventory.
+function SB.unlimited_limited_groups()
+	return sorted_groups(function(g)
+		return SB.limited_info(g.id) ~= nil and g.uses < 0
+	end)
+end
+
+-- Gives those groups their spell's full uses, each joining that group. Returns how many groups
+-- changed.
+function SB.make_limited()
+	local list = SB.unlimited_limited_groups()
+	for _, g in ipairs(list) do move_group(g, SB.limited_info(g.id).max_uses) end
+	return #list
+end
+
 -- Saving ---------------------------------------------------------------------------------
 -- In the run's global values: the groups, "ID#uses=count;...", the selected page,
 -- "type:number", and each line's page selected last (SB.line_page), "type:number;...". The

@@ -31,9 +31,9 @@ check(wand_cards()[2] and wand_cards()[2].id == "SPLITTER" and sp.count == 1 and
 -- slot: not a swap, since the card isn't in a wand. It stays on the ground, counted once.
 local slot
 for s, c in pairs(row()) do if c.id == "SPLITTER" then card, slot = c.e, s end end
-local bomb = in_wand("BOMB", -1, 5)
+local bomb = in_wand("BOMB", 3, 5)
 set_parent(card, nil); set_parent(bomb, INV_FULL); set_slot(bomb, slot); step(6)
 check(not ents[card].dead and where("SPLITTER").ground == 1 and not group("SPLITTER", -1) and where("SPLITTER").total == 3,
   "thrown as a wand spell lands in its slot: the thrown card is left on the ground")
-check(group("BOMB", -1) and group("BOMB", -1).count == 1 and where("BOMB").total == 1, "and the wand spell is stored")
+check(group("BOMB", 3) and group("BOMB", 3).count == 1 and where("BOMB").total == 1, "and the wand spell is stored")
 print("\nall checks passed")

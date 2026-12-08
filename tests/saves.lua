@@ -51,16 +51,16 @@ SB.relayout(PLAYER, function()
 end); step(3)
 
 -- spell refresher, during a drag: waits for the button
-SB.relayout(PLAYER, function() SB.add("BOMB", 1, 2); SB.add("BOMB", -1, 1) end)
+SB.relayout(PLAYER, function() SB.add("BOMB", 1, 2) end)
 click = { match = "Projectiles" }; step(3)
 local held = row()[1].e
 press_on(1)
 globals["spellbank_refresh_request"] = "r1"; step(3)
 check(not ents[held].dead and group("BOMB", 1), "refresher during a drag: nothing changes yet")
 mouse_down = false; hover_none(); step(4)
-check(not group("BOMB", 1) and group("BOMB", 3).count == 6 and group("BOMB", -1).count == 1,
-  "after the release: refilled and combined; unlimited stays unlimited")
-check(where("BOMB").total == 7, "every copy counted once")
+check(not group("BOMB", 1) and group("BOMB", 3).count == 6 and group("DAMAGE", -1).count == 1,
+  "after the release: refilled and combined; a spell with no limit is as it was")
+check(where("BOMB").total == 6, "every copy counted once")
 
 -- a saved spellbook with nothing in it, loaded over one with spells: the pages are worked out
 -- again, with none of them on a page

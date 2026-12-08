@@ -9,6 +9,10 @@
 -- waiting when the game is saved (picked up during a drag) is done after loading.
 SB.REFRESH_KEY = "spellbank_refresh_request"
 local REFRESH_DONE_KEY = "spellbank2_refresh_done"
+-- Whether the Unlimited spells perk was on when the spellbook last acted on it ("1" or "0"),
+-- kept with the run: taken or removed during a drag and saved, it is still acted on after
+-- loading.
+local PERK_KEY = "spellbank2_perk"
 
 -- The player ------------------------------------------------------------------------------
 
@@ -24,6 +28,10 @@ function SB.prepare(player)
 	if done == "" then done = GlobalsGetValue(SB.REFRESH_KEY, "") elseif done == "-" then done = "" end
 	SB.last_refresh = done
 	GlobalsSetValue(REFRESH_DONE_KEY, done ~= "" and done or "-")
+	-- (not there at all: a run saved before this was kept; the perk is taken as it is now)
+	local perk = GlobalsGetValue(PERK_KEY, "")
+	if perk == "" then SB.perk_on = SB.unlimited_spells() else SB.perk_on = perk == "1" end
+	GlobalsSetValue(PERK_KEY, SB.perk_on and "1" or "0")
 	SB.player = player
 	SB.take_over_row(player)
 	SB.save()
@@ -100,16 +108,38 @@ end
 
 -- The game changing the spells the player carries -----------------------------------------
 
--- The Unlimited spells perk: the game makes the cards the player has unlimited (the row's too),
--- but the spellbook's other copies are counts, so their groups are made unlimited here, and so
--- are limited copies stored later. With the inventory open the row is emptied and refilled, so
--- this waits while a mouse button is held. Returns true if anything changed.
+-- The Unlimited spells perk. The game changes the cards the player carries, the row's too
+-- (GameRegenItemActionsInPlayer, measured in the game), but the spellbook's other copies are
+-- counts, so the same is done to their groups here:
+--   * the perk taken: the spells it leaves limited (never_unlimited) get their full uses, and
+--     the others become unlimited;
+--   * the perk removed (the game's perk remover): every limited-uses spell gets its full uses,
+--     the unlimited copies too;
+--   * and whenever such a copy is found (stored later, or a run loaded): with the perk a
+--     limited copy becomes unlimited, without it an unlimited copy of a limited-uses spell gets
+--     its full uses (the game gives such a card its full uses when it comes into the
+--     inventory, so it couldn't be shown).
+-- With the inventory open the row is emptied and refilled, so this waits while a mouse button
+-- is held. Returns true if anything changed.
 local function apply_unlimited_spells(player, snap, open, held)
-	if held or not SB.unlimited_spells() or #SB.limited_groups() == 0 then return false end
+	local on = SB.unlimited_spells()
+	local turned = on ~= SB.perk_on
+	local stale = (on and #SB.limited_groups() > 0) or (not on and #SB.unlimited_limited_groups() > 0)
+	if held or not (turned or stale) then return false end
+	SB.perk_on = on
+	GlobalsSetValue(PERK_KEY, on and "1" or "0")
 	SB.reset_row_uses(snap)
-	local function make_unlimited() SB.log("Unlimited spells: " .. SB.make_unlimited() .. " groups made unlimited") end
+	local function change()
+		-- (taken or removed: the game refills what stays limited)
+		if turned then SB.refresh_uses() end
+		if on then
+			SB.log("Unlimited spells" .. (turned and " taken: " or ": ") .. SB.make_unlimited() .. " groups made unlimited")
+		else
+			SB.log("Unlimited spells" .. (turned and " removed: " or " not on: ") .. SB.make_limited() .. " unlimited groups given their full uses")
+		end
+	end
 	-- (with the inventory closed the row is empty, and stays so: only the groups change)
-	if open then SB.relayout(player, make_unlimited) else make_unlimited() end
+	if open then SB.relayout(player, change) else change() end
 	return true
 end
 

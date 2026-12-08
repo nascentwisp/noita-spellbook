@@ -23,14 +23,15 @@ check(io.open("init.lua"):read("*a"):find("spellbook_dev", 1, true) == nil, "the
 local MAX = { BOMB = 3, NUKE = 1, BLACK_HOLE = 3 }
 local NEVER = { BLACK_HOLE = true }
 -- (the game's own words for it, in the perk's script: "this goes through the items player is
--- holding and sets their uses_remaining": full uses, or unlimited with the perk)
+-- holding and sets their uses_remaining": full uses, or unlimited with the perk; a card
+-- already unlimited is left so, measured in the game)
 function GameRegenItemActionsInPlayer(player)
   local perk = comps[WORLD_STATE].f.perk_infinite_spells
   for _, parent in ipairs({ INV_FULL, WAND }) do
     for _, c in ipairs(EntityGetAllChildren(parent) or {}) do
       if EntityGetFirstComponentIncludingDisabled(c, "ItemActionComponent") then
-        local id = card_info(c)
-        if MAX[id] then set_uses(c, (perk and not NEVER[id]) and -1 or MAX[id]) end
+        local id, uses = card_info(c)
+        if MAX[id] and uses >= 0 then set_uses(c, (perk and not NEVER[id]) and -1 or MAX[id]) end
       end
     end
   end

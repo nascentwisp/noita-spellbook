@@ -111,8 +111,12 @@ it define.
 - **The inventory closed**: the row is emptied (`SB.empty_row`), and any card that appears in
   it is a pickup, stored at once (`SB.store_pickups`).
 - **The game changing the player's spells**: a refresher (`SB.refresh_uses`) or the Unlimited
-  spells perk (`SB.make_unlimited`) changes the groups; the row's cards get their group's uses
-  back first (`SB.reset_row_uses`) and are then replaced.
+  spells perk changes the groups; the row's cards get their group's uses back first
+  (`SB.reset_row_uses`) and are then replaced. The perk taken: the spells it leaves limited are
+  refilled and the others made unlimited (`SB.make_unlimited`), as are limited copies stored
+  later. The perk removed: every limited-uses spell is at its full uses, the unlimited copies
+  too (`SB.make_limited`); without the perk no copy of a limited-uses spell is kept as
+  unlimited. The perk's state last acted on (`SB.perk_on`) is saved with the run.
 - **The player entity replaced** (polymorph): the record of reps is dropped and the new row is
   taken over as at load (`SB.take_over_row`).
 - **Mouse.** Buttons and the wheel are read once a frame into `SB.buttons`. A left press on a
@@ -265,8 +269,15 @@ Seen in play, in the log or in screenshots unless marked otherwise.
 - The Sampo is an item with `preferred_inventory="FULL"` and no `ItemActionComponent`, so it
   goes in the spell row and can be dragged within it. Other items like it are treated the same.
 - Polymorph replaces the player entity; the new one's row holds copies of the old row's cards.
-- The Unlimited spells perk makes the cards the player carries unlimited
-  (`GameRegenItemActionsInPlayer`), except spells marked `never_unlimited`.
+- `GameRegenItemActionsInPlayer` (the refresher's script calls it, and so do the Unlimited
+  spells perk's `func` and `func_remove`) sets the uses of the spell cards the player carries
+  (measured in the game): with the perk's flag on, a limited-uses card becomes unlimited, but
+  one of a spell marked `never_unlimited` gets its full uses; with the flag off every
+  limited-uses card gets its full uses. A card already unlimited (-1) is left so either way.
+  It does nothing for an entity without an `Inventory2Component`.
+- Without the perk, a card of a limited-uses spell set to unlimited reads its full uses a
+  frame after it is put in the row (seen in the log: an unlimited group's copies went to full
+  uses one card a frame).
 - Wands can be edited while a level is above 0: a Holy Mountain (an entity tagged
   `workshop_aabb` with a `HitboxComponent`) counts 1, each `EDIT_WANDS_EVERYWHERE` effect adds 1
   and each `NO_WAND_EDITING` takes 1 away. (That is how the game is understood to combine
@@ -394,6 +405,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `refresher_script.lua` | The file appended to the game's refresher script: the game's own function still runs, the player's pickup is signalled, and the spellbook refills. |
 | `inventory_pause.lua` | The game set to pause while the inventory is open: the spellbook runs from the paused frames; on the pause screen it doesn't. |
 | `unlimited.lua` | The Unlimited spells perk. |
+| `perk_taken_and_removed.lua` | The Unlimited spells perk taken and removed, over and over: the same uses each time, every copy counted once. |
 | `new_player.lua` | A replaced player entity. |
 | `debug_log.lua` | The log: kept, capped, shown in the settings. |
 | `dev_test_controls.lua` | The dev tools' test controls for the uses of spells: the perk taken, and removed as the game's perk remover does, a refresher, copies given. |
@@ -411,7 +423,8 @@ Two scripts say how good the tests are; neither changes anything in the project:
 - `dev/spellbook_dev` is a second mod, "Spellbook dev tools", linked into the game's mods folder
   by `dev/setup_dev_tools.ps1`. It needs unsafe mods. While it is on, Spellbook's log is written
   to `dev/spellbook_dev/io/log.txt` as it grows, and `dev/in_game.ps1 -File script.lua` runs Lua
-  in the game and prints what it returns. It sees the game, not `SB`, and finds no wands while
+  in the game and prints what it returns. Don't make an entity with an `Inventory2Component`
+  from it: the game crashed a second after one was made and killed (an access violation). It sees the game, not `SB`, and finds no wands while
   there is no player entity. Its helpers: `describe_wands()`, `spellbook()`,
   `always_cast(n, id)`, `add_to_wand(n, id, slot)`, `give(id, count)`. Put the Lua in a file:
   quotes and backslashes don't survive `-Code` (use `string.char(10)` for a newline).
@@ -516,6 +529,9 @@ From 1.3.0:
   the title bar.
 - [ ] The settings menu's "Reset all settings": a button once a setting is changed, a second
   click to reset, and the menu showing the defaults afterwards.
+- [ ] The Unlimited spells perk taken: the spells it never makes unlimited refilled. The
+  perk removed (the dev tools' button, or the game's perk remover): every limited-uses spell
+  at full uses, at once, with no page flicking; taken and removed again and again.
 - [ ] "Hide unowned spells" ticked in 1.2.2 carried over as "Show unowned spells" unticked,
   in the menu and in a run.
 - [ ] The settings menu's line "Panel layer (z-index)": a click, then digits, "-" and

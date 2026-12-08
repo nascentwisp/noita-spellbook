@@ -88,7 +88,10 @@ drags and clicks elsewhere by itself; the Store all buttons go grey, and their t
 No Wand Tinkering cancels Tinker With Wands Everywhere, as in the game.
 
 **Unlimited spells.** Once you take the Unlimited Spells perk, limited-use copies of the spells
-it affects become unlimited in the spellbook too, as do ones you store later.
+it affects become unlimited in the spellbook too, as do ones you store later. The spells it
+never makes unlimited (Black hole is one) get their full uses when you take it, as the ones
+you carry do. If the perk is taken away again, every limited-use spell in the spellbook is at
+its full uses.
 
 ## The SPELLS inventory
 

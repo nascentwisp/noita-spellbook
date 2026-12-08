@@ -27,6 +27,9 @@ Not released yet.
   it scrolls, a chapter at its bottom edge shows once it is wholly in view.
 - A new button in the mod's settings, "Reset all settings", puts every setting back to its
   default.
+- Taking the Unlimited Spells perk now gives the spells it never makes unlimited (Black hole
+  is one) their full uses in the spellbook, as the game does for the ones you carry. If the
+  perk is taken away again, every limited-use spell in the spellbook is at its full uses.
 - With no spell to list, the panel reads "All spells hidden" and the line above the SPELLS
   inventory "Page: All pages hidden", in place of "No spells yet" and "No pages yet"; the
   same when the filter box's text is what leaves none.

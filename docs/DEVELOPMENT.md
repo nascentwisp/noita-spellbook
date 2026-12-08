@@ -17,7 +17,7 @@ it define.
 | File | What it holds |
 |---|---|
 | `init.lua` | Entry point: loads the files and hands the game's three callbacks to `files/game.lua`. Nothing else is in it. |
-| `settings.lua` | The mod settings, and the menu's own drawing: the folding headings, a shortcut's line taking a key, the panel layer's line taking a typed number, the list of spells never stored, the button that resets every setting, the log's last lines; and carrying over a setting renamed since 1.2.2. It runs in the menu's own Lua and can't see `SB`, and it stands on its own: it loads none of the mod's files (see "What the code relies on"), so the version is written in it too. |
+| `settings.lua` | The mod settings, and the menu's own drawing: the folding headings, a shortcut's line taking a key, the lines for the panel collapsed, the filter's text and the panel's layer, the list of unmanaged spells, the button that resets every setting, the log's last lines; and carrying over a setting renamed since 1.2.2. It runs in the menu's own Lua and can't see `SB`, and it stands on its own: it loads none of the mod's files (see "What the code relies on"), so the version is written in it too. |
 | `files/version.lua` | The version (`SPELLBOOK_VERSION`). `settings.lua` has it too. |
 | `files/core.lua` | Shared: settings (`SB.setting`, `SB.set_setting`), the log (`SB.log`), messages, the mouse buttons and wheel (`SB.buttons`). |
 | `files/spells.lua` | The game's spell list (`SB.actions`, `SB.info`), locked spells, the Unlimited spells perk. |
@@ -73,18 +73,29 @@ it define.
   the settings menu's "Remove all favorites" empties it, and "Reset all settings" leaves it
   alone, as it does the panel's place and size (chosen in play: each has a button of its own). `SB.faves()` gives them as a set, `SB.set_fave` (view.lua)
   changes them.
-- **Spells never stored** are the hidden mod setting `never_store`: the entries of the
-  settings menu's list, one on each line, each part of a spell's name. `SB.never_stored(id)`
-  (core.lua) says whether a spell's name holds one of them, in any case. A card of such a
-  spell that isn't one of the spellbook's own (not marked) is an item in
-  `SB.row_snapshot`, as the Sampo is: left where it is and not counted, its slot reserved.
-  `SB.from_wands_cards` leaves such cards out. Copies stored before stay in their groups.
-  "Reset all settings" leaves the list alone: it resets no hidden setting.
+- **Unmanaged spells** are the hidden mod setting `unmanaged`: the entries of the
+  settings menu's list, one on each line. An entry is part of a spell's name, or, with `=`
+  before it, a spell's whole name. `SB.unmanaged(id)` (core.lua) says whether one of them
+  names a spell, in any case. A card of such a spell that isn't one of the spellbook's own
+  (not marked) is an item in `SB.row_snapshot`, as the Sampo is: left where it is and not
+  counted, its slot reserved. `SB.from_wands_cards` leaves such cards out. Copies stored
+  before stay in their groups. "Reset all settings" leaves the list alone: it resets no
+  hidden setting. Players read "unmanaged", never "never stored" (the author's own wording:
+  the spells are still stored, in the SPELLS inventory).
   The menu shows which spells each entry names, and what is being typed. It has its own
-  Lua and can't see the run's spells, so it asks in the hidden setting `never_store_ask` (a
+  Lua and can't see the run's spells, so it asks in the hidden setting `unmanaged_ask` (a
   number that goes up, then the texts) and `SB.answer_names_asked` (core.lua), called on
-  each frame of the pause screen, answers in `never_store_names`. The menu shows only an
-  answer to something asked since it was loaded, so nothing at the main menu.
+  each frame of the pause screen, answers in `unmanaged_names`. The menu shows only an
+  answer to something asked since it was loaded, so nothing at the main menu. The names
+  are on a line of their own under the entry, never on a line with a tooltip: the menu
+  draws a tooltip at the right end of its line, and from a long line it runs off the
+  screen (seen in play). A tooltip on a line that gets long has short lines for the same
+  reason ("Filter by name": 46 characters).
+- **The filter's text** (`SB.search_text`) is also the mod setting `filter_text`, the
+  menu's "Filter by name" line: `SB.set_search` writes it, and `SB.follow_filter_setting`
+  (view.lua), each frame, takes what the menu typed, without filling the row while the
+  inventory is closed. Its first call of a game empties the setting, so the text isn't
+  kept from game to game.
 - **Selection.** `SB.selected` is the selected page's key. `SB.line_page[type]` is the number
   of each line's page that was selected last (`SB.keep_line_page`), kept for every line
   however it is drawn; a line with the arrows shows it and goes back to it. Only a page there
@@ -120,7 +131,7 @@ it define.
   4. If the page shown still holds what the row was filled with, empty slots that should show a
      card get one. Otherwise `SB.update_display` refills the whole row.
 - **Reserved slots** (`SB.set_reserved`): the slots of items in the row (the Sampo, a spell
-  another mod hasn't handed over, a spell on the list of spells never stored), and the
+  another mod hasn't handed over, an unmanaged spell), and the
   open slot, which is the last slot no item is in. No page puts a spell there. The open slot
   gives the game somewhere to move a double-clicked or Shift-clicked wand spell; step 3 stores
   what arrives.
@@ -435,7 +446,8 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `items_in_row.lua` | An item in the row (the Sampo): its slot left free, the pages following it. |
 | `pickups.lua` | Pickups with the inventory closed; a spell a script adds while it is open; one picked up as it opens. |
 | `entangled_worlds.lua` | A picked-up spell that Entangled Worlds still manages (tag `ew_des`): left alone until the tag is gone, then stored. The same for Store all on a wand with the tag, and `SB.remove_card` refusing such a card. |
-| `never_stored.lua` | The list of spells never stored: a spell on it left in the row as an item is, and in its wand by Store all; copies stored before; taken off the list; a game loaded. The list's lines in the settings menu: Sampo, an entry and its right-click, the typed "Add a spell..." line (capitals with Shift); which spells an entry and the typed text name, asked of the mod and answered on a paused frame. |
+| `unmanaged_spells.lua` | The unmanaged spells: a spell on the list left in the row as an item is, and in its wand by Store all; an entry for part of a name and for a whole name; copies stored before; taken off the list; a game loaded. The list's lines in the settings menu: Sampo, an entry with its left-click and right-click, the typed "Add a spell..." line (capitals with Shift); which spells an entry and the typed text name, asked of the mod and answered on a paused frame, on a line under each. |
+| `filter_setting.lua` | The filter's text as the mod setting "Filter by name": the panel's box and the setting following each other, emptied when a game starts, the row left empty while the inventory is closed; the menu's typed line. |
 | `store_all.lua` | Store all, and where wands can be edited. |
 | `follow_stored.lua` | The "Upon storing a spell" setting. |
 | `flights.lua` | A stored spell flying to its page's button, which blinks. |
@@ -627,18 +639,19 @@ From 1.3.0:
 - [ ] The messages at the bottom left for a page selected, a favourite added or removed, a
   box ticked or unticked, the panel collapsed or expanded and its options hidden or shown:
   their wording, and whether there are too many of them while turning pages.
-- [ ] The settings menu's list "Spells never stored": unfolding it, "Add a spell..." clicked
-  and typed into (letters, a held key, Enter, a second click, the mouse leaving the line),
-  an entry removed by a right-click, the line staying under the mouse while it is typed
-  into. A spell on the list picked up: left in the row, its slot free on every page, dragged
-  to another slot and into a wand and back; Store all leaving it in its wand; stored once
-  it is off the list. With Goki's Things: its Compressed Spells and Red, Green and Blue
-  Magic keeping what they hold while on the list, under the names they have there.
-- [ ] The list saying which spells an entry names: the mod answering while the settings
-  are open on the pause screen (`OnPausePreUpdate` called there), the names on an entry's
-  line or in its tooltip, the grey line under what is typed not flicking as letters are
-  typed, and nothing shown at the main menu. Shift typing a capital in the Add line. The
-  Add line with no tooltip while it is typed into, so the line under it can be read.
+- [ ] The settings menu's list "Unmanaged spells": "Add a spell..." typed into (a held key,
+  Enter, a second click, the mouse leaving the line) with no tooltip meanwhile, an entry
+  removed by a right-click and switched to "(whole name)" and back by a left-click, the
+  tooltips staying on the screen. An unmanaged spell picked up: left in the row, its slot
+  free on every page, dragged to another slot and into a wand and back; Store all leaving it
+  in its wand; taken into the spellbook once it is off the list. With Goki's Things: its
+  Compressed Spells and Red, Green and Blue Magic keeping what they hold while unmanaged,
+  under the names they have there.
+- [ ] The settings menu's first lines: "Panel: Expanded" and "Panel: Collapsed" (a click,
+  a right-click, the panel following when the game goes on); "Filter by name" typed into
+  there, the pages filtered when the game goes on, the panel's box showing the same text,
+  the text gone when a game is started or loaded, and its tooltip on the screen with a long
+  text; the order of the lines.
 
 ## Ideas not built
 

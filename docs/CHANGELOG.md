@@ -42,13 +42,18 @@ Not released yet.
 - More messages at the bottom left of the screen: for a page selected, a spell added to or
   removed from your favorites, a box ticked or unticked, and the panel collapsed or expanded
   and its options hidden or shown.
-- A new list in the mod's settings, "Spells never stored". A spell on it stays in the SPELLS
-  inventory when you pick it up, as the Sampo does, and Store all leaves it in its wand. It
-  is for spells from other mods that keep something of their own on the spell, which they
-  lose when stored. Add a spell by typing part of its name; right-click an entry to remove
-  it. While a game is running, the list says which spells each entry names.
+- A new list in the mod's settings, "Unmanaged spells". The spellbook leaves a spell on it
+  alone: it stays in the SPELLS inventory when you pick it up, as the Sampo does, and Store
+  all leaves it in its wand. It is for spells from other mods that store extra data to enable
+  special functionality, which they would lose in the spellbook. Add a spell by typing part
+  of its name; left-click an entry to name only the spell with exactly that name;
+  right-click it to remove it. While a game is running, the list says which spells each
+  entry names.
+- The mod's settings begin with the panel's own controls: "Panel" (expanded or collapsed),
+  "Show panel options", "Filter by name" (the filter box's text, which can be typed there
+  too), then the four boxes in the panel's order.
 - A new button in the mod's settings, "Reset all settings", puts every setting back to its
-  default. It leaves the list of spells never stored alone, and the panel's position and
+  default. It leaves the unmanaged spells alone, and the panel's position and
   size and your favorites, which have buttons of their own.
 - Taking the Unlimited Spells perk now gives the spells it never makes unlimited (Black hole
   is one) their full uses in the spellbook, as the game does for the ones you carry. If the

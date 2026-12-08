@@ -167,12 +167,12 @@ SB.prepare(PLAYER); step(3)
 check(SB.selected == "10:1" and SB.resolve(SB.selected) == "10:1", "loaded: All 1 selected")
 check(where("DAMAGE").total == 2 and where("LIGHT_BULLET").total == 1, "every copy counted once")
 
--- the mod settings: Merge chapters above Show unowned spells; the first off to begin with, the second on
+-- the mod settings: Show unowned spells above Merge chapters, as the panel's boxes are; the first on to begin with, the second off
 load_settings()
 local collapse_i, hide_i
 for i, st in ipairs(mod_settings) do
   if st.id == "merge_categories" then collapse_i = i; check(st.ui_name == "Merge chapters" and st.value_default == false, "\"Merge categories\", off to begin with") end
   if st.id == "show_unowned" then hide_i = i; check(st.ui_name == "Show unowned spells" and st.value_default == true, "\"Show unowned spells\", on to begin with") end
 end
-check(collapse_i and hide_i and collapse_i < hide_i, "Merge chapters above Show unowned spells")
+check(collapse_i and hide_i and hide_i < collapse_i, "Show unowned spells above Merge chapters")
 print("\nall checks passed")

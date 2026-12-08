@@ -216,6 +216,7 @@ local function with_player()
 	end
 
 	local open = GameIsInventoryOpen()
+	SB.follow_filter_setting(player, open)
 	SB.tick(player, open, inventory_was_open)
 	SB.run_shortcuts(player, open)
 	SB.keep_held_item(player, open)

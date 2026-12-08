@@ -60,41 +60,47 @@ function SB.faves()
 end
 function SB.is_fave(id) return SB.faves()[id] == true end
 
--- The spells never stored: the list "Spells never stored" in the mod settings (settings.lua), a
+-- The unmanaged spells: the list "Unmanaged spells" in the mod settings (settings.lua), a
 -- hidden setting with one entry on each line. An entry is part of a spell's name: it names every
--- spell whose name holds it, in any case, as the search box's text does. A card of such a spell
+-- spell whose name holds it, in any case, as the search box's text does. One that begins with
+-- = is a whole name: it names the spell with exactly that name, in any case ("bomb" names
+-- Glitter bomb too, "=bomb" doesn't). A card of such a spell
 -- is left where it is, in the row (row.lua: an item there, as the Sampo is) and in a wand
--- (wands.lua: Store all). It is for spells of other mods that keep something of their own on
--- the card, which a stored copy would lose: the spellbook keeps a spell's id and its uses only.
+-- (wands.lua: Store all). It is for spells of other mods that store extra data on the card,
+-- which a copy in the spellbook would lose: the spellbook keeps a spell's id and its uses only.
 -- (The entries are read again only when the setting's text changes.)
-local never_text, never_entries = nil, {}
--- (whether a spell's name holds an entry: both in lower case)
-local function name_holds(name, entry) return string.find(string.lower(name), entry, 1, true) ~= nil end
-function SB.never_stored(id)
-	local text = tostring(SB.setting("never_store") or "")
-	if text ~= never_text then
-		never_text, never_entries = text, {}
-		for entry in string.gmatch(text, "[^\r\n]+") do never_entries[#never_entries + 1] = string.lower(entry) end
+local unmanaged_text, unmanaged_entries = nil, {}
+-- (whether an entry, in lower case, names a spell with this name)
+local function names_spell(entry, name)
+	name = string.lower(name)
+	if string.sub(entry, 1, 1) == "=" then return name == string.sub(entry, 2) end
+	return string.find(name, entry, 1, true) ~= nil
+end
+function SB.unmanaged(id)
+	local text = tostring(SB.setting("unmanaged") or "")
+	if text ~= unmanaged_text then
+		unmanaged_text, unmanaged_entries = text, {}
+		for entry in string.gmatch(text, "[^\r\n]+") do unmanaged_entries[#unmanaged_entries + 1] = string.lower(entry) end
 	end
-	if #never_entries == 0 then return false end
+	if #unmanaged_entries == 0 then return false end
 	local name = SB.info(id).name
-	for _, entry in ipairs(never_entries) do
-		if name_holds(name, entry) then return true end
+	for _, entry in ipairs(unmanaged_entries) do
+		if names_spell(entry, name) then return true end
 	end
 	return false
 end
 
 -- The settings menu's list shows which spells each of its entries names, and what is being
 -- typed into it. The menu has its own Lua, which can't see the run's spells, so it asks in the
--- hidden setting `never_store_ask`: a number, then the texts it asks about, one on each line.
--- The answer goes into `never_store_names`: the same number, then a line for each text, with
--- tabs between its parts: the text, how many spells' names hold it, and their names in the
+-- hidden setting `unmanaged_ask`: a number, then the texts it asks about, one on each line.
+-- The answer goes into `unmanaged_names`: the same number, then a line for each text, with
+-- tabs between its parts: the text, how many spells it names, and their names in the
 -- game's order (the first NAMES_MAX of them). Called on each frame of the pause screen, where
 -- the menu is; it does something only when what is asked has changed.
 local NAMES_MAX = 60
 local answered = nil
 function SB.answer_names_asked()
-	local ask = tostring(SB.setting("never_store_ask") or "")
+	local ask = tostring(SB.setting("unmanaged_ask") or "")
 	if ask == answered then return end
 	answered = ask
 	local number, texts = string.match(ask, "^(%d+)\n?(.*)$")
@@ -104,7 +110,7 @@ function SB.answer_names_asked()
 		local entry, parts, count = string.lower(text), { text, 0 }, 0
 		for _, id in ipairs(SB.action_list or {}) do
 			local name = SB.info(id).name
-			if name_holds(name, entry) then
+			if names_spell(entry, name) then
 				count = count + 1
 				if count <= NAMES_MAX then parts[#parts + 1] = (string.gsub(name, "[\t\r\n]", " ")) end
 			end
@@ -112,7 +118,7 @@ function SB.answer_names_asked()
 		parts[2] = count
 		out[#out + 1] = table.concat(parts, "\t")
 	end
-	SB.set_setting("never_store_names", table.concat(out, "\n"))
+	SB.set_setting("unmanaged_names", table.concat(out, "\n"))
 end
 
 -- The log ---------------------------------------------------------------------------------

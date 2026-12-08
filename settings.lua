@@ -20,7 +20,7 @@ local PANEL_Z_DEFAULT = "-400"
 -- group draws nothing while its group is folded. No arrow picture beside the name: the menu's own
 -- yellow arrow for the line under the mouse is drawn there, over it, seen in play.)
 
-local folded = { never_store = true, shortcuts = true, log = true }
+local folded = { unmanaged = true, shortcuts = true, log = true }
 local GROUP_INDENT = 6   -- how far a group's lines are in from its heading
 
 local function heading(group, name)
@@ -192,24 +192,31 @@ local function layer_ui(_, gui, _, im_id, setting)
 	end
 end
 
--- Spells never stored ---------------------------------------------------------------------------
--- A list of the spells the spellbook leaves alone (SB.never_stored, files/core.lua), under a
--- heading that folds. Each entry is part of a spell's name. Its lines:
---   * "Sampo", grey text: the Sampo is never stored either, and it can't be taken off the list;
---   * one button for each entry: a right-click removes it. While a game is running it says
---     which spells the entry names (see below): "entry: the names" while they fit on the
---     line, otherwise "entry: 8 spells" with the names in its tooltip; "entry: no spell";
+-- Unmanaged spells ---------------------------------------------------------------------------
+-- A list of the spells the spellbook leaves alone (SB.unmanaged, files/core.lua), under a
+-- heading that folds. An entry is part of a spell's name, or a spell's whole name. Its lines:
+--   * "Sampo", grey text: the Sampo is unmanaged too, and it can't be taken off the list;
+--   * one button for each entry: a left-click switches it between part of a name ("bomb":
+--     Glitter bomb too) and the whole name ("bomb (whole name)": Bomb alone), unless the list
+--     has it the other way already; a right-click removes it. While a game is running, a grey
+--     line under it says which spells it names (see below): "Names 2 spells: a, b", with
+--     "..." in place of the names that don't fit, which are then in the entry's tooltip. The
+--     names aren't on the entry's own line: the menu draws a tooltip at the right end of its
+--     line, and from a long line it ran off the screen (seen in play);
 --   * "Add a spell...": click it, then type (letters, capitals with Shift, digits, space,
 --     - ' , . and Backspace; a key held down repeats) and press Enter, or click the line
---     again: what was typed is put at the list's end, unless it is nothing or already there
---     (in any capitals). The mouse leaving the line, a right-click on it, or folding the
---     group gives the typing up. It has no tooltip while it is typed into. While a game is
---     running, a grey line under it says which
---     spells what was typed so far names; it keeps what it says until the next answer comes.
--- The entries are kept in the hidden setting "never_store", one on each line. While it is typed
--- into, the line has spaces after it, as the layer's line has, so that it stays under the mouse.
+--     again: what was typed is put at the list's end, as part of a name, unless it is nothing
+--     or already there (in any capitals). The mouse leaving the line, a right-click on it, or
+--     folding the group gives the typing up. It has no tooltip while it is typed into. While
+--     a game is running, a grey line under it says which spells what was typed so far names;
+--     it keeps what it says until the next answer comes.
+-- The entries are kept in the hidden setting "unmanaged", one on each line, a whole name with =
+-- before it. While it is typed into, the Add line has spaces after it, as the layer's line has,
+-- so that it stays under the mouse.
 -- (The spells can't be picked from a list here: the menu doesn't have the spells of the mods
 -- a run has.)
+-- The tooltips say "unmanaged" (the author's own wording: the spells are still stored, in the
+-- SPELLS inventory), and what the list is for in the author's own words.
 
 local ENTRY_LENGTH = 24   -- the most characters of an entry
 local ENTRY_KEYS = { { KEY_BACKSPACE }, { 44, " " }, { 45, "-" }, { 52, "'" }, { 54, "," }, { 55, "." } }
@@ -217,8 +224,11 @@ for i = 0, 25 do ENTRY_KEYS[#ENTRY_KEYS + 1] = { 4 + i, string.char(97 + i) } en
 for _, k in ipairs(DIGIT_KEYS) do ENTRY_KEYS[#ENTRY_KEYS + 1] = k end
 local ENTRY_IDS = 9000   -- widget IDs: the Add line's, and an entry's is this plus its number
 local KEY_LSHIFT, KEY_RSHIFT = 225, 229
-local SAMPO_TIP = "The Sampo is never stored, and can't be taken off this list."
-local ENTRY_TIP = "Spells with this in their name are never stored: one you pick up stays\nin the SPELLS inventory, in the same slot on every page."
+local SAMPO_TIP = "The Sampo is always unmanaged, and can't be taken off this list."
+local ENTRY_TIP = "Spells with this in their name are unmanaged: one you pick up stays\nin the SPELLS inventory, in the same slot on every page."
+local WHOLE_TIP = "The spell with exactly this name is unmanaged: one you pick up stays\nin the SPELLS inventory, in the same slot on every page."
+local PART_HOW = "Left-click to name only the spell with exactly this name\nRight-click to remove"
+local WHOLE_HOW = "Left-click to name every spell with this in its name\nRight-click to remove"
 
 local adding = nil                 -- what was typed into the Add line so far; nil while it isn't typed into
 local add_typing = new_typing()
@@ -226,8 +236,8 @@ local add_typing = new_typing()
 -- Which spells an entry names. The menu can't see the spells of a run (it has its own Lua, and
 -- at the main menu no mod's spells are loaded), so it asks the mod, which answers on a frame
 -- of the pause screen (SB.answer_names_asked, files/core.lua): the hidden setting
--- "never_store_ask" has a number and the texts asked about (the entries, and what is being
--- typed), "never_store_names" the same number and each text's spells. The number goes up with
+-- "unmanaged_ask" has a number and the texts asked about (the entries, and what is being
+-- typed), "unmanaged_names" the same number and each text's spells. The number goes up with
 -- each thing asked. Only an answer to something asked since this file was loaded is shown: an
 -- older one is from before the game was started, when the mods may have been others. So with
 -- no run (the main menu) the entries are shown alone.
@@ -240,7 +250,7 @@ local names_text, names_number, names_by_text = nil, nil, {}
 local function ask_names(texts)
 	local body = table.concat(texts, "\n")
 	if body == asked then return end
-	local key = mod_id .. ".never_store_ask"
+	local key = mod_id .. ".unmanaged_ask"
 	if not asked_number then
 		asked_number = tonumber(string.match(tostring(ModSettingGet(key) or ""), "^%d+")) or 0
 	end
@@ -254,7 +264,7 @@ end
 -- { count = how many spells, names = their names (not all, if there are many) }, or nil while
 -- there is no answer for the text.
 local function names_of(text)
-	local answer = tostring(ModSettingGet(mod_id .. ".never_store_names") or "")
+	local answer = tostring(ModSettingGet(mod_id .. ".unmanaged_names") or "")
 	if answer ~= names_text then
 		names_text, names_number, names_by_text = answer, nil, {}
 		local first = true
@@ -299,28 +309,28 @@ local function names_tip(info)
 	return table.concat(lines, "\n")
 end
 
--- The line under what is being typed: "Names 3 spells: a, b, c", with "..." in place of the
--- names that don't fit in NAMES_WIDTH.
+-- The line under an entry, and under what is being typed: "Names 3 spells: a, b, c", with
+-- "..." in place of the names that don't fit in NAMES_WIDTH. Also true if it has "...".
 local function names_line(gui, info)
-	if info.count == 0 then return "Names no spell" end
+	if info.count == 0 then return "Names no spell", false end
 	local s = "Names " .. how_many(info) .. ": " .. table.concat(info.names, ", ")
-	if GuiGetTextDimensions(gui, s) <= NAMES_WIDTH then return s end
+	if GuiGetTextDimensions(gui, s) <= NAMES_WIDTH then return s, false end
 	local n = math.min(#s, math.floor(#s * NAMES_WIDTH / GuiGetTextDimensions(gui, s)))
 	while n > 1 and GuiGetTextDimensions(gui, string.sub(s, 1, n) .. "...") > NAMES_WIDTH do n = n - 1 end
 	-- (never cut inside a character)
 	while n > 1 and string.byte(s, n + 1) and string.byte(s, n + 1) >= 128 and string.byte(s, n + 1) < 192 do n = n - 1 end
-	return string.sub(s, 1, n) .. "..."
+	return string.sub(s, 1, n) .. "...", true
 end
 
 local typed_names = nil   -- the line under what is being typed, as last worked out
 
-local function never_store_ui(_, gui, _, _, setting)
+local function unmanaged_ui(_, gui, _, _, setting)
 	add_typing.drawn = add_typing.drawn + 1
-	if folded.never_store then adding = nil end
+	if folded.unmanaged then adding = nil end
 	if not adding then add_typing.held = nil end
-	if folded.never_store then return end
+	if folded.unmanaged then return end
 	local x = mod_setting_group_x_offset + GROUP_INDENT
-	local key = mod_id .. ".never_store"
+	local key = mod_id .. ".unmanaged"
 	local entries = {}
 	for entry in string.gmatch(tostring(ModSettingGetNextValue(key) or ""), "[^\r\n]+") do entries[#entries + 1] = entry end
 	local function save()
@@ -342,27 +352,36 @@ local function never_store_ui(_, gui, _, _, setting)
 	GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
 	GuiText(gui, x, 0, "Sampo")
 	GuiTooltip(gui, SAMPO_TIP, "")
-	local removed = nil
+	local removed, switched = nil, nil
 	for i, entry in ipairs(entries) do
-		local line, how = entry, "Right-click to remove"
+		local whole = string.sub(entry, 1, 1) == "="
+		local how = whole and WHOLE_HOW or PART_HOW
 		local info = names_of(entry)
-		if info and info.count == 0 then
-			line = entry .. ": no spell"
-		elseif info then
-			line = entry .. ": " .. table.concat(info.names, ", ")
-			-- (too wide: also whenever the mod left names out, which it does past 60 of them)
-			if GuiGetTextDimensions(gui, line) > NAMES_WIDTH then
-				line = entry .. ": " .. how_many(info)
-				how = names_tip(info) .. "\n" .. how
-			end
+		local names, cut
+		if info then names, cut = names_line(gui, info) end
+		if cut then how = names_tip(info) .. "\n" .. how end
+		local clicked, right_clicked = GuiButton(gui, ENTRY_IDS + i, x, 0, whole and (string.sub(entry, 2) .. " (whole name)") or entry)
+		GuiTooltip(gui, whole and WHOLE_TIP or ENTRY_TIP, how)
+		if names then
+			GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
+			GuiText(gui, x + GROUP_INDENT, 0, names)
 		end
-		local _, right_clicked = GuiButton(gui, ENTRY_IDS + i, x, 0, line)
-		GuiTooltip(gui, ENTRY_TIP, how)
-		if right_clicked then removed = i end
+		if right_clicked then removed = i elseif clicked then switched = i end
 	end
 	if removed then
 		table.remove(entries, removed)
 		save()
+	elseif switched then
+		local entry = entries[switched]
+		local other = string.sub(entry, 1, 1) == "=" and string.sub(entry, 2) or ("=" .. entry)
+		local there_already = false
+		for _, e in ipairs(entries) do
+			if string.lower(e) == string.lower(other) then there_already = true end
+		end
+		if not there_already then
+			entries[switched] = other
+			save()
+		end
 	end
 
 	local label = "Add a spell..."
@@ -382,11 +401,11 @@ local function never_store_ui(_, gui, _, _, setting)
 		typed_names = nil
 	else
 		local info = names_of(typed)
-		if info then typed_names = names_line(gui, info) end
+		if info then typed_names = (names_line(gui, info)) end
 	end
 	if typed_names then
 		GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
-		GuiText(gui, x, 0, typed_names)
+		GuiText(gui, x + GROUP_INDENT, 0, typed_names)
 	end
 	-- (what was typed, without the spaces at its ends, goes on the list)
 	local function add()
@@ -415,6 +434,59 @@ local function never_store_ui(_, gui, _, _, setting)
 			end
 		end)
 		if InputIsKeyJustDown(KEY_ENTER) or InputIsKeyJustDown(KEY_KEYPAD_ENTER) then add() end
+	end
+end
+
+-- Filter by name -----------------------------------------------------------------------------------
+-- The text of the panel's filter box, as a line of the menu: "Filter by name: bomb", or
+-- "Filter by name: (nothing)". Click it, then type, as into "Add a spell..." above (the same
+-- keys, capitals with Shift, a held key repeating): what is typed is the setting at once, and
+-- filters the pages when the game goes on (SB.follow_filter_setting, files/view.lua). Enter, a
+-- second click, or the mouse leaving the line ends the typing; a right-click clears the text.
+-- While it is typed into, the line has spaces after it, as the layer's line has.
+-- Its tooltip's lines are short: the menu draws a tooltip at the right end of its line, and
+-- this line gets long.
+
+local typing_filter = false   -- the line was clicked: keys go to it
+local filter_typing = new_typing()
+
+local function filter_ui(_, gui, _, im_id, setting)
+	local key = mod_id .. "." .. setting.id
+	local value = tostring(ModSettingGetNextValue(key) or "")
+	filter_typing.drawn = filter_typing.drawn + 1
+	if not typing_filter then filter_typing.held = nil end
+	local label = setting.ui_name .. ": " .. (value ~= "" and value or "(nothing)")
+	if typing_filter then
+		label = setting.ui_name .. ": " .. value .. "_"
+		local least = GuiGetTextDimensions(gui, setting.ui_name .. ": " .. string.rep("0", ENTRY_LENGTH) .. "_")
+		while GuiGetTextDimensions(gui, label) < least do label = label .. " " end
+	end
+	local clicked, right_clicked = GuiButton(gui, im_id, mod_setting_group_x_offset, 0, label)
+	local _, _, hovered = GuiGetPreviousWidgetInfo(gui)
+	GuiTooltip(gui, setting.ui_description, "Left-click, then type. Right-click to clear")
+	local function set(v)
+		ModSettingSetNextValue(key, v, false)
+		ModSettingSet(key, v)
+	end
+	if right_clicked then
+		typing_filter = false
+		if value ~= "" then set("") end
+	elseif clicked then
+		typing_filter = not typing_filter
+	elseif typing_filter and not hovered then
+		typing_filter = false
+	elseif typing_filter and InputIsKeyJustDown then
+		local typed = value
+		local shift = InputIsKeyDown and (InputIsKeyDown(KEY_LSHIFT) or InputIsKeyDown(KEY_RSHIFT))
+		read_keys(filter_typing, ENTRY_KEYS, function(k)
+			if not k[2] then
+				typed = string.sub(typed, 1, -2)
+			elseif #typed < ENTRY_LENGTH then
+				typed = typed .. (shift and string.upper(k[2]) or k[2])
+			end
+		end)
+		if typed ~= value then set(typed) end
+		if InputIsKeyJustDown(KEY_ENTER) or InputIsKeyJustDown(KEY_KEYPAD_ENTER) then typing_filter = false end
 	end
 end
 
@@ -470,7 +542,7 @@ end
 -- Reset all settings --------------------------------------------------------------------------
 -- A button that puts every setting back to its default: the ones the menu lists and the
 -- keyboard shortcuts (no key). Not the panel's place and size or the favourite spells, which
--- have buttons of their own (chosen in play), or the list of spells never stored, which is
+-- have buttons of their own (chosen in play), or the list of unmanaged spells, which is
 -- emptied line by line: none of the hidden settings. It asks for a second click with the mouse
 -- still on it, so that one click by mistake changes nothing; while every setting is at its
 -- default it is dark grey text. (The game's own menu also resets a single setting on a
@@ -554,11 +626,74 @@ local function remove_faves_ui(_, gui, _, im_id, setting)
 		ModSettingSet(key, "")
 	end
 end
+-- The panel expanded or collapsed ----------------------------------------------------------------
+-- The setting "panel_collapsed" as a line of its own, the menu's first: "Panel: Expanded" or
+-- "Panel: Collapsed" (the game's line for a tick box would read "On" and "Off"). A left-click
+-- switches it; a right-click expands the panel, as the menu's right-click puts a setting back
+-- to its default. The arrow on the panel's title bar changes the same setting.
+
+local function collapsed_ui(_, gui, _, im_id, setting)
+	local key = mod_id .. "." .. setting.id
+	local collapsed = ModSettingGetNextValue(key) == true
+	local clicked, right_clicked = GuiButton(gui, im_id, mod_setting_group_x_offset, 0, setting.ui_name .. ": " .. (collapsed and "Collapsed" or "Expanded"))
+	GuiTooltip(gui, setting.ui_description, "")
+	local value = collapsed
+	if right_clicked then value = false elseif clicked then value = not collapsed end
+	if value ~= collapsed then
+		ModSettingSetNextValue(key, value, false)
+		ModSettingSet(key, value)
+	end
+end
+
 -- The settings' tooltips (ui_description, and a shortcut's first line) are the author's own
 -- wording and line breaks: full sentences. Don't reword them.
 mod_settings_version = 5
 mod_settings =
 {
+	-- (the first seven, in the author's own order: the panel expanded or collapsed, its options
+	-- shown, then the panel's five controls in the panel's order, the filter's text and the
+	-- four boxes; then everything else)
+	{
+		-- whether the spellbook panel is collapsed to its title bar: the arrow on it changes it too
+		id = "panel_collapsed",
+		ui_name = "Panel",
+		ui_description = "Whether the SPELLBOOK panel is expanded, or collapsed to its title bar.",
+		value_default = false,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+		ui_fn = collapsed_ui,
+	},
+	{
+		-- whether the spellbook panel shows its options, the search box and the four boxes: the
+		-- button on its title bar changes it too
+		id = "show_options",
+		ui_name = "Show panel options",
+		ui_description = "Show the options section of the SPELLBOOK panel",
+		value_default = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		-- the text of the panel's filter box (SB.search_text): emptied when a game starts
+		id = "filter_text",
+		ui_name = "Filter by name",
+		ui_description = "Lists only the spells with this in their name.\nThe same as the filter box in the panel.",
+		value_default = "",
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+		ui_fn = filter_ui,
+	},
+	{
+		id = "show_unowned",
+		ui_name = "Show unowned spells",
+		ui_description = "Show placeholders in the SPELLS inventory for spells you don't own",
+		value_default = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		id = "only_faves",
+		ui_name = "Favorites only",
+		ui_description = "Only show the spells you have marked as favorites, with the star\nin the top right corner of a spell in the SPELLS inventory",
+		value_default = false,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
 	{
 		id = "merge_categories",
 		ui_name = "Merge chapters",
@@ -582,23 +717,9 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
-		id = "show_unowned",
-		ui_name = "Show unowned spells",
-		ui_description = "Show placeholders in the SPELLS inventory for spells you don't own",
-		value_default = true,
-		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
-	{
 		id = "show_locked",
 		ui_name = "Show locked spells",
 		ui_description = "Show spells you haven't unlocked yet in the SPELLBOOK panel",
-		value_default = false,
-		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
-	{
-		id = "only_faves",
-		ui_name = "Favorites only",
-		ui_description = "Only show the spells you have marked as favorites, with the star\nin the top right corner of a spell in the SPELLS inventory",
 		value_default = false,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
@@ -640,22 +761,6 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
-		-- (hidden: whether the spellbook panel is collapsed to its title bar, by the arrow on it)
-		id = "panel_collapsed",
-		value_default = false,
-		hidden = true,
-		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
-	{
-		-- whether the spellbook panel shows its options, the search box and the four boxes: the
-		-- button on its title bar changes it too
-		id = "show_options",
-		ui_name = "Show panel options",
-		ui_description = "Show the options section of the SPELLBOOK panel",
-		value_default = true,
-		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
-	{
 		-- the spellbook panel's layer (files/ui/widgets.lua: W.read_panel_z); not a whole number: the usual
 		id = "panel_z",
 		ui_name = "Panel layer (z-index)",
@@ -676,30 +781,30 @@ mod_settings =
 		value_display_formatting = " $0",
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
-	heading("never_store", "Spells never stored"),
+	heading("unmanaged", "Unmanaged spells"),
 	{
-		id = "never_store_list",
-		ui_name = "Spells never stored",
-		ui_description = "Add spells that the spellbook should never store, by part of their name.\nA spell on this list stays in the SPELLS inventory when you pick it up,\nand Store all leaves it in its wand. It is for spells from other mods\nthat keep something of their own, which they would lose when stored.",
+		id = "unmanaged_list",
+		ui_name = "Unmanaged spells",
+		ui_description = "Add spells that the spellbook should not manage, by part of their name.\nAn unmanaged spell stays in the SPELLS inventory when you pick it up,\nand Store all leaves it in its wand. It is for spells from other mods\nthat store extra data to enable special functionality, which they would\nlose in the spellbook.",
 		not_setting = true,
-		ui_fn = never_store_ui,
+		ui_fn = unmanaged_ui,
 	},
 	{
 		-- (hidden: the entries of the list above, one on each line)
-		id = "never_store",
+		id = "unmanaged",
 		value_default = "",
 		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
 		-- (hidden: what the list asks the mod, which spells its entries name; and the mod's answer)
-		id = "never_store_ask",
+		id = "unmanaged_ask",
 		value_default = "",
 		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
-		id = "never_store_names",
+		id = "unmanaged_names",
 		value_default = "",
 		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
@@ -721,7 +826,7 @@ mod_settings =
 	{
 		id = "reset_all",
 		ui_name = "Reset all settings",
-		ui_description = "Resets every setting to its default, including the keyboard shortcuts.\nLeft alone: the list of spells never stored, and the panel's position\nand size and your favorites, which have buttons of their own below.",
+		ui_description = "Resets every setting to its default, including the keyboard shortcuts.\nLeft alone: the unmanaged spells, and the panel's position and size\nand your favorites, which have buttons of their own below.",
 		not_setting = true,
 		ui_fn = reset_all_ui,
 	},

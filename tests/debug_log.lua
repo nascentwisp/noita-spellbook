@@ -117,7 +117,7 @@ for _, line in ipairs({ string.rep("x", 59) .. E_ACUTE, string.rep("x", 58) .. E
   check(#parts == 2 and whole and joined == line, "a letter of several bytes where the line is cut: cut before it, nothing lost (" .. #parts[1] .. " + " .. #parts[2] .. " bytes)")
 end
 -- the values the mod keeps for itself aren't listed in the menu
-for _, id in ipairs({ "panel_pos", "panel_width", "panel_height", "panel_collapsed", "log_view" }) do
+for _, id in ipairs({ "panel_pos", "panel_width", "panel_height", "log_view" }) do
   local st
   for _, s in ipairs(mod_settings) do if s.id == id then st = s end end
   check(st and st.hidden == true, "the setting " .. id .. " is hidden")

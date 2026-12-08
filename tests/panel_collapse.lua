@@ -1,7 +1,8 @@
 -- The arrow at the right end of the panel's title bar: up while the panel is open; clicked, the
 -- panel collapses to its title bar and the arrow points down; clicked again, the whole panel is
 -- back. A press on the arrow doesn't drag the panel. Collapsing gives back the search box's
--- keyboard. The panel stays collapsed in later runs (a hidden mod setting).
+-- keyboard. The panel stays collapsed in later runs: it is a mod setting, the menu's first
+-- line, "Panel: Expanded" or "Panel: Collapsed", which a click there switches too.
 dofile("tests/support/stubs.lua")
 dofile(MOD_ROOT .. "init.lua")
 dofile("tests/support/helpers.lua")
@@ -67,9 +68,33 @@ press_arrow()
 check(settings["spellbook.panel_collapsed"] == false and panel()[5] == full_h and find_label("Projectiles") and find("input"), "clicked again: the whole panel")
 check(arrow_rows() == "1,3,5,7", "the arrow points up again")
 
--- the hidden setting in settings.lua
+-- the setting in settings.lua: the menu's first line, a button of its own
 load_settings()
-local found
-for _, st in ipairs(mod_settings) do if st.id == "panel_collapsed" then found = st end end
-check(found and found.hidden and found.value_default == false, "a hidden setting, off to begin with")
+local found, C = mod_settings[1], "spellbook.panel_collapsed"
+check(found.id == "panel_collapsed" and not found.hidden and found.value_default == false and found.ui_name == "Panel",
+  "the menu's first line: the setting, expanded to begin with")
+local function draw() gui_log = {}; found.ui_fn("spellbook", 1, false, 1, found) end
+draw()
+check(find("button", "Panel: Expanded") and #gui_log == 2 and find_tip("Whether the SPELLBOOK panel is expanded, or collapsed to its title bar.", "^$"),
+  "one button, Panel: Expanded, and its tooltip")
+click = { match = "Panel: Expanded" }; draw(); click = nil
+check(settings[C] == true and next_settings[C] == true, "clicked: collapsed, in the menu too")
+draw()
+check(find("button", "Panel: Collapsed") and not find("button", "Panel: Expanded"), "it reads Panel: Collapsed")
+step(2)
+check(panel()[5] == 12 and arrow_rows() == "7,5,3,1", "and the panel is collapsed when the game goes on")
+click = { match = "Panel: Collapsed" }; draw(); click = nil
+check(settings[C] == false and next_settings[C] == false, "clicked again: expanded")
+click = { match = "Panel: Expanded", right = true }; draw(); click = nil
+check(settings[C] == false, "a right-click while expanded: nothing (expanded is the default)")
+settings[C], next_settings[C] = true, true
+click = { match = "Panel: Collapsed", right = true }; draw(); click = nil
+check(settings[C] == false and next_settings[C] == false, "a right-click while collapsed: expanded")
+-- collapsed in the menu while the search box has the keyboard: the box gives it back
+step(2)
+b = find("input")
+hover_label, hover_xy = HB, { b.x, b.y }; step(); mouse_down = true; step(); mouse_down = false; hover_none(); step()
+check(SB.ui.search_focus == true and comps[CONTROLS].f.enabled == false, "(the search box has the keyboard)")
+settings[C], next_settings[C] = true, true; step(2)
+check(SB.ui.search_focus == false and comps[CONTROLS].f.enabled == true and panel()[5] == 12, "collapsed in the menu meanwhile: the keyboard is given back, controls on")
 print("\nall checks passed")

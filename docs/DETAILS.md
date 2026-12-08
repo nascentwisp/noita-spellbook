@@ -118,8 +118,7 @@ its full uses.
   stored at once. That is why a page holds 15 spells and not 16.
 - **Items in it** (the Sampo) stay where they are, and no spell is put under them. With
   the Sampo carried a page holds 14 spells. The game puts it in the first slot; you can drag it
-  to another. A spell on the list of [spells never stored](#spells-never-stored) is treated
-  the same way.
+  to another. An [unmanaged spell](#unmanaged-spells) is treated the same way.
 - **Beside the SPELLS label** are the name of the page shown ("Page: Projectiles 0") and the
   [Store all](#store-all) buttons.
 - The spellbook never changes the SPELLS inventory while a mouse button is held, so it doesn't
@@ -218,6 +217,8 @@ spell isn't listed. With "Merge chapters" ticked they are all on the pages of Al
   cleared.
 - Keys are read by their position, so another keyboard layout types what a QWERTY keyboard
   would.
+- The text is also in the mod's settings, as "Filter by name": typed there, it filters the
+  pages when the game goes on. It is emptied when a game starts.
 
 ## Store all
 
@@ -230,28 +231,31 @@ wands can't be edited here, no wand is held, or there is nothing to store. A but
 just clicked, now grey because its wands are empty, shows it once the mouse has moved off it
 and back.
 
-## Spells never stored
+## Unmanaged spells
 
-The mod's settings have a list, "Spells never stored". A spell on it is left alone, as the
-Sampo is: picked up, it stays in the SPELLS inventory, in the slot the game put it in, and
-every page leaves that slot free, so each such spell takes one slot from every page. You can
-drag it to another slot or into a wand as usual, and Store all leaves it in its wand.
+The mod's settings have a list, "Unmanaged spells". The spellbook leaves a spell on it alone,
+as it does the Sampo: picked up, it stays in the SPELLS inventory, in the slot the game put it
+in, and every page leaves that slot free, so each such spell takes one slot from every page.
+You can drag it to another slot or into a wand as usual, and Store all leaves it in its wand.
 
-It is for spells from other mods that keep something of their own on the spell, which is lost
-when the spell is stored (see [Other mods](#other-mods)): the Compressed Spells and the Red,
-Green and Blue Magic of Goki's Things, for example.
+It is for spells from other mods that store extra data to enable special functionality, which
+they would lose in the spellbook (see [Other mods](#other-mods)): the Compressed Spells and
+the Red, Green and Blue Magic of Goki's Things, for example.
 
 - **To add to the list**, unfold it, click "Add a spell...", type part of the spell's name and
-  press Enter. Every spell whose name contains what you typed is then on the list, in any
+  press Enter. Every spell whose name contains what you typed is then unmanaged, in any
   case, as with the [filter box](#filter-by-name). Shift types a capital.
-- **Which spells an entry names** is on its line, while a game is running (the settings
-  opened from the pause screen): their names, or how many there are, with the names in its
+- **For one spell alone**, left-click its entry: it then reads "(whole name)" and names only
+  the spell with exactly that name. "bomb" names Glitter bomb and Holy bomb too; "bomb (whole
+  name)" names Bomb. Another left-click switches it back.
+- **Which spells an entry names** is on a line under it, while a game is running (the
+  settings opened from the pause screen); the names that don't fit there are in the entry's
   tooltip. A line under what you are typing says the same for it. At the main menu the
   entries are shown alone: the mods' spells aren't loaded there.
 - **To take an entry off**, right-click it. A spell in the SPELLS inventory that is no longer
-  on the list is stored.
-- The Sampo is the list's first line: it is never stored, and can't be taken off.
-- Copies stored before their spell was put on the list stay in the spellbook.
+  unmanaged is taken into the spellbook.
+- The Sampo is the list's first line: it is always unmanaged, and can't be taken off.
+- Copies that were in the spellbook before their spell was put on the list stay there.
 - "Reset all settings" leaves the list alone.
 
 ## Keyboard shortcuts
@@ -288,19 +292,21 @@ In the game's Mods menu, under the mod's settings:
 
 | Setting | Default | What it does |
 |---|---|---|
+| Panel | Expanded | Or "Collapsed": only the panel's title bar is shown. The same as the arrow on its title bar. |
+| Show panel options | On | The panel's options section: the filter box and the four boxes. The same as the button left of the arrow on its title bar. |
+| Filter by name | (nothing) | The text of the panel's [filter box](#filter-by-name). Click the line, then type; Enter, or moving the mouse off the line, ends the typing. A right-click clears it. |
+| Show unowned spells | On | Faded slots for spells you have no copy of. The same as the box in the panel. |
+| Favorites only | Off | Only your [favorites](#favorites) are listed. The same as the box in the panel. |
 | Merge chapters | Off | One chapter, "All spells", instead of one for each spell type. The same as the box in the panel. |
 | Group uses | On | One slot for a spell, whatever uses its copies have left. Off: a slot for each number of uses left. The same as the box in the panel. |
 | Show limited-uses spells with | Most uses on top | Which copy of a limited-uses spell its slot shows, and the order of its slots with Group uses off. |
-| Show unowned spells | On | Faded slots for spells you have no copy of. The same as the box in the panel. |
 | Show locked spells | Off | With Show unowned on, also slots for spells you haven't unlocked. |
-| Favorites only | Off | Only your [favorites](#favorites) are listed. The same as the box in the panel. |
 | Upon storing a spell | Switch to that spell's page | Or "Keep the currently selected page". |
-| Show panel options | On | The panel's options section: the filter box and the four boxes. The same as the button left of the arrow on its title bar. |
 | Panel layer (z-index) | -400 | The layer the panel is drawn at, for when another mod's interface is in front of it or behind it. A lower number is further in front; below about -500 the panel covers the game's tooltips. Click the line, then type a number; Enter, or moving the mouse off the line, ends the typing. A right-click puts -400 back. |
 | Panel padding | 4 | The space around and between the things in the panel, from 2 to 8. |
-| + Spells never stored | (folded) | A list of spells the spellbook leaves in the SPELLS inventory and in wands. See [Spells never stored](#spells-never-stored). |
+| + Unmanaged spells | (folded) | A list of spells the spellbook leaves alone, in the SPELLS inventory and in wands. See [Unmanaged spells](#unmanaged-spells). |
 | + Keyboard shortcuts | (folded) | A key for each button. See [Keyboard shortcuts](#keyboard-shortcuts). |
-| Reset all settings | (a button) | Puts every setting back to its default, the keyboard shortcuts too. It asks for a second click. The list of spells never stored is left alone, and so are the panel's position and size and your favorites: each of those has a button of its own, under this one. A right-click on a single setting resets only that one. |
+| Reset all settings | (a button) | Puts every setting back to its default, the keyboard shortcuts too. It asks for a second click. The list of unmanaged spells is left alone, and so are the panel's position and size and your favorites: each of those has a button of its own, under this one. A right-click on a single setting resets only that one. |
 | Reset panel position and size | (a button) | Puts the panel back in its usual place at its usual size. |
 | Remove all favorites | (a button) | Makes no spell a favorite. It asks for a second click. |
 | Keep a log | On | Records what the spellbook does, for [reporting a problem](#reporting-a-problem). |
@@ -326,8 +332,8 @@ keeps the spellbook.
   end of Other, shown faded; they come back when the mod is turned on again.
 - The spellbook remembers a spell by its name and uses, and makes a new card when you take it
   out. A spell that keeps something else on its card (for example one that absorbs other
-  spells) loses that when it is stored. Put such a spell on the list of
-  [spells never stored](#spells-never-stored).
+  spells) loses that when it is stored. Make such a spell an
+  [unmanaged spell](#unmanaged-spells).
 
 ## Troubleshooting
 

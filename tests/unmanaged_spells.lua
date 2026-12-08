@@ -1,17 +1,21 @@
--- The spells never stored: a list in the mod settings, "Spells never stored", each entry part of
--- a spell's name (any case, as the filter box matches). A spell on it is treated as the Sampo
--- is: picked up, its card stays in the row, alive and not counted, and every page leaves its
--- slot free; Store all leaves it in its wand. It is for spells of other mods that keep
--- something of their own on the card (which spells a compressed spell holds), which a stored
--- copy would lose: the spellbook keeps a spell's id and its uses, nothing else.
+-- The unmanaged spells: a list in the mod settings, "Unmanaged spells". An entry is part of a
+-- spell's name (any case, as the filter box matches), or, switched to it by a left-click, a
+-- spell's whole name. A spell on it is treated as the Sampo is: picked up, its card stays in
+-- the row, alive and not counted, and every page leaves its slot free; Store all leaves it in
+-- its wand. It is for spells of other mods that store extra data on the card (which spells a
+-- compressed spell holds), which a copy in the spellbook would lose: the spellbook keeps a
+-- spell's id and its uses, nothing else.
 -- Copies stored before the spell was put on the list stay in the spellbook, as its own cards.
 -- Taken off the list, a card in the row is stored like any other.
--- The list's lines in the menu: "Sampo" first, grey, which can't be removed; an entry, removed
--- by a right-click; "Add a spell...", clicked and then typed into, Enter adding what was typed.
--- While a game is running, each entry's line, and a line under what is being typed, say which
+-- The list's lines in the menu: "Sampo" first, grey, which can't be removed; an entry (a
+-- left-click switches it between part of a name and the whole name, a right-click removes
+-- it); "Add a spell...", clicked and then typed into, Enter adding what was typed. While a
+-- game is running, a grey line under each entry, and under what is being typed, says which
 -- spells it names.
 -- (a spell whose name has capitals, as the game's names have: the stand-in's own are lower case)
 EXTRA_ACTIONS = { { id = "RED_MAGIC", name = "Red Magic", description = "", sprite = "red.png", type = 0 } }
+-- (and one whose name holds another spell's whole name, as Glitter bomb holds Bomb)
+EXTRA_ACTIONS[2] = { id = "GLITTER_BOMB", name = "Glitter Bomb", description = "", sprite = "glitter.png", type = 0 }
 -- (and spells with long names, eight and seventy of them, for the lines that say which spells an entry names)
 for i = 1, 8 do EXTRA_ACTIONS[#EXTRA_ACTIONS + 1] = { id = "LONG" .. i, name = "Long spell name number " .. i, description = "", sprite = "long.png", type = 6 } end
 for i = 1, 70 do EXTRA_ACTIONS[#EXTRA_ACTIONS + 1] = { id = "FILL" .. i, name = string.format("Filler spell number %02d", i), description = "", sprite = "fill.png", type = 6 } end
@@ -22,12 +26,12 @@ comps[EntityGetFirstComponentIncludingDisabled(PLAYER, "Inventory2Component")].f
 dofile(MOD_ROOT .. "init.lua")
 dofile("tests/support/helpers.lua")
 step()
-local K = "spellbook.never_store"
+local K = "spellbook.unmanaged"
 local function list(text) settings[K], next_settings[K] = text, text end
 local function listed(ids)
   local o = {}
-  for _, id in ipairs({ "LIGHT_BULLET", "BOMB", "DAMAGE", "NUKE", "SPLITTER", "ACID_TRAIL", "TELEPORT_PROJECTILE", "RED_MAGIC" }) do
-    if SB.never_stored(id) then o[#o + 1] = id end
+  for _, id in ipairs({ "LIGHT_BULLET", "BOMB", "DAMAGE", "NUKE", "SPLITTER", "ACID_TRAIL", "TELEPORT_PROJECTILE", "RED_MAGIC", "GLITTER_BOMB" }) do
+    if SB.unmanaged(id) then o[#o + 1] = id end
   end
   return table.concat(o, " ")
 end
@@ -35,13 +39,22 @@ end
 -- which spells an entry names
 check(listed() == "", "no list: no spell is on it")
 list("Bom")
-check(listed() == "BOMB", "Bom: the spell whose name has it, in any case: " .. listed())
+check(listed() == "BOMB GLITTER_BOMB", "Bom: the spells whose name has it, in any case: " .. listed())
 list("zzz\nlight\nacid")
 check(listed() == "LIGHT_BULLET ACID_TRAIL", "three entries, one on each line: the spells any of them names: " .. listed())
 list("red magic")
 check(listed() == "RED_MAGIC", "red magic: the spell named Red Magic, capitals or not: " .. listed())
 list("t")
-check(listed() == "LIGHT_BULLET SPLITTER ACID_TRAIL TELEPORT_PROJECTILE", "t: every spell with a t in its name: " .. listed())
+check(listed() == "LIGHT_BULLET SPLITTER ACID_TRAIL TELEPORT_PROJECTILE GLITTER_BOMB", "t: every spell with a t in its name: " .. listed())
+-- an entry for a whole name (kept with = before it): only the spell with exactly that name,
+-- capitals or not. (Reported in play: "bomb" names Glitter bomb and the other bombs too, so
+-- Bomb alone couldn't be named)
+list("=bomb")
+check(listed() == "BOMB", "=bomb: only the spell named Bomb, not Glitter Bomb: " .. listed())
+list("=Glitter BOMB\n=bom")
+check(listed() == "GLITTER_BOMB", "=Glitter BOMB and =bom: Glitter Bomb, capitals or not; no spell is named bom: " .. listed())
+list("=bomb\nred")
+check(listed() == "BOMB RED_MAGIC", "=bomb and red, one of each kind: Bomb and Red Magic: " .. listed())
 list("")
 check(listed() == "", "the list emptied: none again")
 
@@ -55,7 +68,7 @@ check(not ents[c].dead and EntityGetParent(c) == INV_FULL and group("BOMB", 3).c
   "a Bomb picked up while Bomb is on the list: its card is left alive in the row, and isn't stored")
 check(#printed == said, "with no message")
 local logged = 0
-for _, line in ipairs(SB.log_lines or {}) do if line:find("never stored") then logged = logged + 1 end end
+for _, line in ipairs(SB.log_lines or {}) do if line:find("unmanaged") then logged = logged + 1 end end
 check(logged == 1, "the log says once that it is left alone: " .. logged)
 -- another spell picked up then is stored as usual
 local d = world_pickup("LIGHT_BULLET", -1)
@@ -148,12 +161,12 @@ inventory_open = false; step(4)
 load_settings()
 local by_id, order = {}, {}
 for i, st in ipairs(mod_settings) do if st.id then by_id[st.id], order[st.id] = st, i end end
-local head, lines = by_id.heading_never_store, by_id.never_store_list
-check(head and lines and head.not_setting and lines.not_setting and by_id.never_store and by_id.never_store.hidden,
+local head, lines = by_id.heading_unmanaged, by_id.unmanaged_list
+check(head and lines and head.not_setting and lines.not_setting and by_id.unmanaged and by_id.unmanaged.hidden,
   "the menu has a heading and the list's lines, neither a setting, and a hidden setting that holds the list")
-local only_hidden = order.heading_shortcuts > order.never_store_list
-for i = order.never_store_list + 1, order.heading_shortcuts - 1 do only_hidden = only_hidden and mod_settings[i].hidden == true end
-check(order.heading_never_store == order.panel_pad + 1 and order.never_store_list == order.heading_never_store + 1 and only_hidden,
+local only_hidden = order.heading_shortcuts > order.unmanaged_list
+for i = order.unmanaged_list + 1, order.heading_shortcuts - 1 do only_hidden = only_hidden and mod_settings[i].hidden == true end
+check(order.heading_unmanaged == order.panel_pad + 1 and order.unmanaged_list == order.heading_unmanaged + 1 and only_hidden,
   "they are under Panel padding and above the keyboard shortcuts (only hidden settings between)")
 local just_down = {}
 function InputIsKeyJustDown(k) return just_down[k] == true end
@@ -181,18 +194,25 @@ local function start() hover_label = ADD; click = { match = ADD }; draw(); click
 
 -- folded to begin with, as the other groups are: only the heading
 draw_head()
-check(find("button", "+ Spells never stored") and #gui_log == 1, "the heading: + Spells never stored")
+check(find("button", "+ Unmanaged spells") and #gui_log == 1, "the heading: + Unmanaged spells")
 draw()
 check(#gui_log == 0, "folded: none of its lines is drawn")
-click = { match = "+ Spells never stored" }; draw_head(); click = nil
+click = { match = "+ Unmanaged spells" }; draw_head(); click = nil
 draw_head()
-check(find("button", "- Spells never stored"), "clicked: - Spells never stored")
+check(find("button", "- Unmanaged spells"), "clicked: - Unmanaged spells")
 draw()
 local sampo = find("text", "Sampo")
 check(sampo and sampo.color and sampo.color[1] == 0.6 and not find("button", "Sampo") and gui_log[1] == sampo,
   "its first line is Sampo, grey text and no button: it can't be removed")
 check(find("button", ADD) and #gui_log == 4, "then the line Add a spell..., and each of the two has a tooltip")
 check(find_tip(lines.ui_description, "^Left%-click, type part of a spell's name, then press Enter$"), "the Add line's tooltip: what the list is for, then how to add to it")
+-- (the author's own wording: the spells are unmanaged, not "never stored", as they are still
+-- stored in the SPELLS inventory; and what the list is for)
+check(lines.ui_description:find("that store extra data to enable special functionality", 1, true) and lines.ui_description:find("unmanaged", 1, true)
+  and find_tip("The Sampo is always unmanaged, and can't be taken off this list.", "^$"), "the tooltips say unmanaged, and what the list is for")
+local said_stored = false
+for _, w in ipairs(gui_log) do if w[1] == "tooltip" and (w[2] .. w[3]):find("never stor") then said_stored = true end end
+check(not said_stored, "none says never stored")
 local function tips_fit()
   for _, w in ipairs(gui_log) do
     if w[1] == "tooltip" then
@@ -222,8 +242,11 @@ hover_label = nil; draw()
 check(saved() == "bom" and next_settings[K] == "bom", "x, Backspace, a space, Enter: bom is on the list (without the space at its end), in the menu too")
 check(find("button", "bom") and find("button", ADD) and gui_log[3][2] == "bom" and #gui_log == 6,
   "the list: Sampo, bom, Add a spell..., each with its tooltip")
-check(find_tip(gui_log[4][2], "^Right%-click to remove$") and gui_log[4][1] == "tooltip" and tips_fit(), "an entry's tooltip ends with how to remove it, and its lines fit")
-check(SB.never_stored("BOMB") and not SB.never_stored("LIGHT_BULLET"), "and in the run: Bomb is never stored")
+local PART_HOW = "Left-click to name only the spell with exactly this name\nRight-click to remove"
+local WHOLE_HOW = "Left-click to name every spell with this in its name\nRight-click to remove"
+check(gui_log[4][1] == "tooltip" and gui_log[4][2]:find("^Spells with this in their name are unmanaged") and gui_log[4][3] == PART_HOW and tips_fit(),
+  "an entry's tooltip: what it does, then what a left-click and a right-click do; its lines fit")
+check(SB.unmanaged("BOMB") and not SB.unmanaged("LIGHT_BULLET"), "and in the run: Bomb is unmanaged")
 -- a second entry goes under the first; one already there isn't added twice; nothing typed adds nothing
 start(); type_word("red magic", ""); tap("keypad_enter", "red magic")
 check(saved() == "bom\nred magic", "red magic typed, and the keypad's Enter: under bom, the space in it kept")
@@ -240,9 +263,30 @@ check(saved() == "bom\nred magic\na-b'c,d.e 0189", "letters, digits, space, - ' 
 start(); type_word(string.rep("z", 24), ""); tap("z", string.rep("z", 24)); tap("enter", string.rep("z", 24))
 check(saved() == "bom\nred magic\na-b'c,d.e 0189\n" .. string.rep("z", 24), "at most 24 characters: a 25th isn't typed")
 
--- a right-click on an entry removes it; a left-click does nothing
+-- a left-click on an entry switches it between part of a name and the whole name; a
+-- right-click removes it
 hover_label = "red magic"; click = { match = "red magic" }; draw(); click = nil
-check(saved():find("red magic", 1, true), "a left-click on an entry: nothing")
+draw()
+check(saved() == "bom\n=red magic\na-b'c,d.e 0189\n" .. string.rep("z", 24) and next_settings[K] == saved(),
+  "a left-click on an entry: it is for the whole name now (kept with = before it), in its place in the list, in the menu too")
+local whole = find("button", "red magic (whole name)")
+check(whole and not find("button", "red magic"), "its line says so: red magic (whole name)")
+check(find_tip("The spell with exactly this name is unmanaged: one you pick up stays\nin the SPELLS inventory, in the same slot on every page.", "^" .. WHOLE_HOW:gsub("%-", "%%-") .. "$") and tips_fit(),
+  "its tooltip: the spell with exactly this name, and a left-click for every spell with it in its name")
+check(SB.unmanaged("RED_MAGIC") and SB.unmanaged("BOMB") and SB.unmanaged("GLITTER_BOMB"), "(in the run: Red Magic by its whole name, the bombs by a part)")
+click = { match = "bom" }; draw(); click = nil
+check(saved():find("^=bom\n") and not SB.unmanaged("BOMB") and not SB.unmanaged("GLITTER_BOMB"), "bom clicked: for the whole name, which no spell has: neither bomb is unmanaged")
+click = { match = "bom (whole name)" }; draw(); click = nil
+click = { match = "red magic (whole name)" }; draw(); click = nil
+draw()
+check(saved() == "bom\nred magic\na-b'c,d.e 0189\n" .. string.rep("z", 24) and find("button", "red magic") and find("button", "bom"),
+  "a left-click on each again: part of a name again")
+-- (one that is on the list both ways already stays as it is)
+list("bom\n=bom"); draw()
+click = { match = "bom" }; draw(); click = nil
+click = { match = "bom (whole name)" }; draw(); click = nil
+check(saved() == "bom\n=bom", "bom on the list both ways: a left-click on either changes nothing")
+list("bom\nred magic\na-b'c,d.e 0189\n" .. string.rep("z", 24)); draw()
 click = { match = "red magic", right = true }; draw(); click = nil
 check(saved() == "bom\na-b'c,d.e 0189\n" .. string.rep("z", 24) and next_settings[K] == saved(), "a right-click on it: removed, the others in their order, in the menu too")
 click = { match = string.rep("z", 24), right = true }; draw(); click = nil
@@ -265,16 +309,16 @@ hover_label = typing("li"); click = { match = typing("li"), right = true }; draw
 hover_label = ADD; draw()
 check(saved() == "bom" and find("button", ADD), "l, i, then a right-click on the line: nothing added")
 start(); type_word("li", "")
-click = { match = "- Spells never stored" }; draw_head(); click = nil
+click = { match = "- Unmanaged spells" }; draw_head(); click = nil
 hover_label = typing("li"); draw()
 check(#gui_log == 0 and saved() == "bom", "l, i, then the group folded: nothing added, nothing drawn")
-click = { match = "+ Spells never stored" }; draw_head(); click = nil
+click = { match = "+ Unmanaged spells" }; draw_head(); click = nil
 hover_label = ADD; draw()
 check(find("button", ADD), "unfolded: the line is Add a spell... again")
 -- a second click on the line adds what was typed, as Enter does
 start(); type_word("light", "")
 hover_label = typing("light"); click = { match = typing("light") }; draw(); click = nil
-check(saved() == "bom\nlight" and SB.never_stored("LIGHT_BULLET"), "l, i, g, h, t, then a second click on the line: added")
+check(saved() == "bom\nlight" and SB.unmanaged("LIGHT_BULLET"), "l, i, g, h, t, then a second click on the line: added")
 
 -- a key held down repeats, as in the menu's layer line: after 18 drawings of the line, then
 -- every 3
@@ -328,44 +372,76 @@ start(); tap_shift("r", ""); type_word("ed ", "R"); tap_shift("m", "Red ", true)
 hover_label = typing("Red Magic"); draw()
 check(find("button", typing("Red Magic")), "r and m typed with Shift held (the left one, then the right): Add: Red Magic_")
 tap("enter", "Red Magic")
-check(saved() == "bom\nlight\nRed Magic" and SB.never_stored("RED_MAGIC"), "Enter: Red Magic is on the list as it was typed")
+check(saved() == "bom\nlight\nRed Magic" and SB.unmanaged("RED_MAGIC"), "Enter: Red Magic is on the list as it was typed")
 start(); type_word("red magic", ""); tap("enter", "red magic")
 start(); tap_shift("b", ""); type_word("om", "B"); tap("enter", "Bom")
 check(saved() == "bom\nlight\nRed Magic", "red magic and Bom typed then: neither is added (they are there already, capitals or not)")
+-- (one that is there for the whole name only can be added for a part)
+list("=bom\nlight\nRed Magic")
+start(); type_word("bom", ""); tap("enter", "bom")
+check(saved() == "=bom\nlight\nRed Magic\nbom", "bom typed while the list has it for the whole name only: added")
+list("bom\nlight\nRed Magic")
 
--- Which spells an entry names is shown on its line, while a game is running: the menu's Lua
--- can't see the run's spells, so it asks for them in a hidden setting (never_store_ask: a
--- number, then what it asks about, one on each line), and the mod answers in another on a
--- paused frame (never_store_names). An entry's line is then "entry: the names" while they
--- fit, or "entry: N spells" with the names in its tooltip, or "entry: no spell"
-local ASK, NAMES = "spellbook.never_store_ask", "spellbook.never_store_names"
+-- Which spells an entry names is shown on a grey line under it, while a game is running: the
+-- menu's Lua can't see the run's spells, so it asks for them in a hidden setting
+-- (unmanaged_ask: a number, then what it asks about, one on each line), and the mod answers in
+-- another on a paused frame (unmanaged_names). The line is "Names 2 spells: a, b", with "..."
+-- in place of the names that don't fit (they are in the entry's tooltip then), or "Names no
+-- spell". The entry's own line stays short: the menu draws a tooltip at the right end of its
+-- line, and with the names on the entry's line it ran off the screen (seen in play)
+local ASK, NAMES = "spellbook.unmanaged_ask", "spellbook.unmanaged_names"
+-- (the grey line right under an entry's line and its tooltip)
+local function names_under(label)
+  for i, w in ipairs(gui_log) do
+    if w[1] == "button" and w[2] == label then
+      local t = gui_log[i + 2]
+      return t and t[1] == "text" and t[2]:find("^Names ") and t.color and t.color[1] == 0.6 and t[2] or nil
+    end
+  end
+end
+-- (an entry's tooltip, its second part)
+local function tip_under(label)
+  for i, w in ipairs(gui_log) do
+    if w[1] == "button" and w[2] == label then return gui_log[i + 1][1] == "tooltip" and gui_log[i + 1][3] or nil end
+  end
+end
 hover_label = nil; draw()
-check(find("button", "bom") and find("button", "light") and find("button", "Red Magic") and settings[NAMES] == nil,
+check(find("button", "bom") and find("button", "light") and find("button", "Red Magic") and #gui_log == 10 and settings[NAMES] == nil,
   "no answer so far (no frame of the run since the menu asked): the entries alone")
 check(settings[ASK] and settings[ASK]:match("^%d+\nbom\nlight\nRed Magic$"), "the menu has asked about its three entries: " .. tostring(settings[ASK]):gsub("\n", " / "))
 step_paused(); draw()
-check(find("button", "bom: bomb") and find("button", "light: light_bullet") and find("button", "Red Magic: Red Magic") and not find("button", "bom"),
-  "a paused frame later: each entry's line has the spell it names")
-check(#gui_log == 10 and tips_fit(), "(Sampo, three entries, Add a spell..., each with its tooltip)")
-click = { match = "light: light_bullet", right = true }; draw(); click = nil
-check(saved() == "bom\nRed Magic", "a right-click on such a line removes the entry all the same")
-list("bom\nzzz\nt"); draw(); step_paused(); draw()
-check(find("button", "zzz: no spell"), "an entry that names none: no spell")
-check(find("button", "t: light_bullet, splitter, acid_trail, teleport"), "one that names four: all four, in the game's order")
--- more names than fit on the line: how many, and the names in the tooltip, on lines that fit
+check(names_under("bom") == "Names 2 spells: bomb, Glitter Bomb" and names_under("light") == "Names 1 spell: light_bullet" and names_under("Red Magic") == "Names 1 spell: Red Magic",
+  "a paused frame later: under each entry, grey, the spells it names, in the game's order")
+check(#gui_log == 13 and tips_fit(), "(Sampo, three entries each with a line under it, Add a spell...)")
+check(tip_under("bom") == PART_HOW, "the names all fit on the line: the tooltip doesn't repeat them")
+local widest = 0
+for _, w in ipairs(gui_log) do if w[1] == "button" then widest = math.max(widest, GuiGetTextDimensions(nil, w[2])) end end
+check(widest <= GuiGetTextDimensions(nil, "Add a spell..."), "no line with a tooltip is long: the names aren't on the entry's own line")
+click = { match = "light", right = true }; draw(); click = nil
+check(saved() == "bom\nRed Magic", "a right-click on an entry removes it all the same")
+-- an entry for the whole name: the one spell with that name
+click = { match = "bom" }; draw(); click = nil
+draw(); step_paused(); draw()
+check(names_under("bom (whole name)") == "Names no spell", "bom switched to the whole name: no spell is named bom")
+list("=bomb\nzzz\nli"); draw(); step_paused(); draw()
+check(names_under("bomb (whole name)") == "Names 1 spell: bomb", "=bomb: the spell named Bomb alone")
+check(names_under("zzz") == "Names no spell", "an entry that names none: Names no spell")
+check(names_under("li") == "Names 3 spells: light_bullet, splitter, Glitter Bomb", "one that names three: all three")
+-- more names than fit on the line: as many as fit, then "...", and all of them in the tooltip,
+-- on lines that fit
 list("long spell\nfiller"); draw(); step_paused(); draw()
-check(find("button", "long spell: 8 spells") and find("button", "filler: 70 spells"), "eight long names, and seventy: how many, in place of the names")
-local long_tip, filler_tip
-for _, w in ipairs(gui_log) do
-  if w[1] == "tooltip" and w[3]:find("^Names 8 spells: ") then long_tip = w[3] end
-  if w[1] == "tooltip" and w[3]:find("^Names 70 spells: ") then filler_tip = w[3] end
-end
+local long_line, filler_line = names_under("long spell"), names_under("filler")
+check(long_line and long_line:find("^Names 8 spells: Long spell name number 1, ") and long_line:find("%.%.%.$") and GuiGetTextDimensions(nil, long_line) <= 300,
+  "eight long names: as many as fit on the line, then ...: " .. tostring(long_line))
+check(filler_line and filler_line:find("^Names 70 spells: Filler spell number 01, ") and filler_line:find("%.%.%.$") and GuiGetTextDimensions(nil, filler_line) <= 300,
+  "seventy: the same")
+local long_tip, filler_tip = tip_under("long spell"), tip_under("filler")
 local function count(text, pattern) local n = 0 for _ in text:gmatch(pattern) do n = n + 1 end return n end
-check(long_tip and count(long_tip, "Long spell name number %d") == 8 and long_tip:find("number 8\nRight%-click to remove$") and tips_fit(),
-  "the eight are in its tooltip, on lines that fit, above how to remove it")
+check(long_tip and long_tip:find("^Names 8 spells: ") and count(long_tip, "Long spell name number %d") == 8 and long_tip:sub(-#PART_HOW - 9) == "number 8\n" .. PART_HOW and tips_fit(),
+  "the eight are in its tooltip, on lines that fit, above what the clicks do")
 local shown = filler_tip and count(filler_tip, "Filler spell number %d+") or 0
-check(shown > 6 and shown < 70 and count(filler_tip, "\n") == 7 and filler_tip:find(",\nand " .. (70 - shown) .. " more\nRight%-click to remove$"),
-  "the seventy: six lines of names (" .. shown .. " of them), then how many more")
+check(shown > 6 and shown < 70 and count(filler_tip, "\n") == 8 and filler_tip:find(",\nand " .. (70 - shown) .. " more\nLeft%-click")
+  and filler_tip:sub(-#PART_HOW) == PART_HOW, "the seventy: six lines of names (" .. shown .. " of them), then how many more")
 local answer = settings[NAMES]:match("\nfiller\t([^\n]*)")
 check(answer and answer:match("^70\t") and count(answer, "Filler spell number %d+") == 60, "(the mod hands over at most 60 names for an entry, with how many there are)")
 
@@ -373,7 +449,11 @@ check(answer and answer:match("^70\t") and count(answer, "Filler spell number %d
 -- spells it names. It keeps what it says while the next answer is on its way, so it doesn't
 -- flick as each letter is typed
 list("bom"); hover_label = nil; draw(); step_paused()
-local function names_line() for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("^Names ") then return w end end end
+-- (the grey line under the Add line: the last thing drawn)
+local function names_line()
+  local w = gui_log[#gui_log]
+  return w and w[1] == "text" and w[2]:find("^Names ") and gui_log[#gui_log - 1][1] == "button" and w or nil
+end
 -- (a key going down, and the next drawing of the line: what is typed is asked about as the
 -- line is drawn with it)
 local function key(k) just_down[KEY[k]] = true; draw(); just_down = {}; draw() end
@@ -384,9 +464,9 @@ key("s"); key("p"); key("l")
 check(not names_line() and settings[ASK]:match("^%d+\nbom\nspl$"), "s, p, l: the menu asks about spl too; no answer yet, so no line")
 step_paused(); draw()
 local line = names_line()
-check(line and line[2] == "Names 1 spell: splitter" and line.color and line.color[1] == 0.6 and gui_log[#gui_log] == line,
+check(line and line[2] == "Names 1 spell: splitter" and line.color and line.color[1] == 0.6,
   "a paused frame later: Names 1 spell: splitter, grey, under the Add line")
-check(find("button", "bom: bomb"), "(the entries keep their names meanwhile)")
+check(names_under("bom") == "Names 2 spells: bomb, Glitter Bomb", "(the entries keep their names meanwhile)")
 key("back"); key("back")
 check(names_line() and names_line()[2] == "Names 1 spell: splitter", "Backspace twice (s is left): the line stays as it was until the answer comes")
 step_paused(); draw()
@@ -409,15 +489,15 @@ settings[ASK], settings[NAMES] = "3\nbom", "3\nbom\t1\tsomething else"
 next_settings[ASK], next_settings[NAMES] = nil, nil
 load_settings()
 for _, st in ipairs(mod_settings) do
-  if st.id == "heading_never_store" then head = st end
-  if st.id == "never_store_list" then lines = st end
+  if st.id == "heading_unmanaged" then head = st end
+  if st.id == "unmanaged_list" then lines = st end
 end
-click = { match = "+ Spells never stored" }; draw_head(); click = nil
+click = { match = "+ Unmanaged spells" }; draw_head(); click = nil
 draw(); draw()
-check(find("button", "bom") and not find("button", "bom: something else") and settings[ASK] == "4\nbom",
+check(find("button", "bom") and not names_under("bom") and #gui_log == 6 and settings[ASK] == "4\nbom",
   "the game started again, an old answer still in the settings: not shown, and the menu asks again")
 step_paused(); draw()
-check(find("button", "bom: bomb") and settings[NAMES]:match("^4\n"), "answered in a run: shown")
+check(names_under("bom") == "Names 2 spells: bomb, Glitter Bomb" and settings[NAMES]:match("^4\n"), "answered in a run: shown")
 
 -- "Reset all settings" leaves the list alone (tests/settings_menu.lua)
 list("")

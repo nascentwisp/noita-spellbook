@@ -202,8 +202,8 @@ local function resize_edges(gui, px, py, width, height, own_w)
 	end
 end
 
--- Collapsed: only the title bar is drawn (kept in a hidden mod setting, so it stays so in later
--- runs). Collapsing gives back the search box's keyboard, as the box isn't drawn to do it.
+-- Collapsed: only the title bar is drawn (kept in a mod setting, the menu's first line, so it
+-- stays so in later runs). Collapsing gives back the search box's keyboard, as the box isn't drawn to do it.
 local function panel_collapsed() return SB.setting("panel_collapsed") == true end
 SB.panel_collapsed = panel_collapsed
 local function set_panel_collapsed(player, on)
@@ -364,6 +364,9 @@ function SB.draw_panel(gui, player, sw, sh)
 		head_h + List.height_of_lines(PANEL_LINES) - INSIDE, math.floor(sw) - 2 * PANEL_BORDER, sh - 2 * PANEL_BORDER,
 		full_head - head_h)
 	local collapsed = panel_collapsed()
+	-- (collapsed in the settings menu: the search box gives back the keyboard, as when the
+	-- arrow collapses it)
+	if collapsed then drop_search_focus(player) end
 	local height = collapsed and (TITLE_H - PANEL_BORDER) or full_h   -- (collapsed: the title bar, from border to border)
 	-- the page list scrolls when its lines don't all fit; the panel is then wider by the scroll
 	-- bar's gutter, on its right (its place is worked out without it, so the list doesn't move).

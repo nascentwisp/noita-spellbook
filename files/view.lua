@@ -123,12 +123,34 @@ end
 -- SB.save). A page filtered away isn't kept to go back to, also once the box is emptied: the
 -- nearest page there is is selected in its place (SB.resolve), the line's last, or with no
 -- pages left in the line the first page there is; with nothing matching, there is no page.
-function SB.set_search(player, text)
-	text = text or ""
-	if text == SB.search_text then return end
+-- The text is also the mod setting "Filter by name" (filter_text), so that the settings menu
+-- has it: set_search writes it there, and SB.follow_filter_setting takes what the menu typed.
+local function new_search(text)
 	SB.search_text = text
+	SB.set_setting("filter_text", text)
 	SB.selected = SB.resolve(SB.selected)
 	SB.preview, SB.hover_cand, SB.hover_since = nil, SB.selected, SB.frame
 	SB.save()
+end
+function SB.set_search(player, text)
+	text = text or ""
+	if text == SB.search_text then return end
+	new_search(text)
 	SB.update_display(player)
+end
+
+-- Each frame: the setting's text, if the settings menu changed it, is the search box's. With
+-- the inventory closed the row is left empty: it shows the page when the inventory opens.
+-- The first time (a game started or loaded) it goes the other way: the setting gets the
+-- box's text, which is none, so the text isn't kept from game to game, as it never was.
+local followed = false
+function SB.follow_filter_setting(player, open)
+	if not followed then
+		followed = true
+		SB.set_setting("filter_text", SB.search_text)
+		return
+	end
+	local text = tostring(SB.setting("filter_text") or "")
+	if text == SB.search_text then return end
+	if open then SB.set_search(player, text) else new_search(text) end
 end

@@ -50,7 +50,7 @@ function SB.card_pressed(e) SB.pressed[e] = PRESS_RUNS end
 
 -- The spell cards in the row that are left alone, as last seen: entity -> true (for the log,
 -- which says so once for each). They are the ones another mod hasn't finished with
--- (SB.other_mod_has) and the ones on the list of spells never stored (SB.never_stored).
+-- (SB.other_mod_has) and the ones on the list of unmanaged spells (SB.unmanaged).
 local waiting = {}
 
 -- What is in the spell row right now: { player, full, sx, sy, cap, cards, by_entity, by_slot,
@@ -59,7 +59,7 @@ local waiting = {}
 -- (SB.reserved), so a card is never put under one. A spell card another mod hasn't finished
 -- with (SB.other_mod_has) is an item too while that lasts: it is left where it is, alive and not
 -- counted, and is a card like any other, to be stored, once that mod lets go of it.
--- So is a card of a spell on the list of spells never stored (SB.never_stored), for as long as
+-- So is a card of a spell on the list of unmanaged spells (SB.unmanaged), for as long as
 -- the spell is on it, unless it is one of the spellbook's own cards: a copy stored before the
 -- spell was put on the list stays in the spellbook. (Its own cards are the marked ones, also
 -- when a game is loaded, before SB.reps is filled.)
@@ -79,7 +79,7 @@ function SB.row_snapshot(player)
 		if ic then x, y = ComponentGetValue2(ic, "inventory_slot") end
 		local slot = (y or 0) * sx + (x or 0) + 1
 		local mod = id and SB.other_mod_has(child)
-		local listed = id and not mod and SB.never_stored(id) and not SB.is_marked(child)
+		local listed = id and not mod and SB.unmanaged(id) and not SB.is_marked(child)
 		if mod then
 			if not waiting[child] then
 				SB.log(SB.info(id).name .. " in slot " .. slot .. ": left alone until " .. mod .. " has taken it over (it is another player's)")
@@ -88,7 +88,7 @@ function SB.row_snapshot(player)
 			snap.items[#snap.items + 1] = { entity = child, slot = slot }
 		elseif listed then
 			if not waiting[child] then
-				SB.log(SB.info(id).name .. " in slot " .. slot .. ": left alone (it is on the list of spells never stored)")
+				SB.log(SB.info(id).name .. " in slot " .. slot .. ": left alone (it is an unmanaged spell)")
 			end
 			still[child] = true
 			snap.items[#snap.items + 1] = { entity = child, slot = slot }
@@ -108,8 +108,8 @@ function SB.row_snapshot(player)
 end
 
 -- The slots no page puts a spell in (SB.reserved; pages.lua leaves them free):
---   * the slots the items in the row are in (the Sampo, and a spell on the list of spells
---     never stored), so no card is put under one;
+--   * the slots the items in the row are in (the Sampo, and an unmanaged spell), so no card
+--     is put under one;
 --   * the open slot: the last slot no item is in, kept empty on every page. The game needs an
 --     empty slot in the row to put a spell in: one double-clicked or Shift-clicked in a wand
 --     (with none it does nothing, seen in play). Whatever arrives there is stored, so it is empty

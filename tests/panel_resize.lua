@@ -35,8 +35,8 @@ ok(#SB.layout().by_type[2] == 10, "(the Sampo gone again: ten pages)")
 SB.set_setting("panel_width", "0"); step(2)
 p = panel()
 local x0, y0 = p[2], p[3]
-ok(p[4] == 85 and find("button", "Projectiles") and find("button", "Static proj.") and find("button", "Proj. modifiers"),
-  "at its least width, 85 (as wide as its widest box needs, 1 more than Proj. modifiers beside a card): the two longest names short")
+ok(p[4] == 84 and find("button", "Projectiles") and find("button", "Static proj.") and find("button", "Proj. modifiers"),
+  "at its least width, 84 (as wide as Proj. modifiers needs): the two longest names short")
 ok(page_numbers("Projectiles", "Static proj.") == "0 1 2 3 4 5 6 | 7 8" and page_numbers("Proj. modifiers", "Multicasts") == "0 1 2 3 4 5 6 | 7 8 9",
   "Projectiles' and Proj. modifiers' numbers on two rows")
 -- at its least height the list shows its first line, whatever that line's height: two rows of
@@ -51,14 +51,14 @@ SB.set_setting("panel_width", "0"); SB.set_setting("panel_height", "300"); step(
 
 -- the mouse on its right edge: the edge lights up, and a press there isn't one in the inventory
 ok(not edge(), "the edge isn't lit")
-hover_none(); mouse_at_ui(x0 + 85 + 1, y0 + 60); step(2)
-ok(edge() and edge()[3] == x0 + 85 and SB.hover_ui == true, "the mouse on the right edge: it lights up")
+hover_none(); mouse_at_ui(x0 + 84 + 1, y0 + 60); step(2)
+ok(edge() and edge()[3] == x0 + 84 and SB.hover_ui == true, "the mouse on the right edge: it lights up")
 
--- dragged 17 to the right: 102 wide, the left edge where it was
+-- dragged 18 to the right: 102 wide, the left edge where it was
 mouse_down = true; step()
-mouse_at_ui(x0 + 85 + 1 + 17, y0 + 60); step()
+mouse_at_ui(x0 + 84 + 1 + 18, y0 + 60); step()
 p = panel()
-ok(p[4] == 102 and p[2] == x0 and p[3] == y0, "dragged 17 right: 102 wide, its left edge where it was")
+ok(p[4] == 102 and p[2] == x0 and p[3] == y0, "dragged 18 right: 102 wide, its left edge where it was")
 ok(find_label("Static projectiles") and find_label("Projectile modifiers") and not find_label("Proj. modifiers"), "the names in full")
 local mod, mn = page_numbers("Projectile modifiers", "Multicasts")
 local proj, pn = page_numbers("Projectiles", "Static projectiles")
@@ -67,7 +67,7 @@ ok(proj == "0 1 2 3 4 5 6 7 8" and pn[3][3] - pn[2][3] == 6 + 3, "Projectiles' n
 ok(settings["spellbook.panel_width"] == "0" and edge(), "not kept while the button is held; the edge stays lit")
 
 -- 9 more: 111, where the ten numbers fit 3 apart
-mouse_at_ui(x0 + 85 + 1 + 26, y0 + 60); step()
+mouse_at_ui(x0 + 84 + 1 + 27, y0 + 60); step()
 mod, mn = page_numbers("Projectile modifiers", "Multicasts")
 ok(panel()[4] == 111 and mod == "0 1 2 3 4 5 6 7 8 9" and mn[3][3] - mn[2][3] == 6 + 3, "at 111 wide: 3 apart")
 mouse_down = false; step()
@@ -81,17 +81,17 @@ ok(panel()[4] == 111, "inventory closed and opened: still 111 wide")
 -- dragged far left: it stops at its least width; far right: at the screen's width
 mouse_at_ui(x0 + 111 + 2, y0 + 30); step(2); mouse_down = true; step()
 mouse_at_ui(x0 + 20, y0 + 30); step()
-ok(panel()[4] == 85 and find_label("Proj. modifiers") and page_numbers("Proj. modifiers", "Multicasts") == "0 1 2 3 4 5 6 | 7 8 9",
-  "dragged left past its least width: 85, as to begin with")
+ok(panel()[4] == 84 and find_label("Proj. modifiers") and page_numbers("Proj. modifiers", "Multicasts") == "0 1 2 3 4 5 6 | 7 8 9",
+  "dragged left past its least width: 84, as to begin with")
 local mark
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == W.ID.CURSOR_MARK then mark = w end end
 ok(edge() and mark and mark[2]:find("resize_across") and mark[3] == x0 + 20 - 6.5,
   "the mouse left of the edge it is dragging: the edge stays lit and the marker stays at the mouse")
 mouse_at_ui(x0 + 2000, y0 + 30); step()
 ok(panel()[4] == 640 - 4, "dragged far right: as wide as the screen at most")
-mouse_at_ui(x0 + 85 + 2, y0 + 30); step()
+mouse_at_ui(x0 + 84 + 2, y0 + 30); step()
 mouse_down = false; step()
-ok(settings["spellbook.panel_width"] == "85" and panel()[4] == 85, "let go at 85: kept")
+ok(settings["spellbook.panel_width"] == "84" and panel()[4] == 84, "let go at 84: kept")
 mouse_at_ui(100, 300); step(2)
 
 -- a line with more pages: two rows 2 apart, then the arrows; a wider panel has room for numbers.
@@ -100,12 +100,12 @@ settings["spellbook.show_unowned"], settings["spellbook.group_uses"] = false, fa
 for u = 1, 195 do SB.add("S7_1", u, 1) end; step(4)
 local cop, cn = page_numbers("Passives")
 ok(#SB.layout().by_type[7] == 13 and cop == "0 1 2 3 4 5 6 | 7 8 9 10 11 12" and cn[3][3] - cn[2][3] == 6 + 2,
-  "13 pages at 85 wide: two rows, 2 apart: " .. cop)
+  "13 pages at 84 wide: two rows, 2 apart: " .. cop)
 SB.add("S7_1", 196, 1); step(4)
 ok(#SB.layout().by_type[7] == 14 and page_numbers("Passives") == "" and find("button", ">") and find("text", "/13"),
   "14 pages: too many for two rows: the arrows")
 local last = find("button", "\194\187")
-ok(last and last[3] + 6 <= x0 + 85 - 3, "they end inside the panel")
+ok(last and last[3] + 6 <= x0 + 84 - 3, "they end inside the panel")
 SB.set_setting("panel_width", "225"); step(2)
 cop = page_numbers("Passives")
 ok(panel()[4] == 225 and cop == "0 1 2 3 4 5 6 7 8 9 10 11 12 13" and not find("button", ">"), "at 225 wide: its numbers on one row")

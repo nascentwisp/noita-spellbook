@@ -2,7 +2,7 @@
 -- top-right corner: not drawn until the mouse is on the slot (white, faint; full white with the
 -- mouse on the star itself). A click on it makes the spell a favourite: its star is amber, and
 -- drawn wherever the mouse is. A click again and it is no favourite. The favourites are kept
--- in a mod setting, so for every run. The panel's box "Only show faves" (under "Show unowned"),
+-- in a mod setting, so for every run. The panel's box "Favorites only" (under "Show unowned"),
 -- ticked, leaves only the favourite spells on the pages.
 dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
@@ -145,13 +145,13 @@ ok(select(2, stars()) == 0, "the inventory closed: no stars")
 inventory_open = true; step(3)
 ok(select(2, stars()) == 2, "open again: the favourites' stars")
 
--- the box "Only show faves", under "Show unowned": unticked to begin with
-local show, only, merge = find("button", "[x] Show unowned"), find("button", "[ ] Only show faves"), find("button", "[ ] Merge chapters")
+-- the box "Favorites only", under "Show unowned": unticked to begin with
+local show, only, merge = find("button", "[x] Show unowned"), find("button", "[ ] Favorites only"), find("button", "[ ] Merge chapters")
 ok(show and only and merge and only[3] == show[3] and only[4] > show[4] and only[4] < merge[4] and settings[ONLY] ~= true,
-  "the box Only show faves, unticked, under Show unowned and above Merge chapters")
+  "the box Favorites only, unticked, under Show unowned and above Merge chapters")
 ok(page_str("0:1"):find("LIGHT_BULLET#-1", 1, true) and page_str("2:1") == "DAMAGE#-1", "(every spell is listed: " .. page_str("0:1") .. ")")
-click = { match = "[ ] Only show faves" }; step(4)
-ok(settings[ONLY] == true and next_settings[ONLY] == true and find("button", "[x] Only show faves"), "clicked: ticked (kept in the setting)")
+click = { match = "[ ] Favorites only" }; step(4)
+ok(settings[ONLY] == true and next_settings[ONLY] == true and find("button", "[x] Favorites only"), "clicked: ticked (kept in the setting)")
 ok(page_str("0:1") == "BOMB#3 -ACID_TRAIL" and row_str() == "BOMB#3", "only the favourites are left, owned or not: " .. page_str("0:1"))
 ok(not SB.layout().by_type[2][1] and not SB.layout().by_type[6][1] and not find_label("Proj. modifiers") and not find_label("Projectile modifiers"),
   "a chapter with no favourite isn't listed")
@@ -174,7 +174,7 @@ step(3)
 ok(select(2, stars()) == 0 and row_str() == "", "no stars")
 
 -- unticked: every spell again
-click = { match = "[x] Only show faves" }; step(4)
+click = { match = "[x] Favorites only" }; step(4)
 ok(settings[ONLY] == false and page_str("0:1"):find("LIGHT_BULLET#-1 BOMB#3", 1, true) and page_str("2:1") == "DAMAGE#-1",
   "unticked: every spell is listed again: " .. page_str("0:1"))
 
@@ -194,7 +194,7 @@ SB.set_search(PLAYER, ""); step(4)
 
 -- the box has rows of its own: a click between it and its neighbours ticks one box only
 SB.set_only_faves(PLAYER, false); SB.set_show_unowned(PLAYER, true); step(4)
-only = find("button", "[ ] Only show faves")
+only = find("button", "[ ] Favorites only")
 for dy = 0, 9 do
   local was_only, was_show, was_merge = SB.only_faves(), SB.show_unowned(), not SB.categorize()
   hover_none(); mouse_at_ui(only[3] + 20, only[4] + dy); step(2)
@@ -208,17 +208,17 @@ mouse_away(); step(2)
 SB.set_only_faves(PLAYER, false); step(2)
 settings["spellbook.key_only_faves"] = "9"   -- (F)
 keys_down[9] = true; step(); keys_down[9] = nil; step(2)
-ok(settings[ONLY] == true and find("button", "[x] Only show faves"), "the shortcut Only show faves: ticked")
+ok(settings[ONLY] == true and find("button", "[x] Favorites only"), "the shortcut Favorites only: ticked")
 keys_down[9] = true; step(); keys_down[9] = nil; step(2)
 ok(settings[ONLY] == false, "again: unticked")
 load_settings()
 local by_id = {}
 for _, st in ipairs(mod_settings) do if st.id then by_id[st.id] = st end end
-ok(by_id.only_faves and by_id.only_faves.ui_name == "Only show favourite spells" and by_id.only_faves.value_default == false and not by_id.only_faves.hidden,
-  "the mod settings have it: Only show favourite spells, unticked to begin with")
+ok(by_id.only_faves and by_id.only_faves.ui_name == "Favorites only" and by_id.only_faves.value_default == false and not by_id.only_faves.hidden,
+  "the mod settings have it: Favorites only, unticked to begin with")
 for line in (by_id.only_faves.ui_description .. "\n"):gmatch("(.-)\n") do ok(#line <= 74, "its tooltip's line fits (" .. #line .. ")") end
 ok(by_id.faves and by_id.faves.hidden and by_id.faves.value_default == "", "the favourites are a setting the menu doesn't show, none to begin with")
-ok(by_id.key_only_faves and by_id.key_only_faves.ui_name == "Only show faves", "and a shortcut's line, Only show faves")
+ok(by_id.key_only_faves and by_id.key_only_faves.ui_name == "Favorites only", "and a shortcut's line, Favorites only")
 
 -- the favourites aren't saved with the run: a new run has them
 ok(settings[FAVES] == "ACID_TRAIL,DAMAGE,LIGHT_BULLET", "the favourites, in the mod's settings: " .. tostring(settings[FAVES]))

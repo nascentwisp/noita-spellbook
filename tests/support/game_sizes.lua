@@ -9,7 +9,7 @@ local MEASURED = {
   ["Multicasts"] = 38, ["Materials"] = 34, ["Other"] = 22, ["Utility"] = 24, ["Passives"] = 31,
   ["[x] Merge chapters"] = 76, ["[ ] Merge chapters"] = 75, ["[x] Show unowned"] = 72, ["[ ] Show unowned"] = 71,
   ["[x] Group uses"] = 60, ["[ ] Group uses"] = 59, ["SPELLBOOK"] = 51, ["All spells"] = 33, ["x"] = 4,
-  ["[x] Only show faves"] = 79, ["[ ] Only show faves"] = 78,
+  ["[x] Favorites only"] = 72, ["[ ] Favorites only"] = 71,
   ["\194\171"] = 6, ["\194\187"] = 6, ["<"] = 6, [">"] = 6, ["/14"] = 14, ["/30"] = 18,
 }
 function GuiGetTextDimensions(g, s)

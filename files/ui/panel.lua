@@ -2,7 +2,7 @@
 -- panel to it, and a button that hides its options), five controls, the options, and under them
 -- the page list, down to the panel's border. The
 -- controls, in the order chosen in play: the search box ("Filter by name") and the boxes "Show
--- unowned" and "Only show faves", which say which spells are listed, then the boxes "Merge
+-- unowned" and "Favorites only", which say which spells are listed, then the boxes "Merge
 -- chapters" and "Group uses", which say how they are laid out. This file has the panel itself: its place and size,
 -- resizing, the title bar, the boxes and the background. The page list is in page_list.lua,
 -- the search box in search.lua.
@@ -313,7 +313,7 @@ end
 
 -- The boxes. They have no tooltips (removed on purpose); the mod settings of the same
 -- names say what they do.
-local SHOW_BOX, FAVES_BOX, MERGE_BOX, USES_BOX = "Show unowned", "Only show faves", "Merge chapters", "Group uses"
+local SHOW_BOX, FAVES_BOX, MERGE_BOX, USES_BOX = "Show unowned", "Favorites only", "Merge chapters", "Group uses"
 local BOXES = 4
 local function box_label(name, on) return (on and "[x] " or "[ ] ") .. name end
 

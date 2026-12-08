@@ -82,7 +82,7 @@ local input = find("input")
 ok(input.y == line[4] + 1 + PAD and input.y == SEARCH_Y and input.x == x0 - 1 + PAD and input.x + input.w + PAD == x0 + w0 + 1,
   "the search box: 4 under the title bar's line, 4 from the border's line on either side")
 -- the four boxes: 4 under the search box, 4 apart, 4 above the divider
-local hide, faves, merge, uses = find("button", "[x] Show unowned"), find("button", "[ ] Only show faves"),
+local hide, faves, merge, uses = find("button", "[x] Show unowned"), find("button", "[ ] Favorites only"),
   find("button", "[ ] Merge chapters"), find("button", "[x] Group uses")
 ok(hide[3] == x0 - 1 + PAD and faves[3] == hide[3] and merge[3] == hide[3] and uses[3] == hide[3] and hide[4] + 2 == input.y + 11 + PAD
   and faves[4] + 2 == hide[4] + 2 + 6 + PAD and merge[4] + 2 == faves[4] + 2 + 6 + PAD and uses[4] + 2 == merge[4] + 2 + 6 + PAD

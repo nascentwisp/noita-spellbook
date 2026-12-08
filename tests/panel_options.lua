@@ -77,7 +77,7 @@ focus_search_box()
 check(SB.ui.search_focus == true and comps[CONTROLS].f.enabled == false, "(the search box has the keyboard)")
 press_options()
 check(settings[SHOWN] == false and next_settings[SHOWN] == false, "clicked: the options are hidden (the setting unticked, in the menu too)")
-check(not find("input") and not find_label("[ ] Show unowned") and not find_label("[ ] Only show faves")
+check(not find("input") and not find_label("[ ] Show unowned") and not find_label("[ ] Favorites only")
   and not find_label("[ ] Merge chapters") and not find_label("[x] Group uses"),
   "no search box and no boxes")
 check(SB.ui.search_focus == false and comps[CONTROLS].f.enabled == true, "the search box gave the keyboard back: controls on")

@@ -39,7 +39,7 @@ local function laid_out(p, said)
   ok(input.y == line[4] + 1 + p and input.x == left + 1 + p and input.x + input.w + p == right_line,
     said .. ": the search box that far under the title bar's line, and from the border's line at its sides")
   -- the four boxes under it
-  local hide, faves, merge, uses = find("button", "[x] Show unowned"), find("button", "[ ] Only show faves"),
+  local hide, faves, merge, uses = find("button", "[x] Show unowned"), find("button", "[ ] Favorites only"),
     find("button", "[ ] Merge chapters"), find("button", "[x] Group uses")
   local div = image(W.ID.DIVIDER)
   ok(hide[3] == title[3] and faves[3] == title[3] and merge[3] == title[3] and uses[3] == title[3] and hide[4] + 2 == input.y + 11 + p
@@ -67,9 +67,7 @@ for _, p in ipairs({ 2, 4, 8 }) do
   settings["spellbook.panel_pad"] = p
   settings["spellbook.panel_width"], settings["spellbook.panel_height"] = "0", "0"; step(2)
   local pnl = find("panel")
-  -- (a card's frame, a text 56 wide and the padding around and between them, or the widest box,
-  -- "[x] Only show faves", 79 wide, with the padding at its sides: whichever needs more)
-  ok(pnl[4] == math.max(72 + 3 * p, 77 + 2 * p), "at " .. p .. ", the least width: what a line of the list needs, or the widest box (" .. pnl[4] .. ")")
+  ok(pnl[4] == 72 + 3 * p, "at " .. p .. ", the least width: a card's frame, a text 56 wide, the padding around and between them (" .. pnl[4] .. ")")
   ok(pnl[5] == (8 * p + 42) + (16 + p + p) - 1, "at " .. p .. ", the least height: one line in the list, with the padding above and below its card (" .. pnl[5] .. ")")
   settings["spellbook.panel_width"], settings["spellbook.panel_height"] = nil, nil
   SB.set_panel_collapsed(PLAYER, true); step(2)

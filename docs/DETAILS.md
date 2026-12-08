@@ -5,7 +5,7 @@ something goes wrong. The short version is the [README](../README.md); how the c
 [DEVELOPMENT.md](DEVELOPMENT.md); what changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 Contents: [The idea](#the-idea) · [Pages](#pages) · [Copies](#copies) ·
-[Favourites](#favourites) ·
+[Favorites](#favorites) ·
 [Moving spells](#moving-spells) · [The SPELLS inventory](#the-spells-inventory) ·
 [The SPELLBOOK panel](#the-spellbook-panel) · [Filter by name](#filter-by-name) ·
 [Store all](#store-all) ·
@@ -44,8 +44,8 @@ page holds 15 spells, one slot per spell, and a chapter's pages are numbered fro
   selected.
 
 Five controls in the panel decide what the pages hold. Three say which spells are listed: the
-[Filter by name](#filter-by-name) box, "Show unowned" and "Only show faves" (see
-[Favourites](#favourites)). Two say how they are laid out: "Merge chapters" and "Group uses"
+[Filter by name](#filter-by-name) box, "Show unowned" and "Favorites only" (see
+[Favorites](#favorites)). Two say how they are laid out: "Merge chapters" and "Group uses"
 (see [Copies](#copies)). They work together, and on every chapter.
 
 ## Copies
@@ -65,18 +65,18 @@ count in the top-left.
   Only the numbers of uses you have get a slot: a spell you have no copy of has its one faded
   slot, as with the box ticked.
 
-## Favourites
+## Favorites
 
 Every spell's slot in the SPELLS inventory has a star in its top-right corner, shown while the
-mouse is on the slot. Click the star to make the spell a favourite: the star changes colour
-and stays shown wherever the mouse is. Click it again and the spell is no longer a favourite.
-A spell you have no copy of (a faded slot) can be a favourite too.
+mouse is on the slot. Click the star to make the spell a favorite: the star lights up and
+stays shown wherever the mouse is. Click it again and the spell is no longer a favorite.
+A spell you have no copy of (a faded slot) can be a favorite too.
 
-- Tick "Only show faves" in the panel and every chapter holds only your favourites. While it
+- Tick "Favorites only" in the panel and every chapter holds only your favorites. While it
   is ticked, a spell whose star you click off leaves the pages, and a spell you store that is
-  no favourite is stored without being shown.
+  no favorite is stored without being shown.
 - Only a click on the star counts: dragging a card by that corner moves the card as usual.
-- Your favourites are kept with the mod's settings, so they are the same in every run.
+- Your favorites are kept with the mod's settings, so they are the same in every run.
 
 ## Moving spells
 
@@ -125,7 +125,7 @@ its full uses.
 ## The SPELLBOOK panel
 
 The panel lists the pages. From top to bottom: the title bar; the filter box and the "Show
-unowned" and "Only show faves" boxes, for which spells are listed; the "Merge chapters" and "Group uses" boxes, for
+unowned" and "Favorites only" boxes, for which spells are listed; the "Merge chapters" and "Group uses" boxes, for
 how they are laid out; then the page list, down to the panel's border.
 
 **The page list** has a line for each chapter that has pages. A line starts with a card showing
@@ -240,7 +240,7 @@ use.
 | Store all: Held wand / All wands | The same as the buttons. These two also work with the inventory closed. |
 | Previous page / Next page | Selects the page before or after the selected one in its chapter, going round from the chapter's last page to its first and back. |
 | Previous chapter / Next chapter | Selects the first page of the chapter above or below in the page list. |
-| Show unowned / Only show faves / Merge chapters / Group uses | Ticks or unticks the box. |
+| Show unowned / Favorites only / Merge chapters / Group uses | Ticks or unticks the box. |
 | Show panel options | The same as the button left of the arrow on the title bar. |
 | Collapse or expand the panel | The same as the arrow on the title bar. |
 | Filter by name | Gives the filter box the keyboard. |
@@ -258,7 +258,7 @@ In the game's Mods menu, under the mod's settings:
 | Show limited-uses spells with | Most uses on top | Which copy of a limited-uses spell its slot shows, and the order of its slots with Group uses off. |
 | Show unowned spells | On | Faded slots for spells you have no copy of. The same as the box in the panel. |
 | Show locked spells | Off | With Show unowned on, also slots for spells you haven't unlocked. |
-| Only show favourite spells | Off | Only your [favourites](#favourites) are listed. The same as the "Only show faves" box in the panel. |
+| Favorites only | Off | Only your [favorites](#favorites) are listed. The same as the box in the panel. |
 | Upon storing a spell | Switch to that spell's page | Or "Keep the currently selected page". |
 | Show panel options | On | The panel's options section: the filter box and the four boxes. The same as the button left of the arrow on its title bar. |
 | Reset panel position and size | (a button) | Puts the panel back in its usual place at its usual size. |
@@ -266,14 +266,14 @@ In the game's Mods menu, under the mod's settings:
 | Panel padding | 4 | The space around and between the things in the panel, from 2 to 8. |
 | + Keyboard shortcuts | (folded) | A key for each button. See [Keyboard shortcuts](#keyboard-shortcuts). |
 | Keep a log | On | Records what the spellbook does, for [reporting a problem](#reporting-a-problem). |
-| Reset all settings | (a button) | Puts every setting back to its default, the keyboard shortcuts and the panel's position and size too. It asks for a second click. Your favourite spells stay. A right-click on a single setting resets only that one. |
+| Reset all settings | (a button) | Puts every setting back to its default, the keyboard shortcuts and the panel's position and size too. It asks for a second click. Your favorite spells stay. A right-click on a single setting resets only that one. |
 | + Log | (folded) | The log's last 30 lines, for a screenshot. |
 | Version | | The version of the mod you have. |
 
 ## Saving
 
 The spellbook is saved with the run, with the selected page and the page each chapter was last
-on. The filter box's text isn't saved, and your favourites are kept with the mod's settings instead (the same in every run). It survives save and quit, and a new game starts empty. Saving with the inventory open
+on. The filter box's text isn't saved, and your favorites are kept with the mod's settings instead (the same in every run). It survives save and quit, and a new game starts empty. Saving with the inventory open
 doesn't count the cards in the SPELLS inventory twice. Polymorph, which replaces the player,
 keeps the spellbook.
 

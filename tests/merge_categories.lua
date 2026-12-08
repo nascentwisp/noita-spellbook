@@ -27,14 +27,14 @@ check(find("button", "Projectiles") and find("button", "Utility") and find("butt
 check(page_str("0:1"):find("^LIGHT_BULLET#%-1 BOMB#3 %-SPLITTER %-ACID_TRAIL %-P1 ") ~= nil and not page_str("0:1"):find("NUKE"),
   "Projectiles 1: yours and the ones you own none of: " .. page_str("0:1"))
 -- Under the title bar, above the page list: the search box, then the four boxes, in the order
--- chosen in play: which spells are listed (Show unowned, Only show faves), then how they are
+-- chosen in play: which spells are listed (Show unowned, Favorites only), then how they are
 -- laid out (Merge chapters, Group uses)
-local hide, faves, collapse, uses = find("button", "[x] Show unowned"), find("button", "[ ] Only show faves"),
+local hide, faves, collapse, uses = find("button", "[x] Show unowned"), find("button", "[ ] Favorites only"),
   find("button", "[ ] Merge chapters"), find("button", "[x] Group uses")
 local title, input = find("text", "SPELLBOOK"), find("input")
 check(hide and faves and collapse and uses and input.y > title[4] and hide[4] + 2 == input.y + 11 + 4 and faves[4] == hide[4] + 10
   and collapse[4] == faves[4] + 10 and uses[4] == collapse[4] + 10 and uses[4] < find("button", "Projectiles")[4],
-  "under the title bar: the search box, Show unowned, Only show faves, Merge chapters, Group uses, their letters 4 apart, then the list")
+  "under the title bar: the search box, Show unowned, Favorites only, Merge chapters, Group uses, their letters 4 apart, then the list")
 check(hide[3] == faves[3] and faves[3] == collapse[3] and collapse[3] == uses[3], "the boxes start at the same place")
 check(table.concat(hide.color, ",") == "1,1,1" and table.concat(faves.color, ",") == "0.6,0.6,0.6"
   and table.concat(collapse.color, ",") == "0.6,0.6,0.6" and table.concat(uses.color, ",") == "1,1,1",
@@ -60,14 +60,14 @@ local function untick()
   click = nil; mouse_at_ui(-1000, -1000); step(2)
 end
 local PAIRS = {   -- two boxes, one under the other, and what ticked() says after a click on each
-  { "[x] Show unowned", "[ ] Only show faves", "hide", "faves" },
-  { "[ ] Only show faves", "[ ] Merge chapters", "faves", "merge " },
+  { "[x] Show unowned", "[ ] Favorites only", "hide", "faves" },
+  { "[ ] Favorites only", "[ ] Merge chapters", "faves", "merge " },
   { "[ ] Merge chapters", "[x] Group uses", "merge ", "uses off " },
 }
 for _, pad in ipairs({ 4, 2, 3 }) do
   settings["spellbook.panel_pad"] = pad; mouse_at_ui(-1000, -1000); step(2)
   local box = find("input")
-  local h, f, m, u = find("button", "[x] Show unowned"), find("button", "[ ] Only show faves"), find("button", "[ ] Merge chapters"), find("button", "[x] Group uses")
+  local h, f, m, u = find("button", "[x] Show unowned"), find("button", "[ ] Favorites only"), find("button", "[ ] Merge chapters"), find("button", "[x] Group uses")
   check(h and f and m and u and h[4] + 2 == box.y + 11 + pad and f[4] - h[4] == 6 + pad and m[4] - f[4] == 6 + pad and u[4] - m[4] == 6 + pad,
     "padding " .. pad .. ", the mouse elsewhere: the four boxes are buttons, their letters " .. pad .. " under the search box and apart")
   for _, pair in ipairs(PAIRS) do

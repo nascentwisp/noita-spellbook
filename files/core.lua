@@ -40,7 +40,7 @@ function SB.group_uses() return SB.setting("group_uses") ~= false end        -- 
 function SB.categorize() return SB.setting("merge_categories") ~= true end   -- a line per spell type, unless "Merge chapters"
 function SB.show_unowned() return SB.setting("show_unowned") ~= false end       -- placeholders, unless "Show unowned spells" is unticked
 function SB.show_locked() return SB.setting("show_locked") == true end      -- "Show locked spells"
-function SB.only_faves() return SB.setting("only_faves") == true end        -- "Only show favourite spells"
+function SB.only_faves() return SB.setting("only_faves") == true end        -- "Favorites only"
 function SB.show_options() return SB.setting("show_options") ~= false end   -- the panel's search box and boxes, unless "Show panel options" is unticked
 function SB.follow_stored() return SB.setting("on_store") ~= "keep" end     -- "Upon storing a spell: Switch to that spell's page"
 function SB.fewest_first() return SB.setting("uses_order") == "fewest" end  -- "Least uses on top"

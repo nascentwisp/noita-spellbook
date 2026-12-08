@@ -64,7 +64,7 @@ it define.
   versions before 1.3.0; a run saved on one loads on the first page.)
 - **What is on the pages** comes from five things in the panel, all applied in `SB.layout()`
   to every line. Which spells are listed: the search box's text (`SB.search_text`: only spells
-  whose name holds it), "Show unowned" and "Only show faves" (only the favourites, owned or
+  whose name holds it), "Show unowned" and "Favorites only" (only the favourites, owned or
   not). How they are laid out: "Merge chapters" (one line,
   All) and "Group uses" (one slot per spell, or one per group). A line with nothing to show
   has no pages and isn't listed.
@@ -140,10 +140,10 @@ it define.
   the page list; the part above it is solid black ("Hiding what is scrolled
   out", below). Its size
   comes from `panel_size`: the saved width and height, clamped between the least its contents
-  need and the screen's size. The least width is what a line of the list needs (the name "Proj. modifiers" beside
-  a card, chosen in play) or what the widest box needs ("[x] Only show faves"), whichever is
-  more: 89 with the border at the usual padding, where the box needs 1 more than the line, so
-  that at the screen's right edge the panel clears a 26-slot wand. The arrows "« < 00/28 > »" fit in that with their parts 2 apart,
+  need and the screen's size. The least width is what the name "Proj. modifiers" needs beside
+  a card (chosen in play): 88 with the border at the usual padding, so that at the screen's
+  right edge the panel clears a 26-slot wand. The boxes' labels fit in it at every padding
+  (the widest, "[x] Merge chapters", is 76 wide). The arrows "« < 00/28 > »" fit in that with their parts 2 apart,
   and are 3 apart when there is room. The least height has room in the list for its first line
   and no more (chosen in play): that line's own height, which depends on the width. Its
   usual place and size (`PANEL_RIGHT`, `PANEL_TOP`, `PANEL_TEXT_W`, `PANEL_LINES`: its border
@@ -179,7 +179,7 @@ it define.
   draws the bar in a gutter right of the list (the panel is that much wider while it scrolls)
   and handles dragging it.
 - **Hiding what is scrolled out.** The panel's controls are all above the list (the search
-  box, then the boxes "Show unowned", "Only show faves", "Merge chapters", "Group uses": the order chosen in
+  box, then the boxes "Show unowned", "Favorites only", "Merge chapters", "Group uses": the order chosen in
   play), and the list reaches down to the border's line. The game can't clip a drawing, so the
   list is drawn behind a cover over the panel's top part; the title bar, the search box and
   the boxes are drawn in front of the cover. A cover has to be solid (a see-through one would
@@ -200,7 +200,7 @@ it define.
   itself. The star is on a card the game drags, so a click is a press and a release both on
   the star with the mouse moved less than lifts the card (`SB.ui.star_press`); where the
   mouse is comes from its position (`W.mouse_in`), with no area of its own. No tooltip. With
-  "Only show faves" ticked the click changes the pages, so the row is laid out again once
+  "Favorites only" ticked the click changes the pages, so the row is laid out again once
   the pressed card has settled.
 - **The options hidden.** The title bar's button left of the arrow (`options_button`: three
   lines, with an area for the mouse as tall as the title bar) changes the mod setting "Show
@@ -419,7 +419,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `pager.lua` | The arrows and counter for a line with many pages. |
 | `search.lua` | The search box: its text leaving only the spells it names on every line's pages, the page selected as it is typed and staying when it is emptied; the box's keyboard. |
 | `merge_categories.lua` | The boxes: Show unowned and Merge chapters, where the four boxes are and their own rows. |
-| `favourites.lua` | The star in a spell's slot: when it is drawn, a click on it and what isn't one, the favourites kept in the mod's settings; the box "Only show faves" with the other controls, its setting and shortcut. |
+| `favourites.lua` | The star in a spell's slot: when it is drawn, a click on it and what isn't one, the favourites kept in the mod's settings; the box "Favorites only" with the other controls, its setting and shortcut. |
 | `settings_menu.lua` | The settings menu's "Reset all settings" button, and the settings carried over from 1.2.2 ("Hide unowned spells" and its shortcut). |
 | `own_rows.lua` | Text buttons closer together than a line of text is tall: between two rows of numbers, two lines, the boxes and the list, only what the mouse is on is a button, and a click selects one thing. |
 | `widgets.lua` | The mouse helpers: the edges of an area, the squares a hit area is made of, none of them answering during a grab; which parts of a line the list draws. |
@@ -592,10 +592,9 @@ From 1.3.0:
 - [ ] Favourites: the star in a slot's top-right corner (faint white with the mouse on the
   slot, white on the star, amber and always shown once clicked), on cards and on faded
   slots, how it looks over a card's picture and beside the uses count; a card dragged by
-  that corner not counting as a click; "Only show faves" ticked and unticked, with the
+  that corner not counting as a click; "Favorites only" ticked and unticked, with the
   filter box and the other boxes; a star clicked off while it is ticked; the favourites
-  still there in a new run and after "Reset all settings"; the panel 1 wider at its least
-  width.
+  still there in a new run and after "Reset all settings".
 
 ## Ideas not built
 

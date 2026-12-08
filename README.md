@@ -36,8 +36,8 @@ then holds only the spells that match.
 
 ![Filtering by name](docs/media/search.gif)
 
-**Favourites.** Each spell's slot has a star in its top-right corner while the mouse is on
-it. Click it to make the spell a favourite; tick "Only show faves" to list only those.
+**Favorites.** Each spell's slot has a star in its top-right corner while the mouse is on
+it. Click it to make the spell a favorite; tick "Favorites only" to list only those.
 
 **Options.** Untick "Show unowned" to list only the spells you have. "Merge chapters" puts every
 spell in one chapter. With both, the SPELLS inventory works much like the game's own, without

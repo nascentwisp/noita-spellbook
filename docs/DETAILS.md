@@ -242,16 +242,16 @@ It is for spells from other mods that store extra data to enable special functio
 they would lose in the spellbook (see [Other mods](#other-mods)): the Compressed Spells and
 the Red, Green and Blue Magic of Goki's Things, for example.
 
-- **To add to the list**, unfold it, click "Add a spell...", type part of the spell's name and
-  press Enter. Every spell whose name contains what you typed is then unmanaged, in any
-  case, as with the [filter box](#filter-by-name). Shift types a capital.
-- **For one spell alone**, left-click its entry: it then reads "(whole name)" and names only
-  the spell with exactly that name. "bomb" names Glitter bomb and Holy bomb too; "bomb (whole
-  name)" names Bomb. Another left-click switches it back.
-- **Which spells an entry names** is on a line under it, while a game is running (the
-  settings opened from the pause screen); the names that don't fit there are in the entry's
-  tooltip. A line under what you are typing says the same for it. At the main menu the
-  entries are shown alone: the mods' spells aren't loaded there.
+- **To add to the list**, unfold it, click "Add a keyword...", type part of a spell's name
+  and press Enter. Every spell with that keyword in its name is then unmanaged, in any case,
+  as with the [filter box](#filter-by-name). Shift types a capital.
+- **For one spell alone**, left-click its entry: it then reads "(exact match)" and matches
+  only the spell with exactly that name. "bomb" matches Glitter bomb and Holy bomb too;
+  "bomb (exact match)" matches Bomb. Another left-click switches it back.
+- **Which spells an entry matches** is in its tooltip, while a game is running (the settings
+  opened from the pause screen): "Matches 6 spells", and their names. While you type a
+  keyword, the line's tooltip says the same for it. At the main menu the tooltips don't have
+  this: the mods' spells aren't loaded there.
 - **To take an entry off**, right-click it. A spell in the SPELLS inventory that is no longer
   unmanaged is taken into the spellbook.
 - The Sampo is the list's first line: it is always unmanaged, and can't be taken off.

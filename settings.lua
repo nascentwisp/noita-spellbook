@@ -117,7 +117,7 @@ local LAYER_KEYS = { { KEY_BACKSPACE } }
 for _, k in ipairs(DIGIT_KEYS) do LAYER_KEYS[#LAYER_KEYS + 1] = k end
 local REPEAT_DELAY, REPEAT_EVERY = 18, 3   -- a key held: drawings of the line before it repeats, and between repeats
 
--- The keys of a line that is typed into (this one, and "Add a spell..." below). Each line has
+-- The keys of a line that is typed into (this one, and "Add a keyword..." below). Each line has
 -- { drawn = how many times it was drawn (once a frame): the clock for a held key; held = the
 -- key that repeats, { key = one of its keys, since =, last = } }. read_keys calls press(key)
 -- for each of the line's keys ({ a key, its character }) that went down, and for the one held.
@@ -194,29 +194,31 @@ end
 
 -- Unmanaged spells ---------------------------------------------------------------------------
 -- A list of the spells the spellbook leaves alone (SB.unmanaged, files/core.lua), under a
--- heading that folds. An entry is part of a spell's name, or a spell's whole name. Its lines:
+-- heading that folds. An entry is a keyword: part of a spell's name, or, as an exact match,
+-- a spell's whole name. Its lines:
 --   * "Sampo", grey text: the Sampo is unmanaged too, and it can't be taken off the list;
 --   * one button for each entry: a left-click switches it between part of a name ("bomb":
---     Glitter bomb too) and the whole name ("bomb (whole name)": Bomb alone), unless the list
---     has it the other way already; a right-click removes it. While a game is running, a grey
---     line under it says which spells it names (see below): "Names 2 spells: a, b", with
---     "..." in place of the names that don't fit, which are then in the entry's tooltip. The
---     names aren't on the entry's own line: the menu draws a tooltip at the right end of its
---     line, and from a long line it ran off the screen (seen in play);
---   * "Add a spell...": click it, then type (letters, capitals with Shift, digits, space,
+--     Glitter bomb too) and an exact match ("bomb (exact match)": Bomb alone), unless the
+--     list has it the other way already; a right-click removes it. While a game is running,
+--     its tooltip says which spells it matches (see below): "Matches 2 spells: a, b", on up
+--     to six lines, then "and 52 more". Only the tooltip (chosen in play): on the entry's own
+--     line the names made the line long, and the menu draws a tooltip at the right end of its
+--     line, so it ran off the screen; on a line under the entry they didn't all fit;
+--   * "Add a keyword...": click it, then type (letters, capitals with Shift, digits, space,
 --     - ' , . and Backspace; a key held down repeats) and press Enter, or click the line
 --     again: what was typed is put at the list's end, as part of a name, unless it is nothing
 --     or already there (in any capitals). The mouse leaving the line, a right-click on it, or
---     folding the group gives the typing up. It has no tooltip while it is typed into. While
---     a game is running, a grey line under it says which spells what was typed so far names;
---     it keeps what it says until the next answer comes.
--- The entries are kept in the hidden setting "unmanaged", one on each line, a whole name with =
--- before it. While it is typed into, the Add line has spaces after it, as the layer's line has,
--- so that it stays under the mouse.
+--     folding the group gives the typing up. While it is typed into, its tooltip is only
+--     which spells what was typed so far matches, while a game is running; it keeps what it
+--     says until the next answer comes.
+-- The entries are kept in the hidden setting "unmanaged", one on each line, an exact match with
+-- = before it. While it is typed into, the Add line has spaces after it, as the layer's line
+-- has, so that it stays under the mouse.
 -- (The spells can't be picked from a list here: the menu doesn't have the spells of the mods
 -- a run has.)
--- The tooltips say "unmanaged" (the author's own wording: the spells are still stored, in the
--- SPELLS inventory), and what the list is for in the author's own words.
+-- The wording is the author's own: "unmanaged" (the spells are still stored, in the SPELLS
+-- inventory), "keyword" (an entry matches several spells), "exact match", "Matches 6 spells",
+-- and what the list is for.
 
 local ENTRY_LENGTH = 24   -- the most characters of an entry
 local ENTRY_KEYS = { { KEY_BACKSPACE }, { 44, " " }, { 45, "-" }, { 52, "'" }, { 54, "," }, { 55, "." } }
@@ -225,10 +227,10 @@ for _, k in ipairs(DIGIT_KEYS) do ENTRY_KEYS[#ENTRY_KEYS + 1] = k end
 local ENTRY_IDS = 9000   -- widget IDs: the Add line's, and an entry's is this plus its number
 local KEY_LSHIFT, KEY_RSHIFT = 225, 229
 local SAMPO_TIP = "The Sampo is always unmanaged, and can't be taken off this list."
-local ENTRY_TIP = "Spells with this in their name are unmanaged: one you pick up stays\nin the SPELLS inventory, in the same slot on every page."
-local WHOLE_TIP = "The spell with exactly this name is unmanaged: one you pick up stays\nin the SPELLS inventory, in the same slot on every page."
-local PART_HOW = "Left-click to name only the spell with exactly this name\nRight-click to remove"
-local WHOLE_HOW = "Left-click to name every spell with this in its name\nRight-click to remove"
+local ENTRY_TIP = "Spells with this keyword in their name are unmanaged: one you pick up\nstays in the SPELLS inventory, in the same slot on every page."
+local EXACT_TIP = "The spell with exactly this name is unmanaged: one you pick up stays\nin the SPELLS inventory, in the same slot on every page."
+local PART_HOW = "Left-click to make it an exact match\nRight-click to remove"
+local EXACT_HOW = "Left-click to match part of a name again\nRight-click to remove"
 
 local adding = nil                 -- what was typed into the Add line so far; nil while it isn't typed into
 local add_typing = new_typing()
@@ -241,7 +243,6 @@ local add_typing = new_typing()
 -- each thing asked. Only an answer to something asked since this file was loaded is shown: an
 -- older one is from before the game was started, when the mods may have been others. So with
 -- no run (the main menu) the entries are shown alone.
-local NAMES_WIDTH = 300      -- the widest a line with names is drawn
 local NAMES_TIP_LINES = 6    -- the most lines of names in a tooltip
 local TIP_LENGTH = 74        -- the most characters of a tooltip's line
 local asked, asked_number, first_number = nil, nil, nil
@@ -289,10 +290,12 @@ end
 
 local function how_many(info) return info.count .. (info.count == 1 and " spell" or " spells") end
 
--- The names for a tooltip: "Names 8 spells: a, b," and so on, on lines of at most TIP_LENGTH
--- characters, broken between names; after NAMES_TIP_LINES lines, "and 52 more".
+-- The names for a tooltip: "Matches 8 spells: a, b," and so on, on lines of at most TIP_LENGTH
+-- characters, broken between names; after NAMES_TIP_LINES lines, "and 52 more". With none,
+-- "Matches no spells".
 local function names_tip(info)
-	local lines, line, shown = {}, "Names " .. how_many(info) .. ":", 0
+	if info.count == 0 then return "Matches no spells" end
+	local lines, line, shown = {}, "Matches " .. how_many(info) .. ":", 0
 	for i, name in ipairs(info.names) do
 		local piece = name .. (i < info.count and "," or "")
 		if #line + 1 + #piece > TIP_LENGTH then
@@ -309,20 +312,7 @@ local function names_tip(info)
 	return table.concat(lines, "\n")
 end
 
--- The line under an entry, and under what is being typed: "Names 3 spells: a, b, c", with
--- "..." in place of the names that don't fit in NAMES_WIDTH. Also true if it has "...".
-local function names_line(gui, info)
-	if info.count == 0 then return "Names no spell", false end
-	local s = "Names " .. how_many(info) .. ": " .. table.concat(info.names, ", ")
-	if GuiGetTextDimensions(gui, s) <= NAMES_WIDTH then return s, false end
-	local n = math.min(#s, math.floor(#s * NAMES_WIDTH / GuiGetTextDimensions(gui, s)))
-	while n > 1 and GuiGetTextDimensions(gui, string.sub(s, 1, n) .. "...") > NAMES_WIDTH do n = n - 1 end
-	-- (never cut inside a character)
-	while n > 1 and string.byte(s, n + 1) and string.byte(s, n + 1) >= 128 and string.byte(s, n + 1) < 192 do n = n - 1 end
-	return string.sub(s, 1, n) .. "...", true
-end
-
-local typed_names = nil   -- the line under what is being typed, as last worked out
+local typed_tip = nil   -- the Add line's tooltip while it is typed into, as last worked out
 
 local function unmanaged_ui(_, gui, _, _, setting)
 	add_typing.drawn = add_typing.drawn + 1
@@ -354,18 +344,12 @@ local function unmanaged_ui(_, gui, _, _, setting)
 	GuiTooltip(gui, SAMPO_TIP, "")
 	local removed, switched = nil, nil
 	for i, entry in ipairs(entries) do
-		local whole = string.sub(entry, 1, 1) == "="
-		local how = whole and WHOLE_HOW or PART_HOW
+		local exact = string.sub(entry, 1, 1) == "="
+		local how = exact and EXACT_HOW or PART_HOW
 		local info = names_of(entry)
-		local names, cut
-		if info then names, cut = names_line(gui, info) end
-		if cut then how = names_tip(info) .. "\n" .. how end
-		local clicked, right_clicked = GuiButton(gui, ENTRY_IDS + i, x, 0, whole and (string.sub(entry, 2) .. " (whole name)") or entry)
-		GuiTooltip(gui, whole and WHOLE_TIP or ENTRY_TIP, how)
-		if names then
-			GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
-			GuiText(gui, x + GROUP_INDENT, 0, names)
-		end
+		if info then how = names_tip(info) .. "\n" .. how end
+		local clicked, right_clicked = GuiButton(gui, ENTRY_IDS + i, x, 0, exact and (string.sub(entry, 2) .. " (exact match)") or entry)
+		GuiTooltip(gui, exact and EXACT_TIP or ENTRY_TIP, how)
 		if right_clicked then removed = i elseif clicked then switched = i end
 	end
 	if removed then
@@ -384,7 +368,7 @@ local function unmanaged_ui(_, gui, _, _, setting)
 		end
 	end
 
-	local label = "Add a spell..."
+	local label = "Add a keyword..."
 	if adding then
 		label = "Add: " .. adding .. "_"
 		local least = GuiGetTextDimensions(gui, "Add: " .. string.rep("0", ENTRY_LENGTH) .. "_")
@@ -392,20 +376,15 @@ local function unmanaged_ui(_, gui, _, _, setting)
 	end
 	local clicked, right_clicked = GuiButton(gui, ENTRY_IDS, x, 0, label)
 	local _, _, hovered = GuiGetPreviousWidgetInfo(gui)
-	-- (no tooltip while it is typed into: drawn beside the mouse, it covered the line under this
-	-- one that says which spells are named, seen in play)
+	-- (while it is typed into, its tooltip is which spells what was typed matches: the last
+	-- answer, until the next one comes)
 	if not adding then
-		GuiTooltip(gui, setting.ui_description, "Left-click, type part of a spell's name, then press Enter")
-	end
-	if typed == "" then
-		typed_names = nil
+		typed_tip = nil
+		GuiTooltip(gui, setting.ui_description, "Left-click, type a keyword, then press Enter")
 	else
-		local info = names_of(typed)
-		if info then typed_names = (names_line(gui, info)) end
-	end
-	if typed_names then
-		GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
-		GuiText(gui, x + GROUP_INDENT, 0, typed_names)
+		local info = typed ~= "" and names_of(typed)
+		if typed == "" then typed_tip = nil elseif info then typed_tip = names_tip(info) end
+		if typed_tip then GuiTooltip(gui, typed_tip, "") end
 	end
 	-- (what was typed, without the spaces at its ends, goes on the list)
 	local function add()
@@ -439,7 +418,7 @@ end
 
 -- Filter by name -----------------------------------------------------------------------------------
 -- The text of the panel's filter box, as a line of the menu: "Filter by name: bomb", or
--- "Filter by name: (nothing)". Click it, then type, as into "Add a spell..." above (the same
+-- "Filter by name: (nothing)". Click it, then type, as into "Add a keyword..." above (the same
 -- keys, capitals with Shift, a held key repeating): what is typed is the setting at once, and
 -- filters the pages when the game goes on (SB.follow_filter_setting, files/view.lua). Enter, a
 -- second click, or the mouse leaving the line ends the typing; a right-click clears the text.
@@ -785,7 +764,7 @@ mod_settings =
 	{
 		id = "unmanaged_list",
 		ui_name = "Unmanaged spells",
-		ui_description = "Add spells that the spellbook should not manage, by part of their name.\nAn unmanaged spell stays in the SPELLS inventory when you pick it up,\nand Store all leaves it in its wand. It is for spells from other mods\nthat store extra data to enable special functionality, which they would\nlose in the spellbook.",
+		ui_description = "Add a keyword: the spellbook does not manage a spell with it in its name.\nAn unmanaged spell stays in the SPELLS inventory when you pick it up,\nand Store all leaves it in its wand. It is for spells from other mods\nthat store extra data to enable special functionality, which they would\nlose in the spellbook.",
 		not_setting = true,
 		ui_fn = unmanaged_ui,
 	},

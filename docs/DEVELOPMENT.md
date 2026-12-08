@@ -74,21 +74,22 @@ it define.
   alone, as it does the panel's place and size (chosen in play: each has a button of its own). `SB.faves()` gives them as a set, `SB.set_fave` (view.lua)
   changes them.
 - **Unmanaged spells** are the hidden mod setting `unmanaged`: the entries of the
-  settings menu's list, one on each line. An entry is part of a spell's name, or, with `=`
-  before it, a spell's whole name. `SB.unmanaged(id)` (core.lua) says whether one of them
+  settings menu's list, one on each line. An entry is a keyword, part of a spell's name,
+  or, with `=` before it, an exact match: a spell's whole name. `SB.unmanaged(id)` (core.lua) says whether one of them
   names a spell, in any case. A card of such a spell that isn't one of the spellbook's own
   (not marked) is an item in `SB.row_snapshot`, as the Sampo is: left where it is and not
   counted, its slot reserved. `SB.from_wands_cards` leaves such cards out. Copies stored
   before stay in their groups. "Reset all settings" leaves the list alone: it resets no
-  hidden setting. Players read "unmanaged", never "never stored" (the author's own wording:
-  the spells are still stored, in the SPELLS inventory).
-  The menu shows which spells each entry names, and what is being typed. It has its own
-  Lua and can't see the run's spells, so it asks in the hidden setting `unmanaged_ask` (a
-  number that goes up, then the texts) and `SB.answer_names_asked` (core.lua), called on
-  each frame of the pause screen, answers in `unmanaged_names`. The menu shows only an
-  answer to something asked since it was loaded, so nothing at the main menu. The names
-  are on a line of their own under the entry, never on a line with a tooltip: the menu
-  draws a tooltip at the right end of its line, and from a long line it runs off the
+  hidden setting. Players read "unmanaged", never "never stored" (the spells are still
+  stored, in the SPELLS inventory), "keyword", "exact match" and "Matches 6 spells": the
+  author's own wording.
+  The menu's tooltips say which spells each entry matches, and what is being typed. It has
+  its own Lua and can't see the run's spells, so it asks in the hidden setting
+  `unmanaged_ask` (a number that goes up, then the texts) and `SB.answer_names_asked`
+  (core.lua), called on each frame of the pause screen, answers in `unmanaged_names`. The
+  menu shows only an answer to something asked since it was loaded, so nothing at the main
+  menu. The names are only in tooltips (chosen in play): the menu draws a tooltip at the
+  right end of its line, so a line with a tooltip is kept short, or the tooltip runs off the
   screen (seen in play). A tooltip on a line that gets long has short lines for the same
   reason ("Filter by name": 46 characters).
 - **The filter's text** (`SB.search_text`) is also the mod setting `filter_text`, the
@@ -446,7 +447,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `items_in_row.lua` | An item in the row (the Sampo): its slot left free, the pages following it. |
 | `pickups.lua` | Pickups with the inventory closed; a spell a script adds while it is open; one picked up as it opens. |
 | `entangled_worlds.lua` | A picked-up spell that Entangled Worlds still manages (tag `ew_des`): left alone until the tag is gone, then stored. The same for Store all on a wand with the tag, and `SB.remove_card` refusing such a card. |
-| `unmanaged_spells.lua` | The unmanaged spells: a spell on the list left in the row as an item is, and in its wand by Store all; an entry for part of a name and for a whole name; copies stored before; taken off the list; a game loaded. The list's lines in the settings menu: Sampo, an entry with its left-click and right-click, the typed "Add a spell..." line (capitals with Shift); which spells an entry and the typed text name, asked of the mod and answered on a paused frame, on a line under each. |
+| `unmanaged_spells.lua` | The unmanaged spells: a spell on the list left in the row as an item is, and in its wand by Store all; an entry for part of a name and for an exact match; copies stored before; taken off the list; a game loaded. The list's lines in the settings menu: Sampo, an entry with its left-click and right-click, the typed "Add a keyword..." line (capitals with Shift); which spells an entry and the typed text match, asked of the mod and answered on a paused frame, in their tooltips. |
 | `filter_setting.lua` | The filter's text as the mod setting "Filter by name": the panel's box and the setting following each other, emptied when a game starts, the row left empty while the inventory is closed; the menu's typed line. |
 | `store_all.lua` | Store all, and where wands can be edited. |
 | `follow_stored.lua` | The "Upon storing a spell" setting. |
@@ -639,14 +640,17 @@ From 1.3.0:
 - [ ] The messages at the bottom left for a page selected, a favourite added or removed, a
   box ticked or unticked, the panel collapsed or expanded and its options hidden or shown:
   their wording, and whether there are too many of them while turning pages.
-- [ ] The settings menu's list "Unmanaged spells": "Add a spell..." typed into (a held key,
-  Enter, a second click, the mouse leaving the line) with no tooltip meanwhile, an entry
-  removed by a right-click and switched to "(whole name)" and back by a left-click, the
-  tooltips staying on the screen. An unmanaged spell picked up: left in the row, its slot
-  free on every page, dragged to another slot and into a wand and back; Store all leaving it
-  in its wand; taken into the spellbook once it is off the list. With Goki's Things: its
-  Compressed Spells and Red, Green and Blue Magic keeping what they hold while unmanaged,
-  under the names they have there.
+- [ ] The settings menu's list "Unmanaged spells": "Add a keyword..." typed into (a held
+  key, Enter, a second click, the mouse leaving the line), an entry removed by a right-click
+  and switched to "(exact match)" and back by a left-click, the tooltips staying on the
+  screen. An unmanaged spell picked up: left in the row, its slot free on every page, dragged
+  to another slot and into a wand and back; Store all leaving it in its wand; taken into the
+  spellbook once it is off the list. With Goki's Things: its Compressed Spells and Red,
+  Green and Blue Magic keeping what they hold while unmanaged, under the names they have
+  there.
+- [ ] The list's tooltips saying which spells are matched: an entry's, and the Add line's
+  while it is typed into (not flicking as letters are typed), with many names and with none;
+  nothing of it at the main menu.
 - [ ] The settings menu's first lines: "Panel: Expanded" and "Panel: Collapsed" (a click,
   a right-click, the panel following when the game goes on); "Filter by name" typed into
   there, the pages filtered when the game goes on, the panel's box showing the same text,

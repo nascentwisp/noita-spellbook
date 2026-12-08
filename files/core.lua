@@ -63,14 +63,14 @@ function SB.is_fave(id) return SB.faves()[id] == true end
 -- The unmanaged spells: the list "Unmanaged spells" in the mod settings (settings.lua), a
 -- hidden setting with one entry on each line. An entry is part of a spell's name: it names every
 -- spell whose name holds it, in any case, as the search box's text does. One that begins with
--- = is a whole name: it names the spell with exactly that name, in any case ("bomb" names
+-- = is an exact match: it names the spell with exactly that name, in any case ("bomb" names
 -- Glitter bomb too, "=bomb" doesn't). A card of such a spell
 -- is left where it is, in the row (row.lua: an item there, as the Sampo is) and in a wand
 -- (wands.lua: Store all). It is for spells of other mods that store extra data on the card,
 -- which a copy in the spellbook would lose: the spellbook keeps a spell's id and its uses only.
 -- (The entries are read again only when the setting's text changes.)
 local unmanaged_text, unmanaged_entries = nil, {}
--- (whether an entry, in lower case, names a spell with this name)
+-- (whether an entry, in lower case, matches a spell with this name)
 local function names_spell(entry, name)
 	name = string.lower(name)
 	if string.sub(entry, 1, 1) == "=" then return name == string.sub(entry, 2) end
@@ -90,8 +90,8 @@ function SB.unmanaged(id)
 	return false
 end
 
--- The settings menu's list shows which spells each of its entries names, and what is being
--- typed into it. The menu has its own Lua, which can't see the run's spells, so it asks in the
+-- The settings menu's list says, in its tooltips, which spells each of its entries matches,
+-- and what is being typed into it. The menu has its own Lua, which can't see the run's spells, so it asks in the
 -- hidden setting `unmanaged_ask`: a number, then the texts it asks about, one on each line.
 -- The answer goes into `unmanaged_names`: the same number, then a line for each text, with
 -- tabs between its parts: the text, how many spells it names, and their names in the

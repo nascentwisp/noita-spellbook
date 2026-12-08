@@ -45,10 +45,10 @@ Not released yet.
 - A new list in the mod's settings, "Unmanaged spells". The spellbook leaves a spell on it
   alone: it stays in the SPELLS inventory when you pick it up, as the Sampo does, and Store
   all leaves it in its wand. It is for spells from other mods that store extra data to enable
-  special functionality, which they would lose in the spellbook. Add a spell by typing part
-  of its name; left-click an entry to name only the spell with exactly that name;
-  right-click it to remove it. While a game is running, the list says which spells each
-  entry names.
+  special functionality, which they would lose in the spellbook. Add a keyword, part of a
+  spell's name; left-click an entry to make it an exact match, for one spell alone;
+  right-click it to remove it. While a game is running, an entry's tooltip says which
+  spells it matches.
 - The mod's settings begin with the panel's own controls: "Panel" (expanded or collapsed),
   "Show panel options", "Filter by name" (the filter box's text, which can be typed there
   too), then the four boxes in the panel's order.

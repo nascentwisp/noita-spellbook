@@ -8,17 +8,23 @@ SB.VERSION = SPELLBOOK_VERSION or "?"   -- files/version.lua
 -- Text -------------------------------------------------------------------------------------
 -- Every piece of text a player reads is in files/text.lua (SPELLBOOK_TEXT), which says where
 -- each is shown: the code asks for a piece by its name there, SB.text.box.group_uses, and
--- writes none itself. A piece with several lines is written there as a list of them: each list
--- is made one text here.
+-- writes none itself. Two things are done to the pieces here, once: a piece with several lines,
+-- written there as a list of them, is made one text; and a name in braces from the file's list
+-- of names (T.name: "{merge_chapters}") is replaced by that name. Other {words} are left for
+-- SB.fill.
 SB.text = SPELLBOOK_TEXT
-local function join_lines(t)
+local function prepare(t, names)
 	for k, v in pairs(t) do
 		if type(v) == "table" then
-			if type(v[1]) == "string" then t[k] = table.concat(v, "\n") else join_lines(v) end
+			if type(v[1]) == "string" then v = table.concat(v, "\n") else prepare(v, names) end
+		end
+		if type(v) == "string" then
+			t[k] = (string.gsub(v, "{([%w_]+)}", function(word) return names[word] end))
 		end
 	end
 end
-join_lines(SB.text)
+function SB.prepare_text(text) prepare(text, text.name) end
+SB.prepare_text(SB.text)
 
 -- A piece of text with its {words} filled in: SB.fill("{n} spells", { n = 3 }).
 function SB.fill(text, values)

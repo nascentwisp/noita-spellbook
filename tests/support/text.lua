@@ -11,6 +11,24 @@ local T = SPELLBOOK_TEXT
 
 -- [menu text: start]
 -- =============================================================================================
+-- NAMES USED IN SEVERAL PLACES
+-- =============================================================================================
+-- Each is a box in the SPELLBOOK panel (after "[x] " or "[ ] "), a setting in the menu, a
+-- shortcut, or all three, and is named in tooltips and messages. Elsewhere in this file
+-- {merge_chapters} stands for the name written here.
+-- The first four are the panel's boxes. The panel is never narrower than its widest box: with
+-- these it is as narrow as "Proj. modifiers" beside a card allows, and "Merge chapters" is the
+-- longest that fits in that.
+T.name = {
+	show_unowned = "Show unowned",
+	favorites_only = "Favorites only",
+	merge_chapters = "Merge chapters",
+	group_uses = "Group uses",
+	show_panel_options = "Show panel options",
+	filter_by_name = "Filter by name",
+}
+
+-- =============================================================================================
 -- THE MOD SETTINGS MENU
 -- =============================================================================================
 -- A setting's `name` is its line in the menu (the game adds ": On", ": Off" or the choice after
@@ -30,7 +48,7 @@ T.set.panel_collapsed = {
 
 -- A tick box.
 T.set.show_options = {
-	name = "Show panel options",
+	name = "{show_panel_options}",
 	tip = "Show the options section of the SPELLBOOK panel",
 }
 
@@ -38,7 +56,7 @@ T.set.show_options = {
 -- while the filter is empty. This line gets long, so its tooltip's lines are short: up to 46
 -- characters. `how` is the tooltip's last line.
 T.set.filter_text = {
-	name = "Filter by name",
+	name = "{filter_by_name}",
 	nothing = "(nothing)",
 	tip = {
 		"Lists only the spells with this in their name.",
@@ -49,13 +67,13 @@ T.set.filter_text = {
 
 -- A tick box.
 T.set.show_unowned = {
-	name = "Show unowned spells",
+	name = "{show_unowned} spells",
 	tip = "Show placeholders in the SPELLS inventory for spells you don't own",
 }
 
 -- A tick box.
 T.set.only_faves = {
-	name = "Favorites only",
+	name = "{favorites_only}",
 	tip = {
 		"Only show the spells you have marked as favorites, with the star",
 		"in the top right corner of a spell in the SPELLS inventory",
@@ -64,7 +82,7 @@ T.set.only_faves = {
 
 -- A tick box.
 T.set.merge_categories = {
-	name = "Merge chapters",
+	name = "{merge_chapters}",
 	tip = {
 		"Merge chapters for each spell type in the SPELLBOOK panel,",
 		"into a single chapter for all spells",
@@ -73,7 +91,7 @@ T.set.merge_categories = {
 
 -- A tick box.
 T.set.group_uses = {
-	name = "Group uses",
+	name = "{group_uses}",
 	tip = {
 		"Group copies of a limited-uses spell with different numbers of uses left,",
 		"into a single slot of the SPELLS inventory",
@@ -90,7 +108,7 @@ T.set.uses_order = {
 		"inventory, the mod has to decide what order to show them in.",
 		"Either copies with most uses left should be shown on top,",
 		"or copies with least uses left.",
-		"(You can also untick 'Group uses' to give each number of uses left",
+		"(You can also untick '{group_uses}' to give each number of uses left",
 		"a slot of its own.)",
 	},
 }
@@ -204,13 +222,13 @@ T.key = {
 	page_next = { name = "Next page", tip = "Switches to the next page in the current chapter" },
 	line_prev = { name = "Previous chapter", tip = "Switches to the first page of the previous chapter" },
 	line_next = { name = "Next chapter", tip = "Switches to the first page of the next chapter" },
-	merge_categories = { name = "Merge chapters", tip = "Triggers 'Merge chapters' setting above" },
-	group_uses = { name = "Group uses", tip = "Triggers 'Group uses' setting above" },
-	show_unowned = { name = "Show unowned", tip = "Triggers 'Show unowned' setting above" },
-	only_faves = { name = "Favorites only", tip = "Triggers 'Favorites only' setting above" },
-	show_options = { name = "Show panel options", tip = "Triggers 'Show panel options' setting above" },
+	merge_categories = { name = "{merge_chapters}", tip = "Triggers '{merge_chapters}' setting above" },
+	group_uses = { name = "{group_uses}", tip = "Triggers '{group_uses}' setting above" },
+	show_unowned = { name = "{show_unowned}", tip = "Triggers '{show_unowned}' setting above" },
+	only_faves = { name = "{favorites_only}", tip = "Triggers '{favorites_only}' setting above" },
+	show_options = { name = "{show_panel_options}", tip = "Triggers '{show_panel_options}' setting above" },
 	collapse = { name = "Collapse or expand the panel", tip = "Collapses/expands the panel" },
-	search = { name = "Filter by name", tip = "Focuses the 'Filter by name' bar" },
+	search = { name = "{filter_by_name}", tip = "Focuses the '{filter_by_name}' bar" },
 }
 
 -- A button. Clicked once it reads `again`. Its tooltip is `tip`, then `hint`; while there is
@@ -283,18 +301,16 @@ T.set.version = {
 -- empty; and what the page list says when it has no chapter to list.
 T.panel = {
 	title = "SPELLBOOK",
-	filter_empty = "Filter by name...",
+	filter_empty = "{filter_by_name}...",
 	list_empty = "All spells hidden",
 }
 
--- The panel's four boxes, each drawn after "[x] " or "[ ] ". The panel is never narrower than
--- its widest box: with these it is as narrow as "Proj. modifiers" beside a card allows, and
--- "Merge chapters" is the longest that fits in that.
+-- The panel's four boxes, each drawn after "[x] " or "[ ] ": the names at the top of this file.
 T.box = {
-	show_unowned = "Show unowned",
-	only_faves = "Favorites only",
-	merge_categories = "Merge chapters",
-	group_uses = "Group uses",
+	show_unowned = "{show_unowned}",
+	only_faves = "{favorites_only}",
+	merge_categories = "{merge_chapters}",
+	group_uses = "{group_uses}",
 }
 
 -- The chapters' names, in the page list. A page has its chapter's name and its number

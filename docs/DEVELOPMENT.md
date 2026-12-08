@@ -52,8 +52,11 @@ without touching the code: the settings' names and tooltips, the panel's labels,
 names, the tooltips in the game, the messages. Above each piece is where it is shown. The code
 writes none itself: it asks for a piece by its name (`SB.text.box.group_uses`), and fills in
 the `{words}` of one that has them with `SB.fill`. A piece with several lines is a list of them,
-which `files/core.lua` makes one text. Not there: the names of keys (settings.lua), the log's
-lines, mod.xml and the docs.
+which `files/core.lua` makes one text. A name used in several places (a box of the panel that
+is also a setting and a shortcut, and is named in tooltips) is written once, in the file's list
+`T.name`, and stands in the other pieces in braces, `{merge_chapters}`: `files/core.lua` puts
+the names in when the file is loaded (`SB.prepare_text`), and `settings.lua` does the same for
+its copy. Not there: the names of keys (settings.lua), the log's lines, mod.xml and the docs.
 
 The settings menu can't load the mod's files for a Workshop subscriber, so the menu's part of
 the file, between the lines `-- [menu text: start]` and `-- [menu text: end]`, is in
@@ -65,7 +68,8 @@ The tests of the mod don't run on that file. They get `tests/support/text.lua`, 
 it was on the day the file was made, in its place (and in place of the menu's text in
 `settings.lua`), so they can say which words they expect and a change of wording fails none of
 them. `tests/text.lua` is the one that reads the file itself: the copy in `settings.lua` is up
-to date; the file has the same pieces as the tests' copy, with the same `{words}`; and each
+to date; the file has the same pieces as the tests' copy, with the same `{words}` (a name in
+braces that isn't in the list of names is told of); and each
 piece fits where it is shown (a settings tooltip's line up to 74 characters, 46 on the "Filter
 by name" line; a tooltip's line in the game up to 260 wide; the panel's least width, at every
 padding, what it was). Widths there are the game's: `tests/support/font.lua` has its font's

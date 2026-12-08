@@ -5,6 +5,8 @@
 --   * settings.lua has the menu's part of the file, copied in (the settings menu can't load the
 --     mod's files for a Workshop subscriber): out of date, `luajit dev/copy_text.lua` copies it;
 --   * the file has the same pieces as the tests' copy, each with the same {words} to fill in;
+--     a name used in several places is written once, in the file's list of names, and stands
+--     in the other pieces in braces ({merge_chapters}): one that is misspelt is told of;
 --   * each piece fits where it is shown: a line of a tooltip in the settings menu has up to 74
 --     characters (46 on the "Filter by name" line, which gets long); a line of a tooltip in the
 --     game is up to 260 wide; and the panel's least width, at every padding, is what it was:
@@ -45,6 +47,7 @@ end
 local live = pieces(T, "", {})
 local mods_text = SPELLBOOK_TEXT
 dofile("tests/support/text.lua")
+SB.prepare_text(SPELLBOOK_TEXT)   -- (its lists of lines joined and its names put in, as the mod's are)
 local copy = pieces(SPELLBOOK_TEXT, "", {})
 SPELLBOOK_TEXT = mods_text
 local function sorted(set) local l = {}; for k in pairs(set) do l[#l + 1] = k end; table.sort(l); return l end
@@ -55,14 +58,29 @@ check(#sorted(copy) >= 100, "the tests' copy of the wording has its pieces: " ..
 check(not next(missing), "files/text.lua has every piece the code asks for" .. (next(missing) and (": not " .. table.concat(sorted(missing), ", ")) or ""))
 check(not next(added), "and no piece the tests' copy doesn't have (a new piece goes in tests/support/text.lua too)"
   .. (next(added) and (": " .. table.concat(sorted(added), ", ")) or ""))
-local function words(text) local set = {}; for w in text:gmatch("{(%w+)}") do set[w] = true end; return table.concat(sorted(set), ", ") end
+-- (a name in braces has been put in by now: one still there is not in the list of names)
+local function words(text) local set = {}; for w in text:gmatch("{([^}]*)}") do set[w] = true end; return set end
 local wrong = {}
 for _, name in ipairs(sorted(copy)) do
-  if words(live[name]) ~= words(copy[name]) then
-    wrong[#wrong + 1] = name .. " (it needs: " .. (words(copy[name]) ~= "" and ("{" .. words(copy[name]):gsub(", ", "}, {") .. "}") or "none") .. ")"
-  end
+  local has, needs, why = words(live[name]), words(copy[name]), {}
+  for _, w in ipairs(sorted(has)) do if not needs[w] then why[#why + 1] = "{" .. w .. "} is neither a name of the list nor a word the mod fills in here" end end
+  for _, w in ipairs(sorted(needs)) do if not has[w] then why[#why + 1] = "{" .. w .. "} is missing" end end
+  if #why > 0 then wrong[#wrong + 1] = name .. ": " .. table.concat(why, ", ") end
 end
-check(#wrong == 0, "each piece has the {words} the mod fills in, and no others" .. (#wrong > 0 and (": not " .. table.concat(wrong, "; ")) or ""))
+check(#wrong == 0, "each piece has the {words} the mod fills in, and no others (a name in braces is one of the file's list of names)"
+  .. (#wrong > 0 and (": not " .. table.concat(wrong, "; ")) or ""))
+-- the names used in several places: written once, and what the panel's boxes, the settings
+-- and the shortcuts are called comes from them
+local raw = C.read(C.SOURCE)
+local unused = {}
+for _, name in ipairs(sorted(T.name)) do
+  local _, uses = raw:gsub("{" .. name .. "}", "")
+  if uses < 2 then unused[#unused + 1] = name .. " (" .. uses .. ")" end
+  check(not T.name[name]:find("[{}]"), "the name " .. name .. " is plain words: " .. T.name[name])
+end
+check(#sorted(T.name) >= 6 and #unused == 0, "each name of the list is used in two places or more, in braces"
+  .. (#unused > 0 and (": not " .. table.concat(unused, ", ")) or ""))
+check(C.menu_text(raw, C.SOURCE):find("T.name = {", 1, true), "the list of names is in the menu's part, so settings.lua has it too")
 -- (each line of a piece: `fn(line)` gives what is wrong with it, or nil)
 local function lines_wrong(names, fn)
   local bad = {}
@@ -104,6 +122,39 @@ for _, st in ipairs(mod_settings) do
   if not st.hidden and (type(st.ui_name) ~= "string" or st.ui_name == "" or type(st.ui_description) ~= "string") then unnamed[#unnamed + 1] = tostring(st.id) end
 end
 check(#unnamed == 0, "every setting of the menu has a name and a tooltip from the text" .. (#unnamed > 0 and (": not " .. table.concat(unnamed, ", ")) or ""))
+local braces = {}
+for _, st in ipairs(mod_settings) do
+  if not st.hidden and st.id ~= "version" and (st.ui_name .. st.ui_description):find("{", 1, true) then braces[#braces + 1] = st.ui_name end
+end
+check(#braces == 0, "and the names in braces are put in there too" .. (#braces > 0 and (": not in " .. table.concat(braces, ", ")) or ""))
+-- (the menu reads its own copy of the text and puts the names in itself: it comes to what the
+-- mod has, for every setting and shortcut)
+local by_id, differ = {}, {}
+for _, st in ipairs(mod_settings) do if st.id then by_id[st.id] = st end end
+for id, piece in pairs(T.set) do
+  local st = by_id[id]
+  if id ~= "version" and not (st and st.ui_name == piece.name and st.ui_description == piece.tip) then differ[#differ + 1] = id end
+end
+for id, piece in pairs(T.key) do
+  local st = by_id["key_" .. id]
+  if not (st and st.ui_name == piece.name and st.ui_description == piece.tip) then differ[#differ + 1] = "key_" .. id end
+end
+table.sort(differ)
+check(#differ == 0, "each setting's and shortcut's name and tooltip in the menu are the ones the mod has" .. (#differ > 0 and (": not " .. table.concat(differ, ", ")) or ""))
+-- a name in braces reads as the name wherever it stands (the file read again, as it is written)
+SPELLBOOK_TEXT = nil
+dofile("files/text.lua")
+local written = pieces(SPELLBOOK_TEXT, "", {})
+SPELLBOOK_TEXT = mods_text
+local stands, unreplaced = 0, {}
+for _, name in ipairs(sorted(written)) do
+  local want = written[name]:gsub("{([%w_]+)}", function(word)
+    if T.name[word] then stands = stands + 1; return T.name[word] end
+  end)
+  if live[name] ~= want then unreplaced[#unreplaced + 1] = name end
+end
+check(stands >= 12 and #unreplaced == 0, "a name in braces reads as the name wherever it stands (" .. stands .. " places)"
+  .. (#unreplaced > 0 and (": not in " .. table.concat(unreplaced, ", ")) or ""))
 check(mod_settings[#mod_settings].ui_name:find(SPELLBOOK_VERSION, 1, true), "the last line has the version filled in: " .. mod_settings[#mod_settings].ui_name)
 
 -- Tooltips in the game --------------------------------------------------------------------------

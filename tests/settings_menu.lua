@@ -31,7 +31,7 @@ check(order.reset_panel_pos == order.reset_all + 1 and order.remove_faves == ord
 -- hidden setting that holds the log's lines is between them)
 check(order.keep_log == order.remove_faves + 1 and order.log_view == order.keep_log + 1 and by_id.log_view.hidden
   and order.heading_log == order.log_view + 1, "Keep a log is under them, just above the log")
-local TIP = "This button resets every setting of the mod to its default,\nincluding the keyboard shortcuts. The panel's position and size\nand your favorites are left alone: each has a button of its own below."
+local TIP = "Resets every setting to its default, including the keyboard shortcuts.\nThe panel's position and size and your favorites are left alone:\neach has a button of its own below."
 for line in (TIP .. "\n"):gmatch("(.-)\n") do check(#line <= 74, "its tooltip's lines fit in the menu: " .. #line) end
 local function draw() gui_log = {}; reset.ui_fn("spellbook", 1, false, 1, reset) end
 
@@ -115,7 +115,7 @@ for id in pairs(OWN_BUTTON) do settings["spellbook." .. id], next_settings["spel
 -- Remove all favorites. Plain grey text while there is no favourite; a
 -- button while there are some, which asks for a second click and then removes them all
 local remove, F = by_id.remove_faves, "spellbook.faves"
-local RTIP = "This button removes the star from every spell\nyou have marked as a favorite."
+local RTIP = "Remove the star from every spell you have marked as a favorite."
 check(remove and remove.not_setting and remove.ui_name == "Remove all favorites" and remove.ui_description == RTIP,
   "the menu has a line \"Remove all favorites\", which isn't a setting itself")
 for line in (RTIP .. "\n"):gmatch("(.-)\n") do check(#line <= 74, "its tooltip's lines fit in the menu: " .. #line) end

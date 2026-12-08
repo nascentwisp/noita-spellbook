@@ -459,7 +459,7 @@ mod_settings =
 	{
 		id = "reset_all",
 		ui_name = "Reset all settings",
-		ui_description = "This button resets every setting of the mod to its default,\nincluding the keyboard shortcuts. The panel's position and size\nand your favorites are left alone: each has a button of its own below.",
+		ui_description = "Resets every setting to its default, including the keyboard shortcuts.\nThe panel's position and size and your favorites are left alone:\neach has a button of its own below.",
 		not_setting = true,
 		ui_fn = reset_all_ui,
 	},
@@ -491,7 +491,7 @@ mod_settings =
 	{
 		id = "remove_faves",
 		ui_name = "Remove all favorites",
-		ui_description = "This button removes the star from every spell\nyou have marked as a favorite.",
+		ui_description = "Remove the star from every spell you have marked as a favorite.",
 		not_setting = true,
 		ui_fn = remove_faves_ui,
 	},

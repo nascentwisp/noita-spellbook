@@ -163,10 +163,12 @@ show once each is wholly in view.
 title bar, and expands it again. Collapsed, it is as wide as it was.
 
 **Hiding the filter box and the boxes.** The button left of that arrow (three short lines)
-hides the filter box and the three boxes, and shows them again. The panel stays the size it
-is, so the page list has their room. Hidden, they still apply: the filter box's text keeps
-filtering, and the button is highlighted while the box has text. The "Filter by name" shortcut
-shows them again. They stay hidden in later runs.
+hides the filter box and the three boxes, and shows them again. The panel gets shorter by the
+room they took and taller again when they are back, so the page list stays as tall as it is.
+Hidden, they still apply: the filter box's text keeps filtering, and the button is highlighted
+while the box has text. The "Filter by name" shortcut shows them again. It is the mod setting
+"Show filter and options", so it stays as you leave it in later runs. While the panel is
+collapsed the button is greyed out and does nothing.
 
 "Reset panel position and size" in the mod settings puts the panel back in its usual place at
 its usual size.
@@ -219,6 +221,7 @@ use.
 | Previous page / Next page | Selects the page before or after the selected one in its chapter, going round from the chapter's last page to its first and back. |
 | Previous chapter / Next chapter | Selects the first page of the chapter above or below in the page list. |
 | Show unowned / Merge chapters / Group uses | Ticks or unticks the box. |
+| Show filter and options | The same as the button left of the arrow on the title bar. |
 | Collapse or expand the panel | The same as the arrow on the title bar. |
 | Filter by name | Gives the filter box the keyboard. |
 
@@ -236,6 +239,7 @@ In the game's Mods menu, under the mod's settings:
 | Show locked spells | Off | With Show unowned on, also slots for spells you haven't unlocked. |
 | Show limited-uses spells with | Most uses on top | Which copy of a limited-uses spell its slot shows, and the order of its slots with Group uses off. |
 | Upon storing a spell | Switch to that spell's page | Or "Keep the currently selected page". |
+| Show filter and options | On | The filter box and the three boxes in the panel. The same as the button left of the arrow on its title bar. |
 | Reset panel position and size | (a button) | Puts the panel back in its usual place at its usual size. |
 | Panel layer (z-index) | -400 | The layer the panel is drawn at, for when another mod's interface is in front of it or behind it. A lower number is further in front; below about -500 the panel covers the game's tooltips. Click the line, then type a number; Enter, or moving the mouse off the line, ends the typing. A right-click puts -400 back. |
 | Panel padding | 4 | The space around and between the things in the panel, from 2 to 8. |

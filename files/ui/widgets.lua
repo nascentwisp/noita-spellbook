@@ -39,6 +39,7 @@ local COUNT_COLOR = { 0.85, 0.82, 0.81 }
 -- selected page is gold, and a box white while it is ticked. Text that only informs is dark grey.
 W.GOLD  = { 1, 0.85, 0.4 }
 W.DIM   = { 0.6, 0.6, 0.6 }
+W.OFF   = { 0.45, 0.45, 0.45 } -- a button of the title bar that does nothing for now: dark grey
 W.VIEW  = { 1, 1, 0.7 }        -- the game's own yellow for a button under the mouse (measured: 252, 252, 176)
 W.LABEL = { 0.8, 0.8, 0.8 }    -- the grey of the inventory's own WANDS, ITEMS and SPELLS (measured: 200 of 255)
 W.WHITE = { 1, 1, 1 }

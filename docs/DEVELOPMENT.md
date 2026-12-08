@@ -188,14 +188,19 @@ it define.
   only there to hide things). The game still reports clicks on a button's hidden part, so a
   partly hidden button only acts with the mouse in the list (`acts`).
 - **The options hidden.** The title bar's button left of the arrow (`options_button`: three
-  lines, with an area for the mouse as tall as the title bar) sets the hidden mod setting
-  `panel_options_hidden`. While it is set the search box and the boxes aren't drawn, the top
-  part is the title bar and its line alone (the line is then the list's divider), and the list
-  starts under it: the panel's usual height is worked out from the whole top part either way,
-  so the panel stays the size it is and the list has the room; its least height is the title
-  bar and the list's first line. The controls still apply, so the button is gold while they
-  are hidden with text in the search box. `SB.focus_search` shows them again; hiding them
-  gives back the search box's keyboard. The button isn't drawn while the panel is collapsed.
+  lines, with an area for the mouse as tall as the title bar) changes the mod setting "Show
+  filter and options" (`show_options`, read by `SB.show_options`), which the settings menu
+  lists and which has a shortcut; the panel reads the setting each frame, so the menu does
+  what the button does. While it is unticked the search box and the boxes aren't drawn, the
+  top part is the title bar and its line alone (the line is then the list's divider), and the
+  panel is shorter by the options' part, so the list is as tall either way (chosen in play).
+  The height kept in `panel_height` is the panel's with the options shown: `panel_size` takes
+  the part off while they are hidden, and adds it to what a drag of the bottom edge gives. The
+  controls still apply, so the button is gold while they are hidden with text in the search
+  box. `SB.focus_search` shows them again; hiding them gives back the search box's keyboard
+  (`SB.draw_panel` does that too, for the menu). While the panel is collapsed the button is
+  drawn dark grey (`W.OFF`) and does nothing, nor does its shortcut (chosen in play); its
+  area is still its own, so a press there doesn't drag the panel.
 - **Focus.** The panel has focus (`SB.ui.panel_focus`) from a press of either mouse button on
   it until a press anywhere else, or the inventory closing; the "Filter by name" shortcut gives it too.
   With focus a brighter line is drawn over its border (`focus_frame`), its title bar is
@@ -411,7 +416,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `panel_padding.lua` | The setting "Panel padding": every space in the panel at each value, the usual and least sizes, the scroll bar. |
 | `panel_grab.lua` | The scroll bar, an edge or the title bar dragged: nothing else lights up, shows its marker or is shown in the row, and letting go over a button isn't a click on it. |
 | `panel_collapse.lua` | The title bar's arrow. |
-| `panel_options.lua` | The title bar's button that hides and shows the search box and the boxes: the list in their room, the filter still applied, the least height, each padding. |
+| `panel_options.lua` | The title bar's button that hides and shows the search box and the boxes: the panel shorter by their part, the height kept, the filter still applied, the setting and its shortcut, the button while the panel is collapsed, each padding. |
 | `shortcuts.lua` | Keyboard shortcuts: setting a key, and each shortcut. |
 | `saves.lua` | Loading, a save with the inventory open, the refresher. |
 | `refresher_script.lua` | The file appended to the game's refresher script: the game's own function still runs, the player's pickup is signalled, and the spellbook refills. |
@@ -548,8 +553,11 @@ From 1.3.0:
   under the mouse while digits are deleted; a right-click putting -400 back; the menu's arrow
   beside it.
 - [ ] The title bar's button for the options: the search box and the boxes hidden and shown,
-  the list in their room, the button gold while a hidden search box has text, the panel at
-  its least width and height with them hidden, and the "Filter by name" shortcut showing them.
+  the panel shorter and taller by their part (at its usual height, after a drag of the bottom
+  edge with them hidden, and at its least height), the button gold while a hidden search box
+  has text, dark grey and doing nothing while the panel is collapsed, the "Filter by name"
+  shortcut showing them. The setting "Show filter and options" ticked and unticked in the
+  menu, its shortcut, and "Reset all settings" ticking it again.
 
 ## Ideas not built
 

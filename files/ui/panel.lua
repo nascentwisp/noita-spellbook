@@ -144,23 +144,31 @@ end
 -- Kept in hidden mod settings, so it stays so in later runs. While an edge is dragged (the mouse
 -- held by "resize": the mouse and the size at the press, and which of the two it changes) the
 -- size follows the mouse; what it is when the edge is let go is kept.
-local function panel_size(min_w, min_h_at, usual_h, max_w, max_h)
+-- The height kept is the panel's with its options shown. less: how much shorter the panel is
+-- now (the options' part while they are hidden, else 0); min_h_at, usual_h and the height
+-- returned are the panel's as it is now.
+local function panel_size(min_w, min_h_at, usual_h, max_w, max_h, less)
 	local function fit_w(w) return math.max(min_w, math.min(w, math.max(min_w, max_w))) end
 	local function fit_h(h, min_h) return math.max(min_h, math.min(h, math.max(min_h, max_h))) end
+	local function kept_h()
+		local h = tonumber(SB.setting("panel_height"))
+		if h then return h - less end
+		return usual_h
+	end
 	local w = fit_w(tonumber(SB.setting("panel_width")) or PANEL_W)
 	local r = W.grabbed("resize")
 	if not (r and SB.mouse) then
 		if r then W.let_go() end
-		return w, fit_h(tonumber(SB.setting("panel_height")) or usual_h, min_h_at(w))
+		return w, fit_h(kept_h(), min_h_at(w))
 	end
 	if r.wide then w = fit_w(r.w + math.floor(SB.mouse[1] - r.x + 0.5)) end
 	local min_h = min_h_at(w)
-	local h = fit_h(tonumber(SB.setting("panel_height")) or usual_h, min_h)
+	local h = fit_h(kept_h(), min_h)
 	if r.tall then h = fit_h(r.h + math.floor(SB.mouse[2] - r.y + 0.5), min_h) end
 	if not SB.buttons.left then
 		W.let_go()
 		if r.wide then SB.set_setting("panel_width", tostring(w)) end
-		if r.tall then SB.set_setting("panel_height", tostring(h)) end
+		if r.tall then SB.set_setting("panel_height", tostring(h + less)) end
 		SB.log("spellbook panel made " .. w .. " wide, " .. h .. " tall")
 	end
 	return w, h
@@ -209,21 +217,22 @@ end
 
 SB.set_panel_collapsed = set_panel_collapsed
 
--- The options hidden: the search box and the three boxes aren't drawn, and the page list starts
--- under the title bar's line, in a panel of the same size (kept in a hidden mod setting, so it
--- stays so in later runs). They still apply. Hiding them gives back the search box's keyboard,
--- as the box isn't drawn to do it.
-local function options_hidden() return SB.setting("panel_options_hidden") == true end
-SB.options_hidden = options_hidden
-local function set_options_hidden(player, on)
-	SB.set_setting("panel_options_hidden", on)
-	SB.log("spellbook panel: options " .. (on and "hidden" or "shown"))
-	if on and SB.ui.search_focus then
-		SB.ui.search_focus = false
-		SB.set_controls(player, true)
-	end
+-- The options hidden (the mod setting "Show filter and options" unticked: SB.show_options): the
+-- search box and the three boxes aren't drawn, the page list starts under the title bar's line,
+-- and the panel is shorter by their part, so the list is as tall either way. They still apply.
+-- Hiding them gives back the search box's keyboard, as the box isn't drawn to do it
+-- (SB.draw_panel does the same when the settings menu was what hid them).
+local function drop_search_focus(player)
+	if not SB.ui.search_focus then return end
+	SB.ui.search_focus = false
+	SB.set_controls(player, true)
 end
-SB.set_options_hidden = set_options_hidden
+local function set_show_options(player, on)
+	SB.set_setting("show_options", on)
+	SB.log("spellbook panel: options " .. (on and "shown" or "hidden"))
+	if not on then drop_search_focus(player) end
+end
+SB.set_show_options = set_show_options
 
 -- The arrow at the right end of the title bar: up while the panel is open, down while it is
 -- collapsed; the title grey, white under the mouse. A triangle 7 wide and 4 tall made of 1-pixel
@@ -246,24 +255,27 @@ end
 -- The button for the options, PAD left of the arrow: three lines 7 wide, every other row, from
 -- the top of the title's letters; grey, white under the mouse, and gold while the options are
 -- hidden with text in the search box (a filter that can't be seen). The mouse is on it from PAD
--- left of it to where the arrow's square starts, as tall as the title bar. No tooltip. Returns
--- whether it was pressed, and whether the mouse is on it.
+-- left of it to where the arrow's square starts, as tall as the title bar. No tooltip.
+-- off (the panel is collapsed): it is drawn dark grey and does nothing, chosen in play; its
+-- area is still the button's, not the title bar's, so a press there doesn't drag the panel.
+-- Returns whether it was pressed, and whether the mouse is on it.
 local OPTIONS_W, OPTIONS_ROWS = 7, 3
-local function options_button(gui, right, top, hidden)
+local function options_button(gui, right, top, hidden, off)
 	local ox = right + INSIDE - PAD - ARROW_W - PAD - OPTIONS_W
 	local hovered = W.hit_area(gui, W.ID.OPTIONS_HIT, ox - PAD, top, PAD + OPTIONS_W, TITLE_H, Z_ARROW_HIT)
 	if hovered then SB.hover_ui = true end
-	local color = hovered and W.WHITE or ((hidden and SB.search_text ~= "") and W.GOLD or W.LABEL)
+	local color = W.OFF
+	if not off then color = hovered and W.WHITE or ((hidden and SB.search_text ~= "") and W.GOLD or W.LABEL) end
 	for i = 0, OPTIONS_ROWS - 1 do
 		W.rect(gui, W.ID.OPTIONS + i, ox, top + PAD + 2 * i, OPTIONS_W, 1, 1, Z_ARROW, color)
 	end
-	return hovered and SB.buttons.pressed, hovered
+	return hovered and SB.buttons.pressed and not off, hovered
 end
 
 -- The title bar: an amber strip from the border's line at the panel's top and sides, with
 -- SPELLBOOK in it, PAD from its edges, the button for the options and the arrow; under it a
--- line, unless the panel is collapsed (the border is there then; the button for the options
--- isn't drawn then either). x, y: the panel's area. The strip is stronger under
+-- line, unless the panel is collapsed (the border is there then, and the button for the
+-- options does nothing). x, y: the panel's area. The strip is stronger under
 -- the mouse, and stronger still, with the title white, while the panel has focus. Pressing on
 -- it (not on the arrow or the button) starts a drag; the marker for that is drawn at the mouse
 -- while it is on the bar (not on those) and while the panel is dragged.
@@ -277,13 +289,12 @@ local function title_bar(gui, player, x, y, width, collapsed, focus, hidden)
 	-- (unfocused: the grey of the inventory's own WANDS, ITEMS and SPELLS)
 	W.text(gui, x + PANEL_PAD_X, top + PAD - TEXT_TOP, "SPELLBOOK", focus and W.WHITE or W.LABEL)
 	local pressed, on_arrow = collapse_arrow(gui, x + width, top, collapsed)
-	local options_pressed, on_options = false, false
-	if not collapsed then options_pressed, on_options = options_button(gui, x + width, top, hidden) end
+	local options_pressed, on_options = options_button(gui, x + width, top, hidden, collapsed)
 	if pressed then
 		set_panel_collapsed(player, not collapsed)
 	elseif options_pressed then
-		set_options_hidden(player, not hidden)
-	elseif hovered and SB.buttons.pressed and SB.mouse then
+		set_show_options(player, hidden)
+	elseif hovered and not on_options and SB.buttons.pressed and SB.mouse then
 		W.grab("move", { dx = SB.mouse[1] - x, dy = SB.mouse[2] - y })
 	end
 	if W.grabbed("move") or (hovered and not on_arrow and not on_options) then cursor_mark(gui, "move") end
@@ -329,9 +340,11 @@ function SB.draw_panel(gui, player, sw, sh)
 	-- INSIDE past the area's bottom (so the last card's frame is PAD from it, as from a divider)
 	local bar_h = (TITLE_H - INSIDE) + 1
 	local full_head = bar_h + PAD + LINE_H + PAD + 3 * TEXT_PITCH + 1
-	-- (the options hidden: the title bar and its line alone, the line being the list's divider.
-	-- The panel's usual height is the same either way, so the list has their room)
-	local hidden = options_hidden()
+	-- (the options hidden: the title bar and its line alone, the line being the list's divider,
+	-- and the panel shorter by the options' part, so the list is as tall either way: chosen in
+	-- play)
+	local hidden = not SB.show_options()
+	if hidden then drop_search_focus(player) end
 	local head_h = hidden and bar_h or full_head
 	-- (at its least height the list shows its first line and no more: chosen in play. A line's
 	-- height depends on the panel's width, as its numbers take one row or two)
@@ -341,7 +354,8 @@ function SB.draw_panel(gui, player, sw, sh)
 		return head_h + List.least_height(rows) - INSIDE
 	end
 	local width, full_h = panel_size(min_width(gui), min_h_at,
-		full_head + List.height_of_lines(PANEL_LINES) - INSIDE, math.floor(sw) - 2 * PANEL_BORDER, sh - 2 * PANEL_BORDER)
+		head_h + List.height_of_lines(PANEL_LINES) - INSIDE, math.floor(sw) - 2 * PANEL_BORDER, sh - 2 * PANEL_BORDER,
+		full_head - head_h)
 	local collapsed = panel_collapsed()
 	local height = collapsed and (TITLE_H - PANEL_BORDER) or full_h   -- (collapsed: the title bar, from border to border)
 	-- the page list scrolls when its lines don't all fit; the panel is then wider by the scroll

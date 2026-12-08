@@ -71,7 +71,7 @@ end
 function SB.focus_search(player, code)
 	if SB.ui.search_focus then return end
 	if SB.panel_collapsed() then SB.set_panel_collapsed(player, false) end
-	if SB.options_hidden() then SB.set_options_hidden(player, false) end
+	if not SB.show_options() then SB.set_show_options(player, true) end
 	SB.ui.search_focus = true
 	SB.ui.panel_focus = true   -- (as a click on the box would give the panel)
 	SB.ui.backspace_since = nil

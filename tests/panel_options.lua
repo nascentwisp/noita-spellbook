@@ -1,11 +1,13 @@
 -- The button on the panel's title bar that hides and shows the panel's options: the search box
 -- ("Filter by name") and the three boxes. It is three short lines, PAD left of the collapse
--- arrow. Clicked, the options go and the page list starts right under the title bar's line, in
--- a panel of the same size; clicked again, they are back. Hidden, they still apply: the search
--- box's text keeps filtering, and the button is gold while there is such text, so a filter that
--- can't be seen is still told of. The keyboard shortcut for the search box shows them again.
--- Hiding them gives back the search box's keyboard. It is kept in a hidden mod setting. The
--- button isn't there while the panel is collapsed. A press on it doesn't drag the panel.
+-- arrow. Clicked, the options go and the panel is shorter by their part: the page list starts
+-- right under the title bar's line and is as tall as it was; clicked again, they are back and
+-- the panel as tall as before. Hidden, they still apply: the search box's text keeps filtering,
+-- and the button is gold while there is such text, so a filter that can't be seen is still told
+-- of. It is the mod setting "Show filter and options", so the settings menu does the same as
+-- the button, and it has a keyboard shortcut. The shortcut for the search box shows them again.
+-- Hiding them gives back the search box's keyboard. While the panel is collapsed the button is
+-- still drawn, dark grey, and does nothing. A press on it doesn't drag the panel.
 dofile("tests/support/stubs.lua")
 dofile("tests/support/game_sizes.lua")
 dofile(MOD_ROOT .. "init.lua")
@@ -33,8 +35,17 @@ local function press_options()
   hover_label, hover_xy = HB, title_bar_xy(W.ID.OPTIONS_HIT); step()
   mouse_down = true; step(); mouse_down = false; step(); hover_none(); step(2)
 end
+local function press_arrow()
+  hover_title_arrow(); step(); mouse_down = true; step(); mouse_down = false; step(); hover_none(); step(2)
+end
 local function list_top() return find_label("Projectiles")[4] end
-local HIDDEN = "spellbook.panel_options_hidden"
+local function focus_search_box()
+  local b = find("input")
+  hover_label, hover_xy = HB, { b.x, b.y }; step(); mouse_down = true; step(); mouse_down = false; hover_none(); step()
+end
+local SHOWN = "spellbook.show_options"
+-- the options' part: PAD, the search box 11, PAD, three boxes' letters 6 and PAD each, the divider
+local PART = 4 + 11 + 4 + 3 * 10 + 1
 
 -- Shown ------------------------------------------------------------------------------------------
 local x0, y0, w0, h0 = panel()[2], panel()[3], panel()[4], panel()[5]
@@ -59,18 +70,17 @@ hover_none(); mouse_at_ui(5, 300); step(2)
 
 -- Hidden -----------------------------------------------------------------------------------------
 -- (the search box has the keyboard when the button is pressed)
-local b = find("input")
-hover_label, hover_xy = HB, { b.x, b.y }; step(); mouse_down = true; step(); mouse_down = false; hover_none(); step()
+focus_search_box()
 check(SB.ui.search_focus == true and comps[CONTROLS].f.enabled == false, "(the search box has the keyboard)")
 press_options()
-check(settings[HIDDEN] == true and next_settings[HIDDEN] == true, "clicked: the options are hidden (kept in the setting)")
+check(settings[SHOWN] == false and next_settings[SHOWN] == false, "clicked: the options are hidden (the setting unticked, in the menu too)")
 check(not find("input") and not find_label("[ ] Show unowned") and not find_label("[ ] Merge chapters") and not find_label("[x] Group uses"),
   "no search box and no boxes")
 check(SB.ui.search_focus == false and comps[CONTROLS].f.enabled == true, "the search box gave the keyboard back: controls on")
-check(panel()[2] == x0 and panel()[3] == y0 and panel()[4] == w0 and panel()[5] == h0 and not SB.ui.grab,
-  "the panel is where it was, the same size: the press didn't drag it")
--- (the options' part: PAD, the search box 11, PAD, three boxes' letters 6 and PAD each, the divider)
-check(shown_top - list_top() == 4 + 11 + 4 + 3 * 10 + 1, "the page list starts that much higher: " .. (shown_top - list_top()))
+check(panel()[2] == x0 and panel()[3] == y0 and panel()[4] == w0 and not SB.ui.grab, "the panel is where it was, as wide: the press didn't drag it")
+check(panel()[5] == h0 - PART, "and shorter by the options' part (" .. PART .. "): " .. panel()[5])
+check(shown_top - list_top() == PART, "the page list starts that much higher, so it is as tall as it was: " .. (shown_top - list_top()))
+check(settings["spellbook.panel_height"] == nil, "(no height is kept for that: it is the usual height still)")
 local cover, line = image(W.ID.COVER), image(W.ID.TITLE_LINE)
 check(cover and cover[4] == y0 - 1 and cover.sy * 20 == 15 and line and line[4] == y0 + 13 and not image(W.ID.DIVIDER),
   "the solid top part is the title bar and its line, which is the list's divider now")
@@ -88,33 +98,83 @@ check(find_label("Projectiles") and is(options()[1].color, W.LABEL), "the text e
 
 -- kept when the inventory is closed and opened again
 inventory_open = false; step(2); inventory_open = true; step(3)
-check(not find("input") and settings[HIDDEN] == true, "still hidden when the inventory is opened again")
+check(not find("input") and settings[SHOWN] == false and panel()[5] == h0 - PART, "still hidden when the inventory is opened again")
 
--- the least height: the title bar and the list's first line
+-- the bottom edge dragged while they are hidden: the height kept is the one with the options,
+-- so showing them makes the panel taller by their part again
+local hh = h0 - PART
+mouse_at_ui(x0 + 40, y0 + hh + 1); step(2)
+mouse_down = true; step()
+mouse_at_ui(x0 + 40, y0 + hh + 1 + 20); step()
+mouse_down = false; step()
+mouse_at_ui(5, 300); step(2)
+check(panel()[5] == hh + 20 and settings["spellbook.panel_height"] == tostring(h0 + 20),
+  "the bottom edge dragged 20 down while hidden: 20 taller; the height kept is the one with the options (" .. tostring(settings["spellbook.panel_height"]) .. ")")
+press_options()
+check(settings[SHOWN] == true and find("input") and find_label("[ ] Show unowned"), "clicked again: the options are back")
+check(panel()[5] == h0 + 20 and list_top() == shown_top, "the panel taller by their part, the list where it was with them: " .. panel()[5])
+press_options()
+check(panel()[5] == hh + 20 and settings["spellbook.panel_height"] == tostring(h0 + 20), "hidden again: shorter by their part, the height kept unchanged")
+
+-- the least height: the title bar and the list's first line; with the options, their part more
 SB.set_setting("panel_height", "1"); step(3)
 local least_hidden = panel()[5]
-check(find_label("Projectiles") and least_hidden < h0, "at its least height: the title bar and the list's first line (" .. least_hidden .. " tall)")
-
--- Shown again -----------------------------------------------------------------------------------
+check(find_label("Projectiles") and least_hidden < hh, "at its least height: the title bar and the list's first line (" .. least_hidden .. " tall)")
 press_options()
-check(settings[HIDDEN] == false and find("input") and find_label("[ ] Show unowned"), "clicked again: the options are back")
-check(panel()[5] == least_hidden + 50, "the least height has room for them again: " .. panel()[5])
+check(panel()[5] == least_hidden + PART, "shown: the least height has room for them too: " .. panel()[5])
 SB.set_setting("panel_height", ""); step(3)
-check(panel()[5] == h0 and list_top() == shown_top, "at its usual height the list is where it was")
+check(panel()[5] == h0 and list_top() == shown_top, "at its usual height the panel and the list are as they were")
+
+-- The setting in the settings menu ---------------------------------------------------------------
+-- (unticked there, as the menu does it: the same as the button, the search box's keyboard too)
+focus_search_box()
+check(SB.ui.search_focus == true, "(the search box has the keyboard)")
+settings[SHOWN], next_settings[SHOWN] = false, false; step(2)
+check(not find("input") and panel()[5] == h0 - PART and SB.ui.search_focus == false and comps[CONTROLS].f.enabled == true,
+  "unticked in the settings menu: hidden, the panel shorter, the search box's keyboard given back")
+settings[SHOWN], next_settings[SHOWN] = true, true; step(2)
+check(find("input") and panel()[5] == h0, "ticked there: shown")
+
+-- The keyboard shortcut ---------------------------------------------------------------------------
+local KEY = 18
+settings["spellbook.key_show_options"] = tostring(KEY)
+local function press_key() keys_down[KEY] = true; step(); keys_down[KEY] = nil; step(2) end
+press_key()
+check(settings[SHOWN] == false and not find("input"), "its shortcut: hidden")
+press_key()
+check(settings[SHOWN] == true and find("input"), "again: shown")
 
 -- the shortcut for the search box shows them
 press_options()
 check(not find("input"), "(hidden)")
 SB.focus_search(PLAYER, 9); step(3)
-check(settings[HIDDEN] == false and find("input") and SB.ui.search_focus == true, "the shortcut for the search box: the options are shown, the box has the keyboard")
+check(settings[SHOWN] == true and find("input") and SB.ui.search_focus == true, "the shortcut for the search box: the options are shown, the box has the keyboard")
 SB.ui.search_focus = false; SB.set_controls(PLAYER, true); step(2)
 
--- Collapsed: no button --------------------------------------------------------------------------
-hover_title_arrow(); step(); mouse_down = true; step(); mouse_down = false; step(); hover_none(); step(2)
-check(settings["spellbook.panel_collapsed"] == true and #options() == 0 and not image(W.ID.OPTIONS_HIT) and #arrow() == 4,
-  "the panel collapsed: the arrow alone")
-hover_title_arrow(); step(); mouse_down = true; step(); mouse_down = false; step(); hover_none(); step(2)
-check(#options() == 3 and find("input"), "expanded: the button again, the options as they were")
+-- Collapsed: the button dark grey, doing nothing ------------------------------------------------
+press_arrow()
+check(settings["spellbook.panel_collapsed"] == true and #arrow() == 4, "(the panel collapsed)")
+local c = options()
+check(#c == 3 and c[1].x == o[1].x and c[1].y == o[1].y and is(c[1].color, W.OFF) and is(c[3].color, W.OFF),
+  "the button is still there, in the same place, dark grey")
+hover_label, hover_xy = HB, title_bar_xy(W.ID.OPTIONS_HIT); mouse_at_ui(c[1].x + 3, c[1].y + 2); step(2)
+check(is(options()[1].color, W.OFF) and not image(W.ID.CURSOR_MARK), "under the mouse: dark grey still, with no marker for moving the panel")
+mouse_down = true; step()
+check(not SB.ui.grab, "pressed: the panel isn't dragged")
+mouse_down = false; step(); hover_none(); mouse_at_ui(5, 300); step(2)
+check(settings[SHOWN] == true and settings["spellbook.panel_collapsed"] == true and settings["spellbook.panel_pos"] == x0 .. "," .. y0,
+  "and nothing changed: the options as they were, the panel collapsed, where it was")
+press_key()
+check(settings[SHOWN] == true, "its shortcut does nothing either while the panel is collapsed")
+-- (hidden with text in the search box: not gold while collapsed)
+settings[SHOWN] = false; SB.set_search(PLAYER, "s2"); step(3)
+check(is(options()[1].color, W.OFF), "hidden with text in the search box: dark grey while collapsed, not gold")
+SB.set_search(PLAYER, ""); settings[SHOWN] = true; step(3)
+press_arrow()
+check(#options() == 3 and is(options()[1].color, W.LABEL) and find("input"), "expanded: the button grey again, the options as they were")
+press_options()
+check(settings[SHOWN] == false, "and it is a button again")
+press_options()
 
 -- At every padding the title, the button and the arrow fit, PAD apart, at the panel's least width
 SB.set_setting("panel_width", "1")
@@ -126,12 +186,24 @@ for p = 2, 8 do
     "padding " .. p .. ", least width (" .. panel()[4] .. "): the title, PAD or more, the button, PAD, the arrow, PAD, the border's line")
   local hit = image(W.ID.OPTIONS_HIT)
   check(hit and hit[3] == o[1].x - p and hit[4] == panel()[3] - 1, "its area for the mouse: from PAD left of it to the arrow's, as tall as the title bar")
+  -- hidden and shown at this padding: the panel's height differs by the options' part
+  local shown_h = panel()[5]
+  settings[SHOWN] = false; step(2)
+  check(shown_h - panel()[5] == p + 11 + p + 3 * (6 + p) + 1, "padding " .. p .. ": hidden, the panel is shorter by the options' part: " .. (shown_h - panel()[5]))
+  settings[SHOWN] = true; step(2)
 end
 SB.set_setting("panel_pad", 4); SB.set_setting("panel_width", "")
 
--- the hidden setting in settings.lua
+-- The settings menu: the setting, ticked to begin with, and its shortcut ------------------------
 load_settings()
-local found
-for _, st in ipairs(mod_settings) do if st.id == "panel_options_hidden" then found = st end end
-check(found and found.hidden == true and found.value_default == false and found.scope == MOD_SETTING_SCOPE_RUNTIME, "settings.lua has it as a hidden setting, off to begin with")
+local by_id = {}
+local function walk(list) for _, st in ipairs(list) do if st.id then by_id[st.id] = st end; if st.settings then walk(st.settings) end end end
+walk(mod_settings)
+local st = by_id.show_options
+check(st and not st.hidden and st.value_default == true and st.ui_name == "Show filter and options" and st.scope == MOD_SETTING_SCOPE_RUNTIME,
+  "settings.lua has it as a tick box, \"Show filter and options\", ticked to begin with")
+for l in (st.ui_description .. "\n"):gmatch("(.-)\n") do check(#l <= 74, "its tooltip's lines fit in the menu: " .. #l) end
+local key = by_id.key_show_options
+check(key and key.ui_name == "Show filter and options" and key.value_default == "", "and a shortcut of the same name, with no key to begin with")
+check(by_id.panel_options_hidden == nil, "(no hidden setting for it)")
 print("\nall checks passed")

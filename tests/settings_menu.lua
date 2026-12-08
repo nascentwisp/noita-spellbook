@@ -33,7 +33,7 @@ check(settings["spellbook.merge_categories"] == nil, "(Merge chapters has no val
 
 -- settings changed: a button. Each kind of setting, a shortcut, and the panel's place and size
 local CHANGED = {
-  merge_categories = true, group_uses = false, show_unowned = false, show_locked = true, uses_order = "fewest", on_store = "keep",
+  merge_categories = true, group_uses = false, show_unowned = false, show_locked = true, uses_order = "fewest", on_store = "keep", show_options = false,
   panel_z = "-650", panel_pad = 6.4, key_store_all = "10", key_search = "9", keep_log = false,
   panel_pos = "100,80", panel_width = "150", panel_height = "120",
 }

@@ -92,7 +92,10 @@ end
 -- The panel's layer ----------------------------------------------------------------------------
 -- A whole number, typed. Its line is a button, as a shortcut's is: "Panel layer (z-index): -400".
 -- Click it, then type: digits, "-" to put the number under zero or back over it, Backspace. What
--- is typed is the setting at once, so the panel can be watched as it changes. Enter, a second
+-- is typed is the setting at once, so the panel can be watched as it changes. A digit or
+-- Backspace held down repeats, as in the panel's search box (files/ui/search.lua: the same
+-- timing, written again here as this file loads none of the mod's): the key that went down
+-- last, until it is let go. "-" doesn't: it would flip the sign back and forth. Enter, a second
 -- click, or the mouse leaving the line ends the typing; ended with no number there, the default
 -- is put back. Right-click for the default. (Not the game's own text box for a setting: that
 -- one has no right-click, and the menu's arrow for the line under the mouse is drawn between
@@ -109,12 +112,21 @@ for i = 1, 9 do
 	DIGIT_KEYS[#DIGIT_KEYS + 1] = { 88 + i, tostring(i) }
 end
 
+-- (the keys that repeat: Backspace, which has no digit, and the digits)
+local LAYER_KEYS = { { KEY_BACKSPACE } }
+for _, k in ipairs(DIGIT_KEYS) do LAYER_KEYS[#LAYER_KEYS + 1] = k end
+local REPEAT_DELAY, REPEAT_EVERY = 18, 3   -- a key held: drawings of the line before it repeats, and between repeats
+
 local typing_layer = false   -- the line was clicked: keys go to it
+local layer_drawn = 0        -- how many times the line was drawn (once a frame): the clock for a held key
+local layer_held = nil       -- the key that repeats: { key = one of LAYER_KEYS, since =, last = }
 
 local function layer_ui(_, gui, _, im_id, setting)
 	local key = mod_id .. "." .. setting.id
 	local value = tostring(ModSettingGetNextValue(key) or setting.value_default)
 	local label = setting.ui_name .. ": " .. value
+	layer_drawn = layer_drawn + 1
+	if not typing_layer then layer_held = nil end
 	if typing_layer then
 		label = label .. "_"
 		local least = GuiGetTextDimensions(gui, setting.ui_name .. ": " .. string.rep("0", LAYER_LENGTH) .. "_")
@@ -140,16 +152,30 @@ local function layer_ui(_, gui, _, im_id, setting)
 		done()
 	elseif typing_layer and InputIsKeyJustDown then
 		local typed = value
-		if InputIsKeyJustDown(KEY_BACKSPACE) then typed = string.sub(typed, 1, -2) end
+		local function press(k)
+			if not k[2] then
+				typed = string.sub(typed, 1, -2)
+			elseif #typed < LAYER_LENGTH then
+				typed = typed .. k[2]
+			end
+		end
+		if layer_held and not (InputIsKeyDown and InputIsKeyDown(layer_held.key[1])) then layer_held = nil end
+		for _, k in ipairs(LAYER_KEYS) do
+			if InputIsKeyJustDown(k[1]) then
+				press(k)
+				layer_held = { key = k, since = layer_drawn, last = layer_drawn }
+			end
+		end
+		if layer_held and layer_drawn - layer_held.since >= REPEAT_DELAY and layer_drawn - layer_held.last >= REPEAT_EVERY then
+			press(layer_held.key)
+			layer_held.last = layer_drawn
+		end
 		if InputIsKeyJustDown(KEY_MINUS) or InputIsKeyJustDown(KEY_KEYPAD_MINUS) then
 			if string.sub(typed, 1, 1) == "-" then
 				typed = string.sub(typed, 2)
 			elseif #typed < LAYER_LENGTH then
 				typed = "-" .. typed
 			end
-		end
-		for _, k in ipairs(DIGIT_KEYS) do
-			if InputIsKeyJustDown(k[1]) and #typed < LAYER_LENGTH then typed = typed .. k[2] end
 		end
 		if typed ~= value then set(typed) end
 		if InputIsKeyJustDown(KEY_ENTER) or InputIsKeyJustDown(KEY_KEYPAD_ENTER) then

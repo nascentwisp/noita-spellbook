@@ -232,5 +232,36 @@ hover_label = line("-400"); click = { match = line("-400") }; draw()
 tap(KEY["1"], "-400_")
 hover_label = nil; draw(); draw()
 check(z() == "-4001" and find("button", line("-4001")), "the mouse off the line: the typing is over, -4001 kept")
+-- A digit or Backspace held down repeats, as in the panel's search box: after 18 drawings of
+-- the line, then every 3. "-" doesn't (it would flip the sign back and forth)
+-- (a key held for n drawings, the mouse staying on the line as it changes)
+local function hold(code, n)
+  for i = 1, n do
+    hover_label = line(z() .. "_"); just_down[code] = (i == 1) or nil; keys_down[code] = true; draw()
+  end
+  just_down = {}; keys_down[code] = nil
+  hover_label = line(z() .. "_"); draw()
+end
+settings["spellbook.panel_z"], next_settings["spellbook.panel_z"] = "-4", "-4"
+hover_label = line("-4"); click = { match = line("-4") }; draw()
+hold(KEY["7"], 18)
+check(z() == "-47", "a digit held for 18 drawings: typed once so far: " .. z())
+hold(KEY["7"], 25)
+check(z() == "-477777", "held longer: typed, then again after 18 and every 3 after that, up to seven characters: " .. z())
+hold(KEY.back, 25)
+check(z() == "-47", "Backspace held as long: four characters gone: " .. z())
+hold(KEY["-"], 40)
+check(z() == "47", "- held: the sign changes once, it doesn't repeat: " .. z())
+-- a key that was let go doesn't go on repeating, and one still down when the typing starts does nothing
+tap(KEY["1"], "47_")
+for _ = 1, 30 do hover_label = line(z() .. "_"); draw() end
+check(z() == "471", "a key pressed and let go: typed once: " .. z())
+tap(KEY.enter, "471_")
+keys_down[KEY["2"]] = true
+hover_label = line("471"); click = { match = line("471") }; draw()
+for _ = 1, 30 do hover_label = line(z() .. "_"); draw() end
+keys_down[KEY["2"]] = nil
+check(z() == "471", "a key held since before the click: nothing typed: " .. z())
+tap(KEY.enter, "471_")
 settings["spellbook.panel_z"], next_settings["spellbook.panel_z"] = nil, nil
 print("\nall checks passed")

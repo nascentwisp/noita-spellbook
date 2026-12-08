@@ -45,9 +45,11 @@ function SB.key_type(key) return tonumber(string.match(key or "", "^(%d+):")) en
 -- (the card shown); both nil for a spell you don't have. With "Group uses" unticked an entry is
 -- one group: { id, group, groups = { group }, one_group = true }. A page's entries are by slot:
 -- an item's slot holds SB.RESERVED (no spell). With no pages at all, the one page is an empty
--- one, "none": "No pages yet", or with text in the search box, "No matching spells".
+-- one, "none": "All pages hidden", or with text in the search box, "No matching spells".
+-- (There are no pages only while something hides them: with unowned spells shown, as they
+-- are to begin with, every spell has a slot.)
 
-local EMPTY = { key = "none", number = 1, name = "No pages yet", entries = {} }
+local EMPTY = { key = "none", number = 1, name = "All pages hidden", entries = {} }
 local NO_MATCH = { key = "none", number = 1, name = "No matching spells", entries = {} }
 SB.RESERVED = { reserved = true }   -- the entry for a slot no page uses (an item's, or the open slot)
 

@@ -10,10 +10,10 @@ dofile(MOD_ROOT .. "init.lua")
 dofile("tests/support/helpers.lua")
 step()
 inventory_open = true; step(3)
-check(#SB.layout().pages == 0 and find_text("No spells yet") and row_str() == "", "an empty spellbook: no pages, an empty row")
-local label, none = find("text", "Page:"), find("text", "No pages yet")
+check(#SB.layout().pages == 0 and find_text("All spells hidden") and row_str() == "", "an empty spellbook: no pages, an empty row")
+local label, none = find("text", "Page:"), find("text", "All pages hidden")
 check(label and none and none[4] == label[4] and none[3] > label[3] and not find_text("^No spells$"),
-  "above the row: Page: No pages yet")
+  "above the row: Page: All pages hidden")
 
 SB.add("SPLITTER", -1, 2); SB.add("LIGHT_BULLET", -1, 1); step(3)
 check(page_str("0:1") == "LIGHT_BULLET#-1 SPLITTER#-1", "Projectiles 1, in the game's order: " .. page_str("0:1"))

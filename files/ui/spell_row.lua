@@ -43,7 +43,7 @@ end
 
 -- "Page: Projectiles 1", the name gold for the selected page and the hover yellow while looking
 -- at another by resting the mouse on its name (the same yellow as that name); with no pages at
--- all, "Page: No pages yet", the name grey. Then "Store all:
+-- all, "Page: All pages hidden", the name grey. Then "Store all:
 -- Held wand / All wands", at the right end of the spell row (or after the page name, if it is
 -- long).
 local function toolbar(gui, player, snap, x, y)

@@ -27,6 +27,8 @@ Not released yet.
   it scrolls, a chapter at its bottom edge shows once it is wholly in view.
 - A new button in the mod's settings, "Reset all settings", puts every setting back to its
   default.
+- With no spell to list, the panel reads "All spells hidden" and the line above the SPELLS
+  inventory "Page: All pages hidden", in place of "No spells yet" and "No pages yet".
 - The setting "Panel layer (z-index)" is a line you click and then type a number into, in
   place of a text box; a right-click on it puts -400 back. The button "Reset panel layer
   (z-index)" is gone.

@@ -199,8 +199,10 @@ it define.
   controls still apply, so the button is gold while they are hidden with text in the search
   box. `SB.focus_search` shows them again; hiding them gives back the search box's keyboard
   (`SB.draw_panel` does that too, for the menu). While the panel is collapsed the button is
-  drawn dark grey (`W.OFF`) and does nothing, nor does its shortcut (chosen in play); its
-  area is still its own, so a press there doesn't drag the panel.
+  drawn faded and does nothing, nor does its shortcut (chosen in play); its area is still
+  its own, so a press there doesn't drag the panel. Faded is its grey drawn see-through, so
+  it is a paler shade of the title bar behind it however strong the bar is (a fixed dark grey
+  looked bad on the bar lit under the mouse).
 - **Focus.** The panel has focus (`SB.ui.panel_focus`) from a press of either mouse button on
   it until a press anywhere else, or the inventory closing; the "Filter by name" shortcut gives it too.
   With focus a brighter line is drawn over its border (`focus_frame`), its title bar is
@@ -555,7 +557,7 @@ From 1.3.0:
 - [ ] The title bar's button for the options: the search box and the boxes hidden and shown,
   the panel shorter and taller by their part (at its usual height, after a drag of the bottom
   edge with them hidden, and at its least height), the button gold while a hidden search box
-  has text, dark grey and doing nothing while the panel is collapsed, the "Filter by name"
+  has text, faded and doing nothing while the panel is collapsed, the "Filter by name"
   shortcut showing them. The setting "Show filter and options" ticked and unticked in the
   menu, its shortcut, and "Reset all settings" ticking it again.
 

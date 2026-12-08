@@ -7,7 +7,8 @@
 -- of. It is the mod setting "Show filter and options", so the settings menu does the same as
 -- the button, and it has a keyboard shortcut. The shortcut for the search box shows them again.
 -- Hiding them gives back the search box's keyboard. While the panel is collapsed the button is
--- still drawn, dark grey, and does nothing. A press on it doesn't drag the panel.
+-- still drawn, faded (its grey, see-through, so it is a paler shade of whatever the title bar
+-- is behind it), and does nothing. A press on it doesn't drag the panel.
 dofile("tests/support/stubs.lua")
 dofile("tests/support/game_sizes.lua")
 dofile(MOD_ROOT .. "init.lua")
@@ -23,7 +24,7 @@ local function rows_of(id, n)
   local rows = {}
   for i = 0, n - 1 do
     local w = image(id + i)
-    if w then rows[#rows + 1] = { x = w[3], y = w[4], width = math.floor(w.sx * 20 + 0.5), color = w.color } end
+    if w then rows[#rows + 1] = { x = w[3], y = w[4], width = math.floor(w.sx * 20 + 0.5), color = w.color, alpha = w[5] } end
   end
   table.sort(rows, function(a, b) return a.y < b.y end)
   return rows
@@ -31,6 +32,8 @@ end
 local function options() return rows_of(W.ID.OPTIONS, 3) end
 local function arrow() return rows_of(W.ID.ARROW, 4) end
 local function is(color, c) return color and color[1] == c[1] and color[2] == c[2] and color[3] == c[3] end
+-- faded: the button's own grey, see-through
+local function faded(row) return is(row.color, W.LABEL) and row.alpha == 0.35 end
 local function press_options()
   hover_label, hover_xy = HB, title_bar_xy(W.ID.OPTIONS_HIT); step()
   mouse_down = true; step(); mouse_down = false; step(); hover_none(); step(2)
@@ -54,7 +57,7 @@ check(#o == 3 and o[1].width == 7 and o[2].width == 7 and o[3].width == 7 and o[
   "the button: three lines 7 wide, every other row")
 check(o[1].x + 7 + 4 == a[4].x and o[1].y == find("text", "SPELLBOOK")[4] + 2,
   "PAD (4) left of the collapse arrow, from the top of the title's letters")
-check(is(o[1].color, W.LABEL), "grey, as the arrow is")
+check(is(o[1].color, W.LABEL) and o[1].alpha == 1 and not faded(o[1]), "grey, as the arrow is, and solid")
 check(find("input") and find_label("[ ] Show unowned") and find_label("[ ] Merge chapters") and find_label("[x] Group uses"), "the options are shown to begin with")
 local shown_top = list_top()
 local no_tip = true
@@ -151,14 +154,15 @@ SB.focus_search(PLAYER, 9); step(3)
 check(settings[SHOWN] == true and find("input") and SB.ui.search_focus == true, "the shortcut for the search box: the options are shown, the box has the keyboard")
 SB.ui.search_focus = false; SB.set_controls(PLAYER, true); step(2)
 
--- Collapsed: the button dark grey, doing nothing ------------------------------------------------
+-- Collapsed: the button faded, doing nothing ----------------------------------------------------
 press_arrow()
 check(settings["spellbook.panel_collapsed"] == true and #arrow() == 4, "(the panel collapsed)")
 local c = options()
-check(#c == 3 and c[1].x == o[1].x and c[1].y == o[1].y and is(c[1].color, W.OFF) and is(c[3].color, W.OFF),
-  "the button is still there, in the same place, dark grey")
+check(#c == 3 and c[1].x == o[1].x and c[1].y == o[1].y and faded(c[1]) and faded(c[2]) and faded(c[3]),
+  "the button is still there, in the same place, faded: its grey, see-through")
+check(W.OFF == nil, "(no grey of its own: a fixed grey looked bad on the title bar lit under the mouse)")
 hover_label, hover_xy = HB, title_bar_xy(W.ID.OPTIONS_HIT); mouse_at_ui(c[1].x + 3, c[1].y + 2); step(2)
-check(is(options()[1].color, W.OFF) and not image(W.ID.CURSOR_MARK), "under the mouse: dark grey still, with no marker for moving the panel")
+check(faded(options()[1]) and not image(W.ID.CURSOR_MARK), "under the mouse: faded still, with no marker for moving the panel")
 mouse_down = true; step()
 check(not SB.ui.grab, "pressed: the panel isn't dragged")
 mouse_down = false; step(); hover_none(); mouse_at_ui(5, 300); step(2)
@@ -168,10 +172,10 @@ press_key()
 check(settings[SHOWN] == true, "its shortcut does nothing either while the panel is collapsed")
 -- (hidden with text in the search box: not gold while collapsed)
 settings[SHOWN] = false; SB.set_search(PLAYER, "s2"); step(3)
-check(is(options()[1].color, W.OFF), "hidden with text in the search box: dark grey while collapsed, not gold")
+check(faded(options()[1]), "hidden with text in the search box: faded while collapsed, not gold")
 SB.set_search(PLAYER, ""); settings[SHOWN] = true; step(3)
 press_arrow()
-check(#options() == 3 and is(options()[1].color, W.LABEL) and find("input"), "expanded: the button grey again, the options as they were")
+check(#options() == 3 and is(options()[1].color, W.LABEL) and options()[1].alpha == 1 and find("input"), "expanded: the button solid grey again, the options as they were")
 press_options()
 check(settings[SHOWN] == false, "and it is a button again")
 press_options()

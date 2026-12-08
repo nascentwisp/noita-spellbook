@@ -40,7 +40,8 @@ Not released yet.
   boxes and shows them again; the panel is shorter while they are hidden. They still
   apply while hidden. It has a setting, "Show panel options", and a keyboard shortcut.
 - A new button in the mod's settings, "Reset all settings", puts every setting back to its
-  default.
+  default. It leaves the panel's position and size and your favorites alone: each has a
+  button of its own.
 - Taking the Unlimited Spells perk now gives the spells it never makes unlimited (Black hole
   is one) their full uses in the spellbook, as the game does for the ones you carry. If the
   perk is taken away again, every limited-use spell in the spellbook is at its full uses.

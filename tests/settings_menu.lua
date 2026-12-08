@@ -24,7 +24,7 @@ for id, i in pairs(order) do
   if not st.not_setting and not st.hidden then check(i < order.reset_all, id .. " is above it") end
 end
 check(order.reset_all < order.heading_log and order.reset_all < order.version, "it is above the log and the version")
-local TIP = "This button resets every setting of the mod to its default, including the\nkeyboard shortcuts, the panel's position and size, and your favorites."
+local TIP = "This button resets every setting of the mod to its default,\nincluding the keyboard shortcuts. The panel's position and size\nand your favorites are left alone: each has a button of its own."
 for line in (TIP .. "\n"):gmatch("(.-)\n") do check(#line <= 74, "its tooltip's lines fit in the menu: " .. #line) end
 local function draw() gui_log = {}; reset.ui_fn("spellbook", 1, false, 1, reset) end
 
@@ -36,13 +36,19 @@ check(text and not find("button", "Reset all settings") and find_tip(TIP, "^%(Ev
 -- (a tick box that was never touched has no value: that is its default too)
 check(settings["spellbook.merge_categories"] == nil, "(Merge chapters has no value yet)")
 
--- settings changed: a button. Each kind of setting, a shortcut, the panel's place and size, and
--- the favourite spells
+-- settings changed: a button. Each kind of setting, and a shortcut
 local CHANGED = {
   merge_categories = true, group_uses = false, show_unowned = false, show_locked = true, uses_order = "fewest", on_store = "keep", show_options = false, only_faves = true,
   panel_z = "-650", panel_pad = 6.4, key_store_all = "10", key_search = "9", keep_log = false,
-  panel_pos = "100,80", panel_width = "150", panel_height = "120", faves = "BOMB,DAMAGE",
 }
+-- (the panel's place and size and the favourite spells have buttons of their own: not reset here)
+local OWN_BUTTON = { panel_pos = "100,80", panel_width = "150", panel_height = "120", faves = "BOMB,DAMAGE" }
+local function kept()
+  for id, v in pairs(OWN_BUTTON) do
+    if settings["spellbook." .. id] ~= v or next_settings["spellbook." .. id] ~= v then return false end
+  end
+  return true
+end
 local function change() for id, v in pairs(CHANGED) do settings["spellbook." .. id], next_settings["spellbook." .. id] = v, v end end
 local function all_default()
   for id in pairs(CHANGED) do
@@ -53,6 +59,10 @@ local function all_default()
 end
 -- (the panel's being collapsed and the log's lines aren't settings to reset)
 settings["spellbook.panel_collapsed"], settings["spellbook.log_view"] = true, "a line"
+for id, v in pairs(OWN_BUTTON) do settings["spellbook." .. id], next_settings["spellbook." .. id] = v, v end
+draw()
+check(find("text", "Reset all settings") and not find("button", "Reset all settings"),
+  "the panel moved and resized, and two favourites: still greyed out (those aren't its to reset)")
 for id in pairs(CHANGED) do
   settings["spellbook." .. id], next_settings["spellbook." .. id] = CHANGED[id], CHANGED[id]
   draw()
@@ -72,6 +82,7 @@ check(find("button", "Click again to reset all settings") and not find("button",
 click = { match = "Click again to reset all settings" }; draw()
 check(all_default() == nil, "the second click: every setting at its default, in the menu too (" .. tostring(all_default()) .. ")")
 check(settings["spellbook.panel_collapsed"] == true and settings["spellbook.log_view"] == "a line", "the panel stays collapsed, and the log's lines stay")
+check(kept(), "the panel's place and size and the favourites stay as they were, in the menu too")
 click = nil; draw()
 check(find("text", "Reset all settings") and not find("button", "Reset all settings"), "and it is greyed out again")
 
@@ -84,6 +95,7 @@ hover_label = "Reset all settings"; click = { match = hover_label }; draw()
 check(all_default() ~= nil, "a click then: still nothing reset")
 click = nil; hover_label = nil; draw()
 for id in pairs(CHANGED) do settings["spellbook." .. id], next_settings["spellbook." .. id] = nil, nil end
+for id in pairs(OWN_BUTTON) do settings["spellbook." .. id], next_settings["spellbook." .. id] = nil, nil end
 
 -- Remove all favorites: under "Favorites only". Plain grey text while there is no favourite; a
 -- button while there are some, which asks for a second click and then removes them all

@@ -235,14 +235,13 @@ local function shortcut(id, name, description)
 end
 
 -- Reset all settings --------------------------------------------------------------------------
--- A button that puts every setting back to its default: the ones the menu lists, the keyboard
--- shortcuts (no key), the panel's place and size and the favourite spells (none). It asks for
--- a second click with the mouse
+-- A button that puts every setting back to its default: the ones the menu lists and the
+-- keyboard shortcuts (no key). Not the panel's place and size or the favourite spells, which
+-- have buttons of their own (chosen in play). It asks for a second click with the mouse
 -- still on it, so that one click by mistake changes nothing; while every setting is at its
 -- default it is dark grey text. (The game's own menu also resets a single setting on a
 -- right-click; nothing in the menu says so, which is why the tooltip here does.)
 
-local RESET_HIDDEN = { panel_pos = true, panel_width = true, panel_height = true, faves = true }   -- the hidden settings it resets too
 
 -- A button that asks for a second click: clicked once it reads `again` until it is clicked
 -- again or the mouse leaves it. True on the second click. (armed: which button was clicked
@@ -260,7 +259,7 @@ end
 local function resettable()
 	local list = {}
 	for _, s in ipairs(mod_settings) do
-		if s.id and not s.not_setting and s.value_default ~= nil and (not s.hidden or RESET_HIDDEN[s.id]) then
+		if s.id and not s.not_setting and s.value_default ~= nil and not s.hidden then
 			list[#list + 1] = { mod_id .. "." .. s.id, s.value_default }
 		end
 	end
@@ -496,7 +495,7 @@ mod_settings =
 	{
 		id = "reset_all",
 		ui_name = "Reset all settings",
-		ui_description = "This button resets every setting of the mod to its default, including the\nkeyboard shortcuts, the panel's position and size, and your favorites.",
+		ui_description = "This button resets every setting of the mod to its default,\nincluding the keyboard shortcuts. The panel's position and size\nand your favorites are left alone: each has a button of its own.",
 		not_setting = true,
 		ui_fn = reset_all_ui,
 	},

@@ -77,8 +77,7 @@ A spell you have no copy of (a faded slot) can be a favorite too.
   no favorite is stored without being shown.
 - Only a click on the star counts: dragging a card by that corner moves the card as usual.
 - Your favorites are kept with the mod's settings, so they are the same in every run. The
-  settings' "Remove all favorites" button removes every star at once, and "Reset all settings"
-  does too.
+  settings' "Remove all favorites" button removes every star at once.
 
 ## Moving spells
 
@@ -269,7 +268,7 @@ In the game's Mods menu, under the mod's settings:
 | Panel padding | 4 | The space around and between the things in the panel, from 2 to 8. |
 | + Keyboard shortcuts | (folded) | A key for each button. See [Keyboard shortcuts](#keyboard-shortcuts). |
 | Keep a log | On | Records what the spellbook does, for [reporting a problem](#reporting-a-problem). |
-| Reset all settings | (a button) | Puts every setting back to its default, the keyboard shortcuts and the panel's position and size too, and removes your favorites. It asks for a second click. A right-click on a single setting resets only that one. |
+| Reset all settings | (a button) | Puts every setting back to its default, the keyboard shortcuts too. It asks for a second click. The panel's position and size and your favorites are left alone: each has a button of its own. A right-click on a single setting resets only that one. |
 | + Log | (folded) | The log's last 30 lines, for a screenshot. |
 | Version | | The version of the mod you have. |
 

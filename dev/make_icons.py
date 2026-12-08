@@ -121,16 +121,17 @@ marker(MOVE, "move.png")
 
 # files/gfx/star.png: the star at the top-right corner of a spell's slot in the spell row, which
 # marks the spell as a favourite (files/ui/spell_row.lua): white with the same dark outline, so
-# it shows on any spell's picture; the mod tints it amber for a favourite. Its top point is 3
-# wide in its second row (chosen in play: 1 wide for both rows, it looked like a short line).
+# it shows on any spell's picture; the mod tints it amber for a favourite. Its top point is 2
+# wide, so the star is 8 wide (chosen in play: 1 wide, the point looked like a short line; 1
+# then 3 wide, a triangle, looked worse).
 STAR = [
-    "...w...",
-    "..www..",
-    "wwwwwww",
-    ".wwwww.",
-    "..www..",
-    ".ww.ww.",
-    ".w...w.",
+    "...ww...",
+    "...ww...",
+    "wwwwwwww",
+    ".wwwwww.",
+    "..wwww..",
+    ".ww..ww.",
+    ".w....w.",
 ]
 marker(STAR, "star.png")
 

@@ -70,7 +70,8 @@ it define.
   has no pages and isn't listed.
 - **Favourites** are the hidden mod setting `faves`: the spells' IDs in order, with commas
   between them. A mod setting and not a value of the run, so they are the same in every run;
-  the settings menu's "Remove all favorites" and "Reset all settings" empty it. `SB.faves()` gives them as a set, `SB.set_fave` (view.lua)
+  the settings menu's "Remove all favorites" empties it, and "Reset all settings" leaves it
+  alone, as it does the panel's place and size (chosen in play: each has a button of its own). `SB.faves()` gives them as a set, `SB.set_fave` (view.lua)
   changes them.
 - **Selection.** `SB.selected` is the selected page's key. `SB.line_page[type]` is the number
   of each line's page that was selected last (`SB.keep_line_page`), kept for every line
@@ -194,7 +195,7 @@ it define.
   only there to hide things). The game still reports clicks on a button's hidden part, so a
   partly hidden button only acts with the mouse in the list (`acts`).
 - **The stars** (`stars` in spell_row.lua). Each slot of the page shown that has a spell, a
-  card's or a faded one's, has a star at its top-right corner (`star.png`, 9 x 9 with its
+  card's or a faded one's, has a star at its top-right corner (`star.png`, 10 x 9 with its
   outline), drawn 3 up and 3 right of the slot box's corner (chosen in play: further from the
   middle of the spell's picture, where a card is pressed to drag it), so that over half of it
   is outside the box. A favourite's is amber and always drawn; another's is
@@ -568,7 +569,8 @@ From 1.3.0:
 - [ ] A spell stored while the search box's text leaves it out: stored, on no page, flying to
   the title bar.
 - [ ] The settings menu's "Reset all settings": a button once a setting is changed, a second
-  click to reset, and the menu showing the defaults afterwards.
+  click to reset, and the menu showing the defaults afterwards; the panel's place and size
+  and the favourites left as they were.
 - [ ] "Hide unowned spells" ticked in 1.2.2 carried over as "Show unowned spells" unticked,
   in the menu and in a run.
 - [ ] The settings menu's line "Panel layer (z-index)": a click, then digits, "-" and
@@ -593,10 +595,9 @@ From 1.3.0:
   menu, its shortcut, and "Reset all settings" ticking it again.
 - [ ] Favourites: the star at a slot's top-right corner, partly outside it (faint white with
   the mouse on the slot, white on the star, amber and always shown once clicked), on cards
-  and on faded slots, how it looks over a card's picture and over the next card's edge; a
-  click on its part above the row doing nothing else in the game; a card dragged by
+  and on faded slots, its picture with the top point 2 wide; a card dragged by
   that corner not counting as a click; the settings menu's "Remove all favorites" (its
-  second click, greyed out with none) and "Reset all settings" removing them; "Favorites only" ticked and unticked, with the
+  second click, greyed out with none); "Favorites only" ticked and unticked, with the
   filter box and the other boxes; a star clicked off while it is ticked; the favourites
   still there in a new run.
 

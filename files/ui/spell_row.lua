@@ -190,23 +190,23 @@ end
 -- The star is partly on a card the game drags, so a click is a press and a release, both on
 -- the star, with the mouse not moved as far as lifts the card (DRAG_START): a card dragged by
 -- that corner isn't a click. Where the mouse is comes from its position (W.mouse_in). No tooltip.
--- The picture (dev/make_icons.py) is 9 x 9: a star 7 x 7 with a dark outline. It is drawn
+-- The picture (dev/make_icons.py) is 10 x 9: a star 8 x 7 with a dark outline. It is drawn
 -- STAR_OUT up and right of where its corner would be the slot box's (chosen in play: further
 -- from the middle of the spell's picture, where a card is pressed to drag it): the star then
 -- reaches 1 into the next card's background on the right (its border), and starts 1 above
 -- the card's own.
 local STAR = "mods/spellbook/files/gfx/star.png"
-local STAR_SIZE = 9
+local STAR_W, STAR_H = 10, 9
 local STAR_OUT = 3
 local STAR_FAINT = 0.5
 local function stars(gui, player, snap, entries)
 	local function star_pos(slot)
 		local x, y = W.slot_pos(snap, slot)
-		return x + W.SLOT_BOX - STAR_SIZE + STAR_OUT, y - STAR_OUT, x, y
+		return x + W.SLOT_BOX - STAR_W + STAR_OUT, y - STAR_OUT, x, y
 	end
 	local function on_star(slot)
 		local sx, sy = star_pos(slot)
-		return W.mouse_in(sx, sy, STAR_SIZE, STAR_SIZE)
+		return W.mouse_in(sx, sy, STAR_W, STAR_H)
 	end
 	local function spell_in(slot)
 		local en = entries[slot]   -- (a slot no page uses has an entry with no spell)

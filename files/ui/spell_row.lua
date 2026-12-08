@@ -186,13 +186,16 @@ end
 -- The star at the top-right corner of a spell's slot: every slot of the page shown, a spell's
 -- you have or a faded one. A favourite's (SB.is_fave) is amber and always drawn: see-through
 -- (STAR_REST) until the mouse is on its slot or on the star, so that it doesn't stand out on
--- the spells' pictures, and brightens as every star does under the mouse (being tried in
+-- the spells' pictures, and brightens as every star does under the mouse (chosen in
 -- play; at first only a spell's you have none of was see-through). Any other is
 -- drawn only while the mouse is on its slot or on the star: white, faint until the mouse is on
 -- the star itself. A click on it makes the spell a favourite, or no longer one.
 -- The star is partly on a card the game drags, so a click is a press and a release, both on
 -- the star, with the mouse not moved as far as lifts the card (DRAG_START): a card dragged by
--- that corner isn't a click. Where the mouse is comes from its position (W.mouse_in). No tooltip.
+-- that corner isn't a click. Nor is a click with Left Shift held, at the press or the release:
+-- that is the game's Shift-click, which moves the spell to a wand (seen in play: it took the
+-- spell out of the favourites as well).
+-- Where the mouse is comes from its position (W.mouse_in). No tooltip.
 -- The picture (dev/make_icons.py) is 9 x 9: a star 7 x 7 with a dark outline. It is drawn
 -- STAR_OUT up and right of where its corner would be the slot box's (chosen in play: further
 -- from the middle of the spell's picture, where a card is pressed to drag it): the star then
@@ -218,6 +221,10 @@ local function stars(gui, player, snap, entries)
 	end
 	-- the click: let go on the star it was pressed on (SB.ui.star_press), without having dragged
 	local press = SB.ui.star_press
+	local shift = InputIsKeyDown(SB.KEY_LSHIFT)
+	if press and shift then
+		SB.ui.star_press, press = nil, nil
+	end
 	if press and not SB.buttons.left then
 		SB.ui.star_press = nil
 		local dx, dy = SB.mouse and SB.mouse[1] - press.from[1] or DRAG_START, SB.mouse and SB.mouse[2] - press.from[2] or 0
@@ -232,7 +239,7 @@ local function stars(gui, player, snap, entries)
 			local sx, sy, x, y = star_pos(i)
 			local over = on_star(i)
 			local on_slot = over or W.mouse_in(x, y, W.SLOT_BOX, W.SLOT_BOX)
-			if over and SB.buttons.pressed then
+			if over and SB.buttons.pressed and not shift then
 				SB.ui.star_press = { id = id, slot = i, from = { SB.mouse[1], SB.mouse[2] } }
 			end
 			if SB.is_fave(id) then

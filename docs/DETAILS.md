@@ -75,7 +75,8 @@ A spell you have no copy of (a faded slot) can be a favorite too.
 - Tick "Favorites only" in the panel and every chapter holds only your favorites. While it
   is ticked, a spell whose star you click off leaves the pages, and a spell you store that is
   no favorite is stored without being shown.
-- Only a click on the star counts: dragging a card by that corner moves the card as usual.
+- Only a click on the star counts: dragging a card by that corner moves the card as usual,
+  and so does a Shift-click there.
 - Your favorites are kept with the mod's settings, so they are the same in every run. The
   settings' "Remove all favorites" button removes every star at once.
 

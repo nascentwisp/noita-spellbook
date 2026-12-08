@@ -118,6 +118,19 @@ hover_none(); mouse_at_ui(sx1 + 4, sy1 + 1); step(); mouse_down = true; step(); 
 ok(SB.is_fave("LIGHT_BULLET") and drawn(1, 1, W.AMBER), "a click on the star's part above the slot: a favourite")
 click_star(1)
 ok(not SB.is_fave("LIGHT_BULLET") and settings[FAVES] == "BOMB", "(and no favourite again)")
+
+-- with Left Shift held a click on a card is the game's Shift-click, which moves the spell to a
+-- wand: it isn't a click on the star too (seen in play: it took the spell out of the
+-- favourites as well). Right Shift isn't the game's key for it
+keys_down[225] = true; click_star(2); click_star(1); keys_down[225] = nil; step()
+ok(SB.is_fave("BOMB") and not SB.is_fave("LIGHT_BULLET") and settings[FAVES] == "BOMB",
+  "the stars clicked with Left Shift held: the favourite stays one, the other spell isn't made one")
+mouse_on_star(2); step(); mouse_down = true; step(); keys_down[225] = true; step(); mouse_down = false; step(2); keys_down[225] = nil
+ok(SB.is_fave("BOMB"), "Left Shift pressed between the press and the release: no click either")
+keys_down[229] = true; click_star(1); keys_down[229] = nil; step()
+ok(SB.is_fave("LIGHT_BULLET"), "with Right Shift held: a click as usual")
+click_star(1)
+ok(not SB.is_fave("LIGHT_BULLET") and settings[FAVES] == "BOMB", "(and no favourite again)")
 ok(row_str() == before and where("LIGHT_BULLET").total == 2 and where("BOMB").total == 1, "the row and the copies as they were")
 
 -- while a button is held, no star appears under the mouse (a card is being dragged over the slot)

@@ -1,7 +1,8 @@
 -- Favourite spells. Every spell's slot of the page shown in the spell row has a star at its
 -- top-right corner, partly outside the slot (up and to the right): not drawn until the mouse is on the slot (white, faint; full white with the
 -- mouse on the star itself). A click on it makes the spell a favourite: its star is amber, and
--- drawn wherever the mouse is. A click again and it is no favourite. The favourites are kept
+-- drawn wherever the mouse is (faded on a spell you have none of, until the mouse is on its
+-- slot). A click again and it is no favourite. The favourites are kept
 -- in a mod setting, so for every run. The panel's box "Favorites only" (under "Show unowned"),
 -- ticked, leaves only the favourite spells on the pages.
 dofile("tests/support/stubs.lua")
@@ -147,6 +148,17 @@ mouse_on_slot(acid); hover_none(); step()
 ok(drawn(acid, 0.5), "the mouse on the faded spell: its star")
 mouse_on_star(acid); hover_none(); step(); mouse_down = true; step(); mouse_down = false; step(2)
 ok(settings[FAVES] == "ACID_TRAIL,BOMB" and drawn(acid, 1, W.AMBER), "clicked: a spell you have none of is a favourite")
+-- its star is faded while the mouse is elsewhere (the spell's picture is faded too), and full
+-- with the mouse on its slot or on the star
+mouse_away(); step()
+ok(drawn(acid, 0.5, W.AMBER) and drawn(2, 1, W.AMBER), "the mouse away: the faded spell's star is amber and faded; a favourite you have keeps its star full")
+mouse_on_slot(acid); hover_none(); step()
+ok(drawn(acid, 1, W.AMBER), "the mouse on the faded spell's slot: its star full amber")
+local ax, ay = at_star(acid)
+mouse_at_ui(ax + 4, ay + 1); step()
+ok(drawn(acid, 1, W.AMBER), "the mouse on the star's part above the slot: full amber")
+mouse_on_slot(2); step()
+ok(drawn(acid, 0.5, W.AMBER), "the mouse on another slot: faded again")
 mouse_away(); step()
 
 -- a page looked at by resting the mouse on its name: that page's stars
@@ -173,7 +185,7 @@ ok(page_str("0:1") == "BOMB#3 -ACID_TRAIL" and row_str() == "BOMB#3", "only the 
 ok(not SB.layout().by_type[2][1] and not SB.layout().by_type[6][1] and not find_label("Proj. modifiers") and not find_label("Projectile modifiers"),
   "a chapter with no favourite isn't listed")
 ok(where("LIGHT_BULLET").total == 2 and where("DAMAGE").total == 1 and group("LIGHT_BULLET", -1).count == 2, "the other spells' copies are still in the spellbook")
-ok(drawn(1, 1, W.AMBER) and drawn(2, 1, W.AMBER), "both slots' stars amber")
+ok(drawn(1, 1, W.AMBER) and drawn(2, 0.5, W.AMBER), "both slots' stars amber, the faded spell's faded")
 
 -- a spell stored meanwhile that is no favourite: stored, on no page
 in_wand("DAMAGE", -1, 0)

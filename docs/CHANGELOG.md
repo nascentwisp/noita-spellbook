@@ -10,9 +10,11 @@ Not released yet.
 
 - The search box is now "Filter by name": while it has text, every chapter holds only the
   spells whose names contain it, and a chapter with none isn't listed. There is no Search
-  Results chapter any more: with "Merge chapters" ticked the results are together on All's
-  pages, and without it they stay in their own chapters. You stay on the page you are on
+  Results chapter any more: with "Merge chapters" ticked the results are together on the
+  pages of All spells, and without it they stay in their own chapters. You stay on the page you are on
   while it has spells left, and clearing the box leaves you on the page you are on.
+- While the filter box has text it has an "x" at its right end: click it to clear the box.
+- The chapter "All" is now "All spells".
 - A chapter no longer remembers a page that went away: it is on its last page then, and stays
   there if it gets more pages again.
 - A new box, "Group uses", ticked to begin with. Unticked, a spell has a slot for each number

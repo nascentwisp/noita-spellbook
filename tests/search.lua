@@ -130,6 +130,48 @@ hint = find_text("^Filter by name%.%.%.$")
 check(hint and hint[3] == b.x + 2 and hint[4] == b.y, "empty with the keyboard: it still says Filter by name..., in the same place, until something is typed")
 tap(CODES.d)
 check(SB.search_text == "d", "so typing can start again straight away: " .. SB.search_text)
+
+-- the "x" at the box's right end while it has text: a left click on it empties the box, and
+-- the keyboard stays where it was. It is grey, white under the mouse, and has no tooltip
+do
+  local W = SB.widgets
+  local function hit() for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == W.ID.SEARCH_CLEAR_HIT then return w end end end
+  local function mark() for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == "x" then return w end end end
+  local function is(color, c) return color and color[1] == c[1] and color[2] == c[2] and color[3] == c[3] end
+  local function over_x() local h = hit(); hover_label, hover_xy = HB, { h[3], h[4] } end
+  -- (with the keyboard: where the mouse is comes from its position, as for the right-click)
+  local m, h = mark(), hit()
+  check(m and m[3] == b.x + b.w - 2 - (GuiGetTextDimensions(nil, "x")) and m[4] == b.y and is(m.color, W.DIM),
+    "text in the box: an x at its right end, as far in as the text is on the left, on the text's line, grey")
+  check(h and h[3] == b.x + b.w - 11 and h[4] == b.y and math.floor(h.sx * W.HITBOX_SIZE + 0.5) == 11,
+    "its area for the mouse: a square as tall as the box, at the box's right end")
+  for i, w in ipairs(gui_log) do
+    if w == h then check(not (gui_log[i + 1] and gui_log[i + 1][1] == "tooltip"), "it has no tooltip") end
+  end
+  mouse_at_ui(b.x + b.w - 5, b.y + 5); step(2)
+  check(is(mark().color, W.WHITE), "the mouse on it while the box has the keyboard: white")
+  mouse_down = true; step(); mouse_down = false; step(2)
+  check(SB.search_text == "" and SB.ui.search_focus == true and comps[CONTROLS].f.enabled == false,
+    "clicked while the box has the keyboard: emptied, and the box keeps the keyboard")
+  check(not mark() and not hit() and find_text("^Filter by name%.%.%.$"), "the box empty: no x, and it says Filter by name...")
+  tap(CODES.b)
+  check(SB.search_text == "b" and mark(), "typed again: the x is back")
+  -- (a click on the rest of the box gives the keyboard back, as before)
+  mouse_at_ui(b.x + 10, b.y + 5); step(); mouse_down = true; step(); mouse_down = false; step(2)
+  check(SB.search_text == "b" and not SB.ui.search_focus, "a click on the rest of the box: the keyboard given back, the text kept")
+  -- without the keyboard: the game says the mouse is on it
+  mouse_at_ui(5, 300); step(2)
+  check(is(mark().color, W.DIM), "(the mouse elsewhere: grey)")
+  local page = SB.selected
+  over_x(); step(2)
+  check(is(mark().color, W.WHITE), "the mouse on it: white")
+  mouse_down = true; step(); mouse_down = false; hover_none(); step(3)
+  check(SB.search_text == "" and not SB.ui.search_focus and comps[CONTROLS].f.enabled == true and SB.selected == page,
+    "clicked without the keyboard: emptied, the box doesn't take the keyboard, and the page stays")
+  check(not mark() and not hit(), "and the x is gone")
+  type_text("d")
+  mouse_at_ui(b.x + 10, b.y + 5); step()
+end
 mouse_down = true; step(); mouse_down = false; step(); type_text(""); mouse_down = true; step(); mouse_down = false; step(2)
 
 -- the keyboard: controls off while the box has it

@@ -59,7 +59,7 @@ it define.
   first (the card shown); neither for a faded spell. With "Group uses" unticked an entry is
   one group (`one_group`). Entry n is always slot n: a slot no page uses (`SB.reserved`) holds
   `SB.RESERVED`.
-- **Page types.** 0 to 7 are the spell types; 10 (`SB.ALL`) is the All line. `SB.LIST_ORDER` is
+- **Page types.** 0 to 7 are the spell types; 10 (`SB.ALL`) is the line "All spells". `SB.LIST_ORDER` is
   the order of the page list's lines. (8 and 9 were the search results and copies pages of
   versions before 1.3.0; a run saved on one loads on the first page.)
 - **What is on the pages** comes from four things in the panel, all applied in `SB.layout()`
@@ -558,6 +558,9 @@ From 1.3.0:
   typed; Enter, a second click and the mouse leaving the line ending it; the line staying
   under the mouse while digits are deleted; a right-click putting -400 back; the menu's arrow
   beside it.
+- [ ] The search box's "x": there while the box has text, white under the mouse, a click on
+  it emptying the box with and without the keyboard (the keyboard staying where it was), and
+  how it looks beside text long enough to reach it.
 - [ ] The title bar's button for the options: the search box and the boxes hidden and shown,
   the panel shorter and taller by their part (at its usual height, after a drag of the bottom
   edge with them hidden, and at its least height), the button gold while a hidden search box

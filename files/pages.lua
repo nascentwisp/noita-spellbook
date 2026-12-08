@@ -2,7 +2,7 @@
 --
 -- Pages are never stored: SB.layout() is the one place they are worked out. Each spell type has
 -- its own pages (with "Merge chapters" ticked, every spell is on the pages of one line,
--- "All", in the same order), in the game's spell order, one spell row (SB.capacity slots) to a
+-- "All spells", in the same order), in the game's spell order, one spell row (SB.capacity slots) to a
 -- page. Four things in the panel decide what is on them. Two say which spells are listed:
 --   * the search box ("Filter by name"): while it has text (SB.search_text), only the spells
 --     whose name holds it;
@@ -25,7 +25,7 @@ SB.LIST_ORDER = { 10, 0, 1, 2, 3, 4, 5, 6, 7 }   -- the order of the lines in th
 SB.TYPE_NAMES = {
 	[0] = "Projectiles", "Static projectiles", "Projectile modifiers", "Multicasts", "Materials",
 	"Other", "Utility", "Passives",
-	[SB.ALL] = "All",
+	[SB.ALL] = "All spells",
 }
 -- The shorter names the page list shows where the panel is too narrow for the full ones (the
 -- game's own short forms, from a spell's tooltip). Everything else uses the full names.

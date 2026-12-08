@@ -88,6 +88,7 @@ W.ID = {
 	FIRST_NUM = 600, ROW_BUTTON = 620,  -- + type: a line's "0", and the button over its card
 	PAGE_COUNT = 640,                   -- + type: the counter of a line with too many pages, while it is a button
 	LIST_HIT = 700, TITLE_HIT = 720, SEARCH_HIT = 740,   -- + 0..19: see hit_area
+	SEARCH_CLEAR_HIT = 760,             -- the "x" at the search box's right end
 	SLOT_HITBOX = 1000, SLOT_FADED = 2000,               -- + slot
 	FLIGHT = 3000,                      -- + 2 * n, + 1: a stored spell flying to where it went (flights.lua)
 	PAGE = 10000,                       -- + type * 1000 + page number

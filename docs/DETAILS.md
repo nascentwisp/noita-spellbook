@@ -35,8 +35,8 @@ page holds 15 spells, one slot per spell, and a chapter's pages are numbered fro
   locked spells" setting.
 - With "Show unowned" unticked, only the spells you have get slots, so the pages close up, and
   a chapter you have no spells of isn't there.
-- With "Merge chapters" ticked there is one chapter instead, All ("All 0", "All 1", ...): every
-  spell, the types one after another.
+- With "Merge chapters" ticked there is one chapter instead, All spells ("All spells 0", "All
+  spells 1", ...): every spell, the types one after another.
 - A chapter has only as many pages as it needs. Projectile modifiers is the longest: 143
   spells, 10 pages.
 - If the page you are on stops existing (its last spell left), the last page of its chapter is
@@ -178,7 +178,7 @@ its usual size.
 Click the filter box under the panel's title bar ("Filter by name...") and type part of a
 spell's name. While the box has text, every chapter holds only the spells whose names contain
 it, including ones you don't have (while "Show unowned" is ticked), and a chapter with no such
-spell isn't listed. With "Merge chapters" ticked they are all on All's pages.
+spell isn't listed. With "Merge chapters" ticked they are all on the pages of All spells.
 
 - Typing only filters the pages: you stay on the page you are on while there is such a page.
   If it is filtered away you are on the chapter's last page, or on the first page there is if
@@ -190,7 +190,9 @@ spell isn't listed. With "Merge chapters" ticked they are all on All's pages.
   and the game's own keys are switched off, so typing doesn't also switch wands.
 - Click again, or press Enter or Escape, to give the keyboard back. Closing the inventory does
   too. The text stays until you clear it.
-- Right-click the box to clear it.
+- While the box has text it has an "x" at its right end: click it to clear the box. A
+  right-click anywhere on the box clears it too. Neither changes whether the box has the
+  keyboard.
 - A spell stored while the text leaves it out is in the spellbook, on no page until the box is
   cleared.
 - Keys are read by their position, so another keyboard layout types what a QWERTY keyboard
@@ -233,7 +235,7 @@ In the game's Mods menu, under the mod's settings:
 
 | Setting | Default | What it does |
 |---|---|---|
-| Merge chapters | Off | One chapter, "All", instead of one for each spell type. The same as the box in the panel. |
+| Merge chapters | Off | One chapter, "All spells", instead of one for each spell type. The same as the box in the panel. |
 | Group uses | On | One slot for a spell, whatever uses its copies have left. Off: a slot for each number of uses left. The same as the box in the panel. |
 | Show limited-uses spells with | Most uses on top | Which copy of a limited-uses spell its slot shows, and the order of its slots with Group uses off. |
 | Show unowned spells | On | Faded slots for spells you have no copy of. The same as the box in the panel. |

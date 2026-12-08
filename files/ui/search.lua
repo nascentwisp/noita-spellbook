@@ -4,7 +4,8 @@
 -- switched off (SB.set_controls, in cards.lua).
 --
 -- Clicking the box gives it the keyboard; clicking again (anywhere), Enter or Escape gives the
--- keyboard back, and so does closing the inventory. A right-click on it clears it. While it is
+-- keyboard back, and so does closing the inventory. A right-click on it clears it, and so does
+-- a left click on the "x" at its right end, which is there while it has text. While it is
 -- empty it says "Filter by name...", until something is typed, with the keyboard too (chosen in
 -- play), exactly where typed text is drawn (measured in screenshots: the same left
 -- edge, the text's top at the box's top). It has no tooltip: one would cover the box (it
@@ -124,11 +125,25 @@ function SB.draw_search_box(gui, player, x, y, w)
 
 	local typed = type_keys(SB.search_text, had_focus)
 
+	-- The "x" at the box's right end while it has text: a left click on it empties the box, and
+	-- the keyboard stays where it was (as with the right-click). It is drawn where a letter
+	-- typed there would be, as far in from the box's right edge as the text is from its left,
+	-- grey, white under the mouse. The mouse is on it in a square as tall as the box. While the
+	-- box has the keyboard, whether the mouse is on it comes from the mouse's position (see
+	-- below). It has no tooltip.
+	local on_clear = false
+	if SB.search_text ~= "" then
+		on_clear = W.hit_area(gui, W.ID.SEARCH_CLEAR_HIT, x + w - bh, by, bh, bh, W.z - 4)
+		if had_focus then on_clear = W.mouse_in(x + w - bh, by, bh, bh) end
+		W.text(gui, x + w - 2 - W.text_width(gui, "x"), by, "x", on_clear and W.WHITE or W.DIM, W.z - 1)
+	end
+	local clear = on_clear and SB.buttons.pressed
+
 	local focus = had_focus
 	-- A left click elsewhere gives the keyboard back. While the box has it, any left click does:
 	-- with the player's controls off, the game's GUI may not follow the mouse (seen in play: a
 	-- click elsewhere wasn't seen as elsewhere), so where the click was can't be trusted.
-	if SB.buttons.pressed then
+	if SB.buttons.pressed and not clear then
 		if had_focus then focus = false else focus = hovered == true end
 	end
 	if InputIsKeyDown(KEY_RETURN) or InputIsKeyDown(KEY_KP_ENTER) or InputIsKeyDown(KEY_ESCAPE) then focus = false end
@@ -145,6 +160,10 @@ function SB.draw_search_box(gui, player, x, y, w)
 	if SB.buttons.right_pressed and on_box and typed ~= "" then
 		typed = ""
 		SB.log("search box: cleared (right-click)")
+	end
+	if clear then
+		typed = ""
+		SB.log("search box: cleared (its x)")
 	end
 	if typed ~= SB.search_text then SB.set_search(player, typed) end
 	if SB.search_text == "" then W.text(gui, x + 2, by, "Filter by name...", W.DIM, W.z - 1) end

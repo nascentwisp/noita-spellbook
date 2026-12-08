@@ -74,10 +74,10 @@ click = { match = "[ ] Merge chapters" }; step(4)
 pnl = find("panel")
 local FIRST, LAST = "\194\171", "\194\187"
 local first, last, total = find("text", FIRST), find("button", LAST), find("text", "/30")
-check(#SB.layout().by_type[SB.ALL] == 31 and nums("All") == "" and total and find("text", "00") and find("button", ">"),
+check(#SB.layout().by_type[SB.ALL] == 31 and nums("All spells") == "" and total and find("text", "00") and find("button", ">"),
   "Merge chapters: the All line's 31 pages: no numbers, '< 00/30 >' instead")
-check(first and last and first[3] == find("button", "All")[3] and last[3] + 6 == px + pw - 3
-  and last[4] == label_y("All") + 9,
+check(first and last and first[3] == find("button", "All spells")[3] and last[3] + 6 == px + pw - 3
+  and last[4] == label_y("All spells") + 9,
   "its arrows under the name, from the name's left edge to 4 from the border's line on the right")
 check(find("text", "<")[3] - first[3] == 6 + 2, "at this width their parts are 2 apart (3 apart would not fit)")
 settings["spellbook.panel_width"] = tostring(pw + 4); step(2)

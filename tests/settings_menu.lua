@@ -11,6 +11,11 @@ load_settings()
 local by_id, order = {}, {}
 for i, st in ipairs(mod_settings) do if st.id then by_id[st.id], order[st.id] = st, i end end
 
+-- The order of the first settings (the author's own): "Group uses" right above the setting for
+-- which of a slot's copies is shown, then "Show unowned spells" and "Show locked spells"
+local FIRST = { "merge_categories", "group_uses", "uses_order", "show_unowned", "show_locked", "on_store" }
+for i, id in ipairs(FIRST) do check(order[id] == i, "setting " .. i .. " in the menu is " .. id .. " (it is number " .. tostring(order[id]) .. ")") end
+
 -- Reset all settings: after every setting, above the log
 local reset = by_id.reset_all
 check(reset and reset.not_setting and reset.ui_name == "Reset all settings", "the menu has a line \"Reset all settings\", which isn't a setting itself")

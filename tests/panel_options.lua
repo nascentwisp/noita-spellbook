@@ -206,7 +206,7 @@ walk(mod_settings)
 local st = by_id.show_options
 check(st and not st.hidden and st.value_default == true and st.ui_name == "Show panel options" and st.scope == MOD_SETTING_SCOPE_RUNTIME,
   "settings.lua has it as a tick box, \"Show panel options\", ticked to begin with")
-for l in (st.ui_description .. "\n"):gmatch("(.-)\n") do check(#l <= 74, "its tooltip's lines fit in the menu: " .. #l) end
+check(st.ui_description == "Show the options section of the SPELLBOOK panel", "its tooltip, in the author's own wording: " .. st.ui_description)
 local key = by_id.key_show_options
 check(key and key.ui_name == "Show panel options" and key.value_default == "", "and a shortcut of the same name, with no key to begin with")
 check(by_id.panel_options_hidden == nil, "(no hidden setting for it)")

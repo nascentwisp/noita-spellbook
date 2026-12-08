@@ -277,6 +277,14 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
+		id = "uses_order",
+		ui_name = "Show limited-uses spells with",
+		ui_description = "When limited-uses spells are grouped in a single slot of the SPELLS\ninventory, the mod has to decide what order to show them in.\nEither copies with most uses left should be shown on top,\nor copies with least uses left.\n(You can also untick 'Group uses' to give each number of uses left\na slot of its own.)",
+		value_default = "most",
+		values = { { "most", "Most uses on top" }, { "fewest", "Least uses on top" } },
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
 		id = "show_unowned",
 		ui_name = "Show unowned spells",
 		ui_description = "Show placeholders in the SPELLS inventory for spells you don't own",
@@ -288,14 +296,6 @@ mod_settings =
 		ui_name = "Show locked spells",
 		ui_description = "Show spells you haven't unlocked yet in the SPELLBOOK panel",
 		value_default = false,
-		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
-	{
-		id = "uses_order",
-		ui_name = "Show limited-uses spells with",
-		ui_description = "When limited-uses spells are grouped in a single slot of the SPELLS\ninventory, the mod has to decide what order to show them in.\nEither copies with most uses left should be shown on top,\nor copies with least uses left.\n(You can also untick 'Group uses' to give each number of uses left\na slot of its own.)",
-		value_default = "most",
-		values = { { "most", "Most uses on top" }, { "fewest", "Least uses on top" } },
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
@@ -339,7 +339,7 @@ mod_settings =
 		-- button on its title bar changes it too
 		id = "show_options",
 		ui_name = "Show panel options",
-		ui_description = "Show the 'Filter by name' bar and the three options under it\nin the SPELLBOOK panel",
+		ui_description = "Show the options section of the SPELLBOOK panel",
 		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},

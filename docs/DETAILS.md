@@ -235,11 +235,11 @@ In the game's Mods menu, under the mod's settings:
 |---|---|---|
 | Merge chapters | Off | One chapter, "All", instead of one for each spell type. The same as the box in the panel. |
 | Group uses | On | One slot for a spell, whatever uses its copies have left. Off: a slot for each number of uses left. The same as the box in the panel. |
+| Show limited-uses spells with | Most uses on top | Which copy of a limited-uses spell its slot shows, and the order of its slots with Group uses off. |
 | Show unowned spells | On | Faded slots for spells you have no copy of. The same as the box in the panel. |
 | Show locked spells | Off | With Show unowned on, also slots for spells you haven't unlocked. |
-| Show limited-uses spells with | Most uses on top | Which copy of a limited-uses spell its slot shows, and the order of its slots with Group uses off. |
 | Upon storing a spell | Switch to that spell's page | Or "Keep the currently selected page". |
-| Show panel options | On | The filter box and the three boxes in the panel. The same as the button left of the arrow on its title bar. |
+| Show panel options | On | The panel's options section: the filter box and the three boxes. The same as the button left of the arrow on its title bar. |
 | Reset panel position and size | (a button) | Puts the panel back in its usual place at its usual size. |
 | Panel layer (z-index) | -400 | The layer the panel is drawn at, for when another mod's interface is in front of it or behind it. A lower number is further in front; below about -500 the panel covers the game's tooltips. Click the line, then type a number; Enter, or moving the mouse off the line, ends the typing. A right-click puts -400 back. |
 | Panel padding | 4 | The space around and between the things in the panel, from 2 to 8. |

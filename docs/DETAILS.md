@@ -260,15 +260,15 @@ In the game's Mods menu, under the mod's settings:
 | Show unowned spells | On | Faded slots for spells you have no copy of. The same as the box in the panel. |
 | Show locked spells | Off | With Show unowned on, also slots for spells you haven't unlocked. |
 | Favorites only | Off | Only your [favorites](#favorites) are listed. The same as the box in the panel. |
-| Remove all favorites | (a button) | Makes no spell a favorite. It asks for a second click. |
 | Upon storing a spell | Switch to that spell's page | Or "Keep the currently selected page". |
 | Show panel options | On | The panel's options section: the filter box and the four boxes. The same as the button left of the arrow on its title bar. |
-| Reset panel position and size | (a button) | Puts the panel back in its usual place at its usual size. |
 | Panel layer (z-index) | -400 | The layer the panel is drawn at, for when another mod's interface is in front of it or behind it. A lower number is further in front; below about -500 the panel covers the game's tooltips. Click the line, then type a number; Enter, or moving the mouse off the line, ends the typing. A right-click puts -400 back. |
 | Panel padding | 4 | The space around and between the things in the panel, from 2 to 8. |
 | + Keyboard shortcuts | (folded) | A key for each button. See [Keyboard shortcuts](#keyboard-shortcuts). |
 | Keep a log | On | Records what the spellbook does, for [reporting a problem](#reporting-a-problem). |
-| Reset all settings | (a button) | Puts every setting back to its default, the keyboard shortcuts too. It asks for a second click. The panel's position and size and your favorites are left alone: each has a button of its own. A right-click on a single setting resets only that one. |
+| Reset all settings | (a button) | Puts every setting back to its default, the keyboard shortcuts too. It asks for a second click. The panel's position and size and your favorites are left alone: each has a button of its own, under this one. A right-click on a single setting resets only that one. |
+| Reset panel position and size | (a button) | Puts the panel back in its usual place at its usual size. |
+| Remove all favorites | (a button) | Makes no spell a favorite. It asks for a second click. |
 | + Log | (folded) | The log's last 30 lines, for a screenshot. |
 | Version | | The version of the mod you have. |
 

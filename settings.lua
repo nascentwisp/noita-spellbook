@@ -361,13 +361,6 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
-		id = "remove_faves",
-		ui_name = "Remove all favorites",
-		ui_description = "This button removes the star from every spell\nyou have marked as a favorite.",
-		not_setting = true,
-		ui_fn = remove_faves_ui,
-	},
-	{
 		-- (hidden: the favourite spells, their ids with commas between them. Kept here and not with
 		-- a run, so they are the same in every run)
 		id = "faves",
@@ -421,29 +414,6 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
-		id = "reset_panel_pos",
-		ui_name = "Reset panel position and size",
-		ui_description = "The SPELLBOOK panel can be dragged around by its title bar,\nand resized by dragging the bottom right edges and corner.\nThis button resets the size and position to the default.",
-		not_setting = true,
-		-- a button while the panel has been moved or resized; dark grey text otherwise
-		ui_fn = function(_, gui, _, im_id, setting)
-			local function set(key) local v = ModSettingGetNextValue(key) return v ~= nil and v ~= "" end
-			if set(PANEL_POS) or set(PANEL_WIDTH) or set(PANEL_HEIGHT) then
-				if GuiButton(gui, im_id, mod_setting_group_x_offset, 0, setting.ui_name) then
-					for _, key in ipairs({ PANEL_POS, PANEL_WIDTH, PANEL_HEIGHT }) do
-						ModSettingSetNextValue(key, "", false)
-						ModSettingSet(key, "")
-					end
-				end
-				GuiTooltip(gui, setting.ui_description, "")
-			else
-				GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
-				GuiText(gui, mod_setting_group_x_offset, 0, setting.ui_name)
-				GuiTooltip(gui, setting.ui_description, "(The panel is already at its default size and position.)")
-			end
-		end,
-	},
-	{
 		-- the spellbook panel's layer (files/ui/widgets.lua: W.read_panel_z); not a whole number: the usual
 		id = "panel_z",
 		ui_name = "Panel layer (z-index)",
@@ -495,9 +465,41 @@ mod_settings =
 	{
 		id = "reset_all",
 		ui_name = "Reset all settings",
-		ui_description = "This button resets every setting of the mod to its default,\nincluding the keyboard shortcuts. The panel's position and size\nand your favorites are left alone: each has a button of its own.",
+		ui_description = "This button resets every setting of the mod to its default,\nincluding the keyboard shortcuts. The panel's position and size\nand your favorites are left alone: each has a button of its own below.",
 		not_setting = true,
 		ui_fn = reset_all_ui,
+	},
+	-- (the two buttons for what "Reset all settings" leaves alone, right under it: the author's
+	-- own order)
+	{
+		id = "reset_panel_pos",
+		ui_name = "Reset panel position and size",
+		ui_description = "The SPELLBOOK panel can be dragged around by its title bar,\nand resized by dragging the bottom right edges and corner.\nThis button resets the size and position to the default.",
+		not_setting = true,
+		-- a button while the panel has been moved or resized; dark grey text otherwise
+		ui_fn = function(_, gui, _, im_id, setting)
+			local function set(key) local v = ModSettingGetNextValue(key) return v ~= nil and v ~= "" end
+			if set(PANEL_POS) or set(PANEL_WIDTH) or set(PANEL_HEIGHT) then
+				if GuiButton(gui, im_id, mod_setting_group_x_offset, 0, setting.ui_name) then
+					for _, key in ipairs({ PANEL_POS, PANEL_WIDTH, PANEL_HEIGHT }) do
+						ModSettingSetNextValue(key, "", false)
+						ModSettingSet(key, "")
+					end
+				end
+				GuiTooltip(gui, setting.ui_description, "")
+			else
+				GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
+				GuiText(gui, mod_setting_group_x_offset, 0, setting.ui_name)
+				GuiTooltip(gui, setting.ui_description, "(The panel is already at its default size and position.)")
+			end
+		end,
+	},
+	{
+		id = "remove_faves",
+		ui_name = "Remove all favorites",
+		ui_description = "This button removes the star from every spell\nyou have marked as a favorite.",
+		not_setting = true,
+		ui_fn = remove_faves_ui,
 	},
 	heading("log", "Log"),
 	{ id = "log_lines", ui_name = "The log's last lines", ui_description = "", not_setting = true, ui_fn = log_ui },

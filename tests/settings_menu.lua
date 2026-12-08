@@ -13,7 +13,7 @@ for i, st in ipairs(mod_settings) do if st.id then by_id[st.id], order[st.id] = 
 
 -- The order of the first settings (the author's own): "Group uses" right above the setting for
 -- which of a slot's copies is shown, then "Show unowned spells" and "Show locked spells"
-local FIRST = { "merge_categories", "group_uses", "uses_order", "show_unowned", "show_locked", "only_faves", "remove_faves", "faves", "on_store" }
+local FIRST = { "merge_categories", "group_uses", "uses_order", "show_unowned", "show_locked", "only_faves", "faves", "on_store" }
 for i, id in ipairs(FIRST) do check(order[id] == i, "setting " .. i .. " in the menu is " .. id .. " (it is number " .. tostring(order[id]) .. ")") end
 
 -- Reset all settings: after every setting, above the log
@@ -24,7 +24,10 @@ for id, i in pairs(order) do
   if not st.not_setting and not st.hidden then check(i < order.reset_all, id .. " is above it") end
 end
 check(order.reset_all < order.heading_log and order.reset_all < order.version, "it is above the log and the version")
-local TIP = "This button resets every setting of the mod to its default,\nincluding the keyboard shortcuts. The panel's position and size\nand your favorites are left alone: each has a button of its own."
+-- (the author's own order) right under it, the two buttons for what it leaves alone
+check(order.reset_panel_pos == order.reset_all + 1 and order.remove_faves == order.reset_all + 2 and order.remove_faves < order.heading_log,
+  "right under it: Reset panel position and size, then Remove all favorites, above the log")
+local TIP = "This button resets every setting of the mod to its default,\nincluding the keyboard shortcuts. The panel's position and size\nand your favorites are left alone: each has a button of its own below."
 for line in (TIP .. "\n"):gmatch("(.-)\n") do check(#line <= 74, "its tooltip's lines fit in the menu: " .. #line) end
 local function draw() gui_log = {}; reset.ui_fn("spellbook", 1, false, 1, reset) end
 
@@ -97,7 +100,7 @@ click = nil; hover_label = nil; draw()
 for id in pairs(CHANGED) do settings["spellbook." .. id], next_settings["spellbook." .. id] = nil, nil end
 for id in pairs(OWN_BUTTON) do settings["spellbook." .. id], next_settings["spellbook." .. id] = nil, nil end
 
--- Remove all favorites: under "Favorites only". Plain grey text while there is no favourite; a
+-- Remove all favorites. Plain grey text while there is no favourite; a
 -- button while there are some, which asks for a second click and then removes them all
 local remove, F = by_id.remove_faves, "spellbook.faves"
 local RTIP = "This button removes the star from every spell\nyou have marked as a favorite."

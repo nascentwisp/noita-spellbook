@@ -560,6 +560,9 @@ From 1.3.0:
   beside it.
 - [ ] The search box's "x": there while the box has text, white under the mouse, a click on
   it emptying the box with and without the keyboard (the keyboard staying where it was).
+- [ ] A key held in the search box repeating as Backspace does: letters, digits and
+  punctuation, with Shift, the key pressed last only, and no doubled letters in ordinary
+  typing.
 - [ ] Text too long for the search box: its end shown while the box has the keyboard, the
   cursor after it and left of the "x"; its start shown otherwise; nothing outside the box, at
   the panel's least width too.

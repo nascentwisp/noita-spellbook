@@ -23,7 +23,7 @@
 local W = SB.widgets
 
 local SEARCH_MAX = 24          -- the most characters it takes
-local BACKSPACE_DELAY, BACKSPACE_EVERY = 18, 3   -- holding Backspace: frames before it repeats, and between repeats
+local REPEAT_DELAY, REPEAT_EVERY = 18, 3   -- holding a key: frames before it repeats, and between repeats
 
 -- Keys, by SDL scancode (as the game's Input functions use). They are read by key position, so
 -- other keyboard layouts type what a QWERTY keyboard would. Typed: letters (capitals with Shift),
@@ -33,6 +33,10 @@ local TYPED_KEYS = { [44] = " ", [45] = "-", [52] = "'", [54] = ",", [55] = "." 
 for i = 0, 25 do TYPED_KEYS[4 + i] = string.char(97 + i) end
 for i = 1, 9 do TYPED_KEYS[29 + i] = tostring(i); TYPED_KEYS[88 + i] = tostring(i) end
 TYPED_KEYS[39], TYPED_KEYS[98] = "0", "0"
+-- Every key the box reads, in a fixed order (two that go down in one frame are typed in it)
+local KEYS = { KEY_BACKSPACE }
+for code in pairs(TYPED_KEYS) do KEYS[#KEYS + 1] = code end
+table.sort(KEYS)
 
 -- Typing ---------------------------------------------------------------------------------------
 
@@ -41,32 +45,42 @@ local function drop_last_char(s)
 	return (string.gsub(s or "", "[%z\1-\127\194-\244][\128-\191]*$", ""))
 end
 
--- The text after this frame's keys: each key as it goes down (a key held down types once);
--- Backspace deletes one character per press, and held, one more every BACKSPACE_EVERY frames after
--- BACKSPACE_DELAY. Keys are only typed while the box has the keyboard (has_focus).
+-- The text after this frame's keys. A key acts as it goes down: a typed key adds its character
+-- (a capital with Shift), Backspace deletes one. Held, it acts again every REPEAT_EVERY frames
+-- after REPEAT_DELAY, as a keyboard does (chosen in play: Backspace did, and every key should):
+-- only the key that went down last (SB.ui.key_repeat: its code, when it went down, when it last
+-- acted), until it is let go. Keys only act while the box has the keyboard (has_focus), and one
+-- already held when the box gets it does nothing.
 local function type_keys(text, has_focus)
 	local was = SB.ui.keys_was or {}
 	local now = {}
-	for code in pairs(TYPED_KEYS) do now[code] = InputIsKeyDown(code) or nil end
+	for _, code in ipairs(KEYS) do now[code] = InputIsKeyDown(code) or nil end
 	SB.ui.keys_was = now
-	if not has_focus then return text end
+	if not has_focus then
+		SB.ui.key_repeat = nil
+		return text
+	end
 	local shift = InputIsKeyDown(SB.KEY_LSHIFT) or InputIsKeyDown(SB.KEY_RSHIFT)
-	for code, ch in pairs(TYPED_KEYS) do
-		if now[code] and not was[code] and #text < SEARCH_MAX then
-			text = text .. (shift and string.upper(ch) or ch)
+	local function act(code)
+		if code == KEY_BACKSPACE then
+			text = drop_last_char(text)
+		elseif #text < SEARCH_MAX then
+			text = text .. (shift and string.upper(TYPED_KEYS[code]) or TYPED_KEYS[code])
 		end
 	end
-	if InputIsKeyDown(KEY_BACKSPACE) then
-		if not SB.ui.backspace_since then
-			SB.ui.backspace_since, SB.ui.backspace_last = SB.frame, SB.frame
-			text = drop_last_char(text)
-		elseif SB.frame - SB.ui.backspace_since >= BACKSPACE_DELAY and SB.frame - SB.ui.backspace_last >= BACKSPACE_EVERY then
-			text = drop_last_char(text)
-			SB.ui.backspace_last = SB.frame
+	local held = SB.ui.key_repeat
+	if held and not now[held.code] then held = nil end
+	for _, code in ipairs(KEYS) do
+		if now[code] and not was[code] then
+			act(code)
+			held = { code = code, since = SB.frame, last = SB.frame }
 		end
-	else
-		SB.ui.backspace_since = nil
 	end
+	if held and SB.frame - held.since >= REPEAT_DELAY and SB.frame - held.last >= REPEAT_EVERY then
+		act(held.code)
+		held.last = SB.frame
+	end
+	SB.ui.key_repeat = held
 	return text
 end
 
@@ -79,7 +93,7 @@ function SB.focus_search(player, code)
 	if not SB.show_options() then SB.set_show_options(player, true) end
 	SB.ui.search_focus = true
 	SB.ui.panel_focus = true   -- (as a click on the box would give the panel)
-	SB.ui.backspace_since = nil
+	SB.ui.key_repeat = nil
 	SB.ui.keys_was = SB.ui.keys_was or {}
 	if code then SB.ui.keys_was[code] = true end
 	SB.set_controls(player, false)
@@ -168,7 +182,7 @@ function SB.draw_search_box(gui, player, x, y, w)
 	if InputIsKeyDown(KEY_RETURN) or InputIsKeyDown(KEY_KP_ENTER) or InputIsKeyDown(KEY_ESCAPE) then focus = false end
 	if focus ~= had_focus then
 		SB.ui.search_focus = focus
-		SB.ui.backspace_since = nil
+		SB.ui.key_repeat = nil
 		SB.set_controls(player, not focus)
 	end
 	-- A right-click on the box clears it (it keeps the keyboard, if it has it). While it has the

@@ -298,7 +298,47 @@ type_text(""); hover_none()
 tap(CODES.s); tap(CODES.p); step(2)
 check(SB.search_text == "sp", "typed with the mouse off the box: \"sp\"")
 keys_down[CODES.l] = true; step(5); keys_down[CODES.l] = nil; step()
-check(SB.search_text == "spl", "a key held down types once")
+check(SB.search_text == "spl", "a key held down for a moment types once")
+
+-- A key held longer repeats, as Backspace does: after 18 frames, then every 3. Only the key
+-- pressed last repeats, and it stops when that key is let go
+do
+  local before = SB.search_text
+  local function typed() return SB.search_text:sub(#before + 1) end
+  local function back(n) for _ = 1, n do keys_down[42] = true; step(); keys_down[42] = nil; step() end end
+  keys_down[CODES.a] = true; step(18)
+  check(typed() == "a", "a letter held for 18 frames: typed once so far")
+  step()
+  check(typed() == "aa", "one frame more: it repeats")
+  step(6)
+  check(typed() == "aaaa", "then once every 3 frames: " .. typed())
+  -- Shift pressed meanwhile: the repeats are capitals
+  keys_down[225] = true; step(3); keys_down[225] = nil
+  check(typed() == "aaaaA", "Shift held meanwhile: a capital: " .. typed())
+  -- another key pressed while the first is held: it is typed, and is the one that repeats
+  keys_down[CODES.b] = true; step()
+  check(typed() == "aaaaAb", "another key pressed while the first is held: typed: " .. typed())
+  step(17)
+  check(typed() == "aaaaAb", "the first key no longer repeats, the second not yet: " .. typed())
+  step(4)
+  check(typed() == "aaaaAbbb", "the second key repeats: " .. typed())
+  -- the second let go, the first still held: nothing repeats
+  keys_down[CODES.b] = nil; step(30)
+  check(typed() == "aaaaAbbb", "the second let go with the first still held: nothing repeats")
+  keys_down[CODES.a] = nil; step(2)
+  -- it stops at the most the box takes
+  keys_down[CODES.c] = true; step(120); keys_down[CODES.c] = nil; step()
+  check(#SB.search_text == 24 and SB.search_text:sub(-1) == "c", "a key held on: the box fills up to its 24 characters and no more")
+  back(24 - #before)
+  check(SB.search_text == before, "(deleted again, a press of Backspace for each)")
+  -- a key already held when the box gets the keyboard isn't typed, and doesn't repeat
+  mouse_down = true; step(); mouse_down = false; step()
+  check(not SB.ui.search_focus, "(the keyboard given back)")
+  keys_down[CODES.e] = true; step(2)
+  click_box(); step(40)
+  check(SB.ui.search_focus and SB.search_text == before, "a key held since before the box had the keyboard: not typed, however long it is held")
+  keys_down[CODES.e] = nil; step()
+end
 tap(CODES.i); tap(CODES.t)
 check(SB.search_text == "split", "more typing adds to it: " .. SB.search_text)
 local cursor; for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == "data/debug/whitebox.png" and w[3] > find("input").x + 1 and w[3] < find("input").x + 70 then cursor = w end end

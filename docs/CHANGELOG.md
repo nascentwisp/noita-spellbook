@@ -16,6 +16,7 @@ Not released yet.
 - While the filter box has text it has an "x" at its right end: click it to clear the box.
 - Text too long for the filter box no longer runs out of the box and the panel: the box shows
   the part that fits.
+- A key held down in the filter box repeats, as Backspace already did.
 - The chapter "All" is now "All spells".
 - A chapter no longer remembers a page that went away: it is on its last page then, and stays
   there if it gets more pages again.

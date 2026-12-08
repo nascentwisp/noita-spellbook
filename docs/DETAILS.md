@@ -187,7 +187,8 @@ spell isn't listed. With "Merge chapters" ticked they are all on the pages of Al
 - A page that was filtered away isn't gone back to when you clear the box: you stay on the
   page you are on.
 - The box only takes typing after you click it. While it has the keyboard its border is white
-  and the game's own keys are switched off, so typing doesn't also switch wands.
+  and the game's own keys are switched off, so typing doesn't also switch wands. A key held
+  down repeats after a moment, as on a keyboard: the key you pressed last, until you let it go.
 - Click again, or press Enter or Escape, to give the keyboard back. Closing the inventory does
   too. The text stays until you clear it.
 - While the box has text it has an "x" at its right end: click it to clear the box. A

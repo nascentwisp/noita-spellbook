@@ -1,9 +1,9 @@
 -- Spellbook: the SPELLBOOK panel: a title bar to drag it by (with an arrow that collapses the
--- panel to it, and a button that hides its options), four controls, the options, and under them
+-- panel to it, and a button that hides its options), five controls, the options, and under them
 -- the page list, down to the panel's border. The
--- controls, in the order chosen in play: the search box ("Filter by name") and the box "Show
--- unowned", which say which spells are listed, then the boxes "Merge chapters" and "Group
--- uses", which say how they are laid out. This file has the panel itself: its place and size,
+-- controls, in the order chosen in play: the search box ("Filter by name") and the boxes "Show
+-- unowned" and "Only show faves", which say which spells are listed, then the boxes "Merge
+-- chapters" and "Group uses", which say how they are laid out. This file has the panel itself: its place and size,
 -- resizing, the title bar, the boxes and the background. The page list is in page_list.lua,
 -- the search box in search.lua.
 --
@@ -218,7 +218,7 @@ end
 SB.set_panel_collapsed = set_panel_collapsed
 
 -- The options hidden (the mod setting "Show panel options" unticked: SB.show_options): the
--- search box and the three boxes aren't drawn, the page list starts under the title bar's line,
+-- search box and the boxes aren't drawn, the page list starts under the title bar's line,
 -- and the panel is shorter by their part, so the list is as tall either way. They still apply.
 -- Hiding them gives back the search box's keyboard, as the box isn't drawn to do it
 -- (SB.draw_panel does the same when the settings menu was what hid them).
@@ -311,16 +311,17 @@ local function focus_frame(gui, px, py, w, h)
 	for i, l in ipairs(lines) do W.rect(gui, W.ID.FOCUS_EDGE + i - 1, l[1], l[2], l[3], l[4], 1, W.Z_PANEL + 29, FOCUS_EDGE) end
 end
 
--- The three boxes. They have no tooltips (removed on purpose); the mod settings of the same
+-- The boxes. They have no tooltips (removed on purpose); the mod settings of the same
 -- names say what they do.
-local SHOW_BOX, MERGE_BOX, USES_BOX = "Show unowned", "Merge chapters", "Group uses"
+local SHOW_BOX, FAVES_BOX, MERGE_BOX, USES_BOX = "Show unowned", "Only show faves", "Merge chapters", "Group uses"
+local BOXES = 4
 local function box_label(name, on) return (on and "[x] " or "[ ] ") .. name end
 
 -- The panel's least width: what the page list needs, or the widest of the boxes (they start at
 -- the cards' left edge), with the space at its sides.
 local function min_width(gui)
 	local w = List.min_width(gui)
-	for _, b in ipairs({ SHOW_BOX, MERGE_BOX, USES_BOX }) do w = math.max(w, W.text_width(gui, box_label(b, true))) end
+	for _, b in ipairs({ SHOW_BOX, FAVES_BOX, MERGE_BOX, USES_BOX }) do w = math.max(w, W.text_width(gui, box_label(b, true))) end
 	return w + PANEL_PAD_X * 2
 end
 
@@ -337,12 +338,12 @@ function SB.draw_panel(gui, player, sw, sh)
 	set_measures(pad_setting())
 	local L = SB.layout()
 	SB.keep_line_page()
-	-- the title bar, the search box, three boxes, then the page list. Its top part, within its
-	-- area: the title bar and the line under it, PAD, the search box, PAD, the three boxes'
+	-- the title bar, the search box, the boxes, then the page list. Its top part, within its
+	-- area: the title bar and the line under it, PAD, the search box, PAD, the boxes'
 	-- letters PAD apart, PAD, the divider. The list is the rest, to the border's line, which is
 	-- INSIDE past the area's bottom (so the last card's frame is PAD from it, as from a divider)
 	local bar_h = (TITLE_H - INSIDE) + 1
-	local full_head = bar_h + PAD + LINE_H + PAD + 3 * TEXT_PITCH + 1
+	local full_head = bar_h + PAD + LINE_H + PAD + BOXES * TEXT_PITCH + 1
 	-- (the options hidden: the title bar and its line alone, the line being the list's divider,
 	-- and the panel shorter by the options' part, so the list is as tall either way: chosen in
 	-- play)
@@ -426,9 +427,13 @@ function SB.draw_panel(gui, player, sw, sh)
 	local function plain(from, to)
 		return W.mouse_in(px, py - INSIDE, drawn_w, height + 2 * INSIDE) and not W.mouse_in(px, from, drawn_w, to - from)
 	end
-	local unowned, merged, together = SB.show_unowned(), not SB.categorize(), SB.group_uses()
+	local unowned, faves, merged, together = SB.show_unowned(), SB.only_faves(), not SB.categorize(), SB.group_uses()
 	if box(gui, W.ID.SHOW_UNOWNED, x, top - TEXT_TOP, SHOW_BOX, unowned, plain(rows_top, rows_top + TEXT_PITCH)) then
 		SB.set_show_unowned(player, not unowned)
+	end
+	top, rows_top = top + TEXT_PITCH, rows_top + TEXT_PITCH
+	if box(gui, W.ID.ONLY_FAVES, x, top - TEXT_TOP, FAVES_BOX, faves, plain(rows_top, rows_top + TEXT_PITCH)) then
+		SB.set_only_faves(player, not faves)
 	end
 	top, rows_top = top + TEXT_PITCH, rows_top + TEXT_PITCH
 	if box(gui, W.ID.MERGE, x, top - TEXT_TOP, MERGE_BOX, merged, plain(rows_top, rows_top + TEXT_PITCH)) then

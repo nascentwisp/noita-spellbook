@@ -1,5 +1,5 @@
 -- The button on the panel's title bar that hides and shows the panel's options: the search box
--- ("Filter by name") and the three boxes. It is three short lines, PAD left of the collapse
+-- ("Filter by name") and the four boxes. It is three short lines, PAD left of the collapse
 -- arrow. Clicked, the options go and the panel is shorter by their part: the page list starts
 -- right under the title bar's line and is as tall as it was; clicked again, they are back and
 -- the panel as tall as before. Hidden, they still apply: the search box's text keeps filtering,
@@ -47,8 +47,8 @@ local function focus_search_box()
   hover_label, hover_xy = HB, { b.x, b.y }; step(); mouse_down = true; step(); mouse_down = false; hover_none(); step()
 end
 local SHOWN = "spellbook.show_options"
--- the options' part: PAD, the search box 11, PAD, three boxes' letters 6 and PAD each, the divider
-local PART = 4 + 11 + 4 + 3 * 10 + 1
+-- the options' part: PAD, the search box 11, PAD, four boxes' letters 6 and PAD each, the divider
+local PART = 4 + 11 + 4 + 4 * 10 + 1
 
 -- Shown ------------------------------------------------------------------------------------------
 local x0, y0, w0, h0 = panel()[2], panel()[3], panel()[4], panel()[5]
@@ -77,7 +77,8 @@ focus_search_box()
 check(SB.ui.search_focus == true and comps[CONTROLS].f.enabled == false, "(the search box has the keyboard)")
 press_options()
 check(settings[SHOWN] == false and next_settings[SHOWN] == false, "clicked: the options are hidden (the setting unticked, in the menu too)")
-check(not find("input") and not find_label("[ ] Show unowned") and not find_label("[ ] Merge chapters") and not find_label("[x] Group uses"),
+check(not find("input") and not find_label("[ ] Show unowned") and not find_label("[ ] Only show faves")
+  and not find_label("[ ] Merge chapters") and not find_label("[x] Group uses"),
   "no search box and no boxes")
 check(SB.ui.search_focus == false and comps[CONTROLS].f.enabled == true, "the search box gave the keyboard back: controls on")
 check(panel()[2] == x0 and panel()[3] == y0 and panel()[4] == w0 and not SB.ui.grab, "the panel is where it was, as wide: the press didn't drag it")
@@ -193,7 +194,7 @@ for p = 2, 8 do
   -- hidden and shown at this padding: the panel's height differs by the options' part
   local shown_h = panel()[5]
   settings[SHOWN] = false; step(2)
-  check(shown_h - panel()[5] == p + 11 + p + 3 * (6 + p) + 1, "padding " .. p .. ": hidden, the panel is shorter by the options' part: " .. (shown_h - panel()[5]))
+  check(shown_h - panel()[5] == p + 11 + p + 4 * (6 + p) + 1, "padding " .. p .. ": hidden, the panel is shorter by the options' part: " .. (shown_h - panel()[5]))
   settings[SHOWN] = true; step(2)
 end
 SB.set_setting("panel_pad", 4); SB.set_setting("panel_width", "")

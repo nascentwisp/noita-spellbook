@@ -1,5 +1,5 @@
 -- The panel has a fixed height: its usual height has room for the eight spell types' lines,
--- under the search box and the three boxes, which stay under the title bar. Made shorter than
+-- under the search box and the boxes, which stay under the title bar. Made shorter than
 -- its lines need, the page list scrolls, smoothly and by pixels. At its top a line can be partly
 -- in view, the rest hidden behind the panel's top part, which is solid black (the list's own
 -- background is partly see-through), with a thin divider at the list's edge. Nothing is under
@@ -46,18 +46,18 @@ local x0, y0, w0 = p[2], p[3], p[4]
 -- in it, to what is seen: letters (from 2 to 7 below a text's top), a card's frame (16 x 16, 2
 -- inside its picture), the search box's frame; from the border's line (1 outside the panel's
 -- area) or a divider.
---   the top part, 64: the title bar (4, letters, 4: one of its rows above the area), the line
---     under it, 4, the search box (11), 4, a box, 4, a box, 4, a box, 4, the divider;
+--   the top part, 74: the title bar (4, letters, 4: one of its rows above the area), the line
+--     under it, 4, the search box (11), 4, a box, 4, a box, 4, a box, 4, a box, 4, the divider;
 --   a line of the list, 20: a card's frame and 4; the list has 4 more, above its first card,
 --     and ends at the border's line, 1 past the panel's area.
-local HEAD, ROW, PAD, GUTTER = 64, 20, 4, 6
+local HEAD, ROW, PAD, GUTTER = 74, 20, 4, 6
 local H = HEAD + 8 * ROW + PAD - 1
 local top = y0 + HEAD     -- the list's top
 local first = top + PAD - 2   -- its first line's top: its card's frame is 2 lower, 4 under the divider
-ok(H == 227 and p[5] == H and shown() == "1-8" and not thumb(), "its usual height, 227: the eight lines fit, with no scroll bar")
+ok(H == 237 and p[5] == H and shown() == "1-8" and not thumb(), "its usual height, 237: the eight lines fit, with no scroll bar")
 -- where the search box's text is: 4 under the title bar's line, whatever the panel's height
 local SEARCH_Y = y0 - 1 + 2 * PAD + 6 + 1 + PAD
--- its top part (the title bar, the search box and the three boxes) is solid black, out to the
+-- its top part (the title bar, the search box and the boxes) is solid black, out to the
 -- border's line, also while the list doesn't scroll; a divider on it, at the list's edge, is
 -- a line of the border's tan from one side of the border to the other. Nothing is under the list
 local function part(id, color)   -- x, y, width, height, and whether it is that colour, solid
@@ -81,11 +81,13 @@ ok(title_text[3] == x0 - 1 + PAD and title_text[4] + 2 == y0 - 1 + PAD, "its let
 local input = find("input")
 ok(input.y == line[4] + 1 + PAD and input.y == SEARCH_Y and input.x == x0 - 1 + PAD and input.x + input.w + PAD == x0 + w0 + 1,
   "the search box: 4 under the title bar's line, 4 from the border's line on either side")
--- the three boxes: 4 under the search box, 4 apart, 4 above the divider
-local hide, merge, uses = find("button", "[x] Show unowned"), find("button", "[ ] Merge chapters"), find("button", "[x] Group uses")
-ok(hide[3] == x0 - 1 + PAD and merge[3] == hide[3] and uses[3] == hide[3] and hide[4] + 2 == input.y + 11 + PAD
-  and merge[4] + 2 == hide[4] + 2 + 6 + PAD and uses[4] + 2 == merge[4] + 2 + 6 + PAD and top - 1 == uses[4] + 2 + 6 + PAD,
-  "the boxes' letters: 4 under the search box, 4 apart, 4 above the divider: " .. hide[4] .. ", " .. merge[4] .. ", " .. uses[4])
+-- the four boxes: 4 under the search box, 4 apart, 4 above the divider
+local hide, faves, merge, uses = find("button", "[x] Show unowned"), find("button", "[ ] Only show faves"),
+  find("button", "[ ] Merge chapters"), find("button", "[x] Group uses")
+ok(hide[3] == x0 - 1 + PAD and faves[3] == hide[3] and merge[3] == hide[3] and uses[3] == hide[3] and hide[4] + 2 == input.y + 11 + PAD
+  and faves[4] + 2 == hide[4] + 2 + 6 + PAD and merge[4] + 2 == faves[4] + 2 + 6 + PAD and uses[4] + 2 == merge[4] + 2 + 6 + PAD
+  and top - 1 == uses[4] + 2 + 6 + PAD,
+  "the boxes' letters: 4 under the search box, 4 apart, 4 above the divider: " .. hide[4] .. ", " .. faves[4] .. ", " .. merge[4] .. ", " .. uses[4])
 -- the list: its first card's frame 4 under the divider, the cards' frames 4 apart, the last 4 above the border's line
 -- (a line's card, { x, y }, from the button over it, which is 1 inside the card's picture)
 local function card(type)
@@ -106,7 +108,7 @@ settings["spellbook.show_unowned"] = true; step(4)
 -- bar in a gutter of its own. A page of the last line selected: the list scrolls to it, smoothly
 local SHORT = H - ROW
 SB.set_setting("panel_height", tostring(SHORT)); step(2)
-ok(panel()[5] == SHORT and shown() == "1-7" and thumb(), "one line shorter, 207: seven lines in view, and a scroll bar")
+ok(panel()[5] == SHORT and shown() == "1-7" and thumb(), "one line shorter, 217: seven lines in view, and a scroll bar")
 SB.switch_page(PLAYER, "7:1"); step()
 ok(label_y("Projectiles") == first - 7, "Passives selected: its line isn't in view: the list starts to move (7 of 20 after a frame)")
 step(SETTLE)
@@ -212,7 +214,7 @@ ok(inv2.mActiveItem == flask, "the wheel without focus: the game's change stays"
 SB.switch_page(PLAYER, "0:1"); step(4)
 local SIX = 6 * ROW   -- (the list's height then: the eight lines and the 4 around them are 44 more)
 SB.set_setting("panel_height", tostring(HEAD + SIX - 1)); step(SETTLE)
-ok(panel()[5] == 183 and shown() == "1-6" and thumb(), "(183 tall: six of the eight lines are in view)")
+ok(panel()[5] == 193 and shown() == "1-6" and thumb(), "(193 tall: six of the eight lines are in view)")
 SB.switch_page(PLAYER, "7:1"); step()
 ok(label_y("Static projectiles") == first + ROW - 15, "Passives selected: the list is on its way down (15 of 44 after a frame)")
 step(SETTLE)
@@ -271,14 +273,14 @@ ok(bottom_edge() and not right_edge() and marker() and marker()[2]:find("resize_
   "the mouse on the bottom edge: it lights up, with the up-and-down marker centred on the mouse (7 x 13)")
 mouse_down = true; step()
 mouse_at_ui(x0 + 40, y0 + S + 1 + 20); step()
-ok(panel()[5] == H and panel()[4] == w0 and shown() == "1-8" and not thumb(), "dragged 20 down: 227 tall: the eight lines fit, no scroll bar, the panel its own width")
+ok(panel()[5] == H and panel()[4] == w0 and shown() == "1-8" and not thumb(), "dragged 20 down: 237 tall: the eight lines fit, no scroll bar, the panel its own width")
 ok(search_y() == SEARCH_Y and settings["spellbook.panel_height"] == tostring(S), "the search box where it was; not kept while the button is held")
 mouse_down = false; step()
 ok(settings["spellbook.panel_height"] == tostring(H) and settings["spellbook.panel_pos"] == x0 .. "," .. y0 and settings["spellbook.panel_width"] == nil,
   "let go: the height is kept, and the panel's place; the width isn't touched")
 mouse_at_ui(50, 300); step(2)
 inventory_open = false; step(2); inventory_open = true; step(3)
-ok(panel()[5] == H and card(7)[2] + 2 + 16 + PAD == y0 + H + 1, "inventory closed and opened: still 227 tall, the last card's frame 4 above its bottom")
+ok(panel()[5] == H and card(7)[2] + 2 + 16 + PAD == y0 + H + 1, "inventory closed and opened: still 237 tall, the last card's frame 4 above its bottom")
 
 -- the right edge by itself still changes only the width
 mouse_at_ui(x0 + w0 + 1, y0 + 60); step(2)

@@ -13,7 +13,7 @@ for i, st in ipairs(mod_settings) do if st.id then by_id[st.id], order[st.id] = 
 
 -- The order of the first settings (the author's own): "Group uses" right above the setting for
 -- which of a slot's copies is shown, then "Show unowned spells" and "Show locked spells"
-local FIRST = { "merge_categories", "group_uses", "uses_order", "show_unowned", "show_locked", "on_store" }
+local FIRST = { "merge_categories", "group_uses", "uses_order", "show_unowned", "show_locked", "only_faves", "faves", "on_store" }
 for i, id in ipairs(FIRST) do check(order[id] == i, "setting " .. i .. " in the menu is " .. id .. " (it is number " .. tostring(order[id]) .. ")") end
 
 -- Reset all settings: after every setting, above the log
@@ -38,7 +38,7 @@ check(settings["spellbook.merge_categories"] == nil, "(Merge chapters has no val
 
 -- settings changed: a button. Each kind of setting, a shortcut, and the panel's place and size
 local CHANGED = {
-  merge_categories = true, group_uses = false, show_unowned = false, show_locked = true, uses_order = "fewest", on_store = "keep", show_options = false,
+  merge_categories = true, group_uses = false, show_unowned = false, show_locked = true, uses_order = "fewest", on_store = "keep", show_options = false, only_faves = true,
   panel_z = "-650", panel_pad = 6.4, key_store_all = "10", key_search = "9", keep_log = false,
   panel_pos = "100,80", panel_width = "150", panel_height = "120",
 }
@@ -50,8 +50,8 @@ local function all_default()
   end
   return nil
 end
--- (the panel's being collapsed, and the log's lines, aren't settings to reset)
-settings["spellbook.panel_collapsed"], settings["spellbook.log_view"] = true, "a line"
+-- (the panel's being collapsed, the favourite spells and the log's lines aren't settings to reset)
+settings["spellbook.panel_collapsed"], settings["spellbook.log_view"], settings["spellbook.faves"] = true, "a line", "BOMB"
 for id in pairs(CHANGED) do
   settings["spellbook." .. id], next_settings["spellbook." .. id] = CHANGED[id], CHANGED[id]
   draw()

@@ -3,10 +3,11 @@
 -- Pages are never stored: SB.layout() is the one place they are worked out. Each spell type has
 -- its own pages (with "Merge chapters" ticked, every spell is on the pages of one line,
 -- "All spells", in the same order), in the game's spell order, one spell row (SB.capacity slots) to a
--- page. Four things in the panel decide what is on them. Two say which spells are listed:
+-- page. Five things in the panel decide what is on them. Three say which spells are listed:
 --   * the search box ("Filter by name"): while it has text (SB.search_text), only the spells
 --     whose name holds it;
---   * "Show unowned": ticked, a spell you have none of takes a slot too, drawn faded.
+--   * "Show unowned": ticked, a spell you have none of takes a slot too, drawn faded;
+--   * "Only show faves": ticked, only the favourite spells (SB.faves), owned or not.
 -- Two say how they are laid out:
 --   * "Merge chapters": one line, All, in place of the spell types';
 --   * "Group uses": ticked, one slot per spell (all its groups together; the card shown is its
@@ -70,6 +71,7 @@ local function layout_key()
 		SB.version, tostring(SB.show_unowned()), tostring(SB.show_locked()), unlock_key(),
 		tostring(SB.categorize()), SB.capacity, tostring(SB.fewest_first()), #SB.action_list,
 		SB.search_text, tostring(SB.group_uses()), SB.reserved_key or "",
+		SB.only_faves() and ("faves:" .. tostring(SB.setting("faves") or "")) or "",
 	}
 	return table.concat(parts, "|")
 end
@@ -122,12 +124,15 @@ function SB.layout()
 	-- the search box's text: only the spells whose name holds it (any case)
 	local needle = SB.search_text ~= "" and string.lower(SB.search_text)
 	local together = SB.group_uses()
+	-- "Only show faves": only the favourite spells
+	local faves = SB.only_faves() and SB.faves()
 
 	-- Adds a type's entries to a list, in page order: its spells in the game's order (then the
 	-- extra ones).
 	local function add_type(list, t)
 		local function add_spell(id)
 			if needle and not string.find(string.lower(SB.info(id).name), needle, 1, true) then return end
+			if faves and not faves[id] then return end
 			local groups = by_id[id]
 			if groups and together then
 				-- one slot per spell: the card shown is its first group by uses left; the count

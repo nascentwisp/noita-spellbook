@@ -1,7 +1,7 @@
 -- Spellbook: what is drawn at the vanilla spell row: beside the SPELLS label, the name of the page
 -- shown and "Store all: Held wand / All wands"; over the row, the group counts, the next copy in
 -- the slot of a card being dragged, faded icons for spells you don't have (with "Show unowned") or
--- that can't be shown as a card, and a bookmark in the open slot.
+-- that can't be shown as a card, a bookmark in the open slot, and the stars for favourite spells.
 
 local W = SB.widgets
 
@@ -183,8 +183,60 @@ local function open_slot_mark(gui, snap)
 	W.tooltip(gui, OPEN_SLOT_TIP[1], OPEN_SLOT_TIP[2])
 end
 
+-- The star in the top-right corner of a spell's slot: every slot of the page shown, a spell's
+-- you have or a faded one. A favourite's (SB.is_fave) is amber and always drawn. Any other is
+-- drawn only while the mouse is on its slot: white, faint until the mouse is on the star
+-- itself. A click on it makes the spell a favourite, or no longer one.
+-- The star is on a card the game drags, so a click is a press and a release, both on the
+-- star, with the mouse not moved as far as lifts the card (DRAG_START): a card dragged by that
+-- corner isn't a click. Where the mouse is comes from its position (W.mouse_in). No tooltip.
+-- The picture (dev/make_icons.py) is 9 x 9: a star 7 x 7 with a dark outline. Its outline's
+-- corner is the slot box's, so the star is 1 in from the corner, as the count is.
+local STAR = "mods/spellbook/files/gfx/star.png"
+local STAR_SIZE = 9
+local STAR_FAINT = 0.5
+local function stars(gui, player, snap, entries)
+	local function star_pos(slot)
+		local x, y = W.slot_pos(snap, slot)
+		return x + W.SLOT_BOX - STAR_SIZE, y, x
+	end
+	local function on_star(slot)
+		local sx, sy = star_pos(slot)
+		return W.mouse_in(sx, sy, STAR_SIZE, STAR_SIZE)
+	end
+	local function spell_in(slot)
+		local en = entries[slot]   -- (a slot no page uses has an entry with no spell)
+		return en and en.id or nil
+	end
+	-- the click: let go on the star it was pressed on (SB.ui.star_press), without having dragged
+	local press = SB.ui.star_press
+	if press and not SB.buttons.left then
+		SB.ui.star_press = nil
+		local dx, dy = SB.mouse and SB.mouse[1] - press.from[1] or DRAG_START, SB.mouse and SB.mouse[2] - press.from[2] or 0
+		if spell_in(press.slot) == press.id and on_star(press.slot) and dx * dx + dy * dy < DRAG_START * DRAG_START then
+			SB.set_fave(player, press.id, not SB.is_fave(press.id))
+		end
+	end
+	local held = SB.button_held()
+	for i = 1, snap.cap do
+		local id = spell_in(i)
+		if id then
+			local sx, sy, x = star_pos(i)
+			local over = on_star(i)
+			if over and SB.buttons.pressed then
+				SB.ui.star_press = { id = id, slot = i, from = { SB.mouse[1], SB.mouse[2] } }
+			end
+			if SB.is_fave(id) then
+				W.image(gui, W.ID.STAR + i, sx, sy, STAR, 1, W.Z_HUD - 2, W.AMBER)
+			elseif W.mouse_in(x, sy, W.SLOT_BOX, W.SLOT_BOX) and (not held or (SB.ui.star_press and SB.ui.star_press.slot == i)) then
+				W.image(gui, W.ID.STAR + i, sx, sy, STAR, over and 1 or STAR_FAINT, W.Z_HUD - 2)
+			end
+		end
+	end
+end
+
 -- Draws over the row. Returns the spellbook's card under the mouse, if any.
-local function row_overlay(gui, snap)
+local function row_overlay(gui, player, snap)
 	local lifted = card_lifted()
 	local hovered_card = nil
 	local entries = SB.shown and SB.page(SB.shown).entries or {}
@@ -217,11 +269,12 @@ local function row_overlay(gui, snap)
 		end
 	end
 	open_slot_mark(gui, snap)
+	stars(gui, player, snap, entries)
 	return hovered_card
 end
 
 -- Draws everything at the spell row; sets SB.hover_card.
 function SB.draw_spell_row(gui, player, snap)
 	toolbar(gui, player, snap, W.ROW_X + 40, W.ROW_Y - 14)
-	SB.hover_card = row_overlay(gui, snap)
+	SB.hover_card = row_overlay(gui, player, snap)
 end

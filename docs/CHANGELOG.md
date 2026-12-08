@@ -27,11 +27,16 @@ Not released yet.
 - "Hide unowned" is now "Show unowned", ticked to begin with: untick it to list only the
   spells you have. If you had "Hide unowned" ticked, it starts unticked, and its shortcut
   keeps its key.
+- Favourite spells: every spell's slot in the SPELLS inventory has a star in its top-right
+  corner while the mouse is on the slot. Click the star to make the spell a favourite; its
+  star then stays shown. Click it again to undo that. A new box, "Only show faves", leaves
+  only your favourites on the pages; it has a setting, "Only show favourite spells", and a
+  keyboard shortcut. Favourites are the same in every run.
 - The panel's controls are all above the page list, in this order: the filter box, "Show
-  unowned", "Merge chapters", "Group uses". The list reaches down to the panel's border; when
+  unowned", "Only show faves", "Merge chapters", "Group uses". The list reaches down to the panel's border; when
   it scrolls, a chapter at its bottom edge shows once it is wholly in view.
 - A new button on the panel's title bar, left of the arrow, hides the filter box and the
-  three boxes and shows them again; the panel is shorter while they are hidden. They still
+  boxes and shows them again; the panel is shorter while they are hidden. They still
   apply while hidden. It has a setting, "Show panel options", and a keyboard shortcut.
 - A new button in the mod's settings, "Reset all settings", puts every setting back to its
   default.

@@ -40,9 +40,25 @@ function SB.group_uses() return SB.setting("group_uses") ~= false end        -- 
 function SB.categorize() return SB.setting("merge_categories") ~= true end   -- a line per spell type, unless "Merge chapters"
 function SB.show_unowned() return SB.setting("show_unowned") ~= false end       -- placeholders, unless "Show unowned spells" is unticked
 function SB.show_locked() return SB.setting("show_locked") == true end      -- "Show locked spells"
+function SB.only_faves() return SB.setting("only_faves") == true end        -- "Only show favourite spells"
 function SB.show_options() return SB.setting("show_options") ~= false end   -- the panel's search box and boxes, unless "Show panel options" is unticked
 function SB.follow_stored() return SB.setting("on_store") ~= "keep" end     -- "Upon storing a spell: Switch to that spell's page"
 function SB.fewest_first() return SB.setting("uses_order") == "fewest" end  -- "Least uses on top"
+
+-- The favourite spells: the ones whose star was clicked in the spell row (files/ui/spell_row.lua).
+-- Their ids are kept in a hidden mod setting, with commas between them, so they are the same in
+-- every run. SB.faves() gives them as a set (read again only when the setting's text changes);
+-- SB.set_fave (view.lua) changes them.
+local faves_text, faves_set = nil, {}
+function SB.faves()
+	local text = tostring(SB.setting("faves") or "")
+	if text ~= faves_text then
+		faves_text, faves_set = text, {}
+		for id in string.gmatch(text, "[^,]+") do faves_set[id] = true end
+	end
+	return faves_set
+end
+function SB.is_fave(id) return SB.faves()[id] == true end
 
 -- The log ---------------------------------------------------------------------------------
 -- What the spellbook does, kept while the mod setting "Keep a log" is on (as it is to begin with),

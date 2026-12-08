@@ -38,6 +38,7 @@ local COUNT_COLOR = { 0.85, 0.82, 0.81 }
 -- Colours: buttons are dark grey, and the game's hover yellow while the mouse is on them; the
 -- selected page is gold, and a box white while it is ticked. Text that only informs is dark grey.
 W.GOLD  = { 1, 0.85, 0.4 }
+W.AMBER = { 1, 0.7, 0.2 }      -- a favourite spell's star
 W.DIM   = { 0.6, 0.6, 0.6 }
 W.VIEW  = { 1, 1, 0.7 }        -- the game's own yellow for a button under the mouse (measured: 252, 252, 176)
 W.LABEL = { 0.8, 0.8, 0.8 }    -- the grey of the inventory's own WANDS, ITEMS and SPELLS (measured: 200 of 255)
@@ -69,6 +70,7 @@ end
 -- otherwise a change in the spell row would move the highlight to another button.
 W.ID = {
 	SHOW_UNOWNED = 102, FROM_HELD = 103, FROM_ALL = 104, SEARCH = 105, MERGE = 106, GROUP_USES = 107,
+	ONLY_FAVES = 108,
 	PANEL = 201, TITLE_BAR = 202, TITLE_LINE = 204,
 	RESIZE_EDGE = 240,                  -- + 0..1: the panel's right and bottom edges, lit while the mouse is on them
 	CURSOR_MARK = 242,                  -- the marker at the mouse where a press resizes or moves the panel
@@ -90,6 +92,7 @@ W.ID = {
 	LIST_HIT = 700, TITLE_HIT = 720, SEARCH_HIT = 740,   -- + 0..19: see hit_area
 	SEARCH_CLEAR_HIT = 760,             -- the "x" at the search box's right end
 	SLOT_HITBOX = 1000, SLOT_FADED = 2000,               -- + slot
+	STAR = 4000,                        -- + slot: the star in a slot's corner (a favourite spell)
 	FLIGHT = 3000,                      -- + 2 * n, + 1: a stored spell flying to where it went (flights.lua)
 	PAGE = 10000,                       -- + type * 1000 + page number
 }

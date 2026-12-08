@@ -26,7 +26,7 @@ local function laid_out(p, said)
   local left, top_line, right_line, bottom_line = x0 - 2, y0 - 2, x0 + w0 + 1, y0 + h0 + 1   -- the border's line
   ok(w0 == 112 + 3 * p and right_line + 1 == 513 and y0 == 50,
     said .. ": the usual width leaves the text 96 beside a card (" .. w0 .. " wide), the border still ending at x 513")
-  ok(h0 == 16 * p + 163, said .. ": the usual height has room for eight lines (" .. h0 .. " tall)")
+  ok(h0 == 17 * p + 169, said .. ": the usual height has room for eight lines (" .. h0 .. " tall)")
   -- the title bar
   local strip, line, title = image(W.ID.TITLE_BAR), image(W.ID.TITLE_LINE), find("text", "SPELLBOOK")
   ok(strip[3] == left + 1 and strip[4] == top_line + 1 and strip.sx * 20 == w0 + 2 and strip.sy * 20 == p + 6 + p and line[4] == strip[4] + p + 6 + p,
@@ -38,11 +38,13 @@ local function laid_out(p, said)
   local input = find("input")
   ok(input.y == line[4] + 1 + p and input.x == left + 1 + p and input.x + input.w + p == right_line,
     said .. ": the search box that far under the title bar's line, and from the border's line at its sides")
-  -- the three boxes under it
-  local hide, merge, uses = find("button", "[x] Show unowned"), find("button", "[ ] Merge chapters"), find("button", "[x] Group uses")
+  -- the four boxes under it
+  local hide, faves, merge, uses = find("button", "[x] Show unowned"), find("button", "[ ] Only show faves"),
+    find("button", "[ ] Merge chapters"), find("button", "[x] Group uses")
   local div = image(W.ID.DIVIDER)
-  ok(hide[3] == title[3] and merge[3] == title[3] and uses[3] == title[3] and hide[4] + 2 == input.y + 11 + p
-    and merge[4] + 2 == hide[4] + 2 + 6 + p and uses[4] + 2 == merge[4] + 2 + 6 + p and div[4] == uses[4] + 2 + 6 + p,
+  ok(hide[3] == title[3] and faves[3] == title[3] and merge[3] == title[3] and uses[3] == title[3] and hide[4] + 2 == input.y + 11 + p
+    and faves[4] + 2 == hide[4] + 2 + 6 + p and merge[4] + 2 == faves[4] + 2 + 6 + p and uses[4] + 2 == merge[4] + 2 + 6 + p
+    and div[4] == uses[4] + 2 + 6 + p,
     said .. ": the boxes' letters that far under the search box, from each other and above the divider")
   -- the page list, down to the border's line
   local c0, c1, c7 = card(0), card(1), card(7)
@@ -65,8 +67,10 @@ for _, p in ipairs({ 2, 4, 8 }) do
   settings["spellbook.panel_pad"] = p
   settings["spellbook.panel_width"], settings["spellbook.panel_height"] = "0", "0"; step(2)
   local pnl = find("panel")
-  ok(pnl[4] == 72 + 3 * p, "at " .. p .. ", the least width: a card's frame, a text 56 wide, the padding around and between them (" .. pnl[4] .. ")")
-  ok(pnl[5] == (7 * p + 36) + (16 + p + p) - 1, "at " .. p .. ", the least height: one line in the list, with the padding above and below its card (" .. pnl[5] .. ")")
+  -- (a card's frame, a text 56 wide and the padding around and between them, or the widest box,
+  -- "[x] Only show faves", 79 wide, with the padding at its sides: whichever needs more)
+  ok(pnl[4] == math.max(72 + 3 * p, 77 + 2 * p), "at " .. p .. ", the least width: what a line of the list needs, or the widest box (" .. pnl[4] .. ")")
+  ok(pnl[5] == (8 * p + 42) + (16 + p + p) - 1, "at " .. p .. ", the least height: one line in the list, with the padding above and below its card (" .. pnl[5] .. ")")
   settings["spellbook.panel_width"], settings["spellbook.panel_height"] = nil, nil
   SB.set_panel_collapsed(PLAYER, true); step(2)
   local strip = image(W.ID.TITLE_BAR)
@@ -76,7 +80,7 @@ end
 
 -- while the list scrolls: the scroll bar that far from the list, the border's line and the divider
 settings["spellbook.panel_pad"], settings["spellbook.show_unowned"] = 5, true
-settings["spellbook.panel_height"] = tostring(16 * 5 + 163 - 20); step(20)   -- (20 less than its usual height)
+settings["spellbook.panel_height"] = tostring(17 * 5 + 169 - 20); step(20)   -- (20 less than its usual height)
 local pnl, track = find("panel"), image(W.ID.SCROLL_TRACK)
 local div = image(W.ID.DIVIDER)
 ok(track and pnl[4] == 112 + 3 * 5 + 2 + 5, "at 5, the panel too short for its eight lines: the list scrolls, and the panel is wider by the scroll bar and the padding")

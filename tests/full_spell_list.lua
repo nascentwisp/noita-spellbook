@@ -13,9 +13,10 @@ settings["spellbook.panel_height"] = "280"  -- (and tall enough for every line: 
 step(); inventory_open = true; step(3)
 local pnl = find("panel")
 local px, pw = pnl[2], pnl[4]
--- (with the padding as it usually is, 4: a card's frame and the text 56 wide, 4 around and between them)
-check(pw == 84 and 640 - 2 - pw - 2 == 544 + 8,
-  "at its least the panel is 84 wide (88 with its border): at the screen's right edge its border starts 8 after a 26-slot wand's last slot (which ends at x 544)")
+-- (with the padding as it usually is, 4: its widest box, "[x] Only show faves", 79 wide, with 4
+-- at each side; a card's frame and the text 56 wide, 4 around and between them, need 1 less)
+check(pw == 85 and 640 - 2 - pw - 2 == 544 + 7,
+  "at its least the panel is 85 wide (89 with its border): at the screen's right edge its border starts 7 after a 26-slot wand's last slot (which ends at x 544)")
 
 local nums = page_numbers
 local function inside(by_n)
@@ -76,12 +77,17 @@ local FIRST, LAST = "\194\171", "\194\187"
 local first, last, total = find("text", FIRST), find("button", LAST), find("text", "/30")
 check(#SB.layout().by_type[SB.ALL] == 31 and nums("All spells") == "" and total and find("text", "00") and find("button", ">"),
   "Merge chapters: the All line's 31 pages: no numbers, '< 00/30 >' instead")
-check(first and last and first[3] == find("button", "All spells")[3] and last[3] + 6 == px + pw - 3
+-- (the panel's least width is its widest box's: 1 more than these arrows need beside a card)
+check(first and last and first[3] == find("button", "All spells")[3] and last[3] + 6 == px + pw - 3 - 1
   and last[4] == label_y("All spells") + 9,
-  "its arrows under the name, from the name's left edge to 4 from the border's line on the right")
+  "its arrows under the name, from the name's left edge to 5 from the border's line on the right")
 check(find("text", "<")[3] - first[3] == 6 + 2, "at this width their parts are 2 apart (3 apart would not fit)")
-settings["spellbook.panel_width"] = tostring(pw + 4); step(2)
-check(find("text", "<")[3] - find("text", FIRST)[3] == 6 + 3 and find("button", LAST)[3] + 6 <= px + pw + 4 - 3, "4 wider: 3 apart")
+settings["spellbook.panel_width"] = tostring(pw + 2); step(2)
+check(find("text", "<")[3] - find("text", FIRST)[3] == 6 + 2, "2 wider: still 2 apart")
+settings["spellbook.panel_width"] = tostring(pw + 3); step(2)
+local wider = find("panel")
+check(find("text", "<")[3] - find("text", FIRST)[3] == 6 + 3 and find("button", LAST)[3] + 6 == wider[2] + wider[4] - 3,
+  "3 wider: 3 apart, to 4 from the border's line on the right")
 settings["spellbook.panel_width"] = "0"; step(2)
 check(pnl[4] == pw and pnl[3] + pnl[5] <= 358, "the panel as wide as before, and on the screen")
 

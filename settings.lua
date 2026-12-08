@@ -236,7 +236,8 @@ end
 
 -- Reset all settings --------------------------------------------------------------------------
 -- A button that puts every setting back to its default: the ones the menu lists, the keyboard
--- shortcuts (no key) and the panel's place and size. It asks for a second click with the mouse
+-- shortcuts (no key) and the panel's place and size (not the favourite spells, which aren't a
+-- setting to the player). It asks for a second click with the mouse
 -- still on it, so that one click by mistake changes nothing; while every setting is at its
 -- default it is dark grey text. (The game's own menu also resets a single setting on a
 -- right-click; nothing in the menu says so, which is why the tooltip here does.)
@@ -325,6 +326,21 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
+		id = "only_faves",
+		ui_name = "Only show favourite spells",
+		ui_description = "Only show the spells you have marked as favourites, with the star\nin the top right corner of a spell in the SPELLS inventory",
+		value_default = false,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		-- (hidden: the favourite spells, their ids with commas between them. Kept here and not with
+		-- a run, so they are the same in every run)
+		id = "faves",
+		value_default = "",
+		hidden = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
 		id = "on_store",
 		ui_name = "Upon storing a spell",
 		ui_description = "When a spell is stored, the mod can automatically switch to the\npage it was stored at so it remains visible in the SPELLS inventory.\nOr it can stay on the page you currently have selected.",
@@ -361,7 +377,7 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
-		-- whether the spellbook panel shows its options, the search box and the three boxes: the
+		-- whether the spellbook panel shows its options, the search box and the four boxes: the
 		-- button on its title bar changes it too
 		id = "show_options",
 		ui_name = "Show panel options",
@@ -423,6 +439,7 @@ mod_settings =
 	shortcut("merge_categories", "Merge chapters", "Triggers 'Merge chapters' setting above"),
 	shortcut("group_uses", "Group uses", "Triggers 'Group uses' setting above"),
 	shortcut("show_unowned", "Show unowned", "Triggers 'Show unowned' setting above"),
+	shortcut("only_faves", "Only show faves", "Triggers 'Only show favourite spells' setting above"),
 	shortcut("show_options", "Show panel options", "Triggers 'Show panel options' setting above"),
 	shortcut("collapse", "Collapse or expand the panel", "Collapses/expands the panel"),
 	shortcut("search", "Filter by name", "Focuses the 'Filter by name' bar"),

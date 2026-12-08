@@ -1,5 +1,5 @@
 -- The panel's boxes "Show unowned" and "Merge chapters" (with "Group uses", tests/group_uses.lua,
--- under them), and where the three are: under the search box, above the page list, each with
+-- under them), and where the boxes are: under the search box, above the page list, each with
 -- rows of its own. Here they are as they are to begin with, Show unowned ticked and Merge
 -- chapters not: a line per spell type, with every unlocked spell, faded where you own none, so
 -- the panel reads as a table of contents. "Show unowned" unticked: only the spells you own.
@@ -26,17 +26,19 @@ check(find("button", "Projectiles") and find("button", "Utility") and find("butt
   "to begin with: a line per type, Utility too (you own none)")
 check(page_str("0:1"):find("^LIGHT_BULLET#%-1 BOMB#3 %-SPLITTER %-ACID_TRAIL %-P1 ") ~= nil and not page_str("0:1"):find("NUKE"),
   "Projectiles 1: yours and the ones you own none of: " .. page_str("0:1"))
--- Under the title bar, above the page list: the search box, then the three boxes, in the order
--- chosen in play: which spells are listed (Show unowned), then how they are laid out (Merge
--- chapters, Group uses)
-local hide, collapse, uses = find("button", "[x] Show unowned"), find("button", "[ ] Merge chapters"), find("button", "[x] Group uses")
+-- Under the title bar, above the page list: the search box, then the four boxes, in the order
+-- chosen in play: which spells are listed (Show unowned, Only show faves), then how they are
+-- laid out (Merge chapters, Group uses)
+local hide, faves, collapse, uses = find("button", "[x] Show unowned"), find("button", "[ ] Only show faves"),
+  find("button", "[ ] Merge chapters"), find("button", "[x] Group uses")
 local title, input = find("text", "SPELLBOOK"), find("input")
-check(hide and collapse and uses and input.y > title[4] and hide[4] + 2 == input.y + 11 + 4 and collapse[4] == hide[4] + 10
-  and uses[4] == collapse[4] + 10 and uses[4] < find("button", "Projectiles")[4],
-  "under the title bar: the search box, Show unowned, Merge chapters, Group uses, their letters 4 apart, then the list")
-check(hide[3] == collapse[3] and collapse[3] == uses[3], "the boxes start at the same place")
-check(table.concat(hide.color, ",") == "1,1,1" and table.concat(collapse.color, ",") == "0.6,0.6,0.6" and table.concat(uses.color, ",") == "1,1,1",
-  "the ticked ones white, the unticked one dark grey")
+check(hide and faves and collapse and uses and input.y > title[4] and hide[4] + 2 == input.y + 11 + 4 and faves[4] == hide[4] + 10
+  and collapse[4] == faves[4] + 10 and uses[4] == collapse[4] + 10 and uses[4] < find("button", "Projectiles")[4],
+  "under the title bar: the search box, Show unowned, Only show faves, Merge chapters, Group uses, their letters 4 apart, then the list")
+check(hide[3] == faves[3] and faves[3] == collapse[3] and collapse[3] == uses[3], "the boxes start at the same place")
+check(table.concat(hide.color, ",") == "1,1,1" and table.concat(faves.color, ",") == "0.6,0.6,0.6"
+  and table.concat(collapse.color, ",") == "0.6,0.6,0.6" and table.concat(uses.color, ",") == "1,1,1",
+  "the ticked ones white, the unticked ones dark grey")
 check(not find_text("^Show all spells") and not find("tooltip", "Show placeholders in the SPELLS inventory for spells you don't own"),
   "they have no tooltips")
 check(collapse[3] + #"[x] Merge chapters" * 5 <= find("panel")[2] + find("panel")[4], "the panel wide enough for \"[x] Merge chapters\"")
@@ -50,22 +52,24 @@ check(collapse[3] + #"[x] Merge chapters" * 5 <= find("panel")[2] + find("panel"
 -- the same for the page list).
 local function ticked()
   return (settings["spellbook.merge_categories"] == true and "merge " or "") .. (settings["spellbook.group_uses"] == false and "uses off " or "")
-    .. (settings["spellbook.show_unowned"] == false and "hide" or "")
+    .. (settings["spellbook.show_unowned"] == false and "hide" or "") .. (settings["spellbook.only_faves"] == true and "faves" or "")
 end
 local function untick()
   settings["spellbook.merge_categories"], settings["spellbook.group_uses"], settings["spellbook.show_unowned"] = false, true, true
+  settings["spellbook.only_faves"] = false
   click = nil; mouse_at_ui(-1000, -1000); step(2)
 end
 local PAIRS = {   -- two boxes, one under the other, and what ticked() says after a click on each
-  { "[x] Show unowned", "[ ] Merge chapters", "hide", "merge " },
+  { "[x] Show unowned", "[ ] Only show faves", "hide", "faves" },
+  { "[ ] Only show faves", "[ ] Merge chapters", "faves", "merge " },
   { "[ ] Merge chapters", "[x] Group uses", "merge ", "uses off " },
 }
 for _, pad in ipairs({ 4, 2, 3 }) do
   settings["spellbook.panel_pad"] = pad; mouse_at_ui(-1000, -1000); step(2)
   local box = find("input")
-  local h, m, u = find("button", "[x] Show unowned"), find("button", "[ ] Merge chapters"), find("button", "[x] Group uses")
-  check(h and m and u and h[4] + 2 == box.y + 11 + pad and m[4] - h[4] == 6 + pad and u[4] - m[4] == 6 + pad,
-    "padding " .. pad .. ", the mouse elsewhere: the three boxes are buttons, their letters " .. pad .. " under the search box and apart")
+  local h, f, m, u = find("button", "[x] Show unowned"), find("button", "[ ] Only show faves"), find("button", "[ ] Merge chapters"), find("button", "[x] Group uses")
+  check(h and f and m and u and h[4] + 2 == box.y + 11 + pad and f[4] - h[4] == 6 + pad and m[4] - f[4] == 6 + pad and u[4] - m[4] == 6 + pad,
+    "padding " .. pad .. ", the mouse elsewhere: the four boxes are buttons, their letters " .. pad .. " under the search box and apart")
   for _, pair in ipairs(PAIRS) do
     local a, b = find("button", pair[1]), find("button", pair[2])
     local middle = a[4] + 2 + 6 + pad / 2

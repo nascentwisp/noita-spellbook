@@ -11,6 +11,7 @@ SB.SHORTCUTS = {
 	"store_held", "store_all",                           -- Store all: Held wand / All wands
 	"page_prev", "page_next", "line_prev", "line_next",  -- through the page list
 	"merge_categories", "group_uses", "show_unowned",    -- the panel's boxes
+	"only_faves",
 	"show_options",                                      -- the title bar's button for the options
 	"collapse", "search",                                -- the panel's arrow; the search box
 }
@@ -66,6 +67,7 @@ local ACTIONS = {
 	merge_categories = function(player) SB.set_merge_categories(player, SB.categorize()) end,
 	group_uses = function(player) SB.set_group_uses(player, not SB.group_uses()) end,
 	show_unowned = function(player) SB.set_show_unowned(player, not SB.show_unowned()) end,
+	only_faves = function(player) SB.set_only_faves(player, not SB.only_faves()) end,
 	-- (as the button: nothing while the panel is collapsed)
 	show_options = function(player)
 		if not SB.panel_collapsed() then SB.set_show_options(player, not SB.show_options()) end

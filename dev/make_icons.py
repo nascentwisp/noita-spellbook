@@ -1,5 +1,5 @@
-# Draws the mod's own small pictures: the bookmark, the resize and move markers and the panel's
-# background (below).
+# Draws the mod's own small pictures: the bookmark, the resize and move markers, the star for a
+# favourite spell and the panel's background (below).
 # files/gfx/bookmark_icon.png: the bookmark shown, faint, in the spell row's open slot.
 # 16 x 16, drawn by hand (by Claude) after a larger picture generated with Nano Banana (a tall
 # crimson tag, too tall and too fine to scale down): a dark outline, a gold ring near the top
@@ -118,6 +118,20 @@ marker(ACROSS, "resize_across.png")
 marker(["".join(row[i] for row in ACROSS) for i in range(len(ACROSS[0]))], "resize_down.png")
 marker(SLANTED, "resize_both.png")
 marker(MOVE, "move.png")
+
+# files/gfx/star.png: the star in the top-right corner of a spell's slot in the spell row, which
+# marks the spell as a favourite (files/ui/spell_row.lua): white with the same dark outline, so
+# it shows on any spell's picture; the mod tints it amber for a favourite.
+STAR = [
+    "...w...",
+    "...w...",
+    "wwwwwww",
+    ".wwwww.",
+    "..www..",
+    ".ww.ww.",
+    ".w...w.",
+]
+marker(STAR, "star.png")
 
 # files/gfx/panel.png: the SPELLBOOK panel's background, for GuiImageNinePiece. The game has two such
 # pictures, each 9 x 9 (read from the game by the dev tools, dev/spellbook_dev):

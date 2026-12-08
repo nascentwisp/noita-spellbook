@@ -52,5 +52,6 @@ function SB.ui_closed()
 	SB.ui.hot, SB.ui.hot_next, SB.ui.lit, SB.ui.lit_next = nil, nil, nil, nil
 	SB.ui.search_focus = false
 	SB.ui.grab, SB.ui.panel_focus = nil, nil
+	SB.ui.star_press = nil
 	SB.flights_closed()
 end

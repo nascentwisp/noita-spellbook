@@ -29,7 +29,7 @@ local function quiet() return SB.hover_target == nil and next(SB.ui.lit_next) ==
 
 local p = panel()
 local x0, y0, w0 = p[2], p[3], p[4] - 6   -- (6: the scroll bar's gutter)
-local top = y0 + 64 + 4   -- (the scroll bar's top: 4 under the divider above the list, which is 64 down)
+local top = y0 + 74 + 4   -- (the scroll bar's top: 4 under the divider above the list, which is 74 down)
 local bar_x = x0 + w0 + 2
 ok(thumb() and thumb()[4] == top and SB.selected == "0:1", "the list scrolls, its thumb at the top; Projectiles 0 is selected")
 local one = find("button", "1")   -- Projectiles' second page, on the first line

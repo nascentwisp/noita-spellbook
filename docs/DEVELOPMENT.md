@@ -26,19 +26,19 @@ it define.
 | `files/cards.lua` | Entities: the inventory, reading a card, the mark on the spellbook's own cards, removing cards, refreshing the inventory; the held item kept while the panel has the wheel, and the player's controls switched off while the search box has the keyboard. |
 | `files/row.lua` | Keeping the spell row in line with the spellbook (`SB.reconcile`); emptying and refilling it; pickups. |
 | `files/wands.lua` | Wands: their spells, where wands can be edited, Store all. |
-| `files/view.lua` | Which page is selected and which the row shows; the search box's text and what it does to the selection; the three boxes. |
+| `files/view.lua` | Which page is selected and which the row shows; the search box's text and what it does to the selection; the four boxes; marking a favourite. |
 | `files/keys.lua` | Keyboard shortcuts. |
 | `files/game.lua` | A frame from the game's callbacks (`SB.run_frame`, also while the inventory pauses the game: `SB.paused_frame`); each frame's order (`SB.tick`); loading; the player entity being replaced. |
 | `files/ui/widgets.lua` | Shared by the drawing: the inventory's positions, colours, layers, every widget ID (`W.ID`), helpers. |
-| `files/ui/spell_row.lua` | At the spell row: the page name and Store all; counts, the next copy of a dragged card, faded slots, the bookmark. |
+| `files/ui/spell_row.lua` | At the spell row: the page name and Store all; counts, the next copy of a dragged card, faded slots, the bookmark, the favourites' stars. |
 | `files/ui/search.lua` | The search box (to players, "Filter by name"). |
 | `files/ui/list_view.lua` | The page list's view: which part of the list is in sight, how far it is scrolled, the scroll bar. What the page list uses from it is `SB.list_view`. |
 | `files/ui/page_list.lua` | The page list in the panel: each line's layout, its card, name, numbers and arrows. What the panel uses from it is `SB.page_list`. |
-| `files/ui/panel.lua` | The SPELLBOOK panel itself: place and size, resizing, the title bar and its two buttons, the three boxes, the background. It gives the page list its area and draws the search box under it. |
+| `files/ui/panel.lua` | The SPELLBOOK panel itself: place and size, resizing, the title bar and its two buttons, the four boxes, the background. It gives the page list its area and draws the search box under it. |
 | `files/ui/flights.lua` | Stored spells drawn flying to their page's button. |
 | `files/ui/draw.lua` | Each frame's drawing in order (`SB.draw_ui`), the mouse position. |
 | `files/appends/` | Scripts added to the game's own (`ModLuaFileAppend` in `init.lua`), which run in another Lua state and can't see `SB`. `spell_refresh.lua` is added to the spell refresher's script and signals a pickup through a global value. |
-| `files/gfx/` | The mod's own pictures: a transparent 18 x 18 picture drawn wherever the mouse is looked for (`hit_area.png`), the panel's background, the bookmark's icon, the three resize markers and the move marker. `dev/make_icons.py` draws the bookmark and the markers. |
+| `files/gfx/` | The mod's own pictures: a transparent 18 x 18 picture drawn wherever the mouse is looked for (`hit_area.png`), the panel's background, the bookmark's icon, the favourites' star, the three resize markers and the move marker. `dev/make_icons.py` draws the bookmark, the star and the markers. |
 | `workshop.xml`, `workshop_preview_image.png` | For the Workshop upload: name, tags, the folders left out (`tests`, `dev`, `docs`), the preview picture. Its description is empty in the repository: the release fills it in for the upload (see "Versions and releases"). |
 | `workshop_id.txt`, `mod_id.txt`, `compatibility.xml` | Written by the Workshop upload. `workshop_id.txt` is the Workshop item's number, written once by the first upload: it is kept in git, because without it an upload makes a new Workshop item instead of updating this one, and nothing can make the file again. `mod_id.txt` (the folder name the game gives the Workshop copy) and `compatibility.xml` (the game version the mod was built with) are written again by every upload, so git ignores them. |
 | `dev/` | Scripts: restarting the game, releasing, the dev tools mod, the title picture, the Workshop description's text, measuring the tests. |
@@ -62,11 +62,16 @@ it define.
 - **Page types.** 0 to 7 are the spell types; 10 (`SB.ALL`) is the line "All spells". `SB.LIST_ORDER` is
   the order of the page list's lines. (8 and 9 were the search results and copies pages of
   versions before 1.3.0; a run saved on one loads on the first page.)
-- **What is on the pages** comes from four things in the panel, all applied in `SB.layout()`
+- **What is on the pages** comes from five things in the panel, all applied in `SB.layout()`
   to every line. Which spells are listed: the search box's text (`SB.search_text`: only spells
-  whose name holds it) and "Show unowned". How they are laid out: "Merge chapters" (one line,
+  whose name holds it), "Show unowned" and "Only show faves" (only the favourites, owned or
+  not). How they are laid out: "Merge chapters" (one line,
   All) and "Group uses" (one slot per spell, or one per group). A line with nothing to show
   has no pages and isn't listed.
+- **Favourites** are the hidden mod setting `faves`: the spells' IDs in order, with commas
+  between them. A mod setting and not a value of the run, so they are the same in every run;
+  "Reset all settings" leaves them. `SB.faves()` gives them as a set, `SB.set_fave` (view.lua)
+  changes them.
 - **Selection.** `SB.selected` is the selected page's key. `SB.line_page[type]` is the number
   of each line's page that was selected last (`SB.keep_line_page`), kept for every line
   however it is drawn; a line with the arrows shows it and goes back to it. Only a page there
@@ -135,9 +140,10 @@ it define.
   the page list; the part above it is solid black ("Hiding what is scrolled
   out", below). Its size
   comes from `panel_size`: the saved width and height, clamped between the least its contents
-  need and the screen's size. The least width is what the name "Proj. modifiers" needs beside
-  a card (chosen in play): 88 with the border at the usual padding, so that at the screen's
-  right edge the panel clears a 26-slot wand. The arrows "« < 00/28 > »" fit in that with their parts 2 apart,
+  need and the screen's size. The least width is what a line of the list needs (the name "Proj. modifiers" beside
+  a card, chosen in play) or what the widest box needs ("[x] Only show faves"), whichever is
+  more: 89 with the border at the usual padding, where the box needs 1 more than the line, so
+  that at the screen's right edge the panel clears a 26-slot wand. The arrows "« < 00/28 > »" fit in that with their parts 2 apart,
   and are 3 apart when there is room. The least height has room in the list for its first line
   and no more (chosen in play): that line's own height, which depends on the width. Its
   usual place and size (`PANEL_RIGHT`, `PANEL_TOP`, `PANEL_TEXT_W`, `PANEL_LINES`: its border
@@ -173,7 +179,7 @@ it define.
   draws the bar in a gutter right of the list (the panel is that much wider while it scrolls)
   and handles dragging it.
 - **Hiding what is scrolled out.** The panel's controls are all above the list (the search
-  box, then the boxes "Show unowned", "Merge chapters", "Group uses": the order chosen in
+  box, then the boxes "Show unowned", "Only show faves", "Merge chapters", "Group uses": the order chosen in
   play), and the list reaches down to the border's line. The game can't clip a drawing, so the
   list is drawn behind a cover over the panel's top part; the title bar, the search box and
   the boxes are drawn in front of the cover. A cover has to be solid (a see-through one would
@@ -187,6 +193,15 @@ it define.
   tails) is above the border's line (`shown`: chosen in play, over a strip under the list
   only there to hide things). The game still reports clicks on a button's hidden part, so a
   partly hidden button only acts with the mouse in the list (`acts`).
+- **The stars** (`stars` in spell_row.lua). Each slot of the page shown that has a spell, a
+  card's or a faded one's, has a star in its top-right corner (`star.png`, 9 x 9 with its
+  outline, its corner the slot box's). A favourite's is amber and always drawn; another's is
+  drawn only while the mouse is on its slot, white, faint until the mouse is on the star
+  itself. The star is on a card the game drags, so a click is a press and a release both on
+  the star with the mouse moved less than lifts the card (`SB.ui.star_press`); where the
+  mouse is comes from its position (`W.mouse_in`), with no area of its own. No tooltip. With
+  "Only show faves" ticked the click changes the pages, so the row is laid out again once
+  the pressed card has settled.
 - **The options hidden.** The title bar's button left of the arrow (`options_button`: three
   lines, with an area for the mouse as tall as the title bar) changes the mod setting "Show
   panel options" (`show_options`, read by `SB.show_options`), which the settings menu
@@ -403,7 +418,8 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `group_uses.lua` | The box "Group uses": a slot for each number of uses left, with its count; copies taken and stored there; with the search box, one spell's copies. |
 | `pager.lua` | The arrows and counter for a line with many pages. |
 | `search.lua` | The search box: its text leaving only the spells it names on every line's pages, the page selected as it is typed and staying when it is emptied; the box's keyboard. |
-| `merge_categories.lua` | The boxes: Show unowned and Merge chapters, where the three boxes are and their own rows. |
+| `merge_categories.lua` | The boxes: Show unowned and Merge chapters, where the four boxes are and their own rows. |
+| `favourites.lua` | The star in a spell's slot: when it is drawn, a click on it and what isn't one, the favourites kept in the mod's settings; the box "Only show faves" with the other controls, its setting and shortcut. |
 | `settings_menu.lua` | The settings menu's "Reset all settings" button, and the settings carried over from 1.2.2 ("Hide unowned spells" and its shortcut). |
 | `own_rows.lua` | Text buttons closer together than a line of text is tall: between two rows of numbers, two lines, the boxes and the list, only what the mouse is on is a button, and a click selects one thing. |
 | `widgets.lua` | The mouse helpers: the edges of an area, the squares a hit area is made of, none of them answering during a grab; which parts of a line the list draws. |
@@ -573,10 +589,16 @@ From 1.3.0:
   has text, faded and doing nothing while the panel is collapsed, the "Filter by name"
   shortcut showing them. The setting "Show panel options" ticked and unticked in the
   menu, its shortcut, and "Reset all settings" ticking it again.
+- [ ] Favourites: the star in a slot's top-right corner (faint white with the mouse on the
+  slot, white on the star, amber and always shown once clicked), on cards and on faded
+  slots, how it looks over a card's picture and beside the uses count; a card dragged by
+  that corner not counting as a click; "Only show faves" ticked and unticked, with the
+  filter box and the other boxes; a star clicked off while it is ticked; the favourites
+  still there in a new run and after "Reset all settings"; the panel 1 wider at its least
+  width.
 
 ## Ideas not built
 
-- Favourites: a way to mark spells and keep them together.
 - Keeping what a spell from another mod stores on its own card.
 - Putting a saved wand layout back into a wand.
 - Undoing an accidental throw.

@@ -29,7 +29,7 @@ end
 
 -- Stores one copy of a spell, and selects the page it is on, so it stays in view (unless the
 -- setting "Upon storing a spell" is "Keep the currently selected page", or the search box's
--- text leaves the spell out: it has no page then). Returns its group and the key of the page it
+-- text or "Only show faves" leaves the spell out: it has no page then). Returns its group and the key of the page it
 -- went to (nil with no page).
 function SB.store(id, uses, how)
 	local g = SB.add(id, uses, 1)
@@ -37,7 +37,7 @@ function SB.store(id, uses, how)
 	if key and SB.follow_stored() then SB.selected = key end
 	local where
 	if not key then
-		where = "on no page (the search box's text leaves it out)"
+		where = "on no page (the search box's text or \"Only show faves\" leaves it out)"
 	elseif key == SB.selected then
 		where = "on " .. SB.page(key).name
 	else
@@ -94,6 +94,24 @@ end
 function SB.set_merge_categories(player, on) set_box(player, "merge_categories", on) end
 function SB.set_group_uses(player, on) set_box(player, "group_uses", on) end
 function SB.set_show_unowned(player, on) set_box(player, "show_unowned", on) end
+function SB.set_only_faves(player, on) set_box(player, "only_faves", on) end
+
+-- Marks a spell as a favourite, or no longer one (the star in its slot of the spell row). With
+-- "Only show faves" ticked that changes the pages, as a box does.
+function SB.set_fave(player, id, on)
+	local ids = {}
+	for other in pairs(SB.faves()) do
+		if other ~= id then ids[#ids + 1] = other end
+	end
+	if on then ids[#ids + 1] = id end
+	table.sort(ids)
+	SB.set_setting("faves", table.concat(ids, ","))
+	SB.log(SB.info(id).name .. (on and ": marked as a favourite" or ": no longer a favourite") .. " (" .. #ids .. " now)")
+	if SB.only_faves() then
+		SB.keep_line_page()
+		SB.update_display(player)
+	end
+end
 
 -- The search box's text changed. It only filters the pages (chosen in play): the selected
 -- page stays while there is such a page, and so does each line's page (SB.keep_line_page, from

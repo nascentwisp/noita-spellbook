@@ -637,7 +637,8 @@ From 1.3.0:
 - [ ] The list saying which spells an entry names: the mod answering while the settings
   are open on the pause screen (`OnPausePreUpdate` called there), the names on an entry's
   line or in its tooltip, the grey line under what is typed not flicking as letters are
-  typed, and nothing shown at the main menu. Shift typing a capital in the Add line.
+  typed, and nothing shown at the main menu. Shift typing a capital in the Add line. The
+  Add line with no tooltip while it is typed into, so the line under it can be read.
 
 ## Ideas not built
 

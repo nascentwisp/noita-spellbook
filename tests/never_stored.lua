@@ -209,6 +209,9 @@ check(find("button", ADD) and (saved() or "") == "", "a key with no click first:
 -- a click, then a name typed and Enter: the entry is on the list, in the menu and in the run
 start(); hover_label = typing(""); draw()
 check(find("button", typing("")) and not find("button", ADD), "clicked: the line is Add: _, where typing goes")
+-- (seen in play: the tooltip, drawn beside the mouse, covered the line under it that says which
+-- spells are named, and moving the mouse away to be rid of it gave the typing up)
+check(not find_tip(lines.ui_description, "") and #gui_log == 3, "while it is typed into it has no tooltip: Sampo and its tooltip, and the line")
 type_word("bom", "")
 hover_label = typing("bom"); draw()
 check(find("button", typing("bom")) and (saved() or "") == "", "b, o, m: Add: bom_, and nothing is on the list yet")

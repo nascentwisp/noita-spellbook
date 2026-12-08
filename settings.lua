@@ -203,7 +203,8 @@ end
 --     - ' , . and Backspace; a key held down repeats) and press Enter, or click the line
 --     again: what was typed is put at the list's end, unless it is nothing or already there
 --     (in any capitals). The mouse leaving the line, a right-click on it, or folding the
---     group gives the typing up. While a game is running, a grey line under it says which
+--     group gives the typing up. It has no tooltip while it is typed into. While a game is
+--     running, a grey line under it says which
 --     spells what was typed so far names; it keeps what it says until the next answer comes.
 -- The entries are kept in the hidden setting "never_store", one on each line. While it is typed
 -- into, the line has spaces after it, as the layer's line has, so that it stays under the mouse.
@@ -372,7 +373,11 @@ local function never_store_ui(_, gui, _, _, setting)
 	end
 	local clicked, right_clicked = GuiButton(gui, ENTRY_IDS, x, 0, label)
 	local _, _, hovered = GuiGetPreviousWidgetInfo(gui)
-	GuiTooltip(gui, setting.ui_description, "Left-click, type part of a spell's name, then press Enter")
+	-- (no tooltip while it is typed into: drawn beside the mouse, it covered the line under this
+	-- one that says which spells are named, seen in play)
+	if not adding then
+		GuiTooltip(gui, setting.ui_description, "Left-click, type part of a spell's name, then press Enter")
+	end
 	if typed == "" then
 		typed_names = nil
 	else

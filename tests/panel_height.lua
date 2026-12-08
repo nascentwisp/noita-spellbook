@@ -18,7 +18,7 @@ dofile("tests/support/helpers.lua")
 print = function() end
 local function ok(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local W = SB.widgets
-settings["spellbook.hide_unowned"] = false
+settings["spellbook.show_unowned"] = true
 step(); inventory_open = true; step(3)
 local function panel() return find("panel") end
 local function image(id) for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == id then return w end end end
@@ -82,7 +82,7 @@ local input = find("input")
 ok(input.y == line[4] + 1 + PAD and input.y == SEARCH_Y and input.x == x0 - 1 + PAD and input.x + input.w + PAD == x0 + w0 + 1,
   "the search box: 4 under the title bar's line, 4 from the border's line on either side")
 -- the three boxes: 4 under the search box, 4 apart, 4 above the divider
-local hide, merge, uses = find("button", "[ ] Hide unowned"), find("button", "[ ] Merge chapters"), find("button", "[x] Merge uses")
+local hide, merge, uses = find("button", "[x] Show unowned"), find("button", "[ ] Merge chapters"), find("button", "[x] Group uses")
 ok(hide[3] == x0 - 1 + PAD and merge[3] == hide[3] and uses[3] == hide[3] and hide[4] + 2 == input.y + 11 + PAD
   and merge[4] + 2 == hide[4] + 2 + 6 + PAD and uses[4] + 2 == merge[4] + 2 + 6 + PAD and top - 1 == uses[4] + 2 + 6 + PAD,
   "the boxes' letters: 4 under the search box, 4 apart, 4 above the divider: " .. hide[4] .. ", " .. merge[4] .. ", " .. uses[4])
@@ -98,9 +98,9 @@ ok(label_y("Projectiles") == first and label_y("Passives") == first + 7 * ROW + 
   "a line's name is level with its card's frame (a lone name level with its middle)")
 
 -- fewer lines: the panel is as tall
-settings["spellbook.hide_unowned"] = true; SB.add("S0_1", -1, 1); step(4)
+settings["spellbook.show_unowned"] = false; SB.add("S0_1", -1, 1); step(4)
 ok(panel()[5] == H and shown() == "1-1" and search_y() == SEARCH_Y, "with one line: as tall")
-settings["spellbook.hide_unowned"] = false; step(4)
+settings["spellbook.show_unowned"] = true; step(4)
 
 -- a panel one line shorter: seven of the eight lines fit, and the list scrolls, with a scroll
 -- bar in a gutter of its own. A page of the last line selected: the list scrolls to it, smoothly
@@ -127,8 +127,8 @@ local name, cover = find("button", "Projectiles"), image(W.ID.COVER)
 ok(name and name[4] == first - 10, "scrolled 10: the first line is half in view, drawn 10 above the list's top")
 ok(is(W.ID.COVER, BLACK, x0 - 1, y0 - 1, w0 + GUTTER + 2, HEAD + 1) and cover.z < name.z and is(W.ID.DIVIDER, TAN, x0 - 1, top - 1, w0 + GUTTER + 2, 1),
   "the top part and its divider, as wide as the panel with its gutter, are in front of the list: " .. part(W.ID.COVER, BLACK))
-ok(find("text", "SPELLBOOK").z < cover.z and find("text", "Filter by name...").z < cover.z and find("button", "[ ] Hide unowned").z < cover.z
-  and find("button", "[x] Merge uses").z < cover.z,
+ok(find("text", "SPELLBOOK").z < cover.z and find("text", "Filter by name...").z < cover.z and find("button", "[x] Show unowned").z < cover.z
+  and find("button", "[x] Group uses").z < cover.z,
   "the title, the search box and the boxes are in front of it")
 -- at the list's bottom nothing hides what is out of view: a part of a line is drawn once all
 -- that is seen of it is above the border's line (a text's letters and their tails, 10 from its
@@ -222,16 +222,16 @@ SB.switch_page(PLAYER, "1:1"); step(SETTLE)
 ok(shown() == "2-7" and label_y("Static projectiles") == first, "Static projectiles selected: scrolled up just far enough, its card's frame 4 under the divider")
 
 -- a line that goes away leaves the list where it is: at its end, if it was scrolled there (not
--- back up to the selected page's line). With "Hide unowned" and one spell of each type, each
+-- back up to the selected page's line). With "Show unowned" unticked and one spell of each type, each
 -- line has one page; the last line's spell goes, and its line with it
-settings["spellbook.hide_unowned"] = true
+settings["spellbook.show_unowned"] = false
 for t = 1, 7 do SB.add("S" .. t .. "_1", -1, 1) end
 SB.switch_page(PLAYER, "7:1"); step(SETTLE)
 ok(shown() == "3-8" and SB.selected == "7:1", "(a spell of each type, Passives selected: scrolled to the end)")
 SB.change_count(SB.groups["S7_1#-1"], -1); SB.save(); step(SETTLE)
 ok(shown() == "2-7" and label_y("Utility") == first + 6 * ROW - 24 + 5 and SB.selected == "0:1",
   "the Passives line gone, the first page selected in its place: the list stays at its end, that page's line out of view")
-SB.add("S7_1", -1, 1); settings["spellbook.hide_unowned"] = false
+SB.add("S7_1", -1, 1); settings["spellbook.show_unowned"] = true
 SB.switch_page(PLAYER, "1:1"); step(SETTLE)
 
 -- the thumb dragged: the list follows at once; the bar lights up under the mouse

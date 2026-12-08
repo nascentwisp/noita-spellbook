@@ -1,7 +1,7 @@
 -- Pages are worked out from the groups: each spell type has its own pages, one slot per spell
 -- (all its groups together, showing the copy first by uses left), in the game's spell order,
 -- 15 to a page (the row's last slot is left open). A type with nothing to show has no
--- pages. Unowned spells shown ("Hide unowned" off) give every spell in the game a slot, faded where you have none.
+-- pages. Unowned spells shown ("Show unowned" ticked) give every spell in the game a slot, faded where you have none.
 dofile("tests/support/stubs.lua")
 -- 20 more projectiles, to fill a second page
 EXTRA_ACTIONS = {}
@@ -63,7 +63,7 @@ check(page_str("0:1") == "LIGHT_BULLET#-1 SPLITTER#-1" and not SB.layout().by_ke
 
 -- unowned spells shown: every spell has a slot, faded where you have none; spells not unlocked yet (Nuke
 -- here) only with the "Show locked spells" setting
-settings["spellbook.hide_unowned"] = false; step(3)
+settings["spellbook.show_unowned"] = true; step(3)
 check(page_str("0:1"):find("^LIGHT_BULLET#%-1 %-BOMB SPLITTER#%-1 %-ACID_TRAIL %-P1 ") ~= nil, "unowned shown: no Nuke (not unlocked yet): " .. page_str("0:1"))
 check(find("button", "Proj. modifiers") and find("button", "Utility"), "every type is listed")
 check(row_str() == "LIGHT_BULLET#-1 . SPLITTER#-1", "the row has gaps for the spells you don't have: " .. row_str())
@@ -76,7 +76,7 @@ check(row_str() == "LIGHT_BULLET#-1 . . SPLITTER#-1", "the row: " .. row_str())
 local faded = 0
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == "nuke.png" and w[5] < 1 then faded = faded + 1 end end
 check(faded == 1 and find_tip("NUKE", "^You own no copies of this spell\nNot unlocked yet$"), "a faded Nuke, not unlocked yet; its name in capitals, \"You own no copies of this spell\", no full stops")
-settings["spellbook.hide_unowned"], settings["spellbook.show_locked"] = true, nil; step(3)
+settings["spellbook.show_unowned"], settings["spellbook.show_locked"] = false, nil; step(3)
 
 -- a spell from a mod that is disabled: kept, at the end of Other, drawn as a placeholder
 SB.add("GONE_MOD_SPELL", -1, 3); step(3)

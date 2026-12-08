@@ -35,7 +35,7 @@ check(bar[5] == 0.4 and table.concat(bar.color, ",") == "0.85,0.6,0.25", "strong
 -- the window's parts are all drawn in front of the spellbook's drawing over the spell row, and
 -- the window's background behind its own text; but everything the spellbook draws is behind the
 -- game's own tooltips (seen in play: they cover layers down to -500, not -1000)
-local show = find("button", "[x] Hide unowned")
+local show = find("button", "[ ] Show unowned")
 check(panel().z < SB.widgets.Z_HUD and show.z < panel().z and find("input").z < panel().z and title.z < panel().z,
   "the window in front of the spellbook's other drawing (z " .. panel().z .. "), its text in front of its background")
 local frontmost = 0
@@ -44,7 +44,7 @@ check(frontmost > -500, "everything behind the game's tooltips (the frontmost la
 
 -- the mod setting "Panel layer (z-index)": the panel and everything in it move to that layer;
 -- what the spellbook draws over the spell row stays where it is
-local function layers() return panel().z, find("text", "SPELLBOOK").z, find("button", "[x] Hide unowned").z, find("input").z, find("text", "Page:").z end
+local function layers() return panel().z, find("text", "SPELLBOOK").z, find("button", "[ ] Show unowned").z, find("input").z, find("text", "Page:").z end
 local z_panel, z_title, z_box, z_input, z_row = layers()
 check(z_title == -400 and z_panel == -370 and z_row == -300, "(to begin with: the panel at -400, its background 30 behind; the page's name over the row at -300)")
 settings["spellbook.panel_z"] = "-700"; step()

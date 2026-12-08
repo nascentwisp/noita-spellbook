@@ -22,7 +22,7 @@ dofile(MOD_ROOT .. "init.lua")
 dofile("tests/support/helpers.lua")
 step()
 SB.add("BOMB", 3, 1); SB.add("DAMAGE", -1, 1)
-settings["spellbook.hide_unowned"] = false
+settings["spellbook.show_unowned"] = true
 inventory_open = true; step(3)
 
 local function image(id) for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == id then return w end end end

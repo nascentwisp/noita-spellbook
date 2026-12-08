@@ -11,7 +11,7 @@ dofile("tests/support/stubs.lua")
 dofile("tests/support/game_sizes.lua")   -- (the game's text widths and spell counts; label_y, page_numbers)
 dofile(MOD_ROOT .. "init.lua")
 dofile("tests/support/helpers.lua")
-settings["spellbook.hide_unowned"] = false
+settings["spellbook.show_unowned"] = true
 settings["spellbook.panel_width"] = "0"     -- (its least width: the numbers of long lines on two rows)
 settings["spellbook.panel_height"] = "300"  -- (tall enough for every line: the list doesn't scroll)
 settings["spellbook.panel_pad"] = 2
@@ -28,7 +28,7 @@ local function is_text(label) return find("text", label) ~= nil and not is_butto
 
 -- with the mouse off the panel everything is a button
 away()
-local hide, uses, name = find("button", "[ ] Hide unowned"), find("button", "[x] Merge uses"), find("button", "Projectiles")
+local hide, uses, name = find("button", "[x] Show unowned"), find("button", "[x] Group uses"), find("button", "Projectiles")
 check(hide and uses and name and find("button", "[ ] Merge chapters") and find("button", "Static proj."), "the mouse off the panel: the boxes and the lines' names are buttons")
 local proj, pn, pys = page_numbers("Projectiles", "Static proj.")
 check(proj:find("|") and pys[2] - pys[1] == 8, "padding 2, Projectiles' numbers on two rows, 8 apart: " .. proj)
@@ -42,7 +42,7 @@ check(first_of_second and pn[first_of_second][3] == above[3], "the second row st
 local x, y = pn[first_of_second][3] + 1, pys[2] + 1.5
 check(y < pys[1] + 11, "a row of the second row of numbers that the first row's text also holds")
 at(x, y); step(2)
-check(is_button(tostring(first_of_second)) and is_text("0") and is_text("Projectiles") and is_text("[ ] Hide unowned") and is_text("Static proj."),
+check(is_button(tostring(first_of_second)) and is_text("0") and is_text("Projectiles") and is_text("[x] Show unowned") and is_text("Static proj."),
   "the mouse there: the " .. first_of_second .. " is a button; the 0 above it, the line's name, the other lines and the boxes are plain text")
 local as_text = find("text", "Projectiles")
 check(as_text[3] == name[3] and as_text[4] == name[4], "the plain text is where the button was")
@@ -67,33 +67,33 @@ click_here()
 check(SB.selected == "2:1", "a click there selects Proj. modifiers' first page and no other (selected: " .. tostring(SB.selected) .. ")")
 away()
 
--- 3. between Merge uses and the first line: the list's top row, just under the box's 11 rows
+-- 3. between Group uses and the first line: the list's top row, just under the box's 11 rows
 local top = label_y("Projectiles")
 x, y = uses[3] + 10, top + 0.5
-check(y >= uses[4] + 11 and y < uses[4] + 12, "padding 2: the list's top row is the row just under Merge uses' text")
+check(y >= uses[4] + 11 and y < uses[4] + 12, "padding 2: the list's top row is the row just under Group uses' text")
 at(x, y); step(2)
-check(is_text("[x] Merge uses") and is_text("[ ] Merge chapters") and is_button("Projectiles"), "the mouse there: the boxes are plain text, the first line's name a button")
+check(is_text("[x] Group uses") and is_text("[ ] Merge chapters") and is_button("Projectiles"), "the mouse there: the boxes are plain text, the first line's name a button")
 click_here()
-check(settings["spellbook.merge_uses"] ~= false and SB.selected == "0:1",
-  "a click there selects Projectiles' first page and doesn't untick Merge uses (selected: " .. tostring(SB.selected) .. ")")
+check(settings["spellbook.group_uses"] ~= false and SB.selected == "0:1",
+  "a click there selects Projectiles' first page and doesn't untick Group uses (selected: " .. tostring(SB.selected) .. ")")
 -- (and on the box's own rows it is the button, and is unticked)
 at(uses[3] + 10, uses[4] + 4); step(2)
-check(is_button("[x] Merge uses") and is_text("[ ] Merge chapters") and is_text("Projectiles"), "the mouse on Merge uses' letters: it is the button, the other box and the list plain text")
+check(is_button("[x] Group uses") and is_text("[ ] Merge chapters") and is_text("Projectiles"), "the mouse on Group uses' letters: it is the button, the other box and the list plain text")
 click_here()
-check(settings["spellbook.merge_uses"] == false, "a click there unticks Merge uses")
+check(settings["spellbook.group_uses"] == false, "a click there unticks Group uses")
 away()
--- (Hide unowned, under the search box: on its letters it is the button)
-hide = find("button", "[ ] Hide unowned")
+-- (Show unowned, under the search box: on its letters it is the button)
+hide = find("button", "[x] Show unowned")
 at(hide[3] + 10, hide[4] + 4); step(2)
-check(is_button("[ ] Hide unowned") and is_text("[ ] Merge uses") and is_text("Projectiles"), "the mouse on Hide unowned's letters: it is the button, the other boxes and the list plain text")
+check(is_button("[x] Show unowned") and is_text("[ ] Group uses") and is_text("Projectiles"), "the mouse on Show unowned's letters: it is the button, the other boxes and the list plain text")
 click_here()
-check(settings["spellbook.hide_unowned"] == true, "a click there ticks Hide unowned")
+check(settings["spellbook.show_unowned"] == false, "a click there unticks Show unowned")
 away()
 
--- 4. between a line with the arrows and the line under it. With Merge uses unticked, 400 copies
+-- 4. between a line with the arrows and the line under it. With Group uses unticked, 400 copies
 -- of a projectile, each with its own uses, give Projectiles "« < 00/.. > »"; Static proj. is
 -- the line under it
-SB.set_hide_unowned(PLAYER, false)
+SB.set_show_unowned(PLAYER, true)
 local projectile
 for _, id in ipairs(SB.action_list) do if not projectile and SB.actions[id].type == 0 then projectile = id end end
 for u = 1, 400 do SB.add(projectile, u, 1) end; step(3)

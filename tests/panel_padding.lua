@@ -11,7 +11,7 @@ dofile("tests/support/helpers.lua")
 print = function() end
 local function ok(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local W = SB.widgets
-settings["spellbook.hide_unowned"] = false
+settings["spellbook.show_unowned"] = true
 step(); inventory_open = true; step(3)
 local function image(id) for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == id then return w end end end
 -- (a line's card, { x, y }, from the button over it, which is 1 inside the card's picture)
@@ -39,7 +39,7 @@ local function laid_out(p, said)
   ok(input.y == line[4] + 1 + p and input.x == left + 1 + p and input.x + input.w + p == right_line,
     said .. ": the search box that far under the title bar's line, and from the border's line at its sides")
   -- the three boxes under it
-  local hide, merge, uses = find("button", "[ ] Hide unowned"), find("button", "[ ] Merge chapters"), find("button", "[x] Merge uses")
+  local hide, merge, uses = find("button", "[x] Show unowned"), find("button", "[ ] Merge chapters"), find("button", "[x] Group uses")
   local div = image(W.ID.DIVIDER)
   ok(hide[3] == title[3] and merge[3] == title[3] and uses[3] == title[3] and hide[4] + 2 == input.y + 11 + p
     and merge[4] + 2 == hide[4] + 2 + 6 + p and uses[4] + 2 == merge[4] + 2 + 6 + p and div[4] == uses[4] + 2 + 6 + p,
@@ -60,7 +60,7 @@ end
 
 -- its least width and height, and the collapsed panel, follow it too
 -- (with one line in the list, so that it doesn't scroll: a list that scrolls has a gutter beside it)
-SB.add("LIGHT_BULLET", 3, 1); settings["spellbook.hide_unowned"] = true; step(3)
+SB.add("LIGHT_BULLET", 3, 1); settings["spellbook.show_unowned"] = false; step(3)
 for _, p in ipairs({ 2, 4, 8 }) do
   settings["spellbook.panel_pad"] = p
   settings["spellbook.panel_width"], settings["spellbook.panel_height"] = "0", "0"; step(2)
@@ -75,7 +75,7 @@ for _, p in ipairs({ 2, 4, 8 }) do
 end
 
 -- while the list scrolls: the scroll bar that far from the list, the border's line and the divider
-settings["spellbook.panel_pad"], settings["spellbook.hide_unowned"] = 5, false
+settings["spellbook.panel_pad"], settings["spellbook.show_unowned"] = 5, true
 settings["spellbook.panel_height"] = tostring(16 * 5 + 163 - 20); step(20)   -- (20 less than its usual height)
 local pnl, track = find("panel"), image(W.ID.SCROLL_TRACK)
 local div = image(W.ID.DIVIDER)

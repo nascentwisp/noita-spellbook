@@ -55,11 +55,11 @@ check(group("BOMB", 3).count == 1 and where("BOMB").total == 3 and row_str() == 
 
 -- unowned spells shown: the spells you have none of too, faded
 type_text("t")
-check(page_str("0:1") == "LIGHT_BULLET#-1", "\"t\", Hide unowned: only yours: " .. page_str("0:1"))
-SB.set_hide_unowned(PLAYER, false); step(3)
+check(page_str("0:1") == "LIGHT_BULLET#-1", "\"t\", unowned spells not shown: only yours: " .. page_str("0:1"))
+SB.set_show_unowned(PLAYER, true); step(3)
 check(page_str("0:1") == "LIGHT_BULLET#-1 -SPLITTER -ACID_TRAIL" and page_str("6:1") == "-TELEPORT_PROJECTILE",
   "unowned shown: faded ones too, each on its own line's page: " .. page_str("0:1") .. " / " .. page_str("6:1"))
-SB.set_hide_unowned(PLAYER, true); step(3)
+SB.set_show_unowned(PLAYER, false); step(3)
 
 -- emptied: the selected page stays
 type_text("")
@@ -99,10 +99,10 @@ check(row_str() == "" and find("text", "No matching spells") and not find("butto
 -- boxes for how they are laid out, then the page list
 type_text("bomb")
 do
-  local merge, uses, proj, hide, input = find("button", "[ ] Merge chapters"), find("button", "[x] Merge uses"), find("button", "Projectiles"),
-    find("button", "[x] Hide unowned"), find("input")
+  local merge, uses, proj, hide, input = find("button", "[ ] Merge chapters"), find("button", "[x] Group uses"), find("button", "Projectiles"),
+    find("button", "[ ] Show unowned"), find("input")
   check(merge and uses and proj and hide and input.y < hide[4] and hide[4] < merge[4] and merge[4] < uses[4] and uses[4] < proj[4],
-    "the search box, Hide unowned, Merge chapters, Merge uses, then the list")
+    "the search box, Show unowned, Merge chapters, Group uses, then the list")
 end
 
 -- a page selected while the box has text, then the box emptied: that page stays
@@ -274,7 +274,7 @@ check(row_str() == "DAMAGE#-1" and find_count("^2$"), "and both Damage are on Mo
 -- The text only filters the pages (chosen in play: typing put the lines on their first pages,
 -- which wasn't wanted). Here Projectiles has three pages (a slot for each of 39 Bomb groups,
 -- and Spark bolt)
-SB.set_merge_uses(PLAYER, false)
+SB.set_group_uses(PLAYER, false)
 for u = 4, 40 do SB.add("BOMB", u, 1) end; step(3)
 check(#SB.layout().by_type[0] == 3, "three pages of projectiles: " .. #SB.layout().by_type[0])
 local function third_then_modifiers() SB.switch_page(PLAYER, "0:3"); SB.switch_page(PLAYER, "2:1"); step(3) end
@@ -306,9 +306,9 @@ check(#SB.layout().by_type[0] == 3 and SB.selected == "2:1" and SB.line_page[0] 
 -- such a page again later: the line's last page is kept in its place, or none if the line has
 -- no pages
 third_then_modifiers()
-SB.set_merge_uses(PLAYER, true); step(3)
-check(#SB.layout().by_type[0] == 1 and SB.line_page[0] == 1, "Merge uses ticked: one page of projectiles, which is the one kept: " .. tostring(SB.line_page[0]))
-SB.set_merge_uses(PLAYER, false); step(3)
+SB.set_group_uses(PLAYER, true); step(3)
+check(#SB.layout().by_type[0] == 1 and SB.line_page[0] == 1, "Group uses ticked: one page of projectiles, which is the one kept: " .. tostring(SB.line_page[0]))
+SB.set_group_uses(PLAYER, false); step(3)
 check(#SB.layout().by_type[0] == 3 and SB.line_page[0] == 1 and SB.selected == "2:1",
   "unticked again: three pages, and Projectiles stays on its first: " .. tostring(SB.line_page[0]))
 third_then_modifiers()

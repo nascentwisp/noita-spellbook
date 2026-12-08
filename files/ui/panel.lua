@@ -1,7 +1,7 @@
 -- Spellbook: the SPELLBOOK panel: a title bar to drag it by (with an arrow that collapses the
 -- panel to it), four controls, and under them the page list, down to the panel's border. The
--- controls, in the order chosen in play: the search box ("Filter by name") and the box "Hide
--- unowned", which say which spells are listed, then the boxes "Merge chapters" and "Merge
+-- controls, in the order chosen in play: the search box ("Filter by name") and the box "Show
+-- unowned", which say which spells are listed, then the boxes "Merge chapters" and "Group
 -- uses", which say how they are laid out. This file has the panel itself: its place and size,
 -- resizing, the title bar, the boxes and the background. The page list is in page_list.lua,
 -- the search box in search.lua.
@@ -260,14 +260,14 @@ end
 
 -- The three boxes. They have no tooltips (removed on purpose); the mod settings of the same
 -- names say what they do.
-local MERGE_BOX, USES_BOX, HIDE_BOX = "Merge chapters", "Merge uses", "Hide unowned"
+local SHOW_BOX, MERGE_BOX, USES_BOX = "Show unowned", "Merge chapters", "Group uses"
 local function box_label(name, on) return (on and "[x] " or "[ ] ") .. name end
 
 -- The panel's least width: what the page list needs, or the widest of the boxes (they start at
 -- the cards' left edge), with the space at its sides.
 local function min_width(gui)
 	local w = List.min_width(gui)
-	for _, b in ipairs({ MERGE_BOX, USES_BOX, HIDE_BOX }) do w = math.max(w, W.text_width(gui, box_label(b, true))) end
+	for _, b in ipairs({ SHOW_BOX, MERGE_BOX, USES_BOX }) do w = math.max(w, W.text_width(gui, box_label(b, true))) end
 	return w + PANEL_PAD_X * 2
 end
 
@@ -359,17 +359,17 @@ function SB.draw_panel(gui, player, sw, sh)
 	local function plain(from, to)
 		return W.mouse_in(px, py - INSIDE, drawn_w, height + 2 * INSIDE) and not W.mouse_in(px, from, drawn_w, to - from)
 	end
-	local hidden, merged, together = not SB.show_unowned(), not SB.categorize(), SB.merge_uses()
-	if box(gui, W.ID.HIDE_UNOWNED, x, top - TEXT_TOP, HIDE_BOX, hidden, plain(rows_top, rows_top + TEXT_PITCH)) then
-		SB.set_hide_unowned(player, not hidden)
+	local unowned, merged, together = SB.show_unowned(), not SB.categorize(), SB.group_uses()
+	if box(gui, W.ID.SHOW_UNOWNED, x, top - TEXT_TOP, SHOW_BOX, unowned, plain(rows_top, rows_top + TEXT_PITCH)) then
+		SB.set_show_unowned(player, not unowned)
 	end
 	top, rows_top = top + TEXT_PITCH, rows_top + TEXT_PITCH
 	if box(gui, W.ID.MERGE, x, top - TEXT_TOP, MERGE_BOX, merged, plain(rows_top, rows_top + TEXT_PITCH)) then
 		SB.set_merge_categories(player, not merged)
 	end
 	top, rows_top = top + TEXT_PITCH, rows_top + TEXT_PITCH
-	if box(gui, W.ID.MERGE_USES, x, top - TEXT_TOP, USES_BOX, together, plain(rows_top, list_top)) then
-		SB.set_merge_uses(player, not together)
+	if box(gui, W.ID.GROUP_USES, x, top - TEXT_TOP, USES_BOX, together, plain(rows_top, list_top)) then
+		SB.set_group_uses(player, not together)
 	end
 
 	-- the page list, from the divider to the border's line

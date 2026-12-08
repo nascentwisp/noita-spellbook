@@ -17,11 +17,28 @@ function SB.set_setting(id, value)
 	if ModSettingSetNextValue then ModSettingSetNextValue("spellbook." .. id, value, false) end
 end
 
--- (the panel's boxes are worded as what ticking them does: "Merge uses" is ticked to begin
--- with, the other two aren't)
-function SB.merge_uses() return SB.setting("merge_uses") ~= false end        -- one slot per spell, unless unticked
+-- Settings kept from an older version. Up to 1.2.2 the setting was "Hide unowned spells"
+-- (hide_unowned), off to begin with, with a shortcut of that name; they are now "Show unowned
+-- spells" (show_unowned), on to begin with. One who had the old one ticked keeps the spells
+-- hidden, and the shortcut keeps its key. (settings.lua does the same when the game reads the
+-- settings; this is for a run that begins without that.)
+function SB.carry_over_settings()
+	if SB.setting("hide_unowned") == true then
+		SB.set_setting("show_unowned", false)
+		SB.set_setting("hide_unowned", false)
+	end
+	local key = SB.setting("key_hide_unowned")
+	if key ~= nil and key ~= "" then
+		SB.set_setting("key_show_unowned", key)
+		SB.set_setting("key_hide_unowned", "")
+	end
+end
+
+-- (the panel's boxes are worded as what ticking them does: "Show unowned" and "Group uses" are
+-- ticked to begin with, "Merge chapters" isn't)
+function SB.group_uses() return SB.setting("group_uses") ~= false end        -- one slot per spell, unless unticked
 function SB.categorize() return SB.setting("merge_categories") ~= true end   -- a line per spell type, unless "Merge chapters"
-function SB.show_unowned() return SB.setting("hide_unowned") ~= true end        -- placeholders, unless "Hide unowned spells"
+function SB.show_unowned() return SB.setting("show_unowned") ~= false end       -- placeholders, unless "Show unowned spells" is unticked
 function SB.show_locked() return SB.setting("show_locked") == true end      -- "Show locked spells"
 function SB.follow_stored() return SB.setting("on_store") ~= "keep" end     -- "Upon storing a spell: Switch to that spell's page"
 function SB.fewest_first() return SB.setting("uses_order") == "fewest" end  -- "Least uses on top"
@@ -48,7 +65,7 @@ local function session_header()
 		if ok and type(ids) == "table" then mods = table.concat(ids, ", ") end
 	end
 	local set = {}
-	for _, id in ipairs({ "merge_categories", "merge_uses", "hide_unowned", "show_locked", "uses_order", "on_store" }) do
+	for _, id in ipairs({ "merge_categories", "group_uses", "show_unowned", "show_locked", "uses_order", "on_store" }) do
 		set[#set + 1] = id .. "=" .. tostring(SB.setting(id))
 	end
 	return "---- game started: Spellbook " .. SB.VERSION .. " (frame numbers start again) ----",

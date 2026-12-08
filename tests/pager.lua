@@ -6,9 +6,9 @@ add_tag(WAND, "wand")
 dofile(MOD_ROOT .. "init.lua")
 dofile("tests/support/helpers.lua")
 step()
--- 375 groups of one spell (each copy with its own uses), a slot each with "Merge uses" unticked:
+-- 375 groups of one spell (each copy with its own uses), a slot each with "Group uses" unticked:
 -- 25 pages of 15
-settings["spellbook.merge_uses"] = false
+settings["spellbook.group_uses"] = false
 for u = 1, 375 do SB.add("SPLITTER", u, 1) end
 inventory_open = true; step(3)
 local function col(w) return w and w.color and table.concat(w.color, ",") or "none" end

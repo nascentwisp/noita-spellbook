@@ -1,11 +1,12 @@
--- The panel's boxes "Hide unowned" and "Merge chapters" (with "Merge uses", tests/merge_uses.lua,
+-- The panel's boxes "Show unowned" and "Merge chapters" (with "Group uses", tests/group_uses.lua,
 -- under them), and where the three are: under the search box, above the page list, each with
--- rows of its own. Here neither is ticked to begin with: a line per spell type, with every
--- unlocked spell, faded where you own none, so the panel reads as a table of contents.
--- "Hide unowned" ticked: only the spells you own. "Merge chapters" ticked: one line for all the
--- spells, "All", in the same order as the type pages give (by type, then the game's order).
+-- rows of its own. Here they are as they are to begin with, Show unowned ticked and Merge
+-- chapters not: a line per spell type, with every unlocked spell, faded where you own none, so
+-- the panel reads as a table of contents. "Show unowned" unticked: only the spells you own.
+-- "Merge chapters" ticked: one line for all the spells, "All", in the same order as the type
+-- pages give (by type, then the game's order).
 dofile("tests/support/stubs.lua")
-settings["spellbook.hide_unowned"] = nil   -- the defaults: neither box ticked
+settings["spellbook.show_unowned"] = nil   -- the defaults: Show unowned ticked, Merge chapters not
 EXTRA_ACTIONS = {
   { id = "EXPLOSION", name = "Explosion", sprite = "explosion.png", type = 1 },
   { id = "ALL_SPELLS", name = "All spells", sprite = "all_spells.png", type = 5 },
@@ -26,17 +27,17 @@ check(find("button", "Projectiles") and find("button", "Utility") and find("butt
 check(page_str("0:1"):find("^LIGHT_BULLET#%-1 BOMB#3 %-SPLITTER %-ACID_TRAIL %-P1 ") ~= nil and not page_str("0:1"):find("NUKE"),
   "Projectiles 1: yours and the ones you own none of: " .. page_str("0:1"))
 -- Under the title bar, above the page list: the search box, then the three boxes, in the order
--- chosen in play: which spells are listed (Hide unowned), then how they are laid out (Merge
--- chapters, Merge uses)
-local hide, collapse, uses = find("button", "[ ] Hide unowned"), find("button", "[ ] Merge chapters"), find("button", "[x] Merge uses")
+-- chosen in play: which spells are listed (Show unowned), then how they are laid out (Merge
+-- chapters, Group uses)
+local hide, collapse, uses = find("button", "[x] Show unowned"), find("button", "[ ] Merge chapters"), find("button", "[x] Group uses")
 local title, input = find("text", "SPELLBOOK"), find("input")
 check(hide and collapse and uses and input.y > title[4] and hide[4] + 2 == input.y + 11 + 4 and collapse[4] == hide[4] + 10
   and uses[4] == collapse[4] + 10 and uses[4] < find("button", "Projectiles")[4],
-  "under the title bar: the search box, Hide unowned, Merge chapters, Merge uses, their letters 4 apart, then the list")
+  "under the title bar: the search box, Show unowned, Merge chapters, Group uses, their letters 4 apart, then the list")
 check(hide[3] == collapse[3] and collapse[3] == uses[3], "the boxes start at the same place")
-check(table.concat(hide.color, ",") == "0.6,0.6,0.6" and table.concat(collapse.color, ",") == "0.6,0.6,0.6" and table.concat(uses.color, ",") == "1,1,1",
-  "the unticked ones dark grey, the ticked one white")
-check(not find_text("^Show all spells") and not find("tooltip", "Hide the placeholders for spells you own no copies of"),
+check(table.concat(hide.color, ",") == "1,1,1" and table.concat(collapse.color, ",") == "0.6,0.6,0.6" and table.concat(uses.color, ",") == "1,1,1",
+  "the ticked ones white, the unticked one dark grey")
+check(not find_text("^Show all spells") and not find("tooltip", "Show placeholders in the SPELLS inventory for spells you don't own"),
   "they have no tooltips")
 check(collapse[3] + #"[x] Merge chapters" * 5 <= find("panel")[2] + find("panel")[4], "the panel wide enough for \"[x] Merge chapters\"")
 
@@ -48,21 +49,21 @@ check(collapse[3] + #"[x] Merge chapters" * 5 <= find("panel")[2] + find("panel"
 -- box's, and with the mouse on the panel's other rows it is plain text (tests/own_rows.lua has
 -- the same for the page list).
 local function ticked()
-  return (settings["spellbook.merge_categories"] == true and "merge " or "") .. (settings["spellbook.merge_uses"] == false and "uses off " or "")
-    .. (settings["spellbook.hide_unowned"] == true and "hide" or "")
+  return (settings["spellbook.merge_categories"] == true and "merge " or "") .. (settings["spellbook.group_uses"] == false and "uses off " or "")
+    .. (settings["spellbook.show_unowned"] == false and "hide" or "")
 end
 local function untick()
-  settings["spellbook.merge_categories"], settings["spellbook.merge_uses"], settings["spellbook.hide_unowned"] = false, true, false
+  settings["spellbook.merge_categories"], settings["spellbook.group_uses"], settings["spellbook.show_unowned"] = false, true, true
   click = nil; mouse_at_ui(-1000, -1000); step(2)
 end
 local PAIRS = {   -- two boxes, one under the other, and what ticked() says after a click on each
-  { "[ ] Hide unowned", "[ ] Merge chapters", "hide", "merge " },
-  { "[ ] Merge chapters", "[x] Merge uses", "merge ", "uses off " },
+  { "[x] Show unowned", "[ ] Merge chapters", "hide", "merge " },
+  { "[ ] Merge chapters", "[x] Group uses", "merge ", "uses off " },
 }
 for _, pad in ipairs({ 4, 2, 3 }) do
   settings["spellbook.panel_pad"] = pad; mouse_at_ui(-1000, -1000); step(2)
   local box = find("input")
-  local h, m, u = find("button", "[ ] Hide unowned"), find("button", "[ ] Merge chapters"), find("button", "[x] Merge uses")
+  local h, m, u = find("button", "[x] Show unowned"), find("button", "[ ] Merge chapters"), find("button", "[x] Group uses")
   check(h and m and u and h[4] + 2 == box.y + 11 + pad and m[4] - h[4] == 6 + pad and u[4] - m[4] == 6 + pad,
     "padding " .. pad .. ", the mouse elsewhere: the three boxes are buttons, their letters " .. pad .. " under the search box and apart")
   for _, pair in ipairs(PAIRS) do
@@ -85,27 +86,27 @@ for _, pad in ipairs({ 4, 2, 3 }) do
     check(ticked() == pair[3], "a click there changes the upper box and nothing else (" .. ticked() .. ")")
     untick()
   end
-  -- the search box and Hide unowned under it: its rows start in the middle between them
+  -- the search box and Show unowned under it: its rows start in the middle between them
   local middle = box.y + 11 + pad / 2
   mouse_at_ui(h[3] + 10, middle - 0.25); step(2)
-  check(not find("button", "[ ] Hide unowned") and find("text", "[ ] Hide unowned") and find("text", "[ ] Hide unowned")[4] == h[4],
-    "the mouse just above the middle between the search box and its letters: Hide unowned is plain text")
+  check(not find("button", "[x] Show unowned") and find("text", "[x] Show unowned") and find("text", "[x] Show unowned")[4] == h[4],
+    "the mouse just above the middle between the search box and its letters: Show unowned is plain text")
   click = { at_mouse = true }; step(3)
   check(ticked() == "", "a click there ticks nothing (" .. ticked() .. ")")
   click = nil
   mouse_at_ui(h[3] + 10, middle + 0.25); step(2)
-  check(find("button", "[ ] Hide unowned"), "just below it: a button")
+  check(find("button", "[x] Show unowned"), "just below it: a button")
   click = { at_mouse = true }; step(3)
-  check(ticked() == "hide", "a click there ticks Hide unowned and nothing else (" .. ticked() .. ")")
+  check(ticked() == "hide", "a click there unticks Show unowned and nothing else (" .. ticked() .. ")")
   untick()
 end
 settings["spellbook.panel_pad"] = nil; mouse_at_ui(-1000, -1000); step(2)
 
--- Hide unowned ticked: only yours (Utility goes)
-click = { match = "[ ] Hide unowned" }; step(3)
-check(settings["spellbook.hide_unowned"] == true and next_settings["spellbook.hide_unowned"] == true
-  and find("button", "[x] Hide unowned") and not find("button", "Utility"), "Hide unowned ticked: only the spells you own (and the menu's next value)")
-check(table.concat(find("button", "[x] Hide unowned").color, ",") == "1,1,1", "white while ticked")
+-- Show unowned unticked: only yours (Utility goes)
+click = { match = "[x] Show unowned" }; step(3)
+check(settings["spellbook.show_unowned"] == false and next_settings["spellbook.show_unowned"] == false
+  and find("button", "[ ] Show unowned") and not find("button", "Utility"), "Show unowned unticked: only the spells you own (and the menu's next value)")
+check(table.concat(find("button", "[ ] Show unowned").color, ",") == "0.6,0.6,0.6", "dark grey while unticked")
 
 -- Merge categories ticked: one line, All: every spell, by type, then the game's order
 click = { match = "[ ] Merge chapters" }; step(3)
@@ -128,19 +129,19 @@ inventory_open = true; step(3)
 check(page_str("10:1") == "LIGHT_BULLET#-1 BOMB#3 SPLITTER#-1 EXPLOSION#-1 DAMAGE#-1 ENERGY_SHIELD#-1", "in its place among the projectiles: " .. page_str("10:1"))
 
 -- more than 16: All 2 (with unowned spells shown)
-SB.set_hide_unowned(PLAYER, false); step(3)
+SB.set_show_unowned(PLAYER, true); step(3)
 check(#SB.layout().by_type[SB.ALL] == 2 and find("button", "1") and find("button", "0"), "unowned shown: All 1 and 2, the numbers under it")
-SB.set_hide_unowned(PLAYER, true); step(3)
+SB.set_show_unowned(PLAYER, false); step(3)
 
 -- the other boxes and the search box as usual: All's pages
-settings["spellbook.merge_uses"] = false; SB.add("DAMAGE", 2, 1); step(4)
+settings["spellbook.group_uses"] = false; SB.add("DAMAGE", 2, 1); step(4)
 check(page_str("10:1") == "LIGHT_BULLET#-1 BOMB#3 SPLITTER#-1 EXPLOSION#-1 DAMAGE#-1 DAMAGE#2 ENERGY_SHIELD#-1",
-  "Merge uses unticked: a slot for each of Damage's groups, on All 0: " .. page_str("10:1"))
+  "Group uses unticked: a slot for each of Damage's groups, on All 0: " .. page_str("10:1"))
 SB.set_search(PLAYER, "o"); step(3)
 check(SB.selected == "10:1" and page_str("10:1") == "BOMB#3 EXPLOSION#-1", "\"o\" in the search box: All 0 with the two spells that have it: " .. page_str("10:1"))
 SB.set_search(PLAYER, ""); step(3)
-SB.change_count(SB.groups["DAMAGE#2"], -1); settings["spellbook.merge_uses"] = nil; step(4)
-check(SB.selected == "10:1" and page_str("10:1") == "LIGHT_BULLET#-1 BOMB#3 SPLITTER#-1 EXPLOSION#-1 DAMAGE#-1 ENERGY_SHIELD#-1", "emptied, and Merge uses ticked: as before")
+SB.change_count(SB.groups["DAMAGE#2"], -1); settings["spellbook.group_uses"] = nil; step(4)
+check(SB.selected == "10:1" and page_str("10:1") == "LIGHT_BULLET#-1 BOMB#3 SPLITTER#-1 EXPLOSION#-1 DAMAGE#-1 ENERGY_SHIELD#-1", "emptied, and Group uses ticked: as before")
 
 -- unticked again: a line per type; the selected page is the first one there is
 click = { match = "[x] Merge chapters" }; step(3)
@@ -162,12 +163,12 @@ SB.prepare(PLAYER); step(3)
 check(SB.selected == "10:1" and SB.resolve(SB.selected) == "10:1", "loaded: All 1 selected")
 check(where("DAMAGE").total == 2 and where("LIGHT_BULLET").total == 1, "every copy counted once")
 
--- the mod settings: Merge categories above Hide unowned spells, both off to begin with
+-- the mod settings: Merge chapters above Show unowned spells; the first off to begin with, the second on
 load_settings()
 local collapse_i, hide_i
 for i, st in ipairs(mod_settings) do
   if st.id == "merge_categories" then collapse_i = i; check(st.ui_name == "Merge chapters" and st.value_default == false, "\"Merge categories\", off to begin with") end
-  if st.id == "hide_unowned" then hide_i = i; check(st.ui_name == "Hide unowned spells" and st.value_default == false, "\"Hide unowned spells\", off to begin with") end
+  if st.id == "show_unowned" then hide_i = i; check(st.ui_name == "Show unowned spells" and st.value_default == true, "\"Show unowned spells\", on to begin with") end
 end
-check(collapse_i and hide_i and collapse_i < hide_i, "Merge categories above Hide unowned spells")
+check(collapse_i and hide_i and collapse_i < hide_i, "Merge chapters above Show unowned spells")
 print("\nall checks passed")

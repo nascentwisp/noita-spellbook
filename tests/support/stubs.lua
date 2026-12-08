@@ -11,9 +11,9 @@
 -- behaviour confirmed in play is listed in docs/DEVELOPMENT.md ("What the code relies on").
 MOD_ROOT = "./"  -- tests are run from the mod folder
 globals, settings, printed = {}, {}, {}
--- most tests are about the spells you own: "Hide unowned" ticked (tests/merge_categories.lua
+-- most tests are about the spells you own: "Show unowned" unticked (tests/merge_categories.lua
 -- tests the defaults: categories, and unowned spells shown)
-settings["spellbook.hide_unowned"] = true
+settings["spellbook.show_unowned"] = false
 function GlobalsSetValue(k, v) globals[k] = v end
 function GlobalsGetValue(k, d) local v = globals[k]; if v == nil then return d end; return v end
 function ModSettingGet(k) return settings[k] end

@@ -68,7 +68,7 @@ end
 -- the widget is (a button, a slot, a page), never on how many widgets were drawn before it;
 -- otherwise a change in the spell row would move the highlight to another button.
 W.ID = {
-	HIDE_UNOWNED = 102, FROM_HELD = 103, FROM_ALL = 104, SEARCH = 105, MERGE = 106, MERGE_USES = 107,
+	SHOW_UNOWNED = 102, FROM_HELD = 103, FROM_ALL = 104, SEARCH = 105, MERGE = 106, GROUP_USES = 107,
 	PANEL = 201, TITLE_BAR = 202, TITLE_LINE = 204,
 	RESIZE_EDGE = 240,                  -- + 0..1: the panel's right and bottom edges, lit while the mouse is on them
 	CURSOR_MARK = 242,                  -- the marker at the mouse where a press resizes or moves the panel

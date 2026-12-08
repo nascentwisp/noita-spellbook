@@ -1,5 +1,5 @@
 -- Edge cases in the pages (found by the review):
---   * "Merge uses" unticked, and a copy stored: the page its group is on is selected, so it is
+--   * "Group uses" unticked, and a copy stored: the page its group is on is selected, so it is
 --     in view;
 --   * "< 00/24 >" on a line whose page isn't selected: "<" is dark grey and not a button (it
 --     would lead to the page 1 it already shows);
@@ -17,15 +17,15 @@ step()
 for u = 1, 18 do SB.add("BOMB", u, 1) end; SB.add("SPLITTER", -1, 1)   -- Bombs with 1 to 18 uses: 18 groups
 inventory_open = true; step(3)
 
--- "Merge uses" unticked: Bomb's 18 groups and Splitter on two pages (15 and 4); page 2 selected,
+-- "Group uses" unticked: Bomb's 18 groups and Splitter on two pages (15 and 4); page 2 selected,
 -- an 18-use Bomb stored: page 1 (where the 18-use copies are) is selected
-settings["spellbook.merge_uses"] = false; step(4)
+settings["spellbook.group_uses"] = false; step(4)
 click = { match = "1" }; step(4)
-check(SB.selected == "0:2" and SB.layout().page_of["BOMB#18"] == "0:1", "Merge uses unticked: Projectiles, page 2")
+check(SB.selected == "0:2" and SB.layout().page_of["BOMB#18"] == "0:1", "Group uses unticked: Projectiles, page 2")
 local b = in_wand("BOMB", 18, 0); step()
 set_parent(b, INV_FULL); set_slot(b, 16); step(4)
 check(SB.selected == "0:1" and where("BOMB").total == 19, "an 18-use Bomb stored: page 1, which has the 18-use copies: " .. SB.selected)
-settings["spellbook.merge_uses"] = nil; step(4)
+settings["spellbook.group_uses"] = nil; step(4)
 
 -- a Damage stored: its page
 local d = in_wand("DAMAGE", -1, 0); step()
@@ -33,7 +33,7 @@ set_parent(d, INV_FULL); set_slot(d, 4); step(4)
 check(SB.selected == "2:1", "a Damage stored: its page selected")
 
 -- (unowned spells shown: the 400 spells' line has too many pages for numbers)
-SB.set_hide_unowned(PLAYER, false); step(3)
+SB.set_show_unowned(PLAYER, true); step(3)
 click = { match = "Projectiles" }; step(3)
 check(not find("button", "<") and find("text", "<") and find("button", ">") and not find("button", "24"),
   "a line with too many pages, none of them selected: no numbers; < dark grey and not a button, > a button")

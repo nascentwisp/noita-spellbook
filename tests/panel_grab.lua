@@ -11,7 +11,7 @@ dofile("tests/support/helpers.lua")
 print = function() end
 local function ok(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local W = SB.widgets
-settings["spellbook.hide_unowned"] = false
+settings["spellbook.show_unowned"] = true
 settings["spellbook.panel_height"] = tostring(64 + 6 * 20 - 1)   -- (six of the eight lines fit: the list scrolls)
 step(); inventory_open = true; step(20)
 local function panel() return find("panel") end

@@ -137,6 +137,56 @@ local function shortcut(id, name, description)
 	return { id = "key_" .. id, ui_name = name, ui_description = description, value_default = "",
 		scope = MOD_SETTING_SCOPE_RUNTIME, ui_fn = shortcut_ui }
 end
+
+-- Reset all settings --------------------------------------------------------------------------
+-- A button that puts every setting back to its default: the ones the menu lists, the keyboard
+-- shortcuts (no key) and the panel's place and size. It asks for a second click with the mouse
+-- still on it, so that one click by mistake changes nothing; while every setting is at its
+-- default it is dark grey text. (The game's own menu also resets a single setting on a
+-- right-click; nothing in the menu says so, which is why the tooltip here does.)
+
+local RESET_HIDDEN = { panel_pos = true, panel_width = true, panel_height = true }   -- the hidden settings it resets too
+local reset_armed = false   -- clicked once: the next click resets
+
+-- Each setting it resets: { its key, its default }.
+local function resettable()
+	local list = {}
+	for _, s in ipairs(mod_settings) do
+		if s.id and not s.not_setting and s.value_default ~= nil and (not s.hidden or RESET_HIDDEN[s.id]) then
+			list[#list + 1] = { mod_id .. "." .. s.id, s.value_default }
+		end
+	end
+	return list
+end
+
+local function reset_all_ui(_, gui, _, im_id, setting)
+	local changed = false
+	for _, r in ipairs(resettable()) do
+		local v = ModSettingGetNextValue(r[1])
+		if v ~= nil and v ~= r[2] then changed = true end
+	end
+	if not changed then
+		reset_armed = false
+		GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
+		GuiText(gui, mod_setting_group_x_offset, 0, setting.ui_name)
+		GuiTooltip(gui, setting.ui_description, "(Every setting is already at its default.)")
+		return
+	end
+	local clicked = GuiButton(gui, im_id, mod_setting_group_x_offset, 0, reset_armed and "Click again to reset all settings" or setting.ui_name)
+	local _, _, hovered = GuiGetPreviousWidgetInfo(gui)
+	GuiTooltip(gui, setting.ui_description, "Right-click a single setting to reset only that one.")
+	if clicked and reset_armed then
+		for _, r in ipairs(resettable()) do
+			ModSettingSetNextValue(r[1], r[2], false)
+			ModSettingSet(r[1], r[2])
+		end
+		reset_armed = false
+	elseif clicked then
+		reset_armed = true
+	elseif not hovered then
+		reset_armed = false
+	end
+end
 -- The settings' tooltips (ui_description, and a shortcut's first line) are the author's own
 -- wording and line breaks: full sentences. Don't reword them.
 mod_settings_version = 5
@@ -150,17 +200,17 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
-		id = "merge_uses",
-		ui_name = "Merge uses",
-		ui_description = "Merge copies of a limited-uses spell with different numbers of uses left,\ninto a single slot of the SPELLS inventory",
+		id = "group_uses",
+		ui_name = "Group uses",
+		ui_description = "Group copies of a limited-uses spell with different numbers of uses left,\ninto a single slot of the SPELLS inventory",
 		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
-		id = "hide_unowned",
-		ui_name = "Hide unowned spells",
-		ui_description = "Hide the placeholders in the SPELLS inventory for spells you don't own",
-		value_default = false,
+		id = "show_unowned",
+		ui_name = "Show unowned spells",
+		ui_description = "Show placeholders in the SPELLS inventory for spells you don't own",
+		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
@@ -173,7 +223,7 @@ mod_settings =
 	{
 		id = "uses_order",
 		ui_name = "Show limited-uses spells with",
-		ui_description = "When limited-uses spells are grouped in a single slot of the SPELLS\ninventory, the mod has to decide what order to show them in.\nEither copies with most uses left should be shown on top,\nor copies with least uses left.\n(You can also untick 'Merge uses' to give each number of uses left\na slot of its own.)",
+		ui_description = "When limited-uses spells are grouped in a single slot of the SPELLS\ninventory, the mod has to decide what order to show them in.\nEither copies with most uses left should be shown on top,\nor copies with least uses left.\n(You can also untick 'Group uses' to give each number of uses left\na slot of its own.)",
 		value_default = "most",
 		values = { { "most", "Most uses on top" }, { "fewest", "Least uses on top" } },
 		scope = MOD_SETTING_SCOPE_RUNTIME,
@@ -287,8 +337,8 @@ mod_settings =
 	shortcut("line_prev", "Previous chapter", "Switches to the first page of the previous chapter"),
 	shortcut("line_next", "Next chapter", "Switches to the first page of the next chapter"),
 	shortcut("merge_categories", "Merge chapters", "Triggers 'Merge chapters' setting above"),
-	shortcut("merge_uses", "Merge uses", "Triggers 'Merge uses' setting above"),
-	shortcut("hide_unowned", "Hide unowned", "Triggers 'Hide unowned' setting above"),
+	shortcut("group_uses", "Group uses", "Triggers 'Group uses' setting above"),
+	shortcut("show_unowned", "Show unowned", "Triggers 'Show unowned' setting above"),
 	shortcut("collapse", "Collapse or expand the panel", "Collapses/expands the panel"),
 	shortcut("search", "Filter by name", "Focuses the 'Filter by name' bar"),
 	{
@@ -305,6 +355,13 @@ mod_settings =
 		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
+	{
+		id = "reset_all",
+		ui_name = "Reset all settings",
+		ui_description = "This button resets every setting of the mod to its default,\nincluding the keyboard shortcuts and the panel's position and size.",
+		not_setting = true,
+		ui_fn = reset_all_ui,
+	},
 	heading("log", "Log"),
 	{ id = "log_lines", ui_name = "The log's last lines", ui_description = "", not_setting = true, ui_fn = log_ui },
 	{
@@ -320,7 +377,29 @@ mod_settings =
 	},
 }
 
+-- Settings kept from an older version. Up to 1.2.2 the setting was "Hide unowned spells"
+-- (hide_unowned), off to begin with, with a shortcut of that name; they are now "Show unowned
+-- spells" (show_unowned), on to begin with. One who had the old one ticked keeps the spells
+-- hidden, and the shortcut keeps its key. (SB.carry_over_settings, in files/core.lua, does the
+-- same when a run begins.)
+local function carry_over_settings()
+	local function set(id, value)
+		ModSettingSet(mod_id .. "." .. id, value)
+		ModSettingSetNextValue(mod_id .. "." .. id, value, false)
+	end
+	if ModSettingGet(mod_id .. ".hide_unowned") == true then
+		set("show_unowned", false)
+		set("hide_unowned", false)
+	end
+	local key = ModSettingGet(mod_id .. ".key_hide_unowned")
+	if key ~= nil and key ~= "" then
+		set("key_show_unowned", key)
+		set("key_hide_unowned", "")
+	end
+end
+
 function ModSettingsUpdate( init_scope )
+	carry_over_settings()
 	mod_settings_update( mod_id, mod_settings, init_scope )
 end
 

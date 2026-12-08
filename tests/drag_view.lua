@@ -1,7 +1,7 @@
 -- While a card is dragged out of the row (pressed, and the mouse moved with the button held), the game shows its slot empty and
 -- the row isn't changed. The slot shows the copy that will take its place: the card's
 -- background, the icon, its uses (top-left) and the count one less; for a last copy, the spell faded
--- (unowned spells shown), or nothing (and with "Merge uses" unticked, nothing for the last copy
+-- (unowned spells shown), or nothing (and with "Group uses" unticked, nothing for the last copy
 -- of a group while the spell has others: its slot goes).
 dofile("tests/support/stubs.lua")
 add_tag(WAND, "wand")
@@ -55,7 +55,7 @@ release()
 
 -- the last copy, with unowned spells shown: the faded spell it will leave there, straight away
 -- (as after the drop), with no count and no tooltip (the game's own card is being dragged)
-settings["spellbook.hide_unowned"] = false; step(3)
+settings["spellbook.show_unowned"] = true; step(3)
 local lb_slot
 for s, c in pairs(row()) do if c.id == "LIGHT_BULLET" then lb_slot = s end end
 press_at(lb_slot); drag_on(lb_slot)
@@ -64,17 +64,17 @@ check(#faded == 1 and faded[1][5] < 1 and faded[1][3] == bx + 1 and faded[1][4] 
   "unowned shown, dragging the last Spark bolt: the slot shows it faded, as it will be")
 check(not count_texts():find("@" .. (bx + 14) .. ",") and not find("tooltip", "SPARK BOLT"), "with no count and no tooltip")
 release()
-settings["spellbook.hide_unowned"] = true; step(3)
+settings["spellbook.show_unowned"] = false; step(3)
 
--- "Merge uses" unticked: a slot per group (same uses), so the next copy of the group as usual
-settings["spellbook.merge_uses"] = false; step(4)
-check(row_str() == "LIGHT_BULLET#-1 BOMB#3 BOMB#1 SPLITTER#-1", "Merge uses unticked: " .. row_str())
+-- "Group uses" unticked: a slot per group (same uses), so the next copy of the group as usual
+settings["spellbook.group_uses"] = false; step(4)
+check(row_str() == "LIGHT_BULLET#-1 BOMB#3 BOMB#1 SPLITTER#-1", "Group uses unticked: " .. row_str())
 press_at(4); drag_on(4)
 check(#images("split.png") == 1 and count_texts():find("2@265,32"), "a slot of one group: the group's next one, 2 left: " .. count_texts())
 release()
 -- the last copy of a group (the 3-use Bomb) while the spell has another: nothing, as its slot
 -- goes (even with unowned spells shown)
-settings["spellbook.hide_unowned"] = false; step(3)
+settings["spellbook.show_unowned"] = true; step(3)
 press_at(2); drag_on(2)
 check(#images("bomb.png") == 0, "the last copy of a group, the spell having another: the slot stays empty")
 release()
@@ -82,5 +82,5 @@ release()
 press_at(1); drag_on(1)
 check(#images("lb.png") == 1 and images("lb.png")[1][5] < 1, "the last copy of the spell's only group: the slot shows it faded")
 release()
-settings["spellbook.hide_unowned"], settings["spellbook.merge_uses"] = true, nil
+settings["spellbook.show_unowned"], settings["spellbook.group_uses"] = false, nil
 print("\nall checks passed")

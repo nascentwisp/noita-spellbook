@@ -10,7 +10,7 @@ dofile("tests/support/helpers.lua")
 print = function() end
 local function ok(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local W = SB.widgets
-settings["spellbook.hide_unowned"] = false
+settings["spellbook.show_unowned"] = true
 settings["spellbook.panel_height"] = "300"   -- (tall enough for every line: the list doesn't scroll)
 step(); inventory_open = true; step(3)
 local function panel() return find("panel") end
@@ -96,7 +96,7 @@ mouse_at_ui(100, 300); step(2)
 
 -- a line with more pages: two rows 2 apart, then the arrows; a wider panel has room for numbers.
 -- (Passives alone, with a slot for each of 195 copies of one spell that differ in uses: 13 pages)
-settings["spellbook.hide_unowned"], settings["spellbook.merge_uses"] = true, false
+settings["spellbook.show_unowned"], settings["spellbook.group_uses"] = false, false
 for u = 1, 195 do SB.add("S7_1", u, 1) end; step(4)
 local cop, cn = page_numbers("Passives")
 ok(#SB.layout().by_type[7] == 13 and cop == "0 1 2 3 4 5 6 | 7 8 9 10 11 12" and cn[3][3] - cn[2][3] == 6 + 2,

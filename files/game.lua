@@ -13,6 +13,7 @@ local REFRESH_DONE_KEY = "spellbank2_refresh_done"
 -- The player ------------------------------------------------------------------------------
 
 function SB.prepare(player)
+	SB.carry_over_settings()
 	SB.restore_controls(player)
 	SB.load_actions()
 	SB.row_snapshot(player)   -- reads the row's size before loading

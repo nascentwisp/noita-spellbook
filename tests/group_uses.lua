@@ -1,4 +1,4 @@
--- The box "Merge uses": ticked, as it is to begin with, a spell has one slot whatever uses its
+-- The box "Group uses": ticked, as it is to begin with, a spell has one slot whatever uses its
 -- copies have left; unticked, a slot for each number of uses left (each group), with that
 -- group's count, ordered by uses left as in the settings, on the same pages as before. Copies
 -- taken from either are counted the same. With the search box it shows one spell's copies.
@@ -11,11 +11,11 @@ SB.add("LIGHT_BULLET", -1, 1)
 SB.add("BOMB", 3, 2); SB.add("BOMB", 1, 1); SB.add("BOMB", 0, 1)
 inventory_open = true; step(3)
 check(row_str() == "LIGHT_BULLET#-1 BOMB#3" and find_count("^4$"), "ticked: Bomb in one slot, 4 copies: " .. row_str())
-check(find("button", "[x] Merge uses") and not find("button", "Copies"), "the box is ticked to begin with")
+check(find("button", "[x] Group uses") and not find("button", "Copies"), "the box is ticked to begin with")
 
 -- unticked: a slot for each number of uses
-click = { match = "[x] Merge uses" }; step(4)
-check(settings["spellbook.merge_uses"] == false and find("button", "[ ] Merge uses"), "a click unticks it, in the mod settings too")
+click = { match = "[x] Group uses" }; step(4)
+check(settings["spellbook.group_uses"] == false and find("button", "[ ] Group uses"), "a click unticks it, in the mod settings too")
 check(row_str() == "LIGHT_BULLET#-1 BOMB#3 BOMB#1 BOMB#0", "a slot for each number of uses, most uses first: " .. row_str())
 check(find_count("^2$") and not find_count("^4$") and not find_count("^1$"), "the count of each: 2 with 3 uses (the others one each, no count)")
 check(SB.selected == "0:1" and find("text", "Projectiles 0"), "on the same page, with the same name")
@@ -24,7 +24,7 @@ check(where("BOMB").total == 4, "every copy counted once")
 -- with unowned spells shown as well: one faded slot for a spell with no copies, whatever uses
 -- it could have, and none for the numbers of uses a spell with copies has none of (chosen in
 -- play: a slot for every number of uses is thousands of faded slots in the game's list)
-SB.set_hide_unowned(PLAYER, false); step(3)
+SB.set_show_unowned(PLAYER, true); step(3)
 do
   local page = " " .. page_str("0:1") .. " "
   local _, splitters = page:gsub(" %-SPLITTER ", "")
@@ -32,7 +32,7 @@ do
   check(page:find(" BOMB#3 BOMB#1 BOMB#0 ", 1, true) and not page:find("BOMB#2", 1, true) and not page:find("-BOMB", 1, true),
     "Bomb, with copies at 3, 1 and 0 uses: those three slots, and no faded one for 2 uses: " .. page)
 end
-SB.set_hide_unowned(PLAYER, true); step(3)
+SB.set_show_unowned(PLAYER, false); step(3)
 
 -- a copy with 3 uses into a wand: the next one in its slot
 local card = row()[2].e
@@ -75,19 +75,19 @@ SB.set_search(PLAYER, ""); step(4)
 check(SB.selected == "0:2" and page_str("0:1"):find("^LIGHT_BULLET"), "emptied: the selected page stays, with every spell again")
 
 -- ticked again: one slot per spell
-click = { match = "[ ] Merge uses" }; step(4)
-check(settings["spellbook.merge_uses"] == true and SB.selected == "0:1" and row_str() == "LIGHT_BULLET#-1 BOMB#17" and find_count("^19$"),
+click = { match = "[ ] Group uses" }; step(4)
+check(settings["spellbook.group_uses"] == true and SB.selected == "0:1" and row_str() == "LIGHT_BULLET#-1 BOMB#17" and find_count("^19$"),
   "ticked again: Bomb in one slot, 19 copies, on the one page left: " .. row_str())
 check(where("BOMB").total == 19, "every copy counted once: " .. where("BOMB").total)
 
--- the mod settings: "Merge uses", ticked to begin with; the right-click hint's setting is gone
+-- the mod settings: "Group uses", ticked to begin with; the right-click hint's setting is gone
 load_settings()
 local found, hint
 for _, st in ipairs(mod_settings) do
-  if st.id == "merge_uses" then found = st end
+  if st.id == "group_uses" then found = st end
   if st.id == "show_copies_hint" then hint = st end
 end
-check(found and found.ui_name == "Merge uses" and found.value_default == true and not hint, "the mod setting \"Merge uses\", on to begin with")
+check(found and found.ui_name == "Group uses" and found.value_default == true and not hint, "the mod setting \"Group uses\", on to begin with")
 -- a right-click on a card does nothing
 local before = SB.selected
 hover_slot(1); step(); right_down = true; step(); right_down = false; hover_none(); step(4)

@@ -17,7 +17,7 @@ it define.
 | File | What it holds |
 |---|---|
 | `init.lua` | Entry point: loads the files and hands the game's three callbacks to `files/game.lua`. Nothing else is in it. |
-| `settings.lua` | The mod settings, and the menu's own drawing: the folding headings, a shortcut's line taking a key, the log's last lines. It runs in the menu's own Lua and can't see `SB`, and it stands on its own: it loads none of the mod's files (see "What the code relies on"), so the version is written in it too. |
+| `settings.lua` | The mod settings, and the menu's own drawing: the folding headings, a shortcut's line taking a key, the button that resets every setting, the log's last lines; and carrying over a setting renamed since 1.2.2. It runs in the menu's own Lua and can't see `SB`, and it stands on its own: it loads none of the mod's files (see "What the code relies on"), so the version is written in it too. |
 | `files/version.lua` | The version (`SPELLBOOK_VERSION`). `settings.lua` has it too. |
 | `files/core.lua` | Shared: settings (`SB.setting`, `SB.set_setting`), the log (`SB.log`), messages, the mouse buttons and wheel (`SB.buttons`). |
 | `files/spells.lua` | The game's spell list (`SB.actions`, `SB.info`), locked spells, the Unlimited spells perk. |
@@ -56,7 +56,7 @@ it define.
 - **A page** is `{ key = "type:number", type, number, name, entries }`. Keys and `number` count
   from 1 (they are saved); the numbers shown count from 0 (`SB.page_label`). An entry is
   `{ id, group, groups }`: one per spell, `groups` all its groups by uses left, `group` the
-  first (the card shown); neither for a faded spell. With "Merge uses" unticked an entry is
+  first (the card shown); neither for a faded spell. With "Group uses" unticked an entry is
   one group (`one_group`). Entry n is always slot n: a slot no page uses (`SB.reserved`) holds
   `SB.RESERVED`.
 - **Page types.** 0 to 7 are the spell types; 10 (`SB.ALL`) is the All line. `SB.LIST_ORDER` is
@@ -64,8 +64,8 @@ it define.
   versions before 1.3.0; a run saved on one loads on the first page.)
 - **What is on the pages** comes from four things in the panel, all applied in `SB.layout()`
   to every line. Which spells are listed: the search box's text (`SB.search_text`: only spells
-  whose name holds it) and "Hide unowned". How they are laid out: "Merge chapters" (one line,
-  All) and "Merge uses" (one slot per spell, or one per group). A line with nothing to show
+  whose name holds it) and "Show unowned". How they are laid out: "Merge chapters" (one line,
+  All) and "Group uses" (one slot per spell, or one per group). A line with nothing to show
   has no pages and isn't listed.
 - **Selection.** `SB.selected` is the selected page's key. `SB.line_page[type]` is the number
   of each line's page that was selected last (`SB.keep_line_page`), kept for every line
@@ -169,7 +169,7 @@ it define.
   draws the bar in a gutter right of the list (the panel is that much wider while it scrolls)
   and handles dragging it.
 - **Hiding what is scrolled out.** The panel's controls are all above the list (the search
-  box, then the boxes "Hide unowned", "Merge chapters", "Merge uses": the order chosen in
+  box, then the boxes "Show unowned", "Merge chapters", "Group uses": the order chosen in
   play), and the list reaches down to the border's line. The game can't clip a drawing, so the
   list is drawn behind a cover over the panel's top part; the title bar, the search box and
   the boxes are drawn in front of the cover. A cover has to be solid (a see-through one would
@@ -371,10 +371,11 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `store_all.lua` | Store all, and where wands can be edited. |
 | `follow_stored.lua` | The "Upon storing a spell" setting. |
 | `flights.lua` | A stored spell flying to its page's button, which blinks. |
-| `merge_uses.lua` | The box "Merge uses": a slot for each number of uses left, with its count; copies taken and stored there; with the search box, one spell's copies. |
+| `group_uses.lua` | The box "Group uses": a slot for each number of uses left, with its count; copies taken and stored there; with the search box, one spell's copies. |
 | `pager.lua` | The arrows and counter for a line with many pages. |
 | `search.lua` | The search box: its text leaving only the spells it names on every line's pages, the page selected as it is typed and staying when it is emptied; the box's keyboard. |
-| `merge_categories.lua` | The boxes: Merge chapters and Hide unowned, where the three boxes are and their own rows. |
+| `merge_categories.lua` | The boxes: Show unowned and Merge chapters, where the three boxes are and their own rows. |
+| `settings_menu.lua` | The settings menu's "Reset all settings" button, and the settings carried over from 1.2.2 ("Hide unowned spells" and its shortcut). |
 | `own_rows.lua` | Text buttons closer together than a line of text is tall: between two rows of numbers, two lines, the boxes and the list, only what the mouse is on is a button, and a click selects one thing. |
 | `widgets.lua` | The mouse helpers: the edges of an area, the squares a hit area is made of, none of them answering during a grab; which parts of a line the list draws. |
 | `mouse_position.lua` | Where the mouse is in interface pixels: from its place on the screen, or from its place in the world where the game has no function for the first. |
@@ -398,7 +399,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `version.lua` | The version agreeing with the changelog and the settings. |
 | `pictures.lua` | Every picture of the mod's that the code names is in `files/gfx/`, and the file is there (the stand-in doesn't open pictures). |
 | `workshop_text.lua` | The Workshop description: Markdown turned into BBCode, and the file being what the README gives. |
-| `edge_*.lua` | Edge cases found in review: the perk with the inventory closed, polymorph while typing, moves without a press seen, storing with "Merge uses" unticked, the panel during a closed drag. |
+| `edge_*.lua` | Edge cases found in review: the perk with the inventory closed, polymorph while typing, moves without a press seen, storing with "Group uses" unticked, the panel during a closed drag. |
 
 ## Dev tools
 
@@ -497,13 +498,17 @@ From 1.3.0:
 - [ ] The search box's text leaving only the spells it names on every chapter's pages: the
   page selected as it is typed and emptied, chapters going from the list and coming back, and
   the list's scroll meanwhile.
-- [ ] "Merge uses" unticked: a slot for each number of uses left; taking and storing copies
+- [ ] "Group uses" unticked: a slot for each number of uses left; taking and storing copies
   there; the pages moving along as groups come and go.
 - [ ] The four controls in one block above the page list: each box's own rows at each
   padding, and the search box's clicks beside them. The list down to the border's line: a
   line's parts at its bottom edge, drawn once wholly in view while it scrolls.
 - [ ] A spell stored while the search box's text leaves it out: stored, on no page, flying to
   the title bar.
+- [ ] The settings menu's "Reset all settings": a button once a setting is changed, a second
+  click to reset, and the menu showing the defaults afterwards.
+- [ ] "Hide unowned spells" ticked in 1.2.2 carried over as "Show unowned spells" unticked,
+  in the menu and in a run.
 
 ## Ideas not built
 

@@ -92,8 +92,8 @@ local function set_box(player, id, on)
 	SB.update_display(player)
 end
 function SB.set_merge_categories(player, on) set_box(player, "merge_categories", on) end
-function SB.set_merge_uses(player, on) set_box(player, "merge_uses", on) end
-function SB.set_hide_unowned(player, on) set_box(player, "hide_unowned", on) end
+function SB.set_group_uses(player, on) set_box(player, "group_uses", on) end
+function SB.set_show_unowned(player, on) set_box(player, "show_unowned", on) end
 
 -- The search box's text changed. It only filters the pages (chosen in play): the selected
 -- page stays while there is such a page, and so does each line's page (SB.keep_line_page, from

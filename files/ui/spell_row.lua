@@ -1,6 +1,6 @@
 -- Spellbook: what is drawn at the vanilla spell row: beside the SPELLS label, the name of the page
 -- shown and "Store all: Held wand / All wands"; over the row, the group counts, the next copy in
--- the slot of a card being dragged, faded icons for spells you don't have (not with "Hide unowned") or
+-- the slot of a card being dragged, faded icons for spells you don't have (with "Show unowned") or
 -- that can't be shown as a card, and a bookmark in the open slot.
 
 local W = SB.widgets
@@ -64,7 +64,7 @@ end
 
 -- Over the spell row ------------------------------------------------------------------------
 
--- How many copies a slot stands for: every copy of the spell (all its groups), or with "Merge
+-- How many copies a slot stands for: every copy of the spell (all its groups), or with "Group
 -- uses" unticked its one group's.
 local function entry_count(en)
 	if not en or not en.group then return 0 end
@@ -102,7 +102,7 @@ end
 -- changed until the button is let go. So the slot shows what will take its place: the next copy
 -- (the card's background, the icon, its uses (top-left, as the game draws them) and the count one
 -- less), or for the spell's last copy the spell faded, if the page will keep a slot for it
--- (unowned spells shown); nothing for the last copy of a group with a slot of its own ("Merge
+-- (unowned spells shown); nothing for the last copy of a group with a slot of its own ("Group
 -- uses" unticked) while the spell has other groups (its slot goes).
 local function next_copy(gui, slot, x, y, en, kind)
 	if not en or not en.groups then return end
@@ -142,7 +142,7 @@ local function card_lifted()
 	return SB.drag_started
 end
 
--- Spells you don't have (not with "Hide unowned"), and groups that can't be shown as a card (usually: the
+-- Spells you don't have (with "Show unowned"), and groups that can't be shown as a card (usually: the
 -- mod that added the spell is disabled), faded, with a tooltip. (Spell names in capitals, like the
 -- game's own tooltips for cards.)
 local function placeholder(gui, snap, i, en)

@@ -6,10 +6,10 @@
 -- page. Four things in the panel decide what is on them. Two say which spells are listed:
 --   * the search box ("Filter by name"): while it has text (SB.search_text), only the spells
 --     whose name holds it;
---   * "Hide unowned": unticked, a spell you have none of takes a slot too, drawn faded.
+--   * "Show unowned": ticked, a spell you have none of takes a slot too, drawn faded.
 -- Two say how they are laid out:
 --   * "Merge chapters": one line, All, in place of the spell types';
---   * "Merge uses": ticked, one slot per spell (all its groups together; the card shown is its
+--   * "Group uses": ticked, one slot per spell (all its groups together; the card shown is its
 --     first group by uses left); unticked, a slot for each of its groups (its copies with the
 --     same uses left: entries marked `one_group`), ordered by uses left as in the settings.
 -- A line with nothing to show has no pages. Some slots are left free on every page (SB.reserved,
@@ -42,7 +42,7 @@ function SB.key_type(key) return tonumber(string.match(key or "", "^(%d+):")) en
 -- SB.layout() returns { pages = { page, ... }, by_key = {}, by_type = { [type] = { page, ... } },
 -- page_of = { [kind] = page key } }. A page is { key, type, number, name, entries }, and each
 -- entry is { id, group, groups }: groups are all the spell's groups by uses left, group the first
--- (the card shown); both nil for a spell you don't have. With "Merge uses" unticked an entry is
+-- (the card shown); both nil for a spell you don't have. With "Group uses" unticked an entry is
 -- one group: { id, group, groups = { group }, one_group = true }. A page's entries are by slot:
 -- an item's slot holds SB.RESERVED (no spell). With no pages at all, the one page is an empty
 -- one, "none": "No pages yet", or with text in the search box, "No matching spells".
@@ -68,7 +68,7 @@ local function layout_key()
 	local parts = {
 		SB.version, tostring(SB.show_unowned()), tostring(SB.show_locked()), unlock_key(),
 		tostring(SB.categorize()), SB.capacity, tostring(SB.fewest_first()), #SB.action_list,
-		SB.search_text, tostring(SB.merge_uses()), SB.reserved_key or "",
+		SB.search_text, tostring(SB.group_uses()), SB.reserved_key or "",
 	}
 	return table.concat(parts, "|")
 end
@@ -120,7 +120,7 @@ function SB.layout()
 
 	-- the search box's text: only the spells whose name holds it (any case)
 	local needle = SB.search_text ~= "" and string.lower(SB.search_text)
-	local together = SB.merge_uses()
+	local together = SB.group_uses()
 
 	-- Adds a type's entries to a list, in page order: its spells in the game's order (then the
 	-- extra ones).

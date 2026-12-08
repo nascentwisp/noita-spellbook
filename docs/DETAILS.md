@@ -33,8 +33,8 @@ page holds 15 spells, one slot per spell, and a chapter's pages are numbered fro
 - Every spell you have unlocked has a slot, shown faded while you have no copy of it, so a
   spell is always in the same place. Spells you haven't unlocked get slots too with the "Show
   locked spells" setting.
-- With "Hide unowned" ticked, only the spells you have get slots, so the pages close up, and a
-  chapter you have no spells of isn't there.
+- With "Show unowned" unticked, only the spells you have get slots, so the pages close up, and
+  a chapter you have no spells of isn't there.
 - With "Merge chapters" ticked there is one chapter instead, All ("All 0", "All 1", ...): every
   spell, the types one after another.
 - A chapter has only as many pages as it needs. Projectile modifiers is the longest: 143
@@ -43,8 +43,8 @@ page holds 15 spells, one slot per spell, and a chapter's pages are numbered fro
   selected.
 
 Four controls in the panel decide what the pages hold. Two say which spells are listed: the
-[Filter by name](#filter-by-name) box and "Hide unowned". Two say how they are laid out: "Merge
-chapters" and "Merge uses" (see [Copies](#copies)). They work together, and on every chapter.
+[Filter by name](#filter-by-name) box and "Show unowned". Two say how they are laid out: "Merge
+chapters" and "Group uses" (see [Copies](#copies)). They work together, and on every chapter.
 
 ## Copies
 
@@ -53,10 +53,10 @@ its bottom-right corner is how many you have (shown from 2 up), drawn like the g
 count in the top-left.
 
 - Dragging the card out takes that one copy, and the next copy shows in the slot. After the
-  last copy the slot shows the spell faded (or closes up, with "Hide unowned").
+  last copy the slot shows the spell faded (or closes up, with "Show unowned" unticked).
 - For a spell with limited uses, the card shown is the copy with the most uses left (or the
   fewest: the "Show limited-uses spells with" setting), so that is the copy you take.
-- To take a particular copy, untick "Merge uses". A spell then has a slot for each number of
+- To take a particular copy, untick "Group uses". A spell then has a slot for each number of
   uses left among its copies, with how many copies have it, in the order of the "Show
   limited-uses spells with" setting. Its pages get longer for it, so spells move along. With
   the spell's name in the filter box as well, the pages hold its copies and nothing else.
@@ -107,7 +107,7 @@ it affects become unlimited in the spellbook too, as do ones you store later.
 ## The SPELLBOOK panel
 
 The panel lists the pages. From top to bottom: the title bar; the filter box and the "Hide
-unowned" box, for which spells are listed; the "Merge chapters" and "Merge uses" boxes, for
+unowned" box, for which spells are listed; the "Merge chapters" and "Group uses" boxes, for
 how they are laid out; then the page list, down to the panel's border.
 
 **The page list** has a line for each chapter that has pages. A line starts with a card showing
@@ -166,7 +166,7 @@ its usual size.
 
 Click the filter box under the panel's title bar ("Filter by name...") and type part of a
 spell's name. While the box has text, every chapter holds only the spells whose names contain
-it, including ones you don't have (unless "Hide unowned" is ticked), and a chapter with no such
+it, including ones you don't have (while "Show unowned" is ticked), and a chapter with no such
 spell isn't listed. With "Merge chapters" ticked they are all on All's pages.
 
 - Typing only filters the pages: you stay on the page you are on while there is such a page.
@@ -209,7 +209,7 @@ use.
 | Store all: Held wand / All wands | The same as the buttons. These two also work with the inventory closed. |
 | Previous page / Next page | Selects the page before or after the selected one in its chapter, going round from the chapter's last page to its first and back. |
 | Previous chapter / Next chapter | Selects the first page of the chapter above or below in the page list. |
-| Merge chapters / Merge uses / Hide unowned | Ticks or unticks the box. |
+| Show unowned / Merge chapters / Group uses | Ticks or unticks the box. |
 | Collapse or expand the panel | The same as the arrow on the title bar. |
 | Filter by name | Gives the filter box the keyboard. |
 
@@ -222,10 +222,10 @@ In the game's Mods menu, under the mod's settings:
 | Setting | Default | What it does |
 |---|---|---|
 | Merge chapters | Off | One chapter, "All", instead of one for each spell type. The same as the box in the panel. |
-| Merge uses | On | One slot for a spell, whatever uses its copies have left. Off: a slot for each number of uses left. The same as the box in the panel. |
-| Hide unowned spells | Off | No faded slots for spells you have no copy of. The same as the box in the panel. |
-| Show locked spells | Off | With Hide unowned off, also slots for spells you haven't unlocked. |
-| Show limited-uses spells with | Most uses on top | Which copy of a limited-uses spell its slot shows, and the order of its slots with Merge uses off. |
+| Group uses | On | One slot for a spell, whatever uses its copies have left. Off: a slot for each number of uses left. The same as the box in the panel. |
+| Show unowned spells | On | Faded slots for spells you have no copy of. The same as the box in the panel. |
+| Show locked spells | Off | With Show unowned on, also slots for spells you haven't unlocked. |
+| Show limited-uses spells with | Most uses on top | Which copy of a limited-uses spell its slot shows, and the order of its slots with Group uses off. |
 | Upon storing a spell | Switch to that spell's page | Or "Keep the currently selected page". |
 | Reset panel position and size | (a button) | Puts the panel back in its usual place at its usual size. |
 | Panel layer (z-index) | -400 | The layer the panel is drawn at, for when another mod's interface is in front of it or behind it. A lower number is further in front; below about -500 the panel covers the game's tooltips. |
@@ -233,6 +233,7 @@ In the game's Mods menu, under the mod's settings:
 | Panel padding | 4 | The space around and between the things in the panel, from 2 to 8. |
 | + Keyboard shortcuts | (folded) | A key for each button. See [Keyboard shortcuts](#keyboard-shortcuts). |
 | Keep a log | On | Records what the spellbook does, for [reporting a problem](#reporting-a-problem). |
+| Reset all settings | (a button) | Puts every setting back to its default, the keyboard shortcuts and the panel's position and size too. It asks for a second click. A right-click on a single setting resets only that one. |
 | + Log | (folded) | The log's last 30 lines, for a screenshot. |
 | Version | | The version of the mod you have. |
 

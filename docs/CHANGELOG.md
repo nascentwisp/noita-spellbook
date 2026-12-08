@@ -15,14 +15,19 @@ Not released yet.
   while it has spells left, and clearing the box leaves you on the page you are on.
 - A chapter no longer remembers a page that went away: it is on its last page then, and stays
   there if it gets more pages again.
-- A new box, "Merge uses", ticked to begin with. Unticked, a spell has a slot for each number
+- A new box, "Group uses", ticked to begin with. Unticked, a spell has a slot for each number
   of uses left among its copies, on its usual pages. It takes the place of the Copies pages:
   right-clicking a spell no longer does anything, and the right-click hint and its setting are
   gone.
-- The panel's controls are all above the page list, in this order: the filter box, "Hide
-  unowned", "Merge chapters", "Merge uses". The list reaches down to the panel's border; when
+- "Hide unowned" is now "Show unowned", ticked to begin with: untick it to list only the
+  spells you have. If you had "Hide unowned" ticked, it starts unticked, and its shortcut
+  keeps its key.
+- The panel's controls are all above the page list, in this order: the filter box, "Show
+  unowned", "Merge chapters", "Group uses". The list reaches down to the panel's border; when
   it scrolls, a chapter at its bottom edge shows once it is wholly in view.
-- "Merge uses" has a setting and a keyboard shortcut of its own; the shortcut "Search" is now
+- A new button in the mod's settings, "Reset all settings", puts every setting back to its
+  default.
+- "Group uses" has a setting and a keyboard shortcut of its own; the shortcut "Search" is now
   "Filter by name".
 
 ## 1.2.2

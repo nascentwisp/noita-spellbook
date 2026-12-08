@@ -40,6 +40,7 @@ local PANEL_BORDER = 2     -- the game's panel graphic draws its border 2 outsid
 local PAD                -- the measure itself
 local TEXT_PITCH         -- from one line of text to the next
 local TITLE_H            -- the title bar's height: from the border's line down
+local BETWEEN            -- half of PAD: the title bar's two buttons' areas meet this far from the left one
 local PANEL_PAD_X        -- from the area's left edge to what the panel holds; the same on its right
 local PANEL_W            -- the panel's usual width
 local PAD_USUAL, PAD_MIN, PAD_MAX = 4, 2, 8   -- (under 2, the buttons over two lines' cards, 18 tall, would overlap)
@@ -66,6 +67,7 @@ local function set_measures(pad)
 	PAD = pad
 	TEXT_PITCH = TEXT_INK + PAD
 	TITLE_H = PAD + TEXT_INK + PAD
+	BETWEEN = math.floor(PAD / 2)
 	PANEL_PAD_X = PAD - INSIDE
 	PANEL_W = List.width_for_text(PANEL_TEXT_W) + 2 * PANEL_PAD_X
 end
@@ -236,17 +238,28 @@ local function set_show_options(player, on)
 end
 SB.set_show_options = set_show_options
 
+-- Whether the mouse is on one of the title bar's two buttons: on its area, which is as tall as
+-- the title bar. The two areas meet BETWEEN (half of PAD) right of the button for the options,
+-- in the middle of the space between it and the arrow. The game counts both of two areas that
+-- touch as under the mouse at their shared edge (the two buttons overlapped: seen in play), so
+-- the mouse's place has to be in the area too: it is in one of them only.
+local function title_button_hovered(gui, id, x, top, w)
+	return W.hit_area(gui, id, x, top, w, TITLE_H, Z_ARROW_HIT) and W.mouse_in(x, top, w, TITLE_H)
+end
+
 -- The arrow at the right end of the title bar: up while the panel is open, down while it is
 -- collapsed; the title grey, white under the mouse. A triangle 7 wide and 4 tall made of 1-pixel
 -- rows: PAD from the border's line on its right, and level with the middle of the title's
--- letters. The mouse is on it in a square as tall as the title bar, at the bar's right end
--- (right: the end of the panel's area; top: the bar's). Returns whether it was pressed, and
--- whether the mouse is on it.
+-- letters. The mouse is on it at the bar's right end, as tall as the title bar: from the
+-- middle of the space between it and the button for the options to the end of the panel's
+-- area (right: that end; top: the bar's). Returns whether it was pressed, and whether the
+-- mouse is on it.
 local ARROW_W, ARROW_H = 7, 4
 local function collapse_arrow(gui, right, top, collapsed)
-	local hovered = W.hit_area(gui, W.ID.ARROW_HIT, right - TITLE_H, top, TITLE_H, TITLE_H, Z_ARROW_HIT)
-	if hovered then SB.hover_ui = true end
 	local ax, ay = right + INSIDE - PAD - ARROW_W, top + PAD + math.floor((TEXT_INK - ARROW_H) / 2)
+	local from = ax - PAD + BETWEEN
+	local hovered = title_button_hovered(gui, W.ID.ARROW_HIT, from, top, right - from)
+	if hovered then SB.hover_ui = true end
 	for i = 0, ARROW_H - 1 do
 		local w = 2 * (collapsed and (ARROW_H - 1 - i) or i) + 1   -- the point at the top (up) or the bottom (down)
 		W.rect(gui, W.ID.ARROW + i, ax + (ARROW_W - w) / 2, ay + i, w, 1, 1, Z_ARROW, hovered and W.WHITE or W.LABEL)
@@ -257,7 +270,7 @@ end
 -- The button for the options, PAD left of the arrow: three lines 7 wide, every other row, from
 -- the top of the title's letters; grey, white under the mouse, and gold while the options are
 -- hidden with text in the search box (a filter that can't be seen). The mouse is on it from PAD
--- left of it to where the arrow's square starts, as tall as the title bar. No tooltip.
+-- left of it to where the arrow's area starts, as tall as the title bar. No tooltip.
 -- off (the panel is collapsed): it is drawn faded and does nothing, chosen in play; its
 -- area is still the button's, not the title bar's, so a press there doesn't drag the panel.
 -- Faded is its own grey, see-through, so it is a paler shade of the title bar behind it,
@@ -267,7 +280,7 @@ local OPTIONS_W, OPTIONS_ROWS = 7, 3
 local OPTIONS_FADED = 0.35
 local function options_button(gui, right, top, hidden, off)
 	local ox = right + INSIDE - PAD - ARROW_W - PAD - OPTIONS_W
-	local hovered = W.hit_area(gui, W.ID.OPTIONS_HIT, ox - PAD, top, PAD + OPTIONS_W, TITLE_H, Z_ARROW_HIT)
+	local hovered = title_button_hovered(gui, W.ID.OPTIONS_HIT, ox - PAD, top, PAD + OPTIONS_W + BETWEEN)
 	if hovered then SB.hover_ui = true end
 	local color = W.LABEL
 	if not off then color = hovered and W.WHITE or ((hidden and SB.search_text ~= "") and W.GOLD or W.LABEL) end

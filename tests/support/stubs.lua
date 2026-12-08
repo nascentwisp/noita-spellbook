@@ -5,7 +5,8 @@
 -- Entities, components, globals and mod settings are plain tables. GUI calls record what
 -- would be drawn into `gui_log`, and tests "click" or "hover" widgets by label or sprite
 -- (`click`, `hover_label`, `hover_xy`; `hover_pattern` for a text button whose label changes
--- as it is typed into). Mouse buttons: `mouse_down`, `right_down`.
+-- as it is typed into; `hover_ids` for images the game reports as under the mouse whatever
+-- else is set). Mouse buttons: `mouse_down`, `right_down`.
 -- What the game itself does (moving a card into a wand, dropping it on the ground, stale
 -- positions for a frame) is acted out by each test with `set_parent` and slot changes;
 -- see the comments in the tests. These stand-ins are a model of the game, not the game:
@@ -188,10 +189,14 @@ input_reported_h = 11   -- the height the game reports for a text input
 input_reported_dy = 0   -- and how far under where it was asked for the game reports its top
 hover_label = nil
 hover_pattern = nil
+hover_ids = nil
 last_widget = nil
 function GuiGetPreviousWidgetInfo()
   -- (the game reports a text input about 3.5 wider than it draws it)
   if last_widget and last_widget[1] == "input" then return false, false, hover_input, last_widget.x, last_widget.y + input_reported_dy, last_widget.w + 3.5, input_reported_h end
+  -- hover_ids = { [id] = true }: the images with these IDs (the game counts both of two images
+  -- that touch as under the mouse at their shared edge)
+  if hover_ids and last_widget and last_widget[1] == "image" and hover_ids[last_widget[6]] then return false, false, true end
   -- mouse_point = { x, y }: the mouse at a point. As in the game, an image counts as under the
   -- mouse within a square as wide as it is drawn: its height scale is ignored (seen in play: a
   -- transparent image drawn 98 x 11 counted as under the mouse 98 down)

@@ -72,7 +72,12 @@ function title_bar_xy(id)
   error("the title bar isn't drawn", 2)
 end
 function hover_title_bar() hover_label, hover_xy = HB, title_bar_xy() end
-function hover_title_arrow() hover_label, hover_xy = HB, title_bar_xy(SB.widgets.ID.ARROW_HIT) end
+-- (a button of the title bar has the mouse only where the game's report and the mouse's place agree)
+function hover_title_button(id)
+  local at = title_bar_xy(id)
+  hover_label, hover_xy = HB, at; mouse_at_ui(at[1] + 1, at[2] + 1)
+end
+function hover_title_arrow() hover_title_button(SB.widgets.ID.ARROW_HIT) end
 function press_on(slot) hover_slot(slot); step(); mouse_down = true; step() end
 
 -- Copies of a spell wherever they are: in groups (which include the cards the spellbook shows in

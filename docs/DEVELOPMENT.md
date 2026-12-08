@@ -247,7 +247,10 @@ it define.
   drawn faded and does nothing, nor does its shortcut (chosen in play); its area is still
   its own, so a press there doesn't drag the panel. Faded is its grey drawn see-through, so
   it is a paler shade of the title bar behind it however strong the bar is (a fixed dark grey
-  looked bad on the bar lit under the mouse).
+  looked bad on the bar lit under the mouse). Its area and the arrow's meet in the middle of
+  the space between the two (half of `PAD` from the button), and the mouse is on one of them
+  only where the game's hover and the mouse's position agree (`title_button_hovered`): the
+  game alone had it on both where they meet.
 - **Focus.** The panel has focus (`SB.ui.panel_focus`) from a press of either mouse button on
   it until a press anywhere else, or the inventory closing; the "Filter by name" shortcut gives it too.
   With focus a brighter line is drawn over its border (`focus_frame`), its title bar is
@@ -270,7 +273,7 @@ it define.
 - **Where the mouse is** is worked out from its position (`W.mouse_in`) for everything that
   tiles: the lines and numbers of the page list, the scroll bar, the edges that resize. The
   game's own hover is used for buttons and for the transparent areas over cards, the title bar
-  and the search box (`W.hit_area`).
+  and the search box (`W.hit_area`); the title bar's two buttons, whose areas touch, use both.
 - **Widget IDs** are all in `W.ID`. The game keys a widget's hover highlight to its ID, so an
   ID depends only on what the widget is.
 
@@ -472,7 +475,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `panel_padding.lua` | The setting "Panel padding": every space in the panel at each value, the usual and least sizes, the scroll bar. |
 | `panel_grab.lua` | The scroll bar, an edge or the title bar dragged: nothing else lights up, shows its marker or is shown in the row, and letting go over a button isn't a click on it. |
 | `panel_collapse.lua` | The title bar's arrow. |
-| `panel_options.lua` | The title bar's button that hides and shows the search box and the boxes: the panel shorter by their part, the height kept, the filter still applied, the setting and its shortcut, the button while the panel is collapsed, each padding. |
+| `panel_options.lua` | The title bar's button that hides and shows the search box and the boxes: the panel shorter by their part, the height kept, the filter still applied, the setting and its shortcut, the button while the panel is collapsed, each padding; its area and the arrow's meeting, with the mouse on one only. |
 | `shortcuts.lua` | Keyboard shortcuts: setting a key, and each shortcut. |
 | `saves.lua` | Loading, a save with the inventory open, the refresher. |
 | `refresher_script.lua` | The file appended to the game's refresher script: the game's own function still runs, the player's pickup is signalled, and the spellbook refills. |
@@ -630,6 +633,9 @@ From 1.3.0:
   has text, faded and doing nothing while the panel is collapsed, the "Filter by name"
   shortcut showing them. The setting "Show panel options" ticked and unticked in the
   menu, its shortcut, and "Reset all settings" ticking it again.
+- [ ] The title bar's two buttons with the mouse moved slowly from one to the other: one of
+  them white at a time, changing in the middle of the space between them, and a press there
+  doing what the white one does.
 - [ ] Favourites: the star at a slot's top-right corner, partly outside it (faint white with
   the mouse on the slot, white on the star, amber and always shown once clicked), on cards
   and on faded slots; a card dragged by

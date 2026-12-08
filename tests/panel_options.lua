@@ -8,7 +8,9 @@
 -- the button, and it has a keyboard shortcut. The shortcut for the search box shows them again.
 -- Hiding them gives back the search box's keyboard. While the panel is collapsed the button is
 -- still drawn, faded (its grey, see-through, so it is a paler shade of whatever the title bar
--- is behind it), and does nothing. A press on it doesn't drag the panel.
+-- is behind it), and does nothing. A press on it doesn't drag the panel. Its area for the mouse
+-- and the arrow's meet in the middle of the space between the two, and the mouse is on one of
+-- them only, also where the game reports it on both.
 dofile("tests/support/stubs.lua")
 dofile("tests/support/game_sizes.lua")
 dofile(MOD_ROOT .. "init.lua")
@@ -35,11 +37,11 @@ local function is(color, c) return color and color[1] == c[1] and color[2] == c[
 -- faded: the button's own grey, see-through
 local function faded(row) return is(row.color, W.LABEL) and row.alpha == 0.35 end
 local function press_options()
-  hover_label, hover_xy = HB, title_bar_xy(W.ID.OPTIONS_HIT); step()
-  mouse_down = true; step(); mouse_down = false; step(); hover_none(); step(2)
+  hover_title_button(W.ID.OPTIONS_HIT); step()
+  mouse_down = true; step(); mouse_down = false; step(); hover_none(); mouse_at_ui(5, 300); step(2)
 end
 local function press_arrow()
-  hover_title_arrow(); step(); mouse_down = true; step(); mouse_down = false; step(); hover_none(); step(2)
+  hover_title_arrow(); step(); mouse_down = true; step(); mouse_down = false; step(); hover_none(); mouse_at_ui(5, 300); step(2)
 end
 local function list_top() return find_label("Projectiles")[4] end
 local function focus_search_box()
@@ -67,9 +69,39 @@ end
 check(image(W.ID.OPTIONS_HIT) ~= nil, "it has an area for the mouse")
 check(no_tip, "it has no tooltip")
 -- under the mouse it is white, and the marker for moving the panel isn't drawn
-hover_label, hover_xy = HB, title_bar_xy(W.ID.OPTIONS_HIT); mouse_at_ui(o[1].x + 3, o[1].y + 2); step(2)
+hover_title_button(W.ID.OPTIONS_HIT); mouse_at_ui(o[1].x + 3, o[1].y + 2); step(2)
 check(is(options()[1].color, W.WHITE) and not image(W.ID.CURSOR_MARK), "under the mouse: white, with no marker for moving the panel")
 hover_none(); mouse_at_ui(5, 300); step(2)
+
+-- The two buttons' areas for the mouse ------------------------------------------------------------
+-- They meet in the middle of the PAD (4) between the button and the arrow. The game counts both
+-- of two areas that touch as under the mouse at their shared edge (the buttons overlapped there:
+-- seen in play), so the mouse's place says which one it is on.
+local function size(w) return math.floor(w.sx * 18 + 0.5) end
+local oh, ah = image(W.ID.OPTIONS_HIT), image(W.ID.ARROW_HIT)
+local edge = o[1].x + 7 + 2
+check(oh[3] == o[1].x - 4 and oh[3] + size(oh) == edge, "the button's area: from PAD left of it to the middle of the space between it and the arrow")
+check(ah[3] == edge and ah[3] + size(ah) == x0 + w0, "the arrow's area: from there to the end of the panel's area")
+local function white(rows) return is(rows[1].color, W.WHITE) end
+local function press() mouse_down = true; step(); mouse_down = false; step(2) end
+local COLLAPSED = "spellbook.panel_collapsed"
+-- (the game reports the mouse on the title bar and on both buttons)
+hover_ids = { [W.ID.TITLE_HIT] = true, [W.ID.OPTIONS_HIT] = true, [W.ID.ARROW_HIT] = true }
+mouse_at_ui(edge - 0.5, o[1].y + 2); step(2)
+check(white(options()) and not white(arrow()) and not image(W.ID.CURSOR_MARK), "the mouse just left of where they meet, reported on both: only the button is white")
+press()
+check(settings[SHOWN] == false and settings[COLLAPSED] ~= true and not SB.ui.grab, "a press there is the button's: the options hidden, the panel not collapsed")
+press()
+check(settings[SHOWN] == true, "(shown again)")
+mouse_at_ui(edge + 0.5, o[1].y + 2); step(2)
+check(white(arrow()) and not white(options()) and not image(W.ID.CURSOR_MARK), "just right of it: only the arrow is white")
+press()
+check(settings[COLLAPSED] == true and settings[SHOWN] == true and not SB.ui.grab, "a press there is the arrow's: the panel collapsed, the options as they were")
+press()
+check(settings[COLLAPSED] == false, "(expanded again)")
+mouse_at_ui(oh[3] - 0.5, o[1].y + 2); step(2)
+check(not white(options()) and not white(arrow()) and image(W.ID.CURSOR_MARK), "just left of the button's area: neither is white, and the marker for moving the panel is drawn")
+hover_ids = nil; mouse_at_ui(5, 300); step(2)
 
 -- Hidden -----------------------------------------------------------------------------------------
 -- (the search box has the keyboard when the button is pressed)
@@ -162,7 +194,7 @@ local c = options()
 check(#c == 3 and c[1].x == o[1].x and c[1].y == o[1].y and faded(c[1]) and faded(c[2]) and faded(c[3]),
   "the button is still there, in the same place, faded: its grey, see-through")
 check(W.OFF == nil, "(no grey of its own: a fixed grey looked bad on the title bar lit under the mouse)")
-hover_label, hover_xy = HB, title_bar_xy(W.ID.OPTIONS_HIT); mouse_at_ui(c[1].x + 3, c[1].y + 2); step(2)
+hover_title_button(W.ID.OPTIONS_HIT); mouse_at_ui(c[1].x + 3, c[1].y + 2); step(2)
 check(faded(options()[1]) and not image(W.ID.CURSOR_MARK), "under the mouse: faded still, with no marker for moving the panel")
 mouse_down = true; step()
 check(not SB.ui.grab, "pressed: the panel isn't dragged")
@@ -189,8 +221,12 @@ for p = 2, 8 do
   local o, a = options(), arrow()
   check(title[3] + 51 + p <= o[1].x and o[1].x + 7 + p == a[4].x and a[4].x + 7 + p == panel()[2] + panel()[4] + 1,
     "padding " .. p .. ", least width (" .. panel()[4] .. "): the title, PAD or more, the button, PAD, the arrow, PAD, the border's line")
-  local hit = image(W.ID.OPTIONS_HIT)
-  check(hit and hit[3] == o[1].x - p and hit[4] == panel()[3] - 1, "its area for the mouse: from PAD left of it to the arrow's, as tall as the title bar")
+  local hit, arrow_hit = image(W.ID.OPTIONS_HIT), image(W.ID.ARROW_HIT)
+  local edge = o[1].x + 7 + math.floor(p / 2)
+  check(hit and hit[3] == o[1].x - p and hit[4] == panel()[3] - 1 and hit[3] + size(hit) == edge,
+    "its area for the mouse: from PAD left of it to the middle of the space before the arrow, from the title bar's top")
+  check(arrow_hit and arrow_hit[3] == edge and arrow_hit[4] == panel()[3] - 1 and arrow_hit[3] + size(arrow_hit) == panel()[2] + panel()[4],
+    "the arrow's area starts where that one ends, and ends with the panel's area")
   -- hidden and shown at this padding: the panel's height differs by the options' part
   local shown_h = panel()[5]
   settings[SHOWN] = false; step(2)

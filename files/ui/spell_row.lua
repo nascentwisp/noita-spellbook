@@ -184,10 +184,10 @@ local function open_slot_mark(gui, snap)
 end
 
 -- The star at the top-right corner of a spell's slot: every slot of the page shown, a spell's
--- you have or a faded one. A favourite's (SB.is_fave) is amber and always drawn; on a spell
--- you have none of it is faded (STAR_UNOWNED) until the mouse is on its slot or on the star,
--- so that it doesn't stand out among faded pictures, and brightens as every star does under
--- the mouse (chosen in play). Any other is
+-- you have or a faded one. A favourite's (SB.is_fave) is amber and always drawn: see-through
+-- (STAR_REST) until the mouse is on its slot or on the star, so that it doesn't stand out on
+-- the spells' pictures, and brightens as every star does under the mouse (being tried in
+-- play; at first only a spell's you have none of was see-through). Any other is
 -- drawn only while the mouse is on its slot or on the star: white, faint until the mouse is on
 -- the star itself. A click on it makes the spell a favourite, or no longer one.
 -- The star is partly on a card the game drags, so a click is a press and a release, both on
@@ -202,7 +202,7 @@ local STAR = "mods/spellbook/files/gfx/star.png"
 local STAR_W, STAR_H = 9, 9
 local STAR_OUT = 3
 local STAR_FAINT = 0.5
-local STAR_UNOWNED = 0.5
+local STAR_REST = 0.5
 local function stars(gui, player, snap, entries)
 	local function star_pos(slot)
 		local x, y = W.slot_pos(snap, slot)
@@ -214,7 +214,7 @@ local function stars(gui, player, snap, entries)
 	end
 	local function spell_in(slot)
 		local en = entries[slot]   -- (a slot no page uses has an entry with no spell)
-		return en and en.id or nil, en and en.group ~= nil
+		return en and en.id or nil
 	end
 	-- the click: let go on the star it was pressed on (SB.ui.star_press), without having dragged
 	local press = SB.ui.star_press
@@ -227,7 +227,7 @@ local function stars(gui, player, snap, entries)
 	end
 	local held = SB.button_held()
 	for i = 1, snap.cap do
-		local id, owned = spell_in(i)
+		local id = spell_in(i)
 		if id then
 			local sx, sy, x, y = star_pos(i)
 			local over = on_star(i)
@@ -236,7 +236,7 @@ local function stars(gui, player, snap, entries)
 				SB.ui.star_press = { id = id, slot = i, from = { SB.mouse[1], SB.mouse[2] } }
 			end
 			if SB.is_fave(id) then
-				W.image(gui, W.ID.STAR + i, sx, sy, STAR, (owned or on_slot) and 1 or STAR_UNOWNED, W.Z_HUD - 2, W.AMBER)
+				W.image(gui, W.ID.STAR + i, sx, sy, STAR, on_slot and 1 or STAR_REST, W.Z_HUD - 2, W.AMBER)
 			elseif on_slot and (not held or (SB.ui.star_press and SB.ui.star_press.slot == i)) then
 				W.image(gui, W.ID.STAR + i, sx, sy, STAR, over and 1 or STAR_FAINT, W.Z_HUD - 2)
 			end

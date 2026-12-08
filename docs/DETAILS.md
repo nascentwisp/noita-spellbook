@@ -69,9 +69,8 @@ count in the top-left.
 
 Every spell's slot in the SPELLS inventory has a star at its top-right corner, partly outside
 the slot, shown while the mouse is on the slot. Click the star to make the spell a favorite: the star lights up and
-stays shown wherever the mouse is. Click it again and the spell is no longer a favorite.
-A spell you have no copy of (a faded slot) can be a favorite too; its star is faded as well
-until the mouse is on the slot.
+stays shown wherever the mouse is, see-through until the mouse is on the slot. Click it again and the spell is no longer a favorite.
+A spell you have no copy of (a faded slot) can be a favorite too.
 
 - Tick "Favorites only" in the panel and every chapter holds only your favorites. While it
   is ticked, a spell whose star you click off leaves the pages, and a spell you store that is

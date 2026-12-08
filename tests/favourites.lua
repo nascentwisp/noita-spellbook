@@ -1,7 +1,7 @@
 -- Favourite spells. Every spell's slot of the page shown in the spell row has a star at its
 -- top-right corner, partly outside the slot (up and to the right): not drawn until the mouse is on the slot (white, faint; full white with the
 -- mouse on the star itself). A click on it makes the spell a favourite: its star is amber, and
--- drawn wherever the mouse is (faded on a spell you have none of, until the mouse is on its
+-- drawn wherever the mouse is (see-through until the mouse is on its
 -- slot). A click again and it is no favourite. The favourites are kept
 -- in a mod setting, so for every run. The panel's box "Favorites only" (under "Show unowned"),
 -- ticked, leaves only the favourite spells on the pages.
@@ -79,18 +79,18 @@ ok(settings[FAVES] == "LIGHT_BULLET" and next_settings[FAVES] == "LIGHT_BULLET" 
 ok(drawn(1, 1, W.AMBER), "its star amber")
 ok(row_str() == before and group("LIGHT_BULLET", -1).count == 2 and not SB.dragging, "the row as it was, the card not taken as dragged")
 mouse_away(); step(2)
-ok(drawn(1, 1, W.AMBER) and select(2, stars()) == 1, "the mouse away: the star stays, amber; the other slot has none")
+ok(drawn(1, 0.5, W.AMBER) and select(2, stars()) == 1, "the mouse away: the star stays, amber and see-through; the other slot has none")
 mouse_on_slot(2); step()
-ok(drawn(1, 1, W.AMBER) and drawn(2, 0.5), "the mouse on the other slot: its star white, the favourite's amber")
+ok(drawn(1, 0.5, W.AMBER) and drawn(2, 0.5), "the mouse on the other slot: its star white, the favourite's amber, both see-through")
 click_star(2)
 ok(settings[FAVES] == "BOMB,LIGHT_BULLET" and drawn(2, 1, W.AMBER), "the second spell's star clicked: both favourites (kept in the order of their IDs)")
 
 -- a click on a favourite's star: no longer one
 click_star(1)
-ok(settings[FAVES] == "BOMB" and not SB.is_fave("LIGHT_BULLET") and drawn(1, 1) and drawn(2, 1, W.AMBER),
+ok(settings[FAVES] == "BOMB" and not SB.is_fave("LIGHT_BULLET") and drawn(1, 1) and drawn(2, 0.5, W.AMBER),
   "a favourite's star clicked: no favourite, its star white under the mouse; the other still amber")
 mouse_away(); step()
-ok(not stars()[1] and drawn(2, 1, W.AMBER), "the mouse away: not drawn")
+ok(not stars()[1] and drawn(2, 0.5, W.AMBER), "the mouse away: not drawn")
 
 -- only a click: the button pressed and let go on the star, the mouse not moved as far as lifts
 -- the card (3)
@@ -123,7 +123,7 @@ ok(row_str() == before and where("LIGHT_BULLET").total == 2 and where("BOMB").to
 -- while a button is held, no star appears under the mouse (a card is being dragged over the slot)
 mouse_on_slot(2); step(); mouse_down = true; step()
 mouse_on_slot(1); step()
-ok(not stars()[1] and drawn(2, 1, W.AMBER), "a button held, the mouse moved onto another slot: no star there")
+ok(not stars()[1] and drawn(2, 0.5, W.AMBER), "a button held, the mouse moved onto another slot: no star there")
 mouse_on_slot(2); step(); mouse_down = false; step(3)
 ok(row_str() == before, "(let go where it was pressed)")
 
@@ -148,10 +148,10 @@ mouse_on_slot(acid); hover_none(); step()
 ok(drawn(acid, 0.5), "the mouse on the faded spell: its star")
 mouse_on_star(acid); hover_none(); step(); mouse_down = true; step(); mouse_down = false; step(2)
 ok(settings[FAVES] == "ACID_TRAIL,BOMB" and drawn(acid, 1, W.AMBER), "clicked: a spell you have none of is a favourite")
--- its star is faded while the mouse is elsewhere (the spell's picture is faded too), and full
+-- its star too is see-through while the mouse is elsewhere, and full
 -- with the mouse on its slot or on the star
 mouse_away(); step()
-ok(drawn(acid, 0.5, W.AMBER) and drawn(2, 1, W.AMBER), "the mouse away: the faded spell's star is amber and faded; a favourite you have keeps its star full")
+ok(drawn(acid, 0.5, W.AMBER) and drawn(2, 0.5, W.AMBER), "the mouse away: the faded spell's star is amber and see-through, as a favourite's you have is")
 mouse_on_slot(acid); hover_none(); step()
 ok(drawn(acid, 1, W.AMBER), "the mouse on the faded spell's slot: its star full amber")
 local ax, ay = at_star(acid)
@@ -185,7 +185,7 @@ ok(page_str("0:1") == "BOMB#3 -ACID_TRAIL" and row_str() == "BOMB#3", "only the 
 ok(not SB.layout().by_type[2][1] and not SB.layout().by_type[6][1] and not find_label("Proj. modifiers") and not find_label("Projectile modifiers"),
   "a chapter with no favourite isn't listed")
 ok(where("LIGHT_BULLET").total == 2 and where("DAMAGE").total == 1 and group("LIGHT_BULLET", -1).count == 2, "the other spells' copies are still in the spellbook")
-ok(drawn(1, 1, W.AMBER) and drawn(2, 0.5, W.AMBER), "both slots' stars amber, the faded spell's faded")
+ok(drawn(1, 0.5, W.AMBER) and drawn(2, 0.5, W.AMBER), "both slots' stars amber (see-through: the mouse is elsewhere)")
 
 -- a spell stored meanwhile that is no favourite: stored, on no page
 in_wand("DAMAGE", -1, 0)

@@ -198,8 +198,8 @@ it define.
   card's or a faded one's, has a star at its top-right corner (`star.png`, 9 x 9 with its
   outline), drawn 3 up and 3 right of the slot box's corner (chosen in play: further from the
   middle of the spell's picture, where a card is pressed to drag it), so that over half of it
-  is outside the box. A favourite's is amber and always drawn, faded on a spell with no copy until the mouse is
-  on its slot or the star (chosen in play: a full one stood out among faded pictures, and
+  is outside the box. A favourite's is amber and always drawn, see-through until the mouse is
+  on its slot or the star (being tried in play: a full one stood out, and
   one that never brightened would look as if it couldn't be clicked); another's is
   drawn only while the mouse is on its slot or the star, white, faint until the mouse is on
   the star itself. The star is partly on a card the game drags, so a click is a press and a release both on
@@ -600,7 +600,7 @@ From 1.3.0:
   menu, its shortcut, and "Reset all settings" ticking it again.
 - [ ] Favourites: the star at a slot's top-right corner, partly outside it (faint white with
   the mouse on the slot, white on the star, amber and always shown once clicked), on cards
-  and on faded slots, where a favourite's is faded until the mouse is on the slot; a card dragged by
+  and on faded slots; a favourite's see-through until the mouse is on the slot; a card dragged by
   that corner not counting as a click; the settings menu's "Remove all favorites" (its
   second click, greyed out with none); "Favorites only" ticked and unticked, with the
   filter box and the other boxes; a star clicked off while it is ticked; the favourites

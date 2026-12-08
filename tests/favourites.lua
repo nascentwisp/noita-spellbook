@@ -19,8 +19,8 @@ SB.add("LIGHT_BULLET", -1, 2); SB.add("BOMB", 3, 1); SB.add("DAMAGE", -1, 1)
 inventory_open = true; step(3)
 ok(SB.shown == "0:1" and row_str() == "LIGHT_BULLET#-1 BOMB#3", "Projectiles 0 in the row: " .. row_str())
 
--- the stars drawn, by slot; a slot's box (18 x 18) and its star (the picture 10 x 9, 3 up and
--- 3 right of the box's top-right corner: the star's own 8 x 7 reaches 1 into the next card's
+-- the stars drawn, by slot; a slot's box (18 x 18) and its star (the picture 9 x 9, 3 up and
+-- 3 right of the box's top-right corner: the star's own 7 x 7 reaches 1 into the next card's
 -- background on the right, and starts 1 above the card's own)
 local function stars()
   local by_slot, n = {}, 0
@@ -30,7 +30,7 @@ local function stars()
   return by_slot, n
 end
 local function box(slot) return 191 + (slot - 1) * 20, 21 end
-local function at_star(slot) local x, y = box(slot); return x + 11, y - 3 end
+local function at_star(slot) local x, y = box(slot); return x + 12, y - 3 end
 local function drawn(slot, alpha, color)
   local s = stars()[slot]
   local x, y = at_star(slot)
@@ -56,9 +56,9 @@ ok(drawn(1, 1) and select(2, stars()) == 1, "the mouse on the star: white, not f
 local sx1, sy1 = at_star(1)
 hover_none(); mouse_at_ui(sx1 + 4, sy1 + 1); step()
 ok(sy1 + 1 < 21 and drawn(1, 1) and select(2, stars()) == 1, "the mouse on the star's part above the slot: the star, white")
-mouse_at_ui(sx1 + 8, sy1 + 4); step()
-ok(sx1 + 8 >= 191 + 18 and drawn(1, 1) and select(2, stars()) == 1, "and on its part right of the slot")
-mouse_at_ui(sx1 + 9, sy1 + 8); step()
+mouse_at_ui(sx1 + 7, sy1 + 4); step()
+ok(sx1 + 7 >= 191 + 18 and drawn(1, 1) and select(2, stars()) == 1, "and on its part right of the slot")
+mouse_at_ui(sx1 + 8, sy1 + 8); step()
 ok(drawn(1, 1), "its picture's last column and row: on the star")
 mouse_at_ui(sx1 - 1, sy1 - 1); hover_none(); step()
 ok(select(2, stars()) == 0, "1 left of its picture, above the slot: no star")

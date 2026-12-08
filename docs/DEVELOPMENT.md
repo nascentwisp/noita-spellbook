@@ -602,7 +602,7 @@ From 1.3.0:
   the mouse on the slot, white on the star, amber and always shown once clicked), on cards
   and on faded slots; a card dragged by
   that corner, or Shift-clicked there, not counting as a click on the star; the settings menu's "Remove all favorites" (its
-  second click, greyed out with none); "Favorites only" ticked and unticked, with the
+  second click, a double-click not counting as one, greyed out with none); "Favorites only" ticked and unticked, with the
   filter box and the other boxes; a star clicked off while it is ticked; the favourites
   still there in a new run.
 - [ ] The messages at the bottom left for a page selected, a favourite added or removed, a

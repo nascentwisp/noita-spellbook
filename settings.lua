@@ -244,14 +244,22 @@ end
 
 
 -- A button that asks for a second click: clicked once it reads `again` until it is clicked
--- again or the mouse leaves it. True on the second click. (armed: which button was clicked
--- once, by its setting's id.)
-local armed = nil
+-- again or the mouse leaves it. True on the second click. The second click counts only once
+-- the button has asked for CONFIRM_AFTER frames (half a second): the second half of a
+-- double-click is not an answer. (armed: which button was clicked once, by its setting's id;
+-- armed_frames: for how many frames it has asked.)
+local CONFIRM_AFTER = 30
+local armed, armed_frames = nil, 0
 local function two_clicks(gui, im_id, id, label, again)
 	local clicked = GuiButton(gui, im_id, mod_setting_group_x_offset, 0, armed == id and again or label)
 	local _, _, hovered = GuiGetPreviousWidgetInfo(gui)
-	if clicked and armed == id then armed = nil; return true end
-	if clicked then armed = id elseif not hovered and armed == id then armed = nil end
+	if armed == id then
+		armed_frames = armed_frames + 1
+		if clicked and armed_frames > CONFIRM_AFTER then armed = nil; return true end
+		if not hovered then armed = nil end
+	elseif clicked then
+		armed, armed_frames = id, 0
+	end
 	return false
 end
 

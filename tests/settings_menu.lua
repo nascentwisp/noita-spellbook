@@ -86,6 +86,14 @@ hover_label = "Reset all settings"; click = { match = hover_label }; draw()
 check(all_default() ~= nil, "one click: nothing is reset yet")
 click = nil; hover_label = "Click again to reset all settings"; draw()
 check(find("button", "Click again to reset all settings") and not find("button", "Reset all settings"), "the button asks for a second click")
+-- (a second click at once is the second half of a double-click, not an answer: it counts only
+-- once the button has asked for half a second, 30 frames)
+click = { match = "Click again to reset all settings" }; draw()
+check(all_default() ~= nil and find("button", "Click again to reset all settings"), "a second click at once (a double-click): nothing is reset, and it still asks")
+click = nil; for _ = 1, 27 do draw() end
+click = { match = "Click again to reset all settings" }; draw()
+check(all_default() ~= nil, "a click after 29 frames: still nothing")
+click = nil; draw()
 click = { match = "Click again to reset all settings" }; draw()
 check(all_default() == nil, "the second click: every setting at its default, in the menu too (" .. tostring(all_default()) .. ")")
 check(settings["spellbook.panel_collapsed"] == true and settings["spellbook.log_view"] == "a line", "the panel stays collapsed, and the log's lines stay")
@@ -126,6 +134,10 @@ hover_label = "Remove all favorites"; click = { match = hover_label }; draw_remo
 check(settings[F] == "BOMB,DAMAGE,LIGHT_BULLET" and SB.is_fave("DAMAGE"), "one click: nothing is removed yet")
 click = nil; hover_label = "Click again to remove all favorites"; draw_remove()
 check(find("button", "Click again to remove all favorites") and not find("button", "Remove all favorites"), "the button asks for a second click")
+click = { match = "Click again to remove all favorites" }; draw_remove()
+check(settings[F] == "BOMB,DAMAGE,LIGHT_BULLET" and find("button", "Click again to remove all favorites"),
+  "a second click at once (a double-click): nothing is removed, and it still asks")
+click = nil; for _ = 1, 30 do draw_remove() end
 click = { match = "Click again to remove all favorites" }; draw_remove()
 check(settings[F] == "" and next_settings[F] == "" and not SB.is_fave("DAMAGE") and next(SB.faves()) == nil,
   "the second click: no favourite is left, in the menu and in the run")

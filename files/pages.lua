@@ -45,12 +45,11 @@ function SB.key_type(key) return tonumber(string.match(key or "", "^(%d+):")) en
 -- (the card shown); both nil for a spell you don't have. With "Group uses" unticked an entry is
 -- one group: { id, group, groups = { group }, one_group = true }. A page's entries are by slot:
 -- an item's slot holds SB.RESERVED (no spell). With no pages at all, the one page is an empty
--- one, "none": "All pages hidden", or with text in the search box, "No matching spells".
+-- one, "none": "All pages hidden", whatever hides them (the search box's text too).
 -- (There are no pages only while something hides them: with unowned spells shown, as they
 -- are to begin with, every spell has a slot.)
 
 local EMPTY = { key = "none", number = 1, name = "All pages hidden", entries = {} }
-local NO_MATCH = { key = "none", number = 1, name = "No matching spells", entries = {} }
 SB.RESERVED = { reserved = true }   -- the entry for a slot no page uses (an item's, or the open slot)
 
 -- Which spells are unlocked, as a string, while it matters to the pages (unowned spells
@@ -163,7 +162,7 @@ function SB.layout()
 		add_pages(L, SB.ALL, every_type())
 	end
 
-	if #L.pages == 0 then L.by_key[EMPTY.key] = needle and NO_MATCH or EMPTY end
+	if #L.pages == 0 then L.by_key[EMPTY.key] = EMPTY end
 	SB.cached_layout, SB.cached_key = L, key
 	return L
 end

@@ -93,7 +93,7 @@ SB.set_merge_categories(PLAYER, false); step(3)
 
 -- nothing found: no pages
 type_text("zzz")
-check(row_str() == "" and find("text", "No matching spells") and not find("button", "Projectiles"), "nothing found: no line, and \"Page: No matching spells\"")
+check(row_str() == "" and find("text", "All pages hidden") and not find("text", "No matching spells") and not find("button", "Projectiles"), "nothing found: no line, and \"Page: All pages hidden\"")
 
 -- the order in the panel: the search box and the box for which spells are listed, the two
 -- boxes for how they are laid out, then the page list

@@ -217,7 +217,7 @@ end
 
 SB.set_panel_collapsed = set_panel_collapsed
 
--- The options hidden (the mod setting "Show filter and options" unticked: SB.show_options): the
+-- The options hidden (the mod setting "Show panel options" unticked: SB.show_options): the
 -- search box and the three boxes aren't drawn, the page list starts under the title bar's line,
 -- and the panel is shorter by their part, so the list is as tall either way. They still apply.
 -- Hiding them gives back the search box's keyboard, as the box isn't drawn to do it

@@ -4,7 +4,7 @@
 -- right under the title bar's line and is as tall as it was; clicked again, they are back and
 -- the panel as tall as before. Hidden, they still apply: the search box's text keeps filtering,
 -- and the button is gold while there is such text, so a filter that can't be seen is still told
--- of. It is the mod setting "Show filter and options", so the settings menu does the same as
+-- of. It is the mod setting "Show panel options", so the settings menu does the same as
 -- the button, and it has a keyboard shortcut. The shortcut for the search box shows them again.
 -- Hiding them gives back the search box's keyboard. While the panel is collapsed the button is
 -- still drawn, faded (its grey, see-through, so it is a paler shade of whatever the title bar
@@ -204,10 +204,10 @@ local by_id = {}
 local function walk(list) for _, st in ipairs(list) do if st.id then by_id[st.id] = st end; if st.settings then walk(st.settings) end end end
 walk(mod_settings)
 local st = by_id.show_options
-check(st and not st.hidden and st.value_default == true and st.ui_name == "Show filter and options" and st.scope == MOD_SETTING_SCOPE_RUNTIME,
-  "settings.lua has it as a tick box, \"Show filter and options\", ticked to begin with")
+check(st and not st.hidden and st.value_default == true and st.ui_name == "Show panel options" and st.scope == MOD_SETTING_SCOPE_RUNTIME,
+  "settings.lua has it as a tick box, \"Show panel options\", ticked to begin with")
 for l in (st.ui_description .. "\n"):gmatch("(.-)\n") do check(#l <= 74, "its tooltip's lines fit in the menu: " .. #l) end
 local key = by_id.key_show_options
-check(key and key.ui_name == "Show filter and options" and key.value_default == "", "and a shortcut of the same name, with no key to begin with")
+check(key and key.ui_name == "Show panel options" and key.value_default == "", "and a shortcut of the same name, with no key to begin with")
 check(by_id.panel_options_hidden == nil, "(no hidden setting for it)")
 print("\nall checks passed")

@@ -27,7 +27,7 @@ Not released yet.
   it scrolls, a chapter at its bottom edge shows once it is wholly in view.
 - A new button on the panel's title bar, left of the arrow, hides the filter box and the
   three boxes and shows them again; the panel is shorter while they are hidden. They still
-  apply while hidden. It has a setting, "Show filter and options", and a keyboard shortcut.
+  apply while hidden. It has a setting, "Show panel options", and a keyboard shortcut.
 - A new button in the mod's settings, "Reset all settings", puts every setting back to its
   default.
 - Taking the Unlimited Spells perk now gives the spells it never makes unlimited (Black hole

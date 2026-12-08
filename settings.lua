@@ -338,7 +338,7 @@ mod_settings =
 		-- whether the spellbook panel shows its options, the search box and the three boxes: the
 		-- button on its title bar changes it too
 		id = "show_options",
-		ui_name = "Show filter and options",
+		ui_name = "Show panel options",
 		ui_description = "Show the 'Filter by name' bar and the three options under it\nin the SPELLBOOK panel",
 		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
@@ -397,7 +397,7 @@ mod_settings =
 	shortcut("merge_categories", "Merge chapters", "Triggers 'Merge chapters' setting above"),
 	shortcut("group_uses", "Group uses", "Triggers 'Group uses' setting above"),
 	shortcut("show_unowned", "Show unowned", "Triggers 'Show unowned' setting above"),
-	shortcut("show_options", "Show filter and options", "Triggers 'Show filter and options' setting above"),
+	shortcut("show_options", "Show panel options", "Triggers 'Show panel options' setting above"),
 	shortcut("collapse", "Collapse or expand the panel", "Collapses/expands the panel"),
 	shortcut("search", "Filter by name", "Focuses the 'Filter by name' bar"),
 	{

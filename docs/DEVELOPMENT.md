@@ -189,7 +189,7 @@ it define.
   partly hidden button only acts with the mouse in the list (`acts`).
 - **The options hidden.** The title bar's button left of the arrow (`options_button`: three
   lines, with an area for the mouse as tall as the title bar) changes the mod setting "Show
-  filter and options" (`show_options`, read by `SB.show_options`), which the settings menu
+  panel options" (`show_options`, read by `SB.show_options`), which the settings menu
   lists and which has a shortcut; the panel reads the setting each frame, so the menu does
   what the button does. While it is unticked the search box and the boxes aren't drawn, the
   top part is the title bar and its line alone (the line is then the list's divider), and the
@@ -558,7 +558,7 @@ From 1.3.0:
   the panel shorter and taller by their part (at its usual height, after a drag of the bottom
   edge with them hidden, and at its least height), the button gold while a hidden search box
   has text, faded and doing nothing while the panel is collapsed, the "Filter by name"
-  shortcut showing them. The setting "Show filter and options" ticked and unticked in the
+  shortcut showing them. The setting "Show panel options" ticked and unticked in the
   menu, its shortcut, and "Reset all settings" ticking it again.
 
 ## Ideas not built

@@ -398,7 +398,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `debug_log.lua` | The log: kept, capped, shown in the settings. |
 | `version.lua` | The version agreeing with the changelog and the settings. |
 | `pictures.lua` | Every picture of the mod's that the code names is in `files/gfx/`, and the file is there (the stand-in doesn't open pictures). |
-| `workshop_text.lua` | The Workshop description: Markdown turned into BBCode, and the file being what the README gives. |
+| `workshop_text.lua` | The Workshop description: Markdown turned into BBCode, and what the README as it is gives. |
 | `edge_*.lua` | Edge cases found in review: the perk with the inventory closed, polymorph while typing, moves without a press seen, storing with "Group uses" unticked, the panel during a closed drag. |
 
 ## Dev tools
@@ -469,8 +469,9 @@ the same (it was, with 1.2.1). `-NoDescription` leaves the page's description al
 
 `luajit dev/workshop_description.lua` makes `dev/workshop_description.txt` from README.md, in
 Steam's BBCode: without the title, the preview picture, Install, the AI disclosure and the
-License, and with double quotes made single, as the text goes inside an XML attribute. Run it
-when the README changes (`tests/workshop_text.lua` fails until then).
+License, and with double quotes made single, as the text goes inside an XML attribute. The
+release runs it, so the file is always the README's; git ignores the file. Run it by hand to
+read what the page will say.
 
 ## Not yet tried in play
 

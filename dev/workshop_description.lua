@@ -1,9 +1,10 @@
 -- Makes dev/workshop_description.txt, the Workshop page's description in Steam's BBCode, from
 -- README.md, so the two can't drift apart. Usage (from the mod folder):
 --   luajit dev/workshop_description.lua
--- dev/release.ps1 uploads the file's text with the mod: the game's upload takes the description
--- from workshop.xml when it isn't empty there, so the script puts it in for the upload.
--- tests/workshop_text.lua checks that the file is what this makes from the README.
+-- dev/release.ps1 runs this and uploads the file's text with the mod: the game's upload takes
+-- the description from workshop.xml when it isn't empty there, so the script puts it in for the
+-- upload. Git doesn't keep the file: it is made again at each release.
+-- tests/workshop_text.lua checks what this makes of Markdown, and of the README as it is.
 --
 -- What is left out of the Workshop page: the title (the page has its own), the preview picture
 -- (Steam shows it beside the description), and the sections in SKIP: Install (the reader is

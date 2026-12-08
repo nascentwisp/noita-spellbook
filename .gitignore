@@ -7,6 +7,10 @@ CLAUDE.md
 /compatibility.xml
 /mod_id.txt
 
+# the Workshop page's description, made from README.md by dev/workshop_description.lua at each
+# release (dev/release.ps1)
+dev/workshop_description.txt
+
 # the Noita Blackletter font, downloaded by dev/title/make_title.py (it has no licence)
 dev/title/font/
 

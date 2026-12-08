@@ -470,7 +470,9 @@ Two scripts say how good the tests are; neither changes anything in the project:
   `always_cast(n, id)`, `add_to_wand(n, id, slot)`, `give(id, count)`. Put the Lua in a file:
   quotes and backslashes don't survive `-Code` (use `string.char(10)` for a newline).
 - Test controls for the uses of spells: `dev/spellbook_dev/test_controls.lua`, part of the dev
-  tools' mod. With the inventory open it draws buttons at the bottom left of the screen: take
+  tools' mod. They are off (their buttons cover the game's messages): set `TEST_CONTROLS` to
+  true in `dev/spellbook_dev/init.lua` and restart the game to have them. With the inventory
+  open it draws buttons at the bottom left of the screen: take
   the Unlimited spells perk (the perk's own function, without recording the perk in the
   progress), remove it as the game's perk remover does (`IMPL_remove_all_perks`, for this one
   perk), spawn a spell refresher where the player stands, and give six copies of Bomb,

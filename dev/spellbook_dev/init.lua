@@ -7,8 +7,9 @@
 --     (dev/in_game.ps1 writes it, with a new first line each time), and what it returns, or its
 --     error, goes to io/result.txt. The helpers below are there for it to call. A command can
 --     also set the global on_frame to a function, which is then run every frame.
--- And buttons in the game for testing the uses of spells (test_controls.lua, which says what they
--- do); an error in them goes to io/test_controls_error.txt.
+-- And, while TEST_CONTROLS below is true, buttons in the game for testing the uses of spells
+-- (test_controls.lua, which says what they do); an error in them goes to
+-- io/test_controls_error.txt.
 -- It runs in its own Lua, like every mod: it sees the game, not Spellbook's own values (SB).
 -- Set up with dev/setup_dev_tools.ps1, which links this folder into the game's mods folder; then
 -- allow unsafe mods and enable "Spellbook dev tools" in the Mods menu.
@@ -209,10 +210,14 @@ local function tick()
 	end
 end
 
--- The test controls (test_controls.lua): its frame, each frame.
-dofile_once("mods/spellbook_dev/test_controls.lua")
+-- The test controls (test_controls.lua): its frame, each frame. They are off: their buttons
+-- are at the bottom left of the screen, over the game's messages. Set TEST_CONTROLS to true and
+-- restart the game to have them.
+local TEST_CONTROLS = false
+if TEST_CONTROLS then dofile_once("mods/spellbook_dev/test_controls.lua") end
 local controls_error = nil
 local function controls()
+	if not TEST_CONTROLS then return end
 	local ok, err = pcall(test_controls_frame)
 	if not ok and tostring(err) ~= controls_error then
 		controls_error = tostring(err)

@@ -7,7 +7,8 @@ CLAUDE.md
 /compatibility.xml
 /mod_id.txt
 
-# the Workshop page's description, made from README.md by dev/workshop_description.lua at each
+# the Workshop page's description, made from WORKSHOP.md and README.md by
+# dev/workshop_description.lua at each
 # release (dev/release.ps1)
 dev/workshop_description.txt
 

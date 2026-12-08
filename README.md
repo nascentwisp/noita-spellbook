@@ -10,6 +10,8 @@ take out of a wand go to their page, so it doesn't fill up.
 
 ## How it works
 
+<!-- shared: features -->
+
 **Chapters and pages.** Each spell type has a chapter of its own, 15 spells to a page, in the
 game's order. Every spell has a fixed slot, shown faded while you have no copy of it. The
 SPELLBOOK panel lists the pages: rest the mouse on one to look at it, and click to stay on it.
@@ -58,6 +60,8 @@ with.
 **The bookmark.** The SPELLS inventory's last slot is kept empty and marked with a bookmark. The game needs
 an empty slot to move a spell into when you double-click or Shift-click it in a wand; Spellbook
 stores it from there.
+
+<!-- /shared -->
 
 ## Install
 

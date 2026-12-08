@@ -58,7 +58,7 @@ def write(path, text):
 
 work = tempfile.mkdtemp(prefix="spellbook_mutants_")
 try:
-    for name in ["init.lua", "settings.lua", "README.md"]:
+    for name in ["init.lua", "settings.lua", "README.md", "WORKSHOP.md"]:
         shutil.copy(os.path.join(mod, name), os.path.join(work, name))
     for name in ["files", "tests", "docs"]:
         shutil.copytree(os.path.join(mod, name), os.path.join(work, name), ignore=shutil.ignore_patterns("media"))

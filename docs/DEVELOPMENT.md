@@ -487,7 +487,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `dev_test_controls.lua` | The dev tools' test controls for the uses of spells: the perk taken, and removed as the game's perk remover does, a refresher, copies given. |
 | `version.lua` | The version agreeing with the changelog and the settings. |
 | `pictures.lua` | Every picture of the mod's that the code names is in `files/gfx/`, and the file is there (the stand-in doesn't open pictures). |
-| `workshop_text.lua` | The Workshop description: Markdown turned into BBCode, and what the README as it is gives. |
+| `workshop_text.lua` | The Workshop description: the README's shared parts put into WORKSHOP.md, Markdown turned into BBCode, and what the two files give as they are. |
 | `edge_*.lua` | Edge cases found in review: the perk with the inventory closed, polymorph while typing, moves without a press seen, storing with "Group uses" unticked, the panel during a closed drag. |
 
 ## Dev tools
@@ -568,11 +568,16 @@ script puts the text of `dev/workshop_description.txt` there while the upload ru
 file back after. Then it reads the page's description back from Steam and says whether it is
 the same (it was, with 1.2.1). `-NoDescription` leaves the page's description alone.
 
-`luajit dev/workshop_description.lua` makes `dev/workshop_description.txt` from README.md, in
-Steam's BBCode: without the title, the preview picture, Install, the AI disclosure and the
-License, and with double quotes made single, as the text goes inside an XML attribute. The
-release runs it, so the file is always the README's; git ignores the file. Run it by hand to
-read what the page will say.
+README.md is GitHub's page and WORKSHOP.md the Workshop's, each written by hand in Markdown.
+What both say (each feature's text and picture) is written once, in README.md, between the
+lines `<!-- shared: features -->` and `<!-- /shared -->`, which GitHub doesn't show;
+WORKSHOP.md has the line `<!-- shared: features -->` where it goes. More parts can be shared
+the same way, each under a name of its own.
+
+`luajit dev/workshop_description.lua` makes `dev/workshop_description.txt` from the two, in
+Steam's BBCode, with double quotes made single, as the text goes inside an XML attribute. The
+release runs it, so the file is always what the two files say; git ignores the file. Run it
+by hand to read what the page will say.
 
 ## Not yet tried in play
 

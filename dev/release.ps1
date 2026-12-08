@@ -13,7 +13,8 @@
 # The Workshop page's description goes up too. The game's upload takes it from workshop.xml
 # when the description there isn't empty (tools_modding/READ_ME_FIRST.txt), so the text of
 # dev/workshop_description.txt is put into workshop.xml while the upload runs, and the file is
-# put back as it was after. That text is made here from README.md (dev/workshop_description.lua)
+# put back as it was after. That text is made here from WORKSHOP.md and the parts of README.md
+# it shares (dev/workshop_description.lua)
 # each time; git doesn't keep it, and it stays in dev/ afterwards to be read or pasted by hand. Afterwards the page's description is read
 # back from Steam and compared, and the script says whether it is the same (seen with 1.2.1:
 # the same, line ends and all). -NoDescription leaves the page's description as it is.
@@ -80,9 +81,9 @@ $description = $null
 $filled = $null
 if (-not $NoDescription) {
 	& luajit dev/workshop_description.lua | Out-Null
-	if ($LASTEXITCODE -ne 0) { Fail "dev/workshop_description.lua couldn't make the Workshop page's text from README.md" }
+	if ($LASTEXITCODE -ne 0) { Fail "dev/workshop_description.lua couldn't make the Workshop page's text from WORKSHOP.md and README.md" }
 	$description = ([IO.File]::ReadAllText((Join-Path $mod "dev\workshop_description.txt")) -replace "`r`n", "`n").Trim()
-	if ($description -match '["<>&]') { Fail "the Workshop page's text, made from README.md, has a character that can't go inside workshop.xml (a double quote, <, > or &)" }
+	if ($description -match '["<>&]') { Fail "the Workshop page's text, made from WORKSHOP.md and README.md, has a character that can't go inside workshop.xml (a double quote, <, > or &)" }
 	$xml = [Text.Encoding]::UTF8.GetString($xmlBytes)
 	if (([regex]::Matches($xml, 'description=""')).Count -ne 1) { Fail "workshop.xml should have description=`"`" once (the text is put there for the upload)" }
 	$filled = $xml.Replace('description=""', 'description="' + $description + '"')

@@ -70,6 +70,8 @@ Not released yet.
   "Filter by name".
 - While a spell is dragged off several copies, the number of copies left is always in front
   of the next copy's picture: the picture could cover it.
+- The Store all shortcuts act only while the inventory is open, as the other shortcuts do:
+  a key pressed during play can no longer empty a wand.
 
 ## 1.2.2
 

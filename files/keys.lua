@@ -2,10 +2,10 @@
 -- as text ("" for none: no shortcut has a key to begin with, so none clashes with the game's keys
 -- or another mod's). settings.lua lists the same ids, and sets a key by having it pressed.
 --
--- A shortcut acts once when its key goes down. Storing a wand's spells works with the inventory
--- open or closed; the others only while it is open. None act while the search box has the
--- keyboard (the keys are typed there), or while a mouse button is held (the row is never changed
--- then).
+-- A shortcut acts once when its key goes down, and only while the inventory is open: storing a
+-- wand's spells too (chosen in play: a key pressed during play, or typed into another mod's
+-- text box, must not empty a wand). None act while the search box has the keyboard (the keys
+-- are typed there), or while a mouse button is held (the row is never changed then).
 
 SB.SHORTCUTS = {
 	"store_held", "store_all",                           -- Store all: Held wand / All wands
@@ -75,7 +75,6 @@ local ACTIONS = {
 	collapse = function(player) SB.set_panel_collapsed(player, not SB.panel_collapsed()) end,
 	search = function(player, code) SB.focus_search(player, code) end,
 }
-local WHEN_CLOSED = { store_held = true, store_all = true }
 
 -- Each frame (SB.run_frame, after the sync, where the panel's buttons act too).
 function SB.run_shortcuts(player, open)
@@ -84,7 +83,7 @@ function SB.run_shortcuts(player, open)
 	for _, id in ipairs(SB.SHORTCUTS) do
 		local code = key_of(id)
 		local down = code ~= nil and InputIsKeyDown(code)
-		if down and not was_down[id] and not typing and not held and (open or WHEN_CLOSED[id]) then
+		if down and not was_down[id] and not typing and not held and open then
 			SB.log("shortcut: " .. id .. " (key " .. code .. ")")
 			ACTIONS[id](player, code)
 		end

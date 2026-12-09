@@ -269,7 +269,7 @@ use.
 
 | Shortcut | What it does |
 |---|---|
-| Store all: Held wand / All wands | The same as the buttons. These two also work with the inventory closed. |
+| Store all: Held wand / All wands | The same as the buttons. |
 | Previous page / Next page | Selects the page before or after the selected one in its chapter, going round from the chapter's last page to its first and back. |
 | Previous chapter / Next chapter | Selects the first page of the chapter above or below in the page list. |
 | Show unowned / Favorites only / Merge chapters / Group uses | Ticks or unticks the box. |
@@ -277,7 +277,8 @@ use.
 | Collapse or expand the panel | The same as the arrow on the title bar. |
 | Filter by name | Gives the filter box the keyboard. |
 
-Shortcuts don't act while you are typing in the filter box or holding a mouse button.
+Shortcuts act only while the inventory is open, and not while you are typing in the filter box
+or holding a mouse button.
 
 ## Messages
 

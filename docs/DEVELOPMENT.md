@@ -518,7 +518,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `panel_grab.lua` | The scroll bar, an edge or the title bar dragged: nothing else lights up, shows its marker or is shown in the row, and letting go over a button isn't a click on it. |
 | `panel_collapse.lua` | The title bar's arrow. |
 | `panel_options.lua` | The title bar's button that hides and shows the search box and the boxes: the panel shorter by their part, the height kept, the filter still applied, the setting and its shortcut, the button while the panel is collapsed, each padding; its area and the arrow's meeting, with the mouse on one only. |
-| `shortcuts.lua` | Keyboard shortcuts: setting a key, and each shortcut. |
+| `shortcuts.lua` | Keyboard shortcuts: setting a key, and each shortcut; none with the inventory closed. |
 | `saves.lua` | Loading, a save with the inventory open, the refresher. |
 | `refresher_script.lua` | The file appended to the game's refresher script: the game's own function still runs, the player's pickup is signalled, and the spellbook refills. |
 | `inventory_pause.lua` | The game set to pause while the inventory is open: the spellbook runs from the paused frames; on the pause screen it doesn't. |
@@ -726,6 +726,7 @@ From 1.3.0:
   (it was once seen behind it, and not again; the two were on one layer).
 - [ ] The lock of a locked spell's faded slot going when the spell is unlocked during the
   run; none on a locked spell you have a copy of.
+- [ ] The Store all shortcuts doing nothing, and saying nothing, with the inventory closed.
 
 ## Ideas not built
 

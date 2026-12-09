@@ -1,8 +1,8 @@
 -- Keyboard shortcuts (files/keys.lua): a key for each of the spellbook's buttons, none to begin
 -- with. In the mod settings a shortcut's line is a button: click it, then press the key;
--- right-click for none. A shortcut acts once when its key goes down: storing a wand's spells with
--- the inventory open or closed, the others only while it is open; none while the search box has
--- the keyboard or a mouse button is held.
+-- right-click for none. A shortcut acts once when its key goes down, and only while the inventory
+-- is open (storing a wand's spells too: a key pressed during play must not empty a wand); none
+-- while the search box has the keyboard or a mouse button is held.
 EXTRA_ACTIONS = {}
 for i = 1, 20 do EXTRA_ACTIONS[i] = { id = "P" .. i, name = "p" .. i, description = "", sprite = "p" .. i .. ".png", type = 0 } end
 dofile("tests/support/stubs.lua")
@@ -136,12 +136,26 @@ inventory_open = false; step(2)
 press(K.L)
 check(SB.selected == "0:1", "the inventory closed: Next page does nothing")
 
--- Store all: Held wand, with the inventory closed: stored where wands can be edited, the row empty
+-- Store all, with the inventory closed: nothing either, where wands can be edited too, and no
+-- message (chosen in play: a key pressed during play can't empty a wand)
 bind("store_held", K.G)
+bind("store_all", K.F)
 local always = in_wand("ACID_TRAIL", -1, 0)
 comps[EntityGetFirstComponentIncludingDisabled(always, "ItemComponent")].f.permanently_attached = true
 local a, b = in_wand("DAMAGE", -1, 1), in_wand("BOMB", 2, 2)
 step()
+effects.EDIT_WANDS_EVERYWHERE = 1
+local said = #printed
+press(K.G)
+press(K.F)
+check(EntityGetParent(a) == WAND and EntityGetParent(b) == WAND and group("DAMAGE", -1).count == 1 and not group("BOMB", 2),
+  "the inventory closed: Store all: Held wand and Store all: All wands store nothing")
+check(#printed == said and next(row()) == nil, "and say nothing; the row stays empty")
+effects.EDIT_WANDS_EVERYWHERE = nil
+inventory_open = true; step(3)
+check(SB.shown == "0:1" and row()[1].id == "LIGHT_BULLET", "the inventory opened: the selected page as usual")
+
+-- Store all: Held wand, with the inventory open, as the button does
 press(K.G)
 check(EntityGetParent(a) == WAND and printed[#printed]:find("only be edited in a Holy Mountain"), "where wands can't be edited: a message, the spells stay")
 effects.EDIT_WANDS_EVERYWHERE = 1
@@ -149,22 +163,14 @@ comps[INV2].f.mForceRefresh, comps[INV2].f.mActualActiveItem = false, 7
 press(K.G)
 check(ents[a].dead and ents[b].dead and EntityGetParent(always) == WAND, "where they can: the held wand's spells are stored, the always-cast spell stays")
 check(group("DAMAGE", -1).count == 2 and group("BOMB", 2).count == 1 and where("DAMAGE").total == 2 and where("BOMB").total == 2, "each counted once")
-check(next(row()) == nil and printed[#printed] == "Spellbook: stored 2 spells from your held wand", "the row stays empty; a message says what was stored")
+check(printed[#printed] == "Spellbook: stored 2 spells from your held wand", "a message says what was stored")
 check(comps[INV2].f.mActualActiveItem == 0 and comps[INV2].f.mForceRefresh == true, "the game is told to reload the wand and show the change")
 
--- Store all: All wands, with the inventory closed: the same
-bind("store_all", K.F)
-local closed = in_wand("DAMAGE", -1, 1); step()
-press(K.F)
-check(ents[closed].dead and group("DAMAGE", -1).count == 3 and where("DAMAGE").total == 3 and next(row()) == nil
-  and printed[#printed] == "Spellbook: stored 1 spell from your wands", "Store all: All wands, with the inventory closed: stored, the row stays empty")
-inventory_open = true; step(3)
-check(SB.shown == "0:1" and row()[1].id == "LIGHT_BULLET", "the inventory opened: the selected page as usual")
-
--- and with it open, as the button does
+-- Store all: All wands
 local c = in_wand("DAMAGE", -1, 1); step()
 press(K.F)
-check(ents[c].dead and group("DAMAGE", -1).count == 4 and printed[#printed] == "Spellbook: stored 1 spell from your wands", "Store all: All wands, with the inventory open")
+check(ents[c].dead and group("DAMAGE", -1).count == 3 and where("DAMAGE").total == 3
+  and printed[#printed] == "Spellbook: stored 1 spell from your wands", "Store all: All wands: stored")
 
 -- Search: the box takes the keyboard (the key itself isn't typed); the shortcuts then type
 bind("search", K.F)

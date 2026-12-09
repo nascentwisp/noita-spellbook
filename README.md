@@ -41,7 +41,7 @@ running out of room.
 For a spell with limited uses, untick "Group uses" to give each number of uses left a slot of
 its own, and take the copy you want.
 
-![Show unowned and Merge chapters](docs/media/old/options.gif)
+![Show unowned and Merge chapters](docs/media/options.gif)
 
 **The panel.** Drag it by its title bar, resize it by its right edge, bottom edge or corner, and
 collapse it with the arrow. The button beside the arrow hides the filter box and the boxes.

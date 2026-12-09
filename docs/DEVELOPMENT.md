@@ -532,7 +532,9 @@ Two scripts say how good the tests are; neither changes anything in the project:
 - `sh dev/make_gif.sh <recording> <name> [rows] [from] [to] [half_from] [half_to]` makes
   `docs/media/<name>.gif`, one of the README's pictures, from a screen recording of the game
   at 3840x2160: its top-left part (the inventory and the panel), at a third of its size so
-  the interface's pixels stay sharp. It needs ffmpeg; the script says what the numbers are.
+  the interface's pixels stay sharp. It needs ffmpeg, and python with numpy for
+  `dev/gif_hold.py`, which keeps still what only flickers in the background (the file is
+  less than half the size for it); the script says what the numbers are.
 - `python dev/title/make_title.py` remakes `workshop_preview_image.png`: a screenshot's
   top-left part with the title drawn on it in the Noita logo's style. The script says how,
   and how to give it a new screenshot.

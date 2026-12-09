@@ -668,8 +668,6 @@ From before 1.2.0:
 
 From 1.2.2:
 
-- [ ] A spell refresher still refilling stored spells, now that its script is in
-  `files/appends/`.
 - [ ] The release tagging only once Steam shows the Workshop item as updated: first used with
   the next release.
 - [ ] The release pushing `main` and the tag to GitHub itself, after the upload: first used
@@ -681,72 +679,17 @@ From 1.2.2:
 
 From 1.3.0:
 
-- [ ] The search box's text leaving only the spells it names on every chapter's pages: the
-  page selected as it is typed and emptied, chapters going from the list and coming back, and
-  the list's scroll meanwhile.
-- [ ] "Group uses" unticked: a slot for each number of uses left; taking and storing copies
-  there; the pages moving along as groups come and go.
-- [ ] The four controls in one block above the page list: each box's own rows at each
-  padding, and the search box's clicks beside them. The list down to the border's line: a
-  line's parts at its bottom edge, drawn once wholly in view while it scrolls.
 - [ ] A spell stored while the search box's text leaves it out: stored, on no page, flying to
   the title bar.
-- [ ] The settings menu's "Reset all settings": a button once a setting is changed, a second
-  click to reset, and the menu showing the defaults afterwards; the panel's place and size
-  and the favourites left as they were.
-- [ ] "Hide unowned spells" ticked in 1.2.2 carried over as "Show unowned spells" unticked,
-  in the menu and in a run.
-- [ ] The settings menu's line "Panel layer (z-index)": a click, then digits, "-" and
-  Backspace from the top row and the keypad, the panel moving between layers as they are
-  typed; Enter, a second click and the mouse leaving the line ending it; the line staying
-  under the mouse while digits are deleted; a right-click putting -400 back; the menu's arrow
-  beside it.
-- [ ] The search box's "x": there while the box has text, white under the mouse, a click on
-  it emptying the box with and without the keyboard (the keyboard staying where it was).
-- [ ] A key held in the search box repeating as Backspace does: letters, digits and
-  punctuation, with Shift, the key pressed last only, and no doubled letters in ordinary
-  typing. The same on the settings menu's line "Panel layer (z-index)": digits and Backspace
-  repeating while held, "-" not.
-- [ ] Text too long for the search box: its end shown while the box has the keyboard, the
-  cursor after it and left of the "x"; its start shown otherwise; nothing outside the box, at
-  the panel's least width too.
-- [ ] The title bar's button for the options: the search box and the boxes hidden and shown,
-  the panel shorter and taller by their part (at its usual height, after a drag of the bottom
-  edge with them hidden, and at its least height), the button grey also while a hidden
-  search box has text, faded and doing nothing while the panel is collapsed, the "Filter by
-  name" shortcut showing them. The setting "Show panel options" ticked and unticked in the
-  menu, its shortcut, and "Reset all settings" ticking it again.
-- [ ] The title bar's two buttons with the mouse moved slowly from one to the other: one of
-  them white at a time, changing in the middle of the space between them, and a press there
-  doing what the white one does.
-- [ ] Favourites: the star at a slot's top-right corner, partly outside it (faint white with
-  the mouse on the slot, white on the star, amber and always shown once clicked), on cards
-  and on faded slots; a card dragged by
-  that corner, or Shift-clicked there, not counting as a click on the star; the settings menu's "Remove all favorites" (its
-  second click, a double-click not counting as one, greyed out with none); "Favorites only" ticked and unticked, with the
-  filter box and the other boxes; a star clicked off while it is ticked; the favourites
-  still there in a new run.
-- [ ] The messages at the bottom left for a page selected, a favourite added or removed, a
-  box ticked or unticked, the panel collapsed or expanded and its options hidden or shown:
-  their wording, and whether there are too many of them while turning pages.
-- [ ] The settings menu's list "Unmanaged spells": "Add a keyword..." typed into (a held
-  key, Enter, a second click, the mouse leaving the line), an entry removed by a right-click
-  and switched to "(exact match)" and back by a left-click, the tooltips staying on the
-  screen; its first line "Sampo (exact match)", grey, with its tooltip. An unmanaged spell picked up: left in the row, its slot free on every page, dragged
-  to another slot and into a wand and back; Store all leaving it in its wand; taken into the
-  spellbook once it is off the list. With Goki's Things: its Compressed Spells and Red,
-  Green and Blue Magic keeping what they hold while unmanaged, under the names they have
-  there.
-- [ ] The list's tooltips saying which spells are matched: an entry's, and the Add line's
-  while it is typed into (not flicking as letters are typed), with many names and with none;
-  nothing of it at the main menu.
-- [ ] The settings menu's first lines: "Panel: Expanded" and "Panel: Collapsed" (a click,
-  a right-click, the panel following when the game goes on); "Filter by name" typed into
-  there, the pages filtered when the game goes on, the panel's box showing the same text,
-  the text gone when a game is started or loaded, and its tooltip on the screen with a long
-  text; the order of the lines.
-- [ ] A card dragged off several copies: the count always in front of the next copy's icon
-  (it was once seen behind it, and not again; the two were on one layer).
+- [ ] The title bar's button for the options faded and doing nothing while the panel is
+  collapsed; the "Filter by name" shortcut showing the options again; the setting "Show
+  panel options" ticked and unticked in the menu, and its shortcut.
+- [ ] Favourites: a card dragged by the star's corner, or Shift-clicked there, not counting
+  as a click on the star; the favourites still there in a new run.
+- [ ] An unmanaged spell dragged to another slot and into a wand and back; Store all leaving
+  it in its wand; taken into the spellbook once it is off the list. With Goki's Things: its
+  Compressed Spells and Red, Green and Blue Magic keeping what they hold while unmanaged,
+  under the names they have there.
 - [ ] The lock of a locked spell's faded slot going when the spell is unlocked during the
   run; none on a locked spell you have a copy of.
 - [ ] The Store all shortcuts doing nothing, and saying nothing, with the inventory closed.

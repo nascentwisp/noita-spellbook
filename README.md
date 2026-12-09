@@ -54,7 +54,7 @@ The page list scrolls when it has more chapters than fit.
 **Store all.** Where wands can be edited, "Store all" beside the SPELLS label stores every spell
 in your held wand, or in all your wands.
 
-![Storing a whole wand](docs/media/old/store_all.gif)
+![Storing a whole wand](docs/media/store_all.gif)
 
 **Keyboard shortcuts.** Every button can have a key, set in the mod settings: storing a wand's
 spells (with the inventory closed too), turning the pages, and the rest. None is set to begin

@@ -679,17 +679,8 @@ From 1.2.2:
 
 From 1.3.0:
 
-- [ ] A spell put in the row while the search box's text or "Favorites only" leaves it out:
-  stored, on no page, flying to the title bar, with "Upon storing a spell" set either way.
-- [ ] The title bar's button for the options faded and doing nothing while the panel is
-  collapsed; the "Filter by name" shortcut showing the options again; the setting "Show
-  panel options" ticked and unticked in the menu, and its shortcut.
-- [ ] Favourites: a card dragged by the star's corner, or Shift-clicked there, not counting
-  as a click on the star; the favourites still there in a new run.
-- [ ] An unmanaged spell dragged to another slot and into a wand and back; Store all leaving
-  it in its wand; taken into the spellbook once it is off the list. With Goki's Things: its
-  Compressed Spells and Red, Green and Blue Magic keeping what they hold while unmanaged,
-  under the names they have there.
+- [ ] With Goki's Things: its Compressed Spells and Red, Green and Blue Magic keeping what
+  they hold while unmanaged, under the names they have there.
 
 ## Ideas not built
 

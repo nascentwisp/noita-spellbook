@@ -16,13 +16,13 @@ Entangled Worlds is the only mod explicitly supported, since [this issue](https:
 
 ## Reporting a problem
 
-Leave a comment on this workshop page or open an [issue on GitHub](https://github.com/nascentwisp/noita-spellbook/issues).
+Leave a comment on this Workshop page or open an [issue on GitHub](https://github.com/nascentwisp/noita-spellbook/issues).
 
 Say what you did, what happened, and which version of the mod you have (it's at the bottom of the mod settings).
 
 ## More
 
-- [noita-spellbook](https://github.com/nascentwisp/noita-spellbook): the Github repo for the mod.
+- [noita-spellbook](https://github.com/nascentwisp/noita-spellbook): the GitHub repo for the mod.
 - [docs/DETAILS.md](docs/DETAILS.md): what the mod does in each situation, the settings, and
   troubleshooting.
 - [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): how the code works, and how to test it.

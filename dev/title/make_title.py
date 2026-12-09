@@ -24,7 +24,8 @@ How the font's letters are drawn:
 - At 77.5 px per em the font's letters land on the logo's pixel grid (its "o" matches the logo's
   exactly). Each letter is drawn at the sub-pixel offset where its edges are sharpest, moved up
   or down to stand on the same row as the others, and stray pixels left by the tracing are
-  removed (only ones the font barely covers, so real tips and corners stay).
+  removed (only ones the font barely covers and that aren't the end of a point, so real tips
+  and corners stay).
 - Letters are placed 3 pixels apart at their closest point, as in the logo.
 - The shading follows the logo's rules: its 7 colours, a gradient from the top of each letter
   down to the baseline, left edges two steps lighter, the palest colour on top edges near the
@@ -277,7 +278,10 @@ def layout(text, font_path, use_logo=True):
 def clean(cov):
     """The filled pixels of a coverage map, without the traced outline's noise: a pixel sticking
     out on its own (at most one neighbour) is dropped and a one-pixel notch (three neighbours)
-    filled, but only where the font covers it by less than STRAY (real tips are covered fully)."""
+    filled, but only where the font covers it by less than STRAY. A pixel whose one neighbour is
+    above or below it stays whatever its cover: it is the end of a point (the top of an n or a
+    y, the bottom of a v, the top of an l), which the logo's letters end in too. Without it a
+    v stood a row above the others and a y's top was a row under them."""
     h, w = cov.shape
     mask = {(x, y) for y, x in zip(*np.nonzero(cov > 0.5))}
     def n4(p):
@@ -286,8 +290,11 @@ def clean(cov):
     def c(p):
         x, y = p
         return cov[y, x] if 0 <= x < w and 0 <= y < h else 0.0
+    def point(p):
+        x, y = p
+        return n4(p) == 1 and ((x, y + 1) in mask or (x, y - 1) in mask)
     for _ in range(3):
-        drop = {p for p in mask if n4(p) <= 1 and c(p) < STRAY}
+        drop = {p for p in mask if n4(p) <= 1 and c(p) < STRAY and not point(p)}
         near = {(x + dx, y + dy) for (x, y) in mask for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))} - mask
         add = {p for p in near if n4(p) >= 3 and c(p) > 1 - STRAY}
         if not drop and not add:

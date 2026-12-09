@@ -40,9 +40,10 @@ The title is scaled up by a whole number (--scale), so its pixels stay sharp, an
 bottom-left corner with a faint dark glow behind it for legibility.
 
 The picture under it, screenshot.png, is a screenshot of the whole game at 1920x1080: each of
-the interface's pixels is 3 wide there, and the title's 2. --new-screenshot takes one made at
-3840x2160 (a Steam screenshot) and keeps it at half size. The picture has to leave its bottom
-left free for the title.
+the interface's pixels is 3 wide there, as the title's are. --new-screenshot takes one made at
+3840x2160 (a Steam screenshot) and keeps it at half size. The preview is its top-left part
+(--size): without the column of health bars at the right, and without most of the empty rows
+under the panel. The picture has to leave its bottom left free for the title.
 """
 import argparse
 import hashlib
@@ -443,7 +444,8 @@ def main():
     ap.add_argument("--screenshot", default=os.path.join(HERE, "screenshot.png"), help="the picture without a title")
     ap.add_argument("--out", default=os.path.join(REPO, "workshop_preview_image.png"))
     ap.add_argument("--title-out", help="also write the title alone here, 1 pixel per pixel, transparent")
-    ap.add_argument("--scale", type=int, default=2, help="screen pixels per title pixel")
+    ap.add_argument("--scale", type=int, default=3, help="screen pixels per title pixel")
+    ap.add_argument("--size", default="1590x1000", help="the part of the screenshot used, from its top-left corner")
     ap.add_argument("--margin", type=int, default=40, help="distance from the left and bottom edges")
     ap.add_argument("--glow", type=float, default=0.55, help="strength of the dark glow behind the title (0 = none)")
     ap.add_argument("--font-only", action="store_true", help="draw every letter from the font, none from the logo")
@@ -466,7 +468,11 @@ def main():
     if a.title_out:
         title.save(a.title_out)
         print("wrote", a.title_out)
-    place(Image.open(a.screenshot), title, a.scale, a.margin, a.glow).save(a.out, optimize=True)
+    width, height = (int(n) for n in a.size.split("x"))
+    shot = Image.open(a.screenshot)
+    if width > shot.width or height > shot.height:
+        raise SystemExit("--size %s is more than the screenshot has (%dx%d)" % (a.size, shot.width, shot.height))
+    place(shot.crop((0, 0, width, height)), title, a.scale, a.margin, a.glow).save(a.out, optimize=True)
     print("wrote", a.out)
 
 

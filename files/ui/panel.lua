@@ -268,8 +268,8 @@ local function collapse_arrow(gui, right, top, collapsed)
 end
 
 -- The button for the options, PAD left of the arrow: three lines 7 wide, every other row, from
--- the top of the title's letters; grey, white under the mouse, and gold while the options are
--- hidden with text in the search box (a filter that can't be seen). The mouse is on it from PAD
+-- the top of the title's letters; grey, and white under the mouse, the same whether or not
+-- the hidden search box has text (chosen in play). The mouse is on it from PAD
 -- left of it to where the arrow's area starts, as tall as the title bar. No tooltip.
 -- off (the panel is collapsed): it is drawn faded and does nothing, chosen in play; its
 -- area is still the button's, not the title bar's, so a press there doesn't drag the panel.
@@ -278,12 +278,12 @@ end
 -- in play). Returns whether it was pressed, and whether the mouse is on it.
 local OPTIONS_W, OPTIONS_ROWS = 7, 3
 local OPTIONS_FADED = 0.35
-local function options_button(gui, right, top, hidden, off)
+local function options_button(gui, right, top, off)
 	local ox = right + INSIDE - PAD - ARROW_W - PAD - OPTIONS_W
 	local hovered = title_button_hovered(gui, W.ID.OPTIONS_HIT, ox - PAD, top, PAD + OPTIONS_W + BETWEEN)
 	if hovered then SB.hover_ui = true end
 	local color = W.LABEL
-	if not off then color = hovered and W.WHITE or ((hidden and SB.search_text ~= "") and W.GOLD or W.LABEL) end
+	if hovered and not off then color = W.WHITE end
 	for i = 0, OPTIONS_ROWS - 1 do
 		W.rect(gui, W.ID.OPTIONS + i, ox, top + PAD + 2 * i, OPTIONS_W, 1, off and OPTIONS_FADED or 1, Z_ARROW, color)
 	end
@@ -307,7 +307,7 @@ local function title_bar(gui, player, x, y, width, collapsed, focus, hidden)
 	-- (unfocused: the grey of the inventory's own WANDS, ITEMS and SPELLS)
 	W.text(gui, x + PANEL_PAD_X, top + PAD - TEXT_TOP, SB.text.panel.title, focus and W.WHITE or W.LABEL)
 	local pressed, on_arrow = collapse_arrow(gui, x + width, top, collapsed)
-	local options_pressed, on_options = options_button(gui, x + width, top, hidden, collapsed)
+	local options_pressed, on_options = options_button(gui, x + width, top, collapsed)
 	if pressed then
 		set_panel_collapsed(player, not collapsed)
 	elseif options_pressed then

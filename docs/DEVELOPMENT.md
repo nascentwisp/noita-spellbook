@@ -276,8 +276,8 @@ only reworded goes in the first alone.
   panel is shorter by the options' part, so the list is as tall either way (chosen in play).
   The height kept in `panel_height` is the panel's with the options shown: `panel_size` takes
   the part off while they are hidden, and adds it to what a drag of the bottom edge gives. The
-  controls still apply, so the button is gold while they are hidden with text in the search
-  box. `SB.focus_search` shows them again; hiding them gives back the search box's keyboard
+  controls still apply while hidden, and the button looks the same then (chosen in play).
+  `SB.focus_search` shows them again; hiding them gives back the search box's keyboard
   (`SB.draw_panel` does that too, for the menu). While the panel is collapsed the button is
   drawn faded and does nothing, nor does its shortcut (chosen in play); its area is still
   its own, so a press there doesn't drag the panel. Faded is its grey drawn see-through, so
@@ -683,9 +683,9 @@ From 1.3.0:
   the panel's least width too.
 - [ ] The title bar's button for the options: the search box and the boxes hidden and shown,
   the panel shorter and taller by their part (at its usual height, after a drag of the bottom
-  edge with them hidden, and at its least height), the button gold while a hidden search box
-  has text, faded and doing nothing while the panel is collapsed, the "Filter by name"
-  shortcut showing them. The setting "Show panel options" ticked and unticked in the
+  edge with them hidden, and at its least height), the button grey also while a hidden
+  search box has text, faded and doing nothing while the panel is collapsed, the "Filter by
+  name" shortcut showing them. The setting "Show panel options" ticked and unticked in the
   menu, its shortcut, and "Reset all settings" ticking it again.
 - [ ] The title bar's two buttons with the mouse moved slowly from one to the other: one of
   them white at a time, changing in the middle of the space between them, and a press there

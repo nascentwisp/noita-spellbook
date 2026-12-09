@@ -182,10 +182,10 @@ title bar, and expands it again. Collapsed, it is as wide as it was.
 **Hiding the filter box and the boxes.** The button left of that arrow (three short lines)
 hides the filter box and the four boxes, and shows them again. The panel gets shorter by the
 room they took and taller again when they are back, so the page list stays as tall as it is.
-Hidden, they still apply: the filter box's text keeps filtering, and the button is highlighted
-while the box has text. The "Filter by name" shortcut shows them again. It is the mod setting
-"Show panel options", so it stays as you leave it in later runs. While the panel is
-collapsed the button is greyed out and does nothing.
+Hidden, they still apply: the filter box's text keeps filtering. The "Filter by name"
+shortcut shows them again. It is the mod setting "Show panel options", so it stays as you
+leave it in later runs. While the panel is collapsed the button is greyed out and does
+nothing.
 
 "Reset panel position and size" in the mod settings puts the panel back in its usual place at
 its usual size.

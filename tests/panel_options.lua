@@ -3,8 +3,8 @@
 -- arrow. Clicked, the options go and the panel is shorter by their part: the page list starts
 -- right under the title bar's line and is as tall as it was; clicked again, they are back and
 -- the panel as tall as before. Hidden, they still apply: the search box's text keeps filtering,
--- and the button is gold while there is such text, so a filter that can't be seen is still told
--- of. It is the mod setting "Show panel options", so the settings menu does the same as
+-- and the button looks the same with such text as without (chosen in play). It is the mod
+-- setting "Show panel options", so the settings menu does the same as
 -- the button, and it has a keyboard shortcut. The shortcut for the search box shows them again.
 -- Hiding them gives back the search box's keyboard. While the panel is collapsed the button is
 -- still drawn, faded (its grey, see-through, so it is a paler shade of whatever the title bar
@@ -125,10 +125,10 @@ for _, w in ipairs(gui_log) do if w[1] == "imagebutton" and w[5] == W.ID.ROW_BUT
 check(first and first[4] - 1 + 2 == y0 + 13 + 1 + 4, "the first line's card frame PAD under that line")
 check(#options() == 3 and is(options()[1].color, W.LABEL) and #arrow() == 4, "the button and the arrow are still there, the button grey")
 
--- still applied while hidden: the search box's text filters, and the button is gold
+-- still applied while hidden: the search box's text filters, and the button stays grey
 SB.set_search(PLAYER, "s2"); step(3)
 check(not find_label("Projectiles") and find_label("Projectile modifiers"), "the search box's text still filters the list")
-check(is(options()[1].color, W.GOLD) and is(options()[3].color, W.GOLD), "and the button is gold: a filter that can't be seen")
+check(is(options()[1].color, W.LABEL) and is(options()[3].color, W.LABEL), "and the button is grey as ever")
 SB.set_search(PLAYER, ""); step(3)
 check(find_label("Projectiles") and is(options()[1].color, W.LABEL), "the text emptied: every chapter again, the button grey")
 
@@ -203,9 +203,9 @@ check(settings[SHOWN] == true and settings["spellbook.panel_collapsed"] == true 
   "and nothing changed: the options as they were, the panel collapsed, where it was")
 press_key()
 check(settings[SHOWN] == true, "its shortcut does nothing either while the panel is collapsed")
--- (hidden with text in the search box: not gold while collapsed)
+-- (hidden with text in the search box: faded while collapsed as without the text)
 settings[SHOWN] = false; SB.set_search(PLAYER, "s2"); step(3)
-check(faded(options()[1]), "hidden with text in the search box: faded while collapsed, not gold")
+check(faded(options()[1]), "hidden with text in the search box: faded while collapsed")
 SB.set_search(PLAYER, ""); settings[SHOWN] = true; step(3)
 press_arrow()
 check(#options() == 3 and is(options()[1].color, W.LABEL) and options()[1].alpha == 1 and find("input"), "expanded: the button solid grey again, the options as they were")

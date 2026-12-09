@@ -6,8 +6,6 @@ start of each session's log. Each release has a heading here, newest first, and 
 
 ## 1.3.0
 
-Not released yet.
-
 - The search box is now "Filter by name": while it has text, every chapter holds only the
   spells whose names contain it, and a chapter with none isn't listed. There is no Search
   Results chapter any more: with "Merge chapters" ticked the results are together on the

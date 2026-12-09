@@ -32,7 +32,7 @@ it. Click it to make the spell a favorite; tick "Favorites only" to list only th
 **Filter by name.** Type part of a name in the box at the top of the panel: every chapter
 then holds only the spells that match.
 
-![Filtering by name](docs/media/old/search.gif)
+![Filtering by name](docs/media/search.gif)
 
 **Options.** Untick "Show unowned" to list only the spells you have. "Merge chapters" puts every
 spell in one chapter. With both, the SPELLS inventory works much like the game's own, without

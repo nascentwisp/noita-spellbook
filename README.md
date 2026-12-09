@@ -4,7 +4,7 @@
 
 ![The spellbook in the inventory](workshop_preview_image.png)
 
-Spellbook is a mod for Noita. It manages the spells you store. It sorts them into chapters by spell type and shows one page at a time in the game's SPELLS inventory. New spells go to the correct page automatically, and pages are added and removed as required. It can store multiple copies of every spell in the base game while occupying minimal space on the screen.
+Spellbook Inventory is a mod for Noita. It manages the spells you store. It sorts them into chapters by spell type and shows one page at a time in the game's SPELLS inventory. New spells go to the correct page automatically, and pages are added and removed as required. It can store multiple copies of every spell in the base game while occupying minimal space on the screen.
 
 ## How it works
 

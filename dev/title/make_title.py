@@ -1,7 +1,9 @@
-"""Draws the title "Spellbook Inventory" in the style of the Noita logo and puts it on the preview image.
+"""Draws the title, "Spellbook" with "Inventory" under it, in the style of the Noita logo and puts
+it on the preview image.
 
     python dev/title/make_title.py                       # remakes workshop_preview_image.png
     python dev/title/make_title.py --text "Spellbook" --scale 4 --out somewhere.png
+    python dev/title/make_title.py --text "Noita|Spellbook" --indent 40   # two lines
     python dev/title/make_title.py --title-out title.png # also the title alone, 1 pixel per pixel
     python dev/title/make_title.py --check               # compares "Noita" with the logo
     python dev/title/make_title.py --new-screenshot shot.jpg   # a new picture under the title
@@ -30,14 +32,17 @@ How the font's letters are drawn:
   right. The gradient's numbers were fitted to the logo (--check shows how close the rules come
   on the logo's own letter shapes; the logo's dithering was placed by hand, so not exactly).
 
+A "|" in the text starts a new line. Each line is drawn by itself, then put under the one
+before, --indent pixels further right and as high as it goes with --line-gap clear pixels
+between the two: so "Inventory" sits under "Spellbook", right of its p's tail.
+
 The title is scaled up by a whole number (--scale), so its pixels stay sharp, and put in the
 bottom-left corner with a faint dark glow behind it for legibility.
 
 The picture under it, screenshot.png, is a screenshot of the whole game at 1920x1080: each of
-the interface's pixels is 3 wide there, as the title's are. --new-screenshot takes one made at
+the interface's pixels is 3 wide there, and the title's 2. --new-screenshot takes one made at
 3840x2160 (a Steam screenshot) and keeps it at half size. The picture has to leave its bottom
-free for the title: the panel's last row is at 866 of 1080, and the title's low letters start
-under it.
+left free for the title.
 """
 import argparse
 import hashlib
@@ -361,6 +366,23 @@ def title_image(text, font_path=None, use_logo=True):
 
 # --- putting it on the screenshot -------------------------------------------------------------
 
+def stack(upper, lower, indent, gap):
+    """lower under upper, indent pixels further right, as high as it goes with gap clear pixels between them."""
+    w = max(upper.width, indent + lower.width)
+    grown = upper.getchannel("A").filter(ImageFilter.MaxFilter(2 * gap + 1))
+    for dy in range(upper.height + gap + 1):
+        h = max(upper.height, dy + lower.height)
+        above, below = Image.new("L", (w, h), 0), Image.new("L", (w, h), 0)
+        above.paste(grown, (0, 0))
+        below.paste(lower.getchannel("A"), (indent, dy))
+        if not (np.array(above) > 0)[np.array(below) > 0].any():
+            both = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            both.alpha_composite(upper, (0, 0))
+            both.alpha_composite(lower, (indent, dy))
+            return both
+    raise ValueError("no place under the line above")
+
+
 def place(background, title, scale, margin, glow):
     bg = background.convert("RGBA")
     t = title.resize((title.width * scale, title.height * scale), Image.NEAREST)
@@ -414,12 +436,14 @@ def check(font_path):
 
 def main():
     ap = argparse.ArgumentParser(description="Draw a title in the Noita logo's style onto the preview image.")
-    ap.add_argument("--text", default="Spellbook Inventory")
+    ap.add_argument("--text", default="Spellbook|Inventory", help="the title; a | starts a new line")
+    ap.add_argument("--indent", type=int, default=70, help="how much further right each new line starts, in title pixels")
+    ap.add_argument("--line-gap", type=int, default=4, help="clear title pixels between a line and the one above")
     ap.add_argument("--font", help="the Noita Blackletter .ttf (downloaded if left out)")
     ap.add_argument("--screenshot", default=os.path.join(HERE, "screenshot.png"), help="the picture without a title")
     ap.add_argument("--out", default=os.path.join(REPO, "workshop_preview_image.png"))
     ap.add_argument("--title-out", help="also write the title alone here, 1 pixel per pixel, transparent")
-    ap.add_argument("--scale", type=int, default=3, help="screen pixels per title pixel")
+    ap.add_argument("--scale", type=int, default=2, help="screen pixels per title pixel")
     ap.add_argument("--margin", type=int, default=40, help="distance from the left and bottom edges")
     ap.add_argument("--glow", type=float, default=0.55, help="strength of the dark glow behind the title (0 = none)")
     ap.add_argument("--font-only", action="store_true", help="draw every letter from the font, none from the logo")
@@ -435,7 +459,10 @@ def main():
             raise SystemExit("the screenshot is %dx%d, not 3840x2160" % shot.size)
         shot.resize((1920, 1080), Image.BOX).save(a.screenshot, optimize=True)
         print("wrote", a.screenshot)
-    title = title_image(a.text, a.font, use_logo=not a.font_only)
+    lines = [title_image(line, a.font, use_logo=not a.font_only) for line in a.text.split("|")]
+    title = lines[0]
+    for line in lines[1:]:
+        title = stack(title, line, a.indent, a.line_gap)
     if a.title_out:
         title.save(a.title_out)
         print("wrote", a.title_out)

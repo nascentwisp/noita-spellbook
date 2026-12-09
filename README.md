@@ -47,7 +47,7 @@ its own, and take the copy you want.
 collapse it with the arrow. The button beside the arrow hides the filter box and the boxes.
 The page list scrolls when it has more chapters than fit.
 
-![Moving and collapsing the panel](docs/media/old/panel.gif)
+![Moving and collapsing the panel](docs/media/panel.gif)
 
 **Store all.** Where wands can be edited, "Store all" beside the SPELLS label stores every spell
 in your held wand, or in all your wands.

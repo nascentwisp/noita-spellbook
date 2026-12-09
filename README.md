@@ -19,31 +19,27 @@ SPELLBOOK panel lists the pages: rest the mouse on one to look at it, and click 
 ![Flicking through the pages](docs/media/contents.gif)
 
 **Moving spells.** The cards in the SPELLS inventory are real cards. Drag one into a wand to take a copy;
-drag a spell back, or double-click or Shift-click it in a wand, to store it. Where wands can be
-edited, "Store all" beside the SPELLS label stores every spell in your held wand, or in all your
-wands.
-
-![Storing a whole wand](docs/media/store_all.gif)
+drag a spell back, or double-click or Shift-click it in a wand, to store it.
 
 **Copies.** A slot holds every copy of its spell, with a count. When you take one, the next
 takes its place.
 
 ![Taking copies from a stack](docs/media/stacks.gif)
 
-For a spell with limited uses, untick "Group uses" to give each number of uses left a slot of
-its own, and take the copy you want.
+**Favorites.** Each spell's slot has a star at its top-right corner while the mouse is on
+it. Click it to make the spell a favorite; tick "Favorites only" to list only those.
 
 **Filter by name.** Type part of a name in the box at the top of the panel: every chapter
 then holds only the spells that match.
 
 ![Filtering by name](docs/media/search.gif)
 
-**Favorites.** Each spell's slot has a star at its top-right corner while the mouse is on
-it. Click it to make the spell a favorite; tick "Favorites only" to list only those.
-
 **Options.** Untick "Show unowned" to list only the spells you have. "Merge chapters" puts every
 spell in one chapter. With both, the SPELLS inventory works much like the game's own, without
 running out of room.
+
+For a spell with limited uses, untick "Group uses" to give each number of uses left a slot of
+its own, and take the copy you want.
 
 ![Show unowned and Merge chapters](docs/media/options.gif)
 
@@ -52,6 +48,11 @@ collapse it with the arrow. The button beside the arrow hides the filter box and
 The page list scrolls when it has more chapters than fit.
 
 ![Moving and collapsing the panel](docs/media/panel.gif)
+
+**Store all.** Where wands can be edited, "Store all" beside the SPELLS label stores every spell
+in your held wand, or in all your wands.
+
+![Storing a whole wand](docs/media/store_all.gif)
 
 **Keyboard shortcuts.** Every button can have a key, set in the mod settings: storing a wand's
 spells (with the inventory closed too), turning the pages, and the rest. None is set to begin

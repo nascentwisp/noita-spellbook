@@ -33,7 +33,7 @@ page holds 15 spells, one slot per spell, and a chapter's pages are numbered fro
 
 - Every spell you have unlocked has a slot, shown faded while you have no copy of it, so a
   spell is always in the same place. Spells you haven't unlocked get slots too with the "Show
-  locked spells" setting.
+  locked spells" setting, each with a small lock at its bottom-left corner.
 - With "Show unowned" unticked, only the spells you have get slots, so the pages close up, and
   a chapter you have no spells of isn't there.
 - With "Merge chapters" ticked there is one chapter instead, All spells ("All spells 0", "All

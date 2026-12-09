@@ -1,7 +1,8 @@
 -- Spellbook: what is drawn at the vanilla spell row: beside the SPELLS label, the name of the page
 -- shown and "Store all: Held wand / All wands"; over the row, the group counts, the next copy in
 -- the slot of a card being dragged, faded icons for spells you don't have (with "Show unowned") or
--- that can't be shown as a card, a bookmark in the open slot, and the stars for favourite spells.
+-- that can't be shown as a card (with a lock on one not unlocked yet), a bookmark in the open
+-- slot, and the stars for favourite spells.
 
 local W = SB.widgets
 
@@ -91,6 +92,20 @@ local function faded_icon(gui, slot, x, y, info)
 	GuiImage(gui, W.ID.SLOT_FADED + slot, x + 1, y + 1, info.sprite, 0.3, 1)
 end
 
+-- The lock at the bottom-left corner of a faded slot whose spell isn't unlocked yet (there is
+-- such a slot only with the setting "Show locked spells"). The picture (dev/make_icons.py) is
+-- 9 x 9 as the star's is, a lock 7 x 7 with a dark outline, drawn as far out of the slot box's
+-- corner as the star is out of its own (LOCK_OUT left and down) and see-through as a
+-- favourite's star is at rest. It only shows: the mouse on the slot doesn't change it, and it
+-- has no tooltip (the slot's own says "Not unlocked yet").
+local LOCK = "mods/spellbook/files/gfx/lock.png"
+local LOCK_H = 9
+local LOCK_OUT = 3
+local LOCK_ALPHA = 0.5
+local function lock_mark(gui, slot, x, y)
+	W.image(gui, W.ID.LOCK + slot, x - LOCK_OUT, y + W.SLOT_BOX - LOCK_H + LOCK_OUT, LOCK, LOCK_ALPHA, W.Z_HUD - 2)
+end
+
 -- A card drawn in a slot as the game draws one (lined up with a real card, seen in play): the
 -- card's background, the icon, its uses (top-left) and the count. id: the background's widget ID;
 -- the icon's is the next one.
@@ -118,7 +133,11 @@ local function next_copy(gui, slot, x, y, en, kind)
 			end
 		end
 		local info = SB.info(en.id)
-		if SB.show_unowned() and (SB.show_locked() or not SB.is_locked(info)) then faded_icon(gui, slot, x, y, info) end
+		local locked = SB.is_locked(info)
+		if SB.show_unowned() and (SB.show_locked() or not locked) then
+			faded_icon(gui, slot, x, y, info)
+			if locked then lock_mark(gui, slot, x, y) end
+		end
 		return
 	end
 	local g, nextg = SB.groups[kind], nil
@@ -161,7 +180,9 @@ local function placeholder(gui, snap, i, en)
 		W.tooltip(gui, string.upper(info.name), why .. "\n" .. (n == 1 and SLOT.stays_one or SB.fill(SLOT.stays_many, { n = n })))
 		count_label(gui, x, y, n)
 	else
-		W.tooltip(gui, string.upper(info.name), SB.text.slot.unowned .. (SB.is_locked(info) and ("\n" .. SB.text.slot.locked) or ""))
+		local locked = SB.is_locked(info)
+		W.tooltip(gui, string.upper(info.name), SB.text.slot.unowned .. (locked and ("\n" .. SB.text.slot.locked) or ""))
+		if locked then lock_mark(gui, i, x, y) end
 	end
 end
 

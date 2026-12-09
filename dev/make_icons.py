@@ -1,5 +1,5 @@
 # Draws the mod's own small pictures: the bookmark, the resize and move markers, the star for a
-# favourite spell and the panel's background (below).
+# favourite spell, the lock for a spell not unlocked yet and the panel's background (below).
 # files/gfx/bookmark_icon.png: the bookmark shown, faint, in the spell row's open slot.
 # 16 x 16, drawn by hand (by Claude) after a larger picture generated with Nano Banana (a tall
 # crimson tag, too tall and too fine to scale down): a dark outline, a gold ring near the top
@@ -133,6 +133,20 @@ STAR = [
     ".w...w.",
 ]
 marker(STAR, "star.png")
+
+# files/gfx/lock.png: the lock at the bottom-left corner of the faded slot of a spell that isn't
+# unlocked yet (files/ui/spell_row.lua): as the star is, 7 x 7 and white with the same dark
+# outline. A shackle 5 wide over a body 7 wide and 4 tall, with a keyhole.
+LOCK = [
+    "..www..",
+    ".w...w.",
+    ".w...w.",
+    "wwwwwww",
+    "www.www",
+    "www.www",
+    "wwwwwww",
+]
+marker(LOCK, "lock.png")
 
 # files/gfx/panel.png: the SPELLBOOK panel's background, for GuiImageNinePiece. The game has two such
 # pictures, each 9 x 9 (read from the game by the dev tools, dev/spellbook_dev):

@@ -39,7 +39,7 @@ it define.
 | `files/ui/flights.lua` | Stored spells drawn flying to their page's button. |
 | `files/ui/draw.lua` | Each frame's drawing in order (`SB.draw_ui`), the mouse position. |
 | `files/appends/` | Scripts added to the game's own (`ModLuaFileAppend` in `init.lua`), which run in another Lua state and can't see `SB`. `spell_refresh.lua` is added to the spell refresher's script and signals a pickup through a global value. |
-| `files/gfx/` | The mod's own pictures: a transparent 18 x 18 picture drawn wherever the mouse is looked for (`hit_area.png`), the panel's background, the bookmark's icon, the favourites' star, the three resize markers and the move marker. `dev/make_icons.py` draws the bookmark, the star and the markers. |
+| `files/gfx/` | The mod's own pictures: a transparent 18 x 18 picture drawn wherever the mouse is looked for (`hit_area.png`), the panel's background, the bookmark's icon, the favourites' star, the lock of a spell not unlocked yet, the three resize markers and the move marker. `dev/make_icons.py` draws the bookmark, the star, the lock and the markers. |
 | `workshop.xml`, `workshop_preview_image.png` | For the Workshop upload: name, tags, the folders left out (`tests`, `dev`, `docs`), the preview picture. Its description is empty in the repository: the release fills it in for the upload (see "Versions and releases"). |
 | `workshop_id.txt`, `mod_id.txt`, `compatibility.xml` | Written by the Workshop upload. `workshop_id.txt` is the Workshop item's number, written once by the first upload: it is kept in git, because without it an upload makes a new Workshop item instead of updating this one, and nothing can make the file again. `mod_id.txt` (the folder name the game gives the Workshop copy) and `compatibility.xml` (the game version the mod was built with) are written again by every upload, so git ignores them. |
 | `dev/` | Scripts: restarting the game, releasing, the dev tools mod, the title picture, the Workshop description's text, measuring the tests. |
@@ -267,6 +267,12 @@ only reworded goes in the first alone.
   mouse is comes from its position (`W.mouse_in`), with no area of its own. No tooltip. With
   "Favorites only" ticked the click changes the pages, so the row is laid out again once
   the pressed card has settled.
+- **The lock** (`lock_mark` in spell_row.lua). The faded slot of a spell that isn't unlocked
+  yet (there is one only with "Show locked spells") has a lock at its bottom-left corner
+  (`lock.png`, 9 x 9 with its outline as the star is), as far out of the slot box's corner
+  as the star is out of its own and see-through as a favourite's star is at rest. It only
+  shows: no tooltip, and no change under the mouse. A locked spell you have a copy of has
+  its card and no lock.
 - **The options hidden.** The title bar's button left of the arrow (`options_button`: three
   lines, with an area for the mouse as tall as the title bar) changes the mod setting "Show
   panel options" (`show_options`, read by `SB.show_options`), which the settings menu
@@ -718,6 +724,9 @@ From 1.3.0:
   text; the order of the lines.
 - [ ] A card dragged off several copies: the count always in front of the next copy's icon
   (it was once seen behind it, and not again; the two were on one layer).
+- [ ] The lock at the bottom-left corner of a locked spell's faded slot, with "Show locked
+  spells" on: its look beside the star and the neighbouring slot's count, and on a slot in
+  the row's first column.
 
 ## Ideas not built
 

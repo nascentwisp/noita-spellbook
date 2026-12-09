@@ -93,6 +93,7 @@ W.ID = {
 	SEARCH_CLEAR_HIT = 760,             -- the "x" at the search box's right end
 	SLOT_HITBOX = 1000, SLOT_FADED = 2000,               -- + slot
 	STAR = 4000,                        -- + slot: the star in a slot's corner (a favourite spell)
+	LOCK = 5000,                        -- + slot: the lock in a slot's corner (a spell not unlocked yet)
 	FLIGHT = 3000,                      -- + 2 * n, + 1: a stored spell flying to where it went (flights.lua)
 	PAGE = 10000,                       -- + type * 1000 + page number
 }

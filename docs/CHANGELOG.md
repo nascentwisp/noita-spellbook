@@ -33,6 +33,8 @@ Not released yet.
   only your favorites on the pages; it has a setting and a keyboard shortcut of the same
   name. Favorites are the same in every run; the settings' "Remove all favorites" button
   removes them all.
+- With "Show locked spells" on, the slot of a spell you haven't unlocked has a small lock at
+  its bottom-left corner.
 - The panel's controls are all above the page list, in this order: the filter box, "Show
   unowned", "Favorites only", "Merge chapters", "Group uses". The list reaches down to the panel's border; when
   it scrolls, a chapter at its bottom edge shows once it is wholly in view.

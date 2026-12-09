@@ -29,6 +29,8 @@ takes its place.
 **Favorites.** Each spell's slot has a star at its top-right corner while the mouse is on
 it. Click it to make the spell a favorite; tick "Favorites only" to list only those.
 
+![Marking favorites](docs/media/favorites.gif)
+
 **Filter by name.** Type part of a name in the box at the top of the panel: every chapter
 then holds only the spells that match.
 

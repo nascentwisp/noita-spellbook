@@ -419,7 +419,7 @@ Seen in play, in the log or in screenshots unless marked otherwise.
 - Mouse buttons 4 and 5 are the wheel, up and down (`InputIsMouseButtonJustDown`).
 - The game takes a turn of the wheel as "hold the next wand or item", with the inventory open
   too. A script can set the held item: `Inventory2Component.mActiveItem`, with
-  `mForceRefresh`; the game keeps it. `mActualActiveItem` names the item the game has taken
+  `mForceRefresh`; the game keeps it (seen in play). `mActualActiveItem` names the item the game has taken
   in hand (its in-hand parts switched on), which it puts away when `mActiveItem` names
   another. Writing 0 there makes the game take `mActiveItem` in hand again, which is how a
   wand is reloaded, but the item it named is then never put away: so 0 is written only
@@ -750,8 +750,6 @@ From 1.3.0:
 - [ ] The lock of a locked spell's faded slot going when the spell is unlocked during the
   run; none on a locked spell you have a copy of.
 - [ ] The Store all shortcuts doing nothing, and saying nothing, with the inventory closed.
-- [ ] The wheel turned over the panel with focus: the item held before is held again, and
-  the item the wheel turned to is put away (it was left switched on as held up to 1.2.2).
 
 ## Ideas not built
 

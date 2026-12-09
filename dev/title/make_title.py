@@ -1,9 +1,10 @@
-"""Draws the "Noita Spellbook" title in the style of the Noita logo and puts it on the preview image.
+"""Draws the title "Spellbook Inventory" in the style of the Noita logo and puts it on the preview image.
 
     python dev/title/make_title.py                       # remakes workshop_preview_image.png
     python dev/title/make_title.py --text "Spellbook" --scale 4 --out somewhere.png
     python dev/title/make_title.py --title-out title.png # also the title alone, 1 pixel per pixel
     python dev/title/make_title.py --check               # compares "Noita" with the logo
+    python dev/title/make_title.py --new-screenshot shot.jpg   # a new picture under the title
 
 Needs Python 3 with Pillow and numpy (pip install pillow numpy).
 
@@ -31,6 +32,12 @@ How the font's letters are drawn:
 
 The title is scaled up by a whole number (--scale), so its pixels stay sharp, and put in the
 bottom-left corner with a faint dark glow behind it for legibility.
+
+The picture under it, screenshot.png, is a screenshot of the whole game at 1920x1080: each of
+the interface's pixels is 3 wide there, as the title's are. --new-screenshot takes one made at
+3840x2160 (a Steam screenshot) and keeps it at half size. The picture has to leave its bottom
+free for the title: the panel's last row is at 866 of 1080, and the title's low letters start
+under it.
 """
 import argparse
 import hashlib
@@ -407,7 +414,7 @@ def check(font_path):
 
 def main():
     ap = argparse.ArgumentParser(description="Draw a title in the Noita logo's style onto the preview image.")
-    ap.add_argument("--text", default="Noita Spellbook")
+    ap.add_argument("--text", default="Spellbook Inventory")
     ap.add_argument("--font", help="the Noita Blackletter .ttf (downloaded if left out)")
     ap.add_argument("--screenshot", default=os.path.join(HERE, "screenshot.png"), help="the picture without a title")
     ap.add_argument("--out", default=os.path.join(REPO, "workshop_preview_image.png"))
@@ -417,10 +424,17 @@ def main():
     ap.add_argument("--glow", type=float, default=0.55, help="strength of the dark glow behind the title (0 = none)")
     ap.add_argument("--font-only", action="store_true", help="draw every letter from the font, none from the logo")
     ap.add_argument("--check", action="store_true", help="compare \"Noita\" with the logo, and write nothing")
+    ap.add_argument("--new-screenshot", help="a 3840x2160 screenshot to keep, at half size, as the picture without a title")
     a = ap.parse_args()
 
     if a.check:
         raise SystemExit(0 if check(a.font) else 1)
+    if a.new_screenshot:
+        shot = Image.open(a.new_screenshot).convert("RGB")
+        if shot.size != (3840, 2160):
+            raise SystemExit("the screenshot is %dx%d, not 3840x2160" % shot.size)
+        shot.resize((1920, 1080), Image.BOX).save(a.screenshot, optimize=True)
+        print("wrote", a.screenshot)
     title = title_image(a.text, a.font, use_logo=not a.font_only)
     if a.title_out:
         title.save(a.title_out)

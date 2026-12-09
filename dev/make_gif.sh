@@ -1,10 +1,11 @@
 #!/bin/sh
 # Makes one of the README's GIFs from a screen recording of the game at 3840x2160.
 #
-#   sh dev/make_gif.sh <recording> <name> [rows] [from] [to]
+#   sh dev/make_gif.sh <recording> <name> [rows] [from] [to] [half_from] [half_to]
 #   sh dev/make_gif.sh "C:/Users/me/Videos/take.mp4" contents
 #   sh dev/make_gif.sh take.mp4 options 1836          # a taller part: the panel's options shown
 #   sh dev/make_gif.sh take.mp4 panel 1500 1.5 12     # only from 1.5 to 12 seconds
+#   sh dev/make_gif.sh take.mp4 stacks 1500 1.5 12 7 9.5   # and half the frames from 7 to 9.5
 #
 # It writes docs/media/<name>.gif. Needs ffmpeg.
 #
@@ -14,9 +15,15 @@
 # interface's pixels is 6 wide in the recording and 2 in the GIF, so they stay sharp. 15 frames
 # a second, its 256 colours picked from the recording, and no dithering (the interface has few
 # colours; dots in the dark background would only make the file larger).
+#
+# A frame costs what changed since the one before, so the file is small while only the
+# interface changes and large while the whole picture moves (the inventory closed and the view
+# following the player: about 200 KB a frame, against about 15). Between <half_from> and
+# <half_to> (seconds of the recording) every second frame is left out and the others are shown
+# twice as long: that part plays at the same speed, less smoothly, for half the size.
 set -e
 if [ $# -lt 2 ]; then
-	sed -n '2,7p' "$0"
+	sed -n '2,8p' "$0"
 	exit 1
 fi
 recording=$1
@@ -24,6 +31,8 @@ name=$2
 rows=${3:-1500}
 from=${4:-}
 to=${5:-}
+half_from=${6:-}
+half_to=${7:-}
 if [ $((rows % 3)) -ne 0 ]; then
 	echo "rows must be a multiple of 3 (the GIF is a third of the recording's size): $rows"
 	exit 1
@@ -39,11 +48,17 @@ cut=""
 [ -n "$from" ] && cut="$cut -ss $from"
 [ -n "$to" ] && cut="$cut -to $to"
 frames="crop=3180:$rows:0:0,scale=1060:$((rows / 3)):flags=area,fps=15"
+if [ -n "$half_to" ]; then
+	# (the filter's times count from <from>)
+	a=$(awk "BEGIN { print $half_from - ${from:-0} }")
+	b=$(awk "BEGIN { print $half_to - ${from:-0} }")
+	frames="$frames,select='not(between(t,$a,$b)*mod(n,2))'"
+fi
 palette=$(mktemp --suffix=.png)
 # shellcheck disable=SC2086
 ffmpeg -v error -y $cut -i "$recording" -vf "$frames,palettegen=max_colors=256:stats_mode=diff" "$palette"
 # shellcheck disable=SC2086
 ffmpeg -v error -y $cut -i "$recording" -i "$palette" \
-	-lavfi "$frames[x];[x][1:v]paletteuse=dither=none:diff_mode=rectangle" "$out"
+	-lavfi "$frames[x];[x][1:v]paletteuse=dither=none:diff_mode=rectangle" -fps_mode vfr "$out"
 rm -f "$palette"
 echo "wrote $out: $(ffprobe -v error -show_entries stream=width,height,nb_frames -of csv=p=0:s=x "$out") (width x height x frames), $(($(wc -c < "$out") / 1024)) KB"

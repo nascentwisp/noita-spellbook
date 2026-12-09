@@ -72,6 +72,10 @@ Not released yet.
   of the next copy's picture: the picture could cover it.
 - The Store all shortcuts act only while the inventory is open, as the other shortcuts do:
   a key pressed during play can no longer empty a wand.
+- Fixed: turning the mouse wheel over the panel after clicking on it could leave the next
+  wand or item switched on as if held, beside the one you held: a flask left so poured when
+  you fired your wand. An item left so by an earlier version is put right by holding it and
+  then holding another.
 
 ## 1.2.2
 

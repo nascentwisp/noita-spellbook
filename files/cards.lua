@@ -151,6 +151,10 @@ end
 -- did with it is undone: the item held before the wheel turned is held again. Seen in play: a
 -- script setting Inventory2Component.mActiveItem (with a refresh) changes the held item, and the
 -- game keeps it. For a few frames after each notch, as the game may change the item a frame late.
+-- mActualActiveItem is left as the game has it: it names the item the game took in hand, which
+-- the game puts away when it sees mActiveItem name another. Up to 1.2.2 a 0 was written there,
+-- as after a change to a wand's cards, and the item the wheel had turned to was never put away:
+-- it stayed switched on as held (seen in play: a flask that poured when the wand was fired).
 local WHEEL_FRAMES = 3
 function SB.keep_held_item(player, open)
 	local inv2 = SB.inventory2(player)
@@ -169,7 +173,6 @@ function SB.keep_held_item(player, open)
 		k.item = now   -- (changed some other way: a number key, an item picked up)
 	elseif now ~= k.item and k.item and k.item ~= 0 and EntityGetIsAlive(k.item) and not SB.button_held() then
 		ComponentSetValue2(inv2, "mActiveItem", k.item)
-		ComponentSetValue2(inv2, "mActualActiveItem", 0)
 		ComponentSetValue2(inv2, "mForceRefresh", true)
 		SB.log("mouse wheel while the panel has focus: the game held another item; the one held before is held again")
 	end

@@ -187,16 +187,36 @@ ok(SB.ui.panel_focus == true, "a press of the right button on the panel gives fo
 inventory_open = false; step(2); inventory_open = true; step(3)
 ok(not SB.ui.panel_focus and edges() == 0, "the inventory closed and opened: no focus")
 
--- with focus, the wheel doesn't change the item held: what the game did with it is undone
+-- with focus, the wheel doesn't change the item held: what the game did with it is undone.
+-- The game as it is taken to work, from a state seen in play (after turns of the wheel over
+-- the panel, the two items next to the held wand in the wheel's order were still switched on
+-- as held, one of them a flask, which poured when the wand was fired): each frame, when
+-- mActiveItem isn't mActualActiveItem, it puts away the item mActualActiveItem names, takes
+-- mActiveItem in hand and writes it in mActualActiveItem. So mActualActiveItem has to keep
+-- naming the item the game took in hand: with 0 written there, that item is never put away.
 local inv2 = comps[INV2].f
 local flask = new_entity("flask", nil)
-inv2.mActiveItem = WAND
+local in_hand = { [WAND] = true }
+local function game_holds()
+  if inv2.mActiveItem ~= inv2.mActualActiveItem then
+    in_hand[inv2.mActualActiveItem] = nil
+    in_hand[inv2.mActiveItem] = true
+    inv2.mActualActiveItem = inv2.mActiveItem
+  end
+end
+inv2.mActiveItem, inv2.mActualActiveItem = WAND, WAND
 press(x0 + 118, y0 + 40); step()
 wheel = 1; step(); wheel = 0
-inv2.mActiveItem = flask   -- (the game holds the next item)
-step()
-ok(inv2.mActiveItem == WAND and inv2.mActualActiveItem == 0 and inv2.mForceRefresh == true,
+inv2.mActiveItem = flask; game_holds()   -- (the game holds the next item)
+step(); game_holds()
+ok(inv2.mActiveItem == WAND and inv2.mForceRefresh == true,
   "a notch with focus, and the game held another item: the one held before is held again, and the game is asked to show it")
+ok(in_hand[WAND] and not in_hand[flask], "and the item the game held meanwhile is put away: one item is in hand, not two")
+step(SETTLE)
+wheel = 1; step(); wheel = 0
+inv2.mActiveItem = flask   -- (the game names the next item and hasn't taken it in hand yet)
+step(); game_holds()
+ok(inv2.mActiveItem == WAND and in_hand[WAND] and not in_hand[flask], "the same when the game had only named the next item: the wand is in hand, alone")
 step(SETTLE)
 inv2.mActiveItem = flask; step(3)
 ok(inv2.mActiveItem == flask, "the held item changed with no turn of the wheel (a number key): left alone")

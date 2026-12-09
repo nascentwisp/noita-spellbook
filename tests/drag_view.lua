@@ -38,6 +38,11 @@ drag_on(3)
 local icon, bg = images("split.png")[1], images("data/ui_gfx/inventory/item_bg_projectile.png")[1]
 check(icon and icon[3] == 232 and icon[4] == 22 and bg and bg[3] == 230 and bg[4] == 20, "dragging a Splitter: the next one drawn in its slot, on its card background")
 check(count_texts():find("2@245,32") and not count_texts():find("3@245"), "with the count one less (2), not 3: " .. count_texts())
+-- The count is on the icon's bottom-right corner. Two things on one layer are drawn in no
+-- order to rely on (seen in play: the icon once covered the count), so each of the three is
+-- on a layer of its own: the count in front of the icon, the icon in front of the background.
+local count = find_count("^2$")
+check(count.z < icon.z and icon.z < bg.z, "the count in front of the icon, the icon in front of its background: " .. count.z .. ", " .. icon.z .. ", " .. bg.z)
 check(row_str() == "LIGHT_BULLET#-1 BOMB#3 SPLITTER#-1", "the row itself isn't changed while the button is held")
 release()
 check(#images("split.png") == 0, "let go (the card put back): no stand-in")
@@ -46,6 +51,7 @@ check(#images("split.png") == 0, "let go (the card put back): no stand-in")
 press_at(2); drag_on(2)
 check(#images("bomb.png") == 1 and count_texts():find("1@212,22") and count_texts():find("2@225,32"),
   "dragging the 3-use Bomb: the next one shows its 1 use (top-left) and 2 left: " .. count_texts())
+check(find_count("^1$").z < images("bomb.png")[1].z and find_count("^2$").z < images("bomb.png")[1].z, "both numbers in front of the icon")
 release()
 
 -- the last copy: the slot shows nothing

@@ -66,6 +66,8 @@ Not released yet.
   (z-index)" is gone.
 - "Group uses" has a setting and a keyboard shortcut of its own; the shortcut "Search" is now
   "Filter by name".
+- While a spell is dragged off several copies, the number of copies left is always in front
+  of the next copy's picture: the picture could cover it.
 
 ## 1.2.2
 

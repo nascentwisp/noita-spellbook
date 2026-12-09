@@ -75,11 +75,14 @@ local function entry_count(en)
 end
 
 -- The count in a slot's bottom-right corner, drawn like the game's uses count in the top-left
--- (1 in from the corner, measured from a screenshot). Only for more than one copy.
+-- (1 in from the corner, measured from a screenshot). Only for more than one copy. It is on the
+-- icon's corner, so it is a layer in front of the icons drawn here (Z_HUD): two things on one
+-- layer are drawn in no order to rely on (seen in play: a dragged card's next copy once had
+-- its icon over the count).
 local function count_label(gui, x, y, n)
 	if n <= 1 then return end
 	local label = tostring(n)
-	W.small_number(gui, x + W.SLOT_BOX - W.COUNT_DIGIT_W * #label, y + W.SLOT_BOX - 1 - W.COUNT_DIGIT_H, label, W.Z_HUD)
+	W.small_number(gui, x + W.SLOT_BOX - W.COUNT_DIGIT_W * #label, y + W.SLOT_BOX - 1 - W.COUNT_DIGIT_H, label, W.Z_HUD - 1)
 end
 
 -- A spell's icon, faded, in a slot (a spell you have none of).

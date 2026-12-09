@@ -83,4 +83,8 @@ SB.add("GONE_MOD_SPELL", -1, 3); step(3)
 check(page_str("5:1") == "GONE_MOD_SPELL#-1" and find("button", "Other"), "an unknown spell goes on Other")
 click = { match = "Other" }; step(3)
 check(row_str() == "" and find_text("GONE_MOD_SPELL") and group("GONE_MOD_SPELL", -1).count == 3, "drawn as a placeholder, copies kept")
+-- its count (3, at the slot's bottom-right corner) is on the faded icon, so on a layer in front of it
+local count, icon = find_count("^3$"), nil
+for _, w in ipairs(gui_log) do if w[1] == "image" and count and w[3] == count[3] - 13 and w[4] == count[4] - 10 then icon = w end end
+check(count and icon and count.z < icon.z, "its count in front of its faded icon")
 print("\nall checks passed")

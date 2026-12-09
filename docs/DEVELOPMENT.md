@@ -191,7 +191,8 @@ only reworded goes in the first alone.
 ## Drawing
 
 - **Layers.** Lower z is in front. The spell row's overlays are at -300, the panel at -400,
-  flying spells at -450; the game's tooltips are in front of all of them. The panel's layer is
+  flying spells at -450; the game's tooltips are in front of all of them. Things that overlap
+  each get a layer of their own: the order of two on one layer isn't relied on. The panel's layer is
   `W.Z_PANEL`, read each frame from the setting "Panel layer (z-index)" (`W.read_panel_z`);
   everything of the panel's, and the flying spells, is drawn relative to it.
 - **The panel**'s background is `files/gfx/panel.png`, drawn with `GuiImageNinePiece`: the border
@@ -713,6 +714,8 @@ From 1.3.0:
   there, the pages filtered when the game goes on, the panel's box showing the same text,
   the text gone when a game is started or loaded, and its tooltip on the screen with a long
   text; the order of the lines.
+- [ ] A card dragged off several copies: the count always in front of the next copy's icon
+  (it was once seen behind it, and not again; the two were on one layer).
 
 ## Ideas not built
 

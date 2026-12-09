@@ -81,6 +81,10 @@ local made = M.convert(lines({
   "",
   "More text, with \"a name\" in it.",
   "",
+  "* A list written with stars.",
+  "* Its second item,",
+  "  on two lines.",
+  "",
   "## More",
   "",
   "- [docs/DETAILS.md](docs/DETAILS.md): the details,",
@@ -100,6 +104,11 @@ local want = table.concat({
   "[h3]Search.[/h3]",
   "More text, with 'a name' in it.",
   "",
+  "[list]",
+  "[*]A list written with stars.",
+  "[*]Its second item, on two lines.",
+  "[/list]",
+  "",
   "[h2]More[/h2]",
   "[list]",
   "[*][url=https://github.com/nascentwisp/noita-spellbook/blob/main/docs/DETAILS.md]docs/DETAILS.md[/url]: the details, on two lines.",
@@ -118,7 +127,7 @@ check(not now:find('["<>&]'), "it has no double quote, <, > or &, so it can go i
 check(not now:find("\r"), "its lines end as Steam's do, however git checked the files out")
 check(not now:find("AI disclosure") and not now:find("%[h2%]Install") and not now:find("workshop_preview_image"),
   "the Workshop text has no AI disclosure, no Install section and no preview picture (the page has its own)")
-check(not now:find("%*%*") and not now:find("`") and not now:find("%]%(") and not now:find("\n#"), "no Markdown is left in it")
+check(not now:find("%*%*") and not now:find("`") and not now:find("%]%(") and not now:find("\n#") and not now:find("\n[%-%*] "), "no Markdown is left in it")
 check(#now < 8000, "it fits Steam's limit of 8000 characters: " .. #now)
 -- every picture of the README's shared parts is on the Workshop page
 local pictures, missing = 0, nil

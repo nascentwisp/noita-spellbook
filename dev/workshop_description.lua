@@ -21,7 +21,7 @@
 -- "quoted" becomes 'quoted', as the text is uploaded inside double quotes (an attribute in
 -- workshop.xml; the game's XML isn't known to have a way to write one inside), and for the
 -- same reason the characters <, > and & are refused (so a comment left in WORKSHOP.md is too).
--- The Markdown this knows: "# ", "## " and "### " headings, paragraphs, "- " lists (an item's further
+-- The Markdown this knows: "# ", "## " and "### " headings, paragraphs, "- " and "* " lists (an item's further
 -- lines indented), a picture on a line of its own, and **bold**, `code` and [links](url)
 -- inside text. Anything else comes out as it is written.
 
@@ -121,7 +121,7 @@ local function convert(markdown)
 	for line in lines_of(markdown) do
 		local hashes, heading = line:match("^(##?#?) (.+)$")
 		local picture = line:match("^!%[.-%]%((.-)%)%s*$")
-		local item = line:match("^%- (.+)$")
+		local item = line:match("^[%-%*] (.+)$")
 		local further = line:match("^%s%s+(%S.*)$")
 		if heading then
 			finish()

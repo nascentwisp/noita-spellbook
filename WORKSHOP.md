@@ -1,8 +1,6 @@
 **Use the SPELLS inventory as usual. Spellbook handles the rest.**
 
-Spellbook is a mod for Noita. It keeps every spell you store, sorts them into chapters by spell
-type, and shows one page at a time in the game's own SPELLS inventory. Spells you pick up or
-take out of a wand go to their page, so it doesn't fill up.
+Spellbook is a mod for Noita. It manages the spells you store. It sorts them into chapters by spell type and shows one page at a time in the game's SPELLS inventory. New spells go to the correct page automatically, and pages are added and removed as required. It can store multiple copies of every spell in the base game while occupying minimal space on the screen.
 
 ## How it works
 
@@ -10,15 +8,17 @@ take out of a wand go to their page, so it doesn't fill up.
 
 ## Other mods
 
-Other inventory mods may not work alongside this one. Spells added by other mods get slots in
-their type's chapter (or under Other); this hasn't been tried much. A spell that keeps extra data
-on its own card loses it when stored.
+Other inventory mods aren't guaranteed to work alongside this one.
+
+Spells added by other mods get slots in the chapter for their spell type (or under Other, if the type isn't one of the game's own), though this hasn't been tested much. Some mod spells need extra data on their cards, which is lost when the spellbook stores them. To have the spellbook leave such spells alone, add them to "Unmanaged spells" in the mod settings.
+
+Entangled Worlds is the only mod explicitly supported, since [this issue](https://github.com/nascentwisp/noita-spellbook/issues/1) was fixed.
 
 ## Reporting a problem
 
-Spellbook keeps a log of what it does. Pause the game, open the mod's settings, click "+ Log" near
-the bottom, and post a screenshot of the lines with what went wrong (in the Workshop comments or a
-GitHub issue). The mod's version is shown there too.
+Open an [issue on GitHub](https://github.com/nascentwisp/noita-spellbook/issues) or leave a comment on the [Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3840348207).
+
+Say what you did, what happened, and which version of the mod you have (it's at the bottom of the mod settings).
 
 ## More
 
@@ -29,8 +29,5 @@ GitHub issue). The mod's version is shown there too.
 
 ## Credits
 
-The title copies the Noita logo's letters, and takes the others from the [Noita Blackletter](https://www.reddit.com/r/noita/comments/jp56ub/a_while_ago_i_made_noita_blackletter_this_is_now/)
-font by u/Viowlet, shaded in the logo's style.
-
-The bookmark's picture was first generated with Nano Banana; Claude drew the pixel version the
-mod uses.
+The title text uses the awesome [Noita Blackletter](https://www.reddit.com/r/noita/comments/jp56ub/a_while_ago_i_made_noita_blackletter_this_is_now/)
+font by u/Viowlet.

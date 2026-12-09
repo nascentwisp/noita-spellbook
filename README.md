@@ -4,61 +4,66 @@
 
 ![The spellbook in the inventory](workshop_preview_image.png)
 
-Spellbook is a mod for Noita. It keeps every spell you store, sorts them into chapters by spell
-type, and shows one page at a time in the game's own SPELLS inventory. Spells you pick up or
-take out of a wand go to their page, so it doesn't fill up.
+Spellbook is a mod for Noita. It manages the spells you store. It sorts them into chapters by spell type and shows one page at a time in the game's SPELLS inventory. New spells go to the correct page automatically, and pages are added and removed as required. It can store multiple copies of every spell in the base game while occupying minimal space on the screen.
 
 ## How it works
 
 <!-- shared: features -->
 
-**Moving spells.** The cards in the SPELLS inventory are real cards. Drag one into a wand to take a copy;
-drag a spell back, or double-click or Shift-click it in a wand, to store it.
+### A table of contents
 
-**Chapters and pages.** Each spell type has a chapter of its own, 15 spells to a page, in the
-game's order. Every spell has a fixed slot, shown faded while you have no copy of it. The
-SPELLBOOK panel lists the pages: rest the mouse on one to look at it, and click to stay on it.
+Each spell type has its own chapter, split into pages of up to 15 spells. Every spell in the game has a slot in some page, shown faded while you have no copy of it. The SPELLBOOK panel lists all chapters and their pages. Rest the cursor on a page to view it, and click to stay on it.
 
 ![Flicking through the pages](docs/media/contents.gif)
 
-**Copies.** A slot holds every copy of its spell, with a count. When you take one, the next
-takes its place.
+### Spell grouping
+
+Copies of the same spell are grouped in a single slot. The number at its bottom right shows how many you have. Remove one, and the next copy takes its place.
 
 ![Taking copies from a stack](docs/media/stacks.gif)
 
-**Favorites.** Each spell's slot has a star at its top-right corner while the mouse is on
-it. Click it to make the spell a favorite; tick "Favorites only" to list only those.
+### Favorite spells
+
+Each spell has a star in the top-right corner. Click it to mark the spell as a favorite. Tick "Favorites only" in the SPELLBOOK panel's options to show only your favorite spells.
 
 ![Marking favorites](docs/media/favorites.gif)
 
-**Filter by name.** Type part of a name in the box at the top of the panel: every chapter
-then holds only the spells that match.
+### Filter spells by name
+
+Type in the filter box at the top of the SPELLBOOK panel to filter all chapters by spell name.
 
 ![Filtering by name](docs/media/search.gif)
 
-**Options.** Untick "Show unowned" to list only the spells you have. "Merge chapters" puts every
-spell in one chapter. With both, the SPELLS inventory works much like the game's own, without
-running out of room.
+### Spellbook options
 
-For a spell with limited uses, untick "Group uses" to give each number of uses left a slot of
-its own, and take the copy you want.
+* Untick "Show unowned" to show only the spells you have.
+* Tick "Merge chapters" to browse every spell in a single chapter.
+* Untick "Group uses" to give limited-uses spells a separate slot for each number of uses left.
+* Combine them: with "Show unowned" unticked and "Merge chapters" ticked, the SPELLS inventory behaves much like the base game's, with automatic sorting and unlimited capacity.
 
 ![Show unowned and Merge chapters](docs/media/options.gif)
 
-**The panel.** Drag it by its title bar, resize it by its right edge, bottom edge or corner, and
-collapse it with the arrow. The button beside the arrow hides the filter box and the boxes.
-The page list scrolls when it has more chapters than fit.
+### Moving and resizing the panel
+
+Drag the SPELLBOOK panel by its title bar to move it, or by its right or bottom edge to resize it. Click the arrow to collapse or expand it, and the bars icon to show or hide the options. When there are more chapters than fit, the list scrolls.
 
 ![Moving and collapsing the panel](docs/media/panel.gif)
 
-**Store all.** Where wands can be edited, "Store all" beside the SPELLS label stores every spell
-in your held wand, or in all your wands.
+### Store all wand spells
+
+Click the "Store all" buttons, above the SPELLS inventory, to store every spell in your held wand or all your wands.
 
 ![Storing a whole wand](docs/media/store_all.gif)
 
-**Keyboard shortcuts.** Every button can have a key, set in the mod settings: storing a wand's
-spells (with the inventory closed too), turning the pages, and the rest. None is set to begin
-with.
+### Keyboard shortcuts
+
+Every Spellbook Inventory action can be given a keybinding in the mod settings. For example:
+
+* Store every spell in your held wand, or in all your wands.
+* Go to the previous or next page, or the previous or next chapter.
+* Tick or untick any of the panel's options.
+* Collapse or expand the panel.
+* Put the cursor in the filter box.
 
 <!-- /shared -->
 
@@ -70,15 +75,17 @@ with.
 
 ## Other mods
 
-Other inventory mods may not work alongside this one. Spells added by other mods get slots in
-their type's chapter (or under Other); this hasn't been tried much. A spell that keeps extra data
-on its own card loses it when stored.
+Other inventory mods aren't guaranteed to work alongside this one.
+
+Spells added by other mods get slots in the chapter for their spell type (or under Other, if the type isn't one of the game's own), though this hasn't been tested much. Some mod spells need extra data on their cards, which is lost when the spellbook stores them. To have the spellbook leave such spells alone, add them to "Unmanaged spells" in the mod settings.
+
+Entangled Worlds is the only mod explicitly supported, since [this issue](https://github.com/nascentwisp/noita-spellbook/issues/1) was fixed.
 
 ## Reporting a problem
 
-Spellbook keeps a log of what it does. Pause the game, open the mod's settings, click "+ Log" near
-the bottom, and post a screenshot of the lines with what went wrong (in the Workshop comments or a
-GitHub issue). The mod's version is shown there too.
+Open an [issue on GitHub](https://github.com/nascentwisp/noita-spellbook/issues) or leave a comment on the [Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3840348207). 
+
+Say what you did, what happened, and which version of the mod you have (it's at the bottom of the mod settings).
 
 ## More
 
@@ -89,15 +96,12 @@ GitHub issue). The mod's version is shown there too.
 
 ## Credits
 
-The title copies the Noita logo's letters, and takes the others from the [Noita Blackletter](https://www.reddit.com/r/noita/comments/jp56ub/a_while_ago_i_made_noita_blackletter_this_is_now/)
-font by u/Viowlet, shaded in the logo's style.
-
-The bookmark's picture was first generated with Nano Banana; Claude drew the pixel version the
-mod uses.
+The title text uses the awesome [Noita Blackletter](https://www.reddit.com/r/noita/comments/jp56ub/a_while_ago_i_made_noita_blackletter_this_is_now/)
+font by u/Viowlet.
 
 ## AI disclosure
 
-All design and testing done by me. All code written by Claude Opus 5.5.
+All design and testing done by me. All code written by Claude Opus 5.5 and Claude Fable 5.2.
 
 ## License
 

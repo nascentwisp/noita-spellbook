@@ -692,7 +692,6 @@ From 1.3.0:
   under the names they have there.
 - [ ] The lock of a locked spell's faded slot going when the spell is unlocked during the
   run; none on a locked spell you have a copy of.
-- [ ] The Store all shortcuts doing nothing, and saying nothing, with the inventory closed.
 
 ## Ideas not built
 

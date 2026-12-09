@@ -52,7 +52,7 @@ T.set.panel_collapsed = {
 	name = "Panel",
 	expanded = "Expanded",
 	collapsed = "Collapsed",
-	tip = "Whether the SPELLBOOK panel is expanded, or collapsed to its title bar.",
+	tip = "Whether the SPELLBOOK panel is expanded or collapsed to just a title bar.",
 }
 
 -- A tick box.
@@ -68,8 +68,7 @@ T.set.filter_text = {
 	name = "{filter_by_name}",
 	nothing = "(nothing)",
 	tip = {
-		"Lists only the spells with this in their name.",
-		"The same as the filter box in the panel.",
+		"Shows only spells containing this text.",
 	},
 	how = "Left-click, then type. Right-click to clear",
 }
@@ -173,12 +172,14 @@ T.unmanaged = {
 	exact = "{keyword} (exact match)",
 	-- An entry's tooltip begins with one of these two: for a keyword, and for an exact match.
 	part_tip = {
-		"Spells with this keyword in their name are unmanaged: one you pick up",
-		"stays in the SPELLS inventory, in the same slot on every page.",
+		"Spells with this keyword in their name are left unmanaged.",
+		"When unmanaged spells are added to a slot, they permanently occupy",
+		"that slot, regardless of the page.",
 	},
 	exact_tip = {
-		"The spell with exactly this name is unmanaged: one you pick up stays",
-		"in the SPELLS inventory, in the same slot on every page.",
+		"The spell with exactly this name is unmanaged.",
+		"When unmanaged spells are added to a slot, they permanently occupy",
+		"that slot, regardless of the page.",
 	},
 	-- Then, while a game is running, which spells it matches: one of these three, with the
 	-- spells' names after the last two ("Matches 6 spells: Bomb, Glitter bomb, ..."), and after
@@ -193,7 +194,7 @@ T.unmanaged = {
 		"Right-click to remove",
 	},
 	exact_how = {
-		"Left-click to match part of a name again",
+		"Left-click to make it a general match",
 		"Right-click to remove",
 	},
 	-- The list's last line, which is clicked and then typed into, and what it reads while it is
@@ -202,11 +203,12 @@ T.unmanaged = {
 	typing = "Add: {typed}",
 	-- That line's tooltip while it isn't typed into, and the tooltip's last line.
 	tip = {
-		"Add a keyword: the spellbook does not manage a spell with it in its name.",
-		"An unmanaged spell stays in the SPELLS inventory when you pick it up,",
-		"and Store all leaves it in its wand. It is for spells from other mods",
-		"that store extra data to enable special functionality, which they would",
-		"lose in the spellbook.",
+		"Add a keyword: Spellbook doesn't manage spells that match this keyword.",
+		"An unmanaged spell permanently occupies its slot in the SPELLS inventory,",
+		"and 'Store all' doesn't automatically store an unmanaged spell.",
+		"Spells from other mods that store extra data to enable special",
+		"functionality should be set as unmanaged to avoid breaking that",
+		"functionality when they're picked up.",
 	},
 	add_how = "Left-click, type a keyword, then press Enter",
 }
@@ -218,7 +220,7 @@ T.unmanaged = {
 T.shortcuts = {
 	heading = "Keyboard shortcuts",
 	none = "none",
-	waiting = "press a key...",
+	waiting = "Press a key...",
 	unknown_key = "key {code}",
 	how = "Left-click, then press a key. Right-click to unbind",
 }
@@ -247,7 +249,7 @@ T.set.reset_all = {
 	again = "Click again to reset all settings",
 	tip = {
 		"Resets every setting to its default, including the keyboard shortcuts.",
-		"Left alone: the unmanaged spells, and the panel's position and size",
+		"Left alone: the unmanaged spells, the panel's position and size",
 		"and your favorites, which have buttons of their own below.",
 	},
 	hint = "Right-click a single setting to reset only that one.",
@@ -260,7 +262,7 @@ T.set.reset_panel_pos = {
 	name = "Reset panel position and size",
 	tip = {
 		"The SPELLBOOK panel can be dragged around by its title bar,",
-		"and resized by dragging the bottom right edges and corner.",
+		"and resized by dragging the bottom and right edges.",
 		"This button resets the size and position to the default.",
 	},
 	at_default = "(The panel is already at its default size and position.)",
@@ -294,8 +296,8 @@ T.log = {
 T.set.version = {
 	name = "Version {version}",
 	tip = {
-		"The version of Spellbook Inventory you have",
-		"Please give it when reporting a problem",
+		"The version of Spellbook Inventory your game is currently running.",
+		"Please provide this version number when reporting a problem.",
 	},
 }
 -- [menu text: end]

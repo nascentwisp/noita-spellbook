@@ -1,6 +1,6 @@
 **Use the SPELLS inventory as usual. Spellbook handles the rest.**
 
-Spellbook is a mod for Noita. It manages the spells you store. It sorts them into chapters by spell type and shows one page at a time in the game's SPELLS inventory. New spells go to the correct page automatically, and pages are added and removed as required. It can store multiple copies of every spell in the base game while occupying minimal space on the screen.
+Spellbook Inventory manages the spells you store. It sorts them into chapters by spell type and shows one page at a time in the game's SPELLS inventory. New spells go to the correct page automatically, and pages are added and removed as required. It can store multiple copies of every spell in the base game while occupying minimal space on the screen.
 
 ## How it works
 
@@ -16,12 +16,13 @@ Entangled Worlds is the only mod explicitly supported, since [this issue](https:
 
 ## Reporting a problem
 
-Open an [issue on GitHub](https://github.com/nascentwisp/noita-spellbook/issues) or leave a comment on the [Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3840348207).
+Leave a comment on this workshop page or open an [issue on GitHub](https://github.com/nascentwisp/noita-spellbook/issues).
 
 Say what you did, what happened, and which version of the mod you have (it's at the bottom of the mod settings).
 
 ## More
 
+- [noita-spellbook](https://github.com/nascentwisp/noita-spellbook): the Github repo for the mod.
 - [docs/DETAILS.md](docs/DETAILS.md): what the mod does in each situation, the settings, and
   troubleshooting.
 - [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): how the code works, and how to test it.

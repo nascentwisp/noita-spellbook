@@ -724,9 +724,8 @@ From 1.3.0:
   text; the order of the lines.
 - [ ] A card dragged off several copies: the count always in front of the next copy's icon
   (it was once seen behind it, and not again; the two were on one layer).
-- [ ] The lock at the bottom-left corner of a locked spell's faded slot, with "Show locked
-  spells" on: its look beside the star and the neighbouring slot's count, and on a slot in
-  the row's first column.
+- [ ] The lock of a locked spell's faded slot going when the spell is unlocked during the
+  run; none on a locked spell you have a copy of.
 
 ## Ideas not built
 

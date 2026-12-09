@@ -58,6 +58,14 @@ check(select(2, locks()) == 0, "let go (the card put back): no lock")
 -- unowned spells not shown: no faded slots, no lock
 SB.relayout(PLAYER, function() SB.change_count(group("NUKE", 1), -1) end); step(3)
 check(drawn(3), "the copy gone: the faded slot and its lock again")
+
+-- the spell unlocked during the run: its faded slot stays, without the lock
+persistent_flags["card_unlocked_nuke"] = true; step(3)
+check(page_str("0:1"):find("^LIGHT_BULLET#%-1 %-BOMB %-NUKE SPLITTER#%-1") ~= nil and select(2, locks()) == 0,
+  "the spell unlocked: its faded slot is still there, and the lock is gone")
+check(find_tip("NUKE", "^You own no copies of this spell$"), "and its tooltip no longer says it is locked")
+persistent_flags["card_unlocked_nuke"] = nil; step(3)
+check(drawn(3), "(locked again: the lock is back)")
 settings["spellbook.show_unowned"] = false; step(3)
 check(select(2, locks()) == 0, "Show unowned unticked: no lock")
 print("\nall checks passed")

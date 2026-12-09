@@ -668,14 +668,8 @@ From before 1.2.0:
 
 From 1.2.2:
 
-- [ ] The release tagging only once Steam shows the Workshop item as updated: first used with
-  the next release.
-- [ ] The release pushing `main` and the tag to GitHub itself, after the upload: first used
-  with the next release.
-- [ ] The release script making the release on GitHub with `spellbook.zip` itself: first
-  used with the next release (its steps, run by hand for 1.2.2, made the release, and the
-  README's link then gave that zip). The zip unzipped into `mods` and the mod running from
-  it in the game.
+- [ ] The release's `spellbook.zip` unzipped into `mods` and the mod running from it in the
+  game.
 
 From 1.3.0:
 

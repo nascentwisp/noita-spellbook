@@ -70,8 +70,7 @@ Every Spellbook Inventory action can be given a keybinding in the mod settings. 
 ## Install
 
 - **Steam Workshop:** [subscribe here](https://steamcommunity.com/sharedfiles/filedetails/?id=3840348207).
-- **By hand:** download this repository and put it in Noita's `mods` folder as a folder named
-  **`spellbook`** (the name matters). Then enable "Spellbook Inventory" in the Mods menu.
+- **By hand:** download [spellbook.zip](https://github.com/nascentwisp/noita-spellbook/releases/latest/download/spellbook.zip) (the latest version) and unzip it. Put the folder named **`spellbook`** that it holds (the one with `init.lua` in it) in Noita's `mods` folder. To find that folder, click "Open mod folder" in the game's Mods menu; on Windows it is usually `C:\Program Files (x86)\Steam\steamapps\common\Noita\mods`. Then enable "Spellbook Inventory" in the Mods menu.
 
 ## Other mods
 
@@ -105,4 +104,4 @@ All design and testing done by me. All code written by Claude Opus 5.5 and Claud
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE).

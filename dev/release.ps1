@@ -1,13 +1,19 @@
 # Releases the version in files/version.lua to the Steam Workshop: checks first, then the upload
 # (noita_dev.exe -workshop_upload, with the change note "<version>: <notes>"), then a git tag,
 # then the commit and the tag pushed to GitHub, so that what is on the Workshop is always there
-# under its version (1.2.2 was tagged here and not pushed: the push was a step by hand then).
+# under its version (1.2.2 was tagged here and not pushed: the push was a step by hand then),
+# then a release made on GitHub for the tag (gh release create) with dev/spellbook.zip attached:
+# the mod in a folder named "spellbook", for installing by hand (dev/make_zip.ps1). The README's
+# Install section links to the newest release's zip, so every release has to have one. The
+# release's notes there are the version's part of docs/CHANGELOG.md.
 #
 # Before it uploads anything it makes sure that: the version has a heading in docs/CHANGELOG.md;
 # there is no tag for it yet (raise the version for every release); the notes are one line of
 # plain ASCII (what the upload takes); everything is committed, on the branch main, with
 # nothing on GitHub's main that isn't here (so the push afterwards can't be refused); the
-# tests pass; the game isn't running. Files in the mod's folder that aren't part of the mod (CLAUDE.md) are moved into dev,
+# tests pass; the changelog's part for the version has text and no longer says "Not released
+# yet"; gh is there and logged in to GitHub, and the zip can be made (so the release on GitHub
+# can't fail for those afterwards); the game isn't running. Files in the mod's folder that aren't part of the mod (CLAUDE.md) are moved into dev,
 # a folder the upload leaves out (workshop.xml), while it runs, and put back after.
 #
 # The Workshop page's description goes up too. The game's upload takes it from workshop.xml
@@ -72,6 +78,20 @@ if (-not (Test-Path $sh)) { Fail "sh not found (it runs tests/run_tests.sh)" }
 $failed = & $sh tests/run_tests.sh | Where-Object { $_ -notmatch '^pass' }
 if ($LASTEXITCODE -ne 0) { Fail ("the tests fail:`n" + ($failed -join "`n")) }
 
+# For the release on GitHub afterwards: its notes (the version's part of the changelog), gh
+# logged in, and the zip, made now from the commit that will be tagged
+$log = [IO.File]::ReadAllText((Join-Path $mod "docs\CHANGELOG.md")) -replace "`r`n", "`n"
+$part = [regex]::Match($log, "(?ms)^## " + [regex]::Escape($version) + "[ \t]*\n(.*?)(?=^## |\z)")
+$changes = $part.Groups[1].Value.Trim()
+if (-not $changes) { Fail "docs/CHANGELOG.md has nothing under its heading for $version" }
+if ($changes -match "(?m)^Not released yet") { Fail "docs/CHANGELOG.md still says 'Not released yet' under $version" }
+if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { Fail "gh (GitHub's command line) not found: it makes the release on GitHub" }
+gh auth status 2>&1 | Out-Null
+if ($LASTEXITCODE -ne 0) { Fail "gh isn't logged in to GitHub (gh auth login): it makes the release on GitHub" }
+$made = & powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "make_zip.ps1")
+if ($LASTEXITCODE -ne 0) { Fail "dev/make_zip.ps1 couldn't make the zip for GitHub: $($made -join ' ')" }
+$zip = Join-Path $mod "dev\spellbook.zip"
+
 $note = "${version}: $Notes"
 
 # workshop.xml with the description in it, for the upload (line ends as "`n", no byte order mark)
@@ -97,6 +117,7 @@ if (-not $NoConfirm) {
 if ($CheckOnly) {
 	Write-Output "Ready to release $version with the note: $note"
 	if ($description) { Write-Output "The Workshop page's description would be uploaded too ($($description.Length) characters)." }
+	Write-Output "A release would be made on GitHub for v$version, with its part of the changelog ($($changes.Length) characters) and the zip: $($made -join ' ')"
 	if ($before) { Write-Output "Steam has the Workshop item as last updated $(TimeOf $before); after the upload that time has to have moved." }
 	exit 0
 }
@@ -135,10 +156,23 @@ if ($before) {
 git tag "v$version"
 Write-Output "Uploaded $version ($note) and tagged v$version."
 git push --quiet origin main "v$version"
+$byHand = "gh release create v$version dev/spellbook.zip --verify-tag --title `"Spellbook Inventory $version`" --notes `"See docs/CHANGELOG.md`""
 if ($LASTEXITCODE -eq 0) {
 	Write-Output "Pushed main and the tag v$version to GitHub."
+	# The release on GitHub, with the zip (the README's Install section links to the newest one)
+	$notesFile = [IO.Path]::GetTempFileName()
+	[IO.File]::WriteAllText($notesFile, $changes + "`n", (New-Object Text.UTF8Encoding $false))
+	gh release create "v$version" $zip --verify-tag --title "Spellbook Inventory $version" --notes-file $notesFile
+	$released = $LASTEXITCODE -eq 0
+	Remove-Item $notesFile
+	if ($released) {
+		Write-Output "Made the release v$version on GitHub, with spellbook.zip."
+	} else {
+		Write-Output "NO RELEASE ON GITHUB: the tag is there, but the release with spellbook.zip wasn't made, so the README's download link gives an older version or none. Make it by hand: $byHand"
+	}
 } else {
 	Write-Output "NOT PUSHED: the release is on the Workshop and tagged here, but GitHub doesn't have it. Push by hand: git push origin main v$version"
+	Write-Output "Then make the release there, for the README's download link: $byHand"
 }
 if ($after) { Write-Output "Steam has the Workshop item as updated $(TimeOf $after)." }
 

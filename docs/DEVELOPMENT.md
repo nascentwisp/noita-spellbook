@@ -529,6 +529,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `dev_test_controls.lua` | The dev tools' test controls for the uses of spells: the perk taken, and removed as the game's perk remover does, a refresher, copies given. |
 | `text.lua` | The mod's text as it is in `files/text.lua`: the menu's copy in `settings.lua` up to date, the same pieces as the tests' copy, each fitting where it is shown. |
 | `version.lua` | The version agreeing with the changelog and the settings. |
+| `install_zip.lua` | Installing by hand: the README's link to the newest release's `spellbook.zip`, the script that makes the zip and the release that attaches it naming the same file; what the zip leaves out. |
 | `pictures.lua` | Every picture of the mod's that the code names is in `files/gfx/`, and the file is there (the stand-in doesn't open pictures). |
 | `workshop_text.lua` | The Workshop description: the README's shared parts put into WORKSHOP.md, Markdown turned into BBCode, and what the two files give as they are. |
 | `edge_*.lua` | Edge cases found in review: the perk with the inventory closed, polymorph while typing, moves without a press seen, storing with "Group uses" unticked, the panel during a closed drag. |
@@ -541,6 +542,8 @@ Two scripts say how good the tests are; neither changes anything in the project:
   the interface's pixels stay sharp. It needs ffmpeg, and python with numpy for
   `dev/gif_hold.py`, which keeps still what only flickers in the background (the file is
   less than half the size for it); the script says what the numbers are.
+- `dev/make_zip.ps1` makes `dev/spellbook.zip`, the mod in a folder named `spellbook` for
+  installing by hand; the release attaches it to GitHub's release (see Versions and releases).
 - `python dev/title/make_title.py` remakes `workshop_preview_image.png`: a screenshot's
   top-left part with the title drawn on it in the Noita logo's style. The script says how,
   and how to give it a new screenshot.
@@ -617,6 +620,16 @@ that time has moved (`-NoConfirm` goes by the upload's exit code alone). Then it
 and the tag to GitHub, so every version on the Workshop is there under its tag; if the push
 fails it says so, with the command to run by hand. `-CheckOnly` runs the checks alone.
 
+Last it makes a release on GitHub for the tag (`gh release create`), with the version's part
+of the changelog as its notes and `spellbook.zip` attached: the mod in a folder named
+`spellbook`, without the tests, the dev tools, the docs and the Workshop's files
+(`dev/make_zip.ps1` makes it from the commit, and checks it). The README's Install section
+links to `releases/latest/download/spellbook.zip`, which GitHub answers with the newest
+release's zip, so every release needs one: the checks before the upload include that `gh` is
+logged in, that the zip can be made, and that the changelog's part has text and no longer
+says "Not released yet". If the release on GitHub fails the script says so, with the command
+to run by hand. The versions up to 1.2.2 have tags there and no release.
+
 The Workshop page's description goes up with it: the game's upload takes it from `workshop.xml`
 when the description there isn't empty (the game's `tools_modding/READ_ME_FIRST.txt`), so the
 script puts the text of `dev/workshop_description.txt` there while the upload runs and puts the
@@ -655,6 +668,9 @@ From 1.2.2:
   the next release.
 - [ ] The release pushing `main` and the tag to GitHub itself, after the upload: first used
   with the next release.
+- [ ] The release making a release on GitHub with `spellbook.zip`, and the README's download
+  link giving that zip: first used with the next release. The zip unzipped into `mods` and
+  the mod running from it.
 
 From 1.3.0:
 

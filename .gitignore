@@ -12,6 +12,10 @@ CLAUDE.md
 # release (dev/release.ps1)
 dev/workshop_description.txt
 
+# the mod zipped for installing by hand, made by dev/make_zip.ps1 and attached to each
+# release on GitHub by dev/release.ps1
+dev/spellbook.zip
+
 # the Noita Blackletter font, downloaded by dev/title/make_title.py (it has no licence)
 dev/title/font/
 

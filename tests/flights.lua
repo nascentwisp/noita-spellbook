@@ -108,4 +108,23 @@ set_parent(t2, INV_FULL); set_slot(t2, 16); mouse_down = false; step(3)
 check(#SB.flights == 1, "a flight under way")
 inventory_open = false; step()
 check(#SB.flights == 0, "the inventory closed: no flights left")
+-- a spell the filter box's text leaves out, put in the row: it has no page to go to, so it flies
+-- to the panel's title bar, whichever way "Upon storing a spell" is set
+inventory_open = true; step(3)
+settings["spellbook.filter_text"] = "bomb"; step(3)
+for _, mode in ipairs({ "switch", "keep" }) do
+  settings["spellbook.on_store"] = mode
+  local shown = SB.shown
+  local h = in_wand("DAMAGE", -1, 9)
+  hover_none(); step(); mouse_down = true; step()
+  set_parent(h, INV_FULL); set_slot(h, 5); mouse_down = false
+  path = follow("dmg.png")
+  check(ents[h].dead and not SB.layout().page_of[group("DAMAGE", -1).kind] and SB.shown == shown,
+    mode .. ": a spell the filter leaves out, dropped into the row: stored, on no page, the page shown stays")
+  local sx, sy = slot_centre(5)
+  local tx, ty = SB.ui.title_spot[1], SB.ui.title_spot[2]
+  check(#path > 0 and near(path[1][1], path[1][2], sx, sy, 25) and heads_to(path, tx, ty),
+    mode .. ": it flies from its slot to the panel's title bar (" .. #path .. " frames drawn)")
+  check(path[#path][3] < 1, mode .. ": getting smaller on the way")
+end
 print("\nall checks passed")

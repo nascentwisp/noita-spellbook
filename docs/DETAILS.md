@@ -97,7 +97,9 @@ A spell you have no copy of (a faded slot) can be a favorite too.
 **After storing.** The page the spell went to is selected, so you see it arrive. With the setting
 "Upon storing a spell" on "Keep the currently selected page", the page stays where it is, and a
 spell that belongs to another page is drawn flying to that page's button in the panel, which
-blinks. Store all never changes the page.
+blinks. A spell that the filter box's text or "Favorites only" leaves off the pages has no
+page to go to: with either setting it is drawn flying to the panel's title bar. Store all
+never changes the page.
 
 **Where wands can be edited.** Moving spells into or out of wands only works where the game
 allows it: in a Holy Mountain, or anywhere with Tinker With Wands Everywhere. The game refuses

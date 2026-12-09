@@ -2,7 +2,9 @@
 -- be followed. With "Keep the currently selected page", a spell the game put in the row (picked
 -- up, or from a wand) that belongs to another page flies from that slot to its page's button in
 -- the SPELLBOOK panel, which then blinks (the hover yellow); with the panel collapsed, to its
--- title bar; and to its slot in the row, if the page shown by then holds it.
+-- title bar; and to its slot in the row, if the page shown by then holds it. A spell with no
+-- page (the search box's text or "Favorites only" leaves it out) flies to the title bar, with
+-- either setting.
 
 local W = SB.widgets
 

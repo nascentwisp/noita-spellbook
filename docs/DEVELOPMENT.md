@@ -36,7 +36,7 @@ it define.
 | `files/ui/list_view.lua` | The page list's view: which part of the list is in sight, how far it is scrolled, the scroll bar. What the page list uses from it is `SB.list_view`. |
 | `files/ui/page_list.lua` | The page list in the panel: each line's layout, its card, name, numbers and arrows. What the panel uses from it is `SB.page_list`. |
 | `files/ui/panel.lua` | The SPELLBOOK panel itself: place and size, resizing, the title bar and its two buttons, the four boxes, the background. It gives the page list its area and draws the search box under it. |
-| `files/ui/flights.lua` | Stored spells drawn flying to their page's button. |
+| `files/ui/flights.lua` | Stored spells drawn flying to their page's button, or to the title bar when they have no page. |
 | `files/ui/draw.lua` | Each frame's drawing in order (`SB.draw_ui`), the mouse position. |
 | `files/appends/` | Scripts added to the game's own (`ModLuaFileAppend` in `init.lua`), which run in another Lua state and can't see `SB`. `spell_refresh.lua` is added to the spell refresher's script and signals a pickup through a global value. |
 | `files/gfx/` | The mod's own pictures: a transparent 18 x 18 picture drawn wherever the mouse is looked for (`hit_area.png`), the panel's background, the bookmark's icon, the favourites' star, the lock of a spell not unlocked yet, the three resize markers and the move marker. `dev/make_icons.py` draws the bookmark, the star, the lock and the markers. |
@@ -501,7 +501,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `filter_setting.lua` | The filter's text as the mod setting "Filter by name": the panel's box and the setting following each other, emptied when a game starts, the row left empty while the inventory is closed; the menu's typed line. |
 | `store_all.lua` | Store all, and where wands can be edited. |
 | `follow_stored.lua` | The "Upon storing a spell" setting. |
-| `flights.lua` | A stored spell flying to its page's button, which blinks. |
+| `flights.lua` | A stored spell flying to its page's button, which blinks; one with no page flying to the title bar. |
 | `group_uses.lua` | The box "Group uses": a slot for each number of uses left, with its count; copies taken and stored there; with the search box, one spell's copies. |
 | `pager.lua` | The arrows and counter for a line with many pages. |
 | `search.lua` | The search box: its text leaving only the spells it names on every line's pages, the page selected as it is typed and staying when it is emptied; the box's keyboard. |
@@ -679,8 +679,8 @@ From 1.2.2:
 
 From 1.3.0:
 
-- [ ] A spell stored while the search box's text leaves it out: stored, on no page, flying to
-  the title bar.
+- [ ] A spell put in the row while the search box's text or "Favorites only" leaves it out:
+  stored, on no page, flying to the title bar, with "Upon storing a spell" set either way.
 - [ ] The title bar's button for the options faded and doing nothing while the panel is
   collapsed; the "Filter by name" shortcut showing the options again; the setting "Show
   panel options" ticked and unticked in the menu, and its shortcut.
@@ -690,8 +690,6 @@ From 1.3.0:
   it in its wand; taken into the spellbook once it is off the list. With Goki's Things: its
   Compressed Spells and Red, Green and Blue Magic keeping what they hold while unmanaged,
   under the names they have there.
-- [ ] The lock of a locked spell's faded slot going when the spell is unlocked during the
-  run; none on a locked spell you have a copy of.
 
 ## Ideas not built
 

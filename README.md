@@ -12,14 +12,14 @@ take out of a wand go to their page, so it doesn't fill up.
 
 <!-- shared: features -->
 
+**Moving spells.** The cards in the SPELLS inventory are real cards. Drag one into a wand to take a copy;
+drag a spell back, or double-click or Shift-click it in a wand, to store it.
+
 **Chapters and pages.** Each spell type has a chapter of its own, 15 spells to a page, in the
 game's order. Every spell has a fixed slot, shown faded while you have no copy of it. The
 SPELLBOOK panel lists the pages: rest the mouse on one to look at it, and click to stay on it.
 
 ![Flicking through the pages](docs/media/contents.gif)
-
-**Moving spells.** The cards in the SPELLS inventory are real cards. Drag one into a wand to take a copy;
-drag a spell back, or double-click or Shift-click it in a wand, to store it.
 
 **Copies.** A slot holds every copy of its spell, with a count. When you take one, the next
 takes its place.
@@ -57,10 +57,6 @@ in your held wand, or in all your wands.
 **Keyboard shortcuts.** Every button can have a key, set in the mod settings: storing a wand's
 spells (with the inventory closed too), turning the pages, and the rest. None is set to begin
 with.
-
-**The bookmark.** The SPELLS inventory's last slot is kept empty and marked with a bookmark. The game needs
-an empty slot to move a spell into when you double-click or Shift-click it in a wand; Spellbook
-stores it from there.
 
 <!-- /shared -->
 

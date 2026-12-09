@@ -528,6 +528,13 @@ Two scripts say how good the tests are; neither changes anything in the project:
 
 ## Dev tools
 
+- `sh dev/make_gif.sh <recording> <name> [rows] [from] [to]` makes `docs/media/<name>.gif`, one
+  of the README's pictures, from a screen recording of the game at 3840x2160: its top-left
+  part (the inventory and the panel), at a third of its size so the interface's pixels stay
+  sharp. It needs ffmpeg; the script says what the numbers are.
+- `python dev/title/make_title.py` remakes `workshop_preview_image.png`: a screenshot's
+  top-left part with the title drawn on it in the Noita logo's style. The script says how,
+  and how to give it a new screenshot.
 - `luajit dev/copy_text.lua` copies the settings menu's text from `files/text.lua` into
   `settings.lua` (see Text). Run it after changing a piece of the menu's text; the restart
   below does.

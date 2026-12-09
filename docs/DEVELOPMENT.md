@@ -628,7 +628,8 @@ links to `releases/latest/download/spellbook.zip`, which GitHub answers with the
 release's zip, so every release needs one: the checks before the upload include that `gh` is
 logged in, that the zip can be made, and that the changelog's part has text and no longer
 says "Not released yet". If the release on GitHub fails the script says so, with the command
-to run by hand. The versions up to 1.2.2 have tags there and no release.
+to run by hand. 1.2.2 has such a release, made by hand with the same steps; the versions
+before it have tags there and no release.
 
 The Workshop page's description goes up with it: the game's upload takes it from `workshop.xml`
 when the description there isn't empty (the game's `tools_modding/READ_ME_FIRST.txt`), so the
@@ -668,9 +669,10 @@ From 1.2.2:
   the next release.
 - [ ] The release pushing `main` and the tag to GitHub itself, after the upload: first used
   with the next release.
-- [ ] The release making a release on GitHub with `spellbook.zip`, and the README's download
-  link giving that zip: first used with the next release. The zip unzipped into `mods` and
-  the mod running from it.
+- [ ] The release script making the release on GitHub with `spellbook.zip` itself: first
+  used with the next release (its steps, run by hand for 1.2.2, made the release, and the
+  README's link then gave that zip). The zip unzipped into `mods` and the mod running from
+  it in the game.
 
 From 1.3.0:
 

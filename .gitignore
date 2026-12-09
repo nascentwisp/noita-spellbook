@@ -19,6 +19,9 @@ dev/spellbook.zip
 # the Noita Blackletter font, downloaded by dev/title/make_title.py (it has no licence)
 dev/title/font/
 
+# the line counts that the VS Code extension "VS Code Counter" writes
+.VSCodeCounter/
+
 # Python's cache, from the scripts in dev/
 __pycache__/
 

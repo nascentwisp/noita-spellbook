@@ -408,15 +408,19 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   non-interactive and reads the keys itself with `InputIsKeyDown` (SDL scancodes). Setting
   `ControlsComponent.enabled` to false stops the game's keys while typing; the game's GUI may
   then not follow the mouse, so any left click gives the keyboard back.
-- The mouse position in interface pixels is worked out from the mouse's place in the world
-  (`DEBUG_GetMouseWorld`) against the camera's: `VIRTUAL_RESOLUTION_X` world pixels across
-  the interface's width, the same scale down, the camera in the middle of a view
-  `VIRTUAL_RESOLUTION_X` by `_Y` moved by `VIRTUAL_RESOLUTION_OFFSET_X` and `_Y` (`mouse_ui`
-  in files/ui/draw.lua, which has what was measured). The same on every game, chosen in
-  play. `InputGetMousePosOnScreen()` is not used: it is in units of a 1280 x 720 screen on
-  most games (seen: 1279.67 at the right edge of a window 3840 wide) but not on all (a
-  player reported the mouse counted in two places; the mod EZMouse has a setting for the
-  units).
+- The mouse position in interface pixels is found from the game's own answer to "is the
+  mouse on this square" (`mouse_ui` in files/ui/draw.lua): a transparent square that holds
+  the screen and 4096 around it, then the quarter of it the mouse is on, down to squares
+  1/32 wide, about 45 a frame, in a GUI of their own in front of everything. The same on
+  every game, chosen in play, and the same source as the game's buttons and the cards have.
+  The game answers strictly: a square 2 away from the mouse was never under it (measured
+  with the dev tools). Not used:
+  `InputGetMousePosOnScreen()`, which is in units of a 1280 x 720 screen on most games
+  (seen: 1279.67 at the right edge of a window 3840 wide) but not on all (a player reported
+  the mouse counted in two places; the mod EZMouse has a setting for the units); and the
+  mouse's place in the world against the camera's, which is right at rest (scaled by the
+  interface's width over `VIRTUAL_RESOLUTION_X` both ways, the view moved by 1 world pixel)
+  and up to 12 off while the screen shakes.
 - The game's cursor (a grey cross with a gap in its middle) is drawn over the mod's drawing,
   centred on the mouse position to the fraction of a pixel. Steam's screenshots show it only
   sometimes.
@@ -515,8 +519,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `settings_menu.lua` | The settings menu's "Reset all settings" and "Remove all favorites" buttons, and the settings carried over from 1.2.2 ("Hide unowned spells" and its shortcut). |
 | `own_rows.lua` | Text buttons closer together than a line of text is tall: between two rows of numbers, two lines, the boxes and the list, only what the mouse is on is a button, and a click selects one thing. |
 | `widgets.lua` | The mouse helpers: the edges of an area, the squares a hit area is made of, none of them answering during a grab; which parts of a line the list draws. |
-| `mouse_position.lua` | Where the mouse is in interface pixels: from its place in the world, with the game's view as measured in play. |
-| `mouse_units.lua` | The mouse's position on the screen isn't used: a screen whose units aren't 1280 x 720, and a game without that function. |
+| `mouse_position.lua` | Where the mouse is in interface pixels: found from the game's answer to whether it is on a square, exactly; off the screen; nothing asked about its position on the screen or in the world. |
 | `page_list.lua` | Looking by hovering, selecting by clicking, a selected page that goes. |
 | `page_numbers.lua` | The areas of a line's page numbers. |
 | `row_icons.lua` | The card, name and first number of a line as one button. |
@@ -684,11 +687,12 @@ From 1.3.0:
 
 From 1.3.1:
 
-- [ ] The mouse worked out from its place in the world: the star, the panel's edges and
-  title bar, the scroll bar and the search box's "x" answering where the game's cursor is,
-  the markers centred on it, also while the camera moves. On a game whose mouse position
-  isn't in units of a 1280 x 720 screen (none here: the cause is read from a player's
-  report, not seen): the same.
+- [ ] The mouse found from the game's own answer to whether it is on a square: the star,
+  the panel's edges and title bar, the scroll bar and the search box's "x" answering where
+  the game's cursor is, the markers centred on it, also while the screen shakes; the
+  game's own inventory, the cards and the panel's buttons answering as before, with those
+  squares in front of them. On a game whose mouse position isn't in units of a 1280 x 720
+  screen (none here: the cause is read from a player's report, not seen): the same.
 
 ## Ideas not built
 

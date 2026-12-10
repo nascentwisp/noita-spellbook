@@ -182,7 +182,16 @@ local function clicked(key, x, y)
 end
 function GuiButton(g, id, x, y, label) last_widget = { "button", label, x, y, id, color = take_color(), z = take_z(), options = next_options }; next_options = {}; table.insert(gui_log, last_widget); return clicked(label, x, y) end
 -- (scale_y 0 means the same as scale, as in the game)
-function GuiImage(g, id, x, y, s, a, sx, sy) next_options = {}; local c = take_color(); last_widget = { "image", s, x, y, a, id, color = c, z = take_z(), sx = sx or 1, sy = (sy == nil or sy == 0) and (sx or 1) or sy }; table.insert(gui_log, last_widget) end
+-- The squares the mod looks for the mouse with (IDs 8000 to 8099, in a GUI of their own): not
+-- recorded. The game has the mouse on one that holds it, its edges included (seen in play);
+-- the mouse is where mouse_at_ui put it.
+local function mouse_square(id, x, y, sx)
+  if id < 8000 or id > 8099 then return false end
+  next_options = {}; take_color(); take_z()
+  last_widget = { "mouse square", x = x, y = y, size = 18 * (sx or 1) }
+  return true
+end
+function GuiImage(g, id, x, y, s, a, sx, sy) if mouse_square(id, x, y, sx) then return end; next_options = {}; local c = take_color(); last_widget = { "image", s, x, y, a, id, color = c, z = take_z(), sx = sx or 1, sy = (sy == nil or sy == 0) and (sx or 1) or sy }; table.insert(gui_log, last_widget) end
 function GuiImageButton(g, id, x, y, t, s) next_options = {}; last_widget = { "imagebutton", s, x, y, id, z = take_z() }; table.insert(gui_log, last_widget); return clicked(s) end
 function GuiTooltip(g, t, d) table.insert(gui_log, { "tooltip", t, d }) end
 function GuiTextInput(g, id, x, y, text, w) last_widget = { "input", id, text, x = x, y = y, w = w, options = next_options, z = take_z() }; next_options = {}; table.insert(gui_log, last_widget); return text end
@@ -196,6 +205,10 @@ hover_pattern = nil
 hover_ids = nil
 last_widget = nil
 function GuiGetPreviousWidgetInfo()
+  if last_widget and last_widget[1] == "mouse square" then
+    local w, mx, my = last_widget, mouse_screen[1] / 2, mouse_screen[2] / 2
+    return false, false, (mx >= w.x and mx <= w.x + w.size and my >= w.y and my <= w.y + w.size)
+  end
   -- (the game reports a text input about 3.5 wider than it draws it)
   if last_widget and last_widget[1] == "input" then return false, false, hover_input, last_widget.x, last_widget.y + input_reported_dy, last_widget.w + 3.5, input_reported_h end
   -- hover_ids = { [id] = true }: the images with these IDs (the game counts both of two images

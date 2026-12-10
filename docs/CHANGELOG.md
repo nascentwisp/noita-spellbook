@@ -10,8 +10,8 @@ Not released yet.
 
 - Fixed: on some games the mouse was taken to be in a second place, away from the game's
   cursor, and the favorites' star, the panel's edges, its title bar and the scroll bar only
-  answered there. The spellbook now works out where the mouse is in another way, the same on
-  every game.
+  answered there. The spellbook now finds the mouse by asking the game itself, the same way
+  on every game.
 
 ## 1.3.0
 

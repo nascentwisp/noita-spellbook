@@ -686,14 +686,6 @@ From 1.3.0:
   hold while unmanaged, under the names they have there. (A player reported Blue Magic
   keeping its data when moved and after a reload, in 1.3.0.)
 
-From 1.3.1:
-
-- [ ] On a game whose internal size isn't 1280 x 720: the star, the panel's edges and title
-  bar, the scroll bar and the markers answering where the game's cursor is. (Measured with
-  the internal width at 1707, the interface then 960 x 405: a square drawn at the mouse's
-  position as the mod has it was under the mouse in 19092 of 19092 frames, one at the
-  position taken as of 1280 x 720 in 7566.)
-
 ## Ideas not built
 
 - Keeping what a spell from another mod stores on its own card.

@@ -4,6 +4,10 @@ The version is in `files/version.lua`. It is shown at the bottom of the mod's se
 start of each session's log. Each release has a heading here, newest first, and a git tag
 (`v1.1.0`); its Workshop change note starts with the version.
 
+## 1.3.1
+
+Not released yet.
+
 ## 1.3.0
 
 - The search box is now "Filter by name": while it has text, every chapter holds only the

@@ -6,7 +6,7 @@
 dofile("data/scripts/lib/mod_settings.lua")
 
 -- The mod's version, the same as in files/version.lua (tests/version.lua checks they agree).
-local VERSION = "1.3.1"
+local VERSION = "1.3.2"
 
 local mod_id = "spellbook"
 local PANEL_POS, PANEL_WIDTH, PANEL_HEIGHT = "spellbook.panel_pos", "spellbook.panel_width", "spellbook.panel_height"

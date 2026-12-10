@@ -1,20 +1,24 @@
 -- Spellbook dev tools: a second mod, for development only (the dev folder isn't uploaded to the
 -- Workshop). It needs unsafe mods (request_no_api_restrictions in its mod.xml), which gives it
--- files:
---   * io/log.txt: Spellbook's log (the saved value spellbank2_debug_log), written whenever it
+-- files. Its files are in the folder spellbook_dev_io, in the game's folder beside mods:
+--   * log.txt: Spellbook's log (the saved value spellbank2_debug_log), written whenever it
 --     changes, so it can be read while the game runs, in the normal game too;
---   * io/command.lua: Lua to run in the game. It is run once each time the file's text changes
+--   * command.lua: Lua to run in the game. It is run once each time the file's text changes
 --     (dev/in_game.ps1 writes it, with a new first line each time), and what it returns, or its
---     error, goes to io/result.txt. The helpers below are there for it to call. A command can
+--     error, goes to result.txt. The helpers below are there for it to call. A command can
 --     also set the global on_frame to a function, which is then run every frame.
 -- And, while TEST_CONTROLS below is true, buttons in the game for testing the uses of spells
 -- (test_controls.lua, which says what they do); an error in them goes to
--- io/test_controls_error.txt.
+-- test_controls_error.txt.
 -- It runs in its own Lua, like every mod: it sees the game, not Spellbook's own values (SB).
 -- Set up with dev/setup_dev_tools.ps1, which links this folder into the game's mods folder; then
 -- allow unsafe mods and enable "Spellbook dev tools" in the Mods menu.
 
-local DIR = "mods/spellbook_dev/io/"
+-- Not under mods/: the game watches that folder and everything in it while it runs, and after
+-- any file there is made or written, New Game says "The game will restart due to mod changes."
+-- and restarts the game (read in noita.exe: ModsDirectoryWatcher). With the log written there,
+-- every new game did.
+local DIR = "spellbook_dev_io/"
 local POLL = 5   -- frames between looks at the files
 
 local function write(name, text)
@@ -36,8 +40,8 @@ end
 -- The game's images ------------------------------------------------------------------------------
 
 -- The game's own images are packed away and can be read only while the mods are being loaded.
--- So: io/images.txt lists images, one name on a line, and at each start of the game their pixels
--- are written to io/pixels.txt: a line with the name and size, then a line for each row of
+-- So: images.txt lists images, one name on a line, and at each start of the game their pixels
+-- are written to pixels.txt: a line with the name and size, then a line for each row of
 -- pixels, each pixel as rrggbbaa.
 local function write_pixels()
 	local wanted = read("images.txt")

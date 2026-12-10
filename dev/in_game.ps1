@@ -9,7 +9,8 @@
 # the point of not updating; the command is picked up within a few frames.
 param([string]$Code, [string]$File, [int]$WaitSeconds = 10)
 
-$io = Join-Path $PSScriptRoot "spellbook_dev\io"
+# (the dev tools' files: in the game's folder, beside mods, not in it. See dev/spellbook_dev/init.lua)
+$io = Join-Path (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path "spellbook_dev_io"
 if (-not (Test-Path $io)) { Write-Output "Not set up: run dev/setup_dev_tools.ps1 first."; exit 1 }
 if ($File) { $Code = Get-Content $File -Raw }
 if (-not $Code) { Write-Output "Give -File some_script.lua."; exit 1 }

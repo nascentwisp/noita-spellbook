@@ -28,6 +28,3 @@ __pycache__/
 # what Steam delivered as the Workshop copy, kept while dev/use_copy.ps1 -Sync has put this
 # folder's files there
 dev/workshop_copy_backup/
-
-# written by the Spellbook dev tools mod while the game runs (the log, commands and their results)
-dev/spellbook_dev/io/

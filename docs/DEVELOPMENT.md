@@ -569,9 +569,12 @@ Two scripts say how good the tests are; neither changes anything in the project:
   the game closed share `dev/close_game.ps1`, which closes every copy that is running and
   says whether the run was saved.
 - `dev/spellbook_dev` is a second mod, "Spellbook dev tools", linked into the game's mods folder
-  by `dev/setup_dev_tools.ps1`. It needs unsafe mods. While it is on, Spellbook's log is written
-  to `dev/spellbook_dev/io/log.txt` as it grows, and `dev/in_game.ps1 -File script.lua` runs Lua
-  in the game and prints what it returns. Don't make an entity with an `Inventory2Component`
+  by `dev/setup_dev_tools.ps1`. It needs unsafe mods. Its files are in `spellbook_dev_io`, in
+  the game's folder beside `mods`: the game watches `mods` while it runs, and after any file in
+  it is made or written, New Game restarts the game ("The game will restart due to mod
+  changes."), as it does after an edit to the mod's own files. While it is on, Spellbook's log
+  is written to `spellbook_dev_io/log.txt` as it grows, and `dev/in_game.ps1 -File script.lua`
+  runs Lua in the game and prints what it returns. Don't make an entity with an `Inventory2Component`
   from it: the game crashed a second after one was made and killed (an access violation). It sees the game, not `SB`, and finds no wands while
   there is no player entity. Its helpers: `describe_wands()`, `spellbook()`,
   `always_cast(n, id)`, `add_to_wand(n, id, slot)`, `give(id, count)`. Put the Lua in a file:
@@ -584,11 +587,11 @@ Two scripts say how good the tests are; neither changes anything in the project:
   progress), remove it as the game's perk remover does (`IMPL_remove_all_perks`, for this one
   perk), spawn a spell refresher where the player stands, and give six copies of Bomb,
   Firebolt or Black hole (never made unlimited) with various uses left. An error in them goes
-  to `dev/spellbook_dev/io/test_controls_error.txt`. Its first comment has the details.
+  to `spellbook_dev_io/test_controls_error.txt`. Its first comment has the details.
 - The game's own pictures are packed away, and a mod can read their pixels only while the mods
   load (`ModImageMakeEditable`). The dev tools do: list pictures in
-  `dev/spellbook_dev/io/images.txt`, one name on a line, and after the next restart their
-  pixels are in `io/pixels.txt`.
+  `spellbook_dev_io/images.txt`, one name on a line, and after the next restart their
+  pixels are in `pixels.txt` beside it.
 - Positions in the inventory are measured from a screenshot of wands set up with a command (6
   screen pixels to one interface pixel in a window 3840 wide).
 - `noita_dev.exe` has its own save, key bindings and mod list (`dev/restart_game.ps1 -Dev`

@@ -414,7 +414,9 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   1/32 wide, about 45 a frame, in a GUI of their own in front of everything. The same on
   every game, chosen in play, and the same source as the game's buttons and the cards have.
   The game answers strictly: a square 2 away from the mouse was never under it (measured
-  with the dev tools). Not used:
+  with the dev tools). That GUI's frame is started every frame, also with the inventory
+  closed: a GUI whose frame isn't started keeps what it drew last, and with the first
+  square left under the mouse a left click fired no wand (seen in play). Not used:
   `InputGetMousePosOnScreen()`, which is in units of a 1280 x 720 screen on most games
   (seen: 1279.67 at the right edge of a window 3840 wide) but not on all (a player reported
   the mouse counted in two places; the mod EZMouse has a setting for the units); and the
@@ -519,6 +521,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `settings_menu.lua` | The settings menu's "Reset all settings" and "Remove all favorites" buttons, and the settings carried over from 1.2.2 ("Hide unowned spells" and its shortcut). |
 | `own_rows.lua` | Text buttons closer together than a line of text is tall: between two rows of numbers, two lines, the boxes and the list, only what the mouse is on is a button, and a click selects one thing. |
 | `widgets.lua` | The mouse helpers: the edges of an area, the squares a hit area is made of, none of them answering during a grab; which parts of a line the list draws. |
+| `mouse_squares_closed.lua` | The GUI of the squares the mouse is looked for with has its frame started every frame, also with the inventory closed and on the pause screen. |
 | `mouse_position.lua` | Where the mouse is in interface pixels: found from the game's answer to whether it is on a square, exactly; off the screen; nothing asked about its position on the screen or in the world. |
 | `page_list.lua` | Looking by hovering, selecting by clicking, a selected page that goes. |
 | `page_numbers.lua` | The areas of a line's page numbers. |
@@ -691,7 +694,7 @@ From 1.3.1:
   the panel's edges and title bar, the scroll bar and the search box's "x" answering where
   the game's cursor is, the markers centred on it, also while the screen shakes; the
   game's own inventory, the cards and the panel's buttons answering as before, with those
-  squares in front of them. On a game whose mouse position isn't in units of a 1280 x 720
+  squares in front of them; a wand firing with the inventory closed, after it was open. On a game whose mouse position isn't in units of a 1280 x 720
   screen (none here: the cause is read from a player's report, not seen): the same.
 
 ## Ideas not built

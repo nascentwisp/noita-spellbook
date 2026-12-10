@@ -39,9 +39,19 @@ local function mouse_on(id, x, y, size)
 	return hovered
 end
 
+-- The squares' GUI starts a frame every frame the mod's own does (SB.run_frame), also with the
+-- inventory closed, when no square is drawn. A GUI whose frame isn't started keeps what it
+-- drew last: seen in play, with the first square left under the mouse a left click did
+-- nothing while the inventory was closed (no wand fired).
+function SB.start_mouse_frame()
+	if mouse_gui ~= nil then GuiStartFrame(mouse_gui) end
+end
+
 local function mouse_ui()
-	if mouse_gui == nil then mouse_gui = GuiCreate() end
-	GuiStartFrame(mouse_gui)
+	if mouse_gui == nil then
+		mouse_gui = GuiCreate()
+		GuiStartFrame(mouse_gui)
+	end
 	local size = FIRST
 	local x, y = -FIRST / 2, -FIRST / 2
 	if not mouse_on(W.ID.MOUSE, x, y, size) then return nil end

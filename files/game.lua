@@ -232,7 +232,6 @@ end
 function SB.run_frame()
 	if gui == nil then gui = GuiCreate() end
 	GuiStartFrame(gui)
-	SB.start_mouse_frame()
 	SB.read_buttons()
 	with_player()
 	SB.flush_log()
@@ -254,6 +253,5 @@ function SB.paused_frame()
 		SB.run_frame()
 	elseif gui ~= nil then
 		GuiStartFrame(gui)
-		SB.start_mouse_frame()
-	end
+		end
 end

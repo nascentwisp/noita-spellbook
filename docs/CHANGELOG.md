@@ -8,10 +8,9 @@ start of each session's log. Each release has a heading here, newest first, and 
 
 Not released yet.
 
-- Fixed: on some games the mouse was taken to be in a second place, away from the game's
-  cursor, and the favorites' star, the panel's edges, its title bar and the scroll bar only
-  answered there. The spellbook now finds the mouse by asking the game itself, the same way
-  on every game.
+- Fixed: on a game whose internal size was changed in config.xml (for a wide screen, for
+  example) the mouse was taken to be in a second place, away from the game's cursor, and the
+  favorites' star, the panel's edges, its title bar and the scroll bar only answered there.
 
 ## 1.3.0
 

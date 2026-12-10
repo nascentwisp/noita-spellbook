@@ -408,21 +408,19 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   non-interactive and reads the keys itself with `InputIsKeyDown` (SDL scancodes). Setting
   `ControlsComponent.enabled` to false stops the game's keys while typing; the game's GUI may
   then not follow the mouse, so any left click gives the keyboard back.
-- The mouse position in interface pixels is found from the game's own answer to "is the
-  mouse on this square" (`mouse_ui` in files/ui/draw.lua): a transparent square that holds
-  the screen and 4096 around it, then the quarter of it the mouse is on, down to squares
-  1/32 wide, about 45 a frame, in a GUI of their own in front of everything. The same on
-  every game, chosen in play, and the same source as the game's buttons and the cards have.
-  The game answers strictly: a square 2 away from the mouse was never under it (measured
-  with the dev tools). That GUI's frame is started every frame, also with the inventory
-  closed: a GUI whose frame isn't started keeps what it drew last, and with the first
-  square left under the mouse a left click fired no wand (seen in play). Not used:
-  `InputGetMousePosOnScreen()`, which is in units of a 1280 x 720 screen on most games
-  (seen: 1279.67 at the right edge of a window 3840 wide) but not on all (a player reported
-  the mouse counted in two places; the mod EZMouse has a setting for the units); and the
-  mouse's place in the world against the camera's, which is right at rest (scaled by the
-  interface's width over `VIRTUAL_RESOLUTION_X` both ways, the view moved by 1 world pixel)
-  and up to 12 off while the screen shakes.
+- The mouse position in interface pixels is `InputGetMousePosOnScreen()` scaled to
+  `GuiGetScreenDimensions` (`mouse_ui` in files/ui/draw.lua). It is in units of the game's
+  internal size (config.xml's `internal_size_w` and `_h`), whatever the window's size (seen:
+  1279.67 at the right edge of a window 3840 wide): 1280 x 720 unless a player changed it,
+  which up to 1.3.0 the mod took it to be on every game (a player reported the mouse counted
+  in two places). The internal size is what a new GUI gives as the screen's size before its
+  first frame (seen: 1280 x 720, then 640 x 360), as Penman and Wand Editor read it; the mod
+  reads it each time the inventory opens and writes it in the log. Tried and measured with
+  the dev tools against squares the game was asked about, and not used: the mouse's world
+  position against the camera's (right at rest, up to 12 off while the screen shakes; it is
+  only the fallback on a build without the first function), and finding the mouse by asking
+  the game about squares (exact, but a square under the mouse takes the left click from the
+  game: no wand fires).
 - The game's cursor (a grey cross with a gap in its middle) is drawn over the mod's drawing,
   centred on the mouse position to the fraction of a pixel. Steam's screenshots show it only
   sometimes.
@@ -521,8 +519,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `settings_menu.lua` | The settings menu's "Reset all settings" and "Remove all favorites" buttons, and the settings carried over from 1.2.2 ("Hide unowned spells" and its shortcut). |
 | `own_rows.lua` | Text buttons closer together than a line of text is tall: between two rows of numbers, two lines, the boxes and the list, only what the mouse is on is a button, and a click selects one thing. |
 | `widgets.lua` | The mouse helpers: the edges of an area, the squares a hit area is made of, none of them answering during a grab; which parts of a line the list draws. |
-| `mouse_squares_closed.lua` | The GUI of the squares the mouse is looked for with has its frame started every frame, also with the inventory closed and on the pause screen. |
-| `mouse_position.lua` | Where the mouse is in interface pixels: found from the game's answer to whether it is on a square, exactly; off the screen; nothing asked about its position on the screen or in the world. |
+| `mouse_position.lua` | Where the mouse is in interface pixels: its position on the screen scaled by the game's internal size, read from a new GUI when the inventory opens (1280 x 720, 1920 x 1080, 1707 x 720, none given); from its place in the world on a build without that function. |
 | `page_list.lua` | Looking by hovering, selecting by clicking, a selected page that goes. |
 | `page_numbers.lua` | The areas of a line's page numbers. |
 | `row_icons.lua` | The card, name and first number of a line as one button. |
@@ -690,12 +687,9 @@ From 1.3.0:
 
 From 1.3.1:
 
-- [ ] The mouse found from the game's own answer to whether it is on a square: the star,
-  the panel's edges and title bar, the scroll bar and the search box's "x" answering where
-  the game's cursor is, the markers centred on it, also while the screen shakes; the
-  game's own inventory, the cards and the panel's buttons answering as before, with those
-  squares in front of them; a wand firing with the inventory closed, after it was open. On a game whose mouse position isn't in units of a 1280 x 720
-  screen (none here: the cause is read from a player's report, not seen): the same.
+- [ ] On a game whose internal size isn't 1280 x 720 (none here: the cause is read from a
+  player's report, and the size's reading from other mods' code): the star, the panel's
+  edges and title bar, the scroll bar and the markers answering where the game's cursor is.
 
 ## Ideas not built
 

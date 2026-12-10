@@ -1,50 +1,67 @@
--- Where the mouse is, in interface pixels (SB.mouse): found from the game's own answer to "is
--- the mouse on this square", the same on every game. Nothing is asked of the game about the
--- mouse's position on the screen (whose units differ between games: reported for 1.3.0, "the
--- game counts my cursor in two different places", the favourites' star answering at the second
--- only) or about its place in the world (off while the screen shakes).
+-- Where the mouse is, in interface pixels (SB.mouse): the game's report of its position on the
+-- screen, which is in units of the game's internal size, scaled to the interface. The internal
+-- size is 1280 x 720 unless a player changed it; it is what a new GUI gives as the screen's
+-- size before its first frame, read each time the inventory opens. Up to 1.3.0 it was taken to
+-- be 1280 x 720 on every game (reported: "the game counts my cursor in two different places",
+-- the favourites' star answering at the second only).
 dofile("tests/support/stubs.lua")
 dofile(MOD_ROOT .. "init.lua")
 dofile("tests/support/helpers.lua")
 local W = SB.widgets
--- the squares asked about in a frame
-local asked = 0
-local real_image = GuiImage
-function GuiImage(g, id, ...) if id >= W.ID.MOUSE and id < W.ID.MOUSE + 100 then asked = asked + 1 end; return real_image(g, id, ...) end
 local function is() return SB.mouse and (SB.mouse[1] .. ", " .. SB.mouse[2]) or "none" end
+local function near(a, b) return math.abs(a - b) < 0.001 end
 
 step(); inventory_open = true; step(3)
-check(SB.mouse[1] == -10000 and SB.mouse[2] == -10000, "the mouse never on the screen yet: far off (" .. is() .. ")")
-
-mouse_at_ui(300, 200); asked = 0; step()
-check(SB.mouse[1] == 300 and SB.mouse[2] == 200, "the mouse put at 300, 200 of the interface: found there exactly (" .. is() .. ")")
-check(asked > 15 and asked <= 100, "with " .. asked .. " squares asked about, each with an ID of its own")
-mouse_at_ui(123.5, 45.25); step()
-check(SB.mouse[1] == 123.5 and SB.mouse[2] == 45.25, "and at 123.5, 45.25 (" .. is() .. ")")
-mouse_at_ui(400.37, 17.99); step()
-check(SB.mouse[1] <= 400.37 and 400.37 - SB.mouse[1] < 1 / 32 and SB.mouse[2] <= 17.99 and 17.99 - SB.mouse[2] < 1 / 32,
-  "between the last squares' corners: less than 1/32 off (" .. is() .. ")")
-for _, p in ipairs({ { 0, 0 }, { 639.5, 359.5 }, { 0, 359 }, { 639, 0 } }) do
-  mouse_at_ui(p[1], p[2]); step()
-  check(SB.mouse[1] == p[1] and SB.mouse[2] == p[2], "in a corner of the screen: " .. is())
-end
-check(W.mouse_in(630, 0, 10, 10) and not W.mouse_in(0, 0, 10, 10), "an area there holds the mouse")
-
--- off the screen (a drag that leaves the window): still found; far further off: where it was last
-mouse_at_ui(-50, 2000); step()
-check(SB.mouse[1] == -50 and SB.mouse[2] == 2000, "the mouse off the screen: found there (" .. is() .. ")")
 mouse_at_ui(300, 200); step()
-mouse_at_ui(-5000, 200); step()
-check(SB.mouse[1] == 300 and SB.mouse[2] == 200, "more than 4096 off the screen: where it was last (" .. is() .. ")")
+check(SB.mouse[1] == 300 and SB.mouse[2] == 200, "the usual game: 600, 400 of 1280 x 720 is 300, 200 of 640 x 360 (" .. is() .. ")")
 
--- nothing else is asked: a game whose position on the screen is in other units, or without
--- these functions at all
-mouse_at_ui(210, 99)
-InputGetMousePosOnScreen = function() return 9999, 9999 end
-DEBUG_GetMouseWorld = function() return 9999, 9999 end
+-- a game with another internal size (read when the inventory opens): the game's cursor at
+-- 300, 200 of the interface is 900, 600 on the screen, which taken as of 1280 x 720 was
+-- 450, 300, the second place
+inventory_open = false; step(2)
+screen_units = { 1920, 1080 }
+inventory_open = true; step(3)
+mouse_at_ui(300, 200); step()
+check(mouse_screen[1] == 900 and mouse_screen[2] == 600, "(a screen of 1920 x 1080 units: the mouse at 900, 600)")
+check(SB.mouse[1] == 300 and SB.mouse[2] == 200, "another internal size: the mouse is where the game's cursor is (" .. is() .. ")")
+check(W.mouse_in(295, 195, 10, 10) and not W.mouse_in(445, 295, 10, 10), "an area there holds the mouse, and one at the second place doesn't")
+-- wider only, as guides for wide screens set it
+inventory_open = false; step(2)
+screen_units = { 1707, 720 }
+inventory_open = true; step(3)
+mouse_at_ui(500, 100); step()
+check(near(SB.mouse[1], 500) and near(SB.mouse[2], 100), "an internal size of 1707 x 720: the same (" .. is() .. ")")
+-- the size not given (0): taken as 1280 x 720
+inventory_open = false; step(2)
+screen_units = { 0, 0 }
+inventory_open = true; step(3)
+mouse_screen = { 600, 400 }; step()
+check(SB.mouse[1] == 300 and SB.mouse[2] == 200, "a new GUI giving no size: taken as 1280 x 720 (" .. is() .. ")")
+inventory_open = false; step(2)
+screen_units = { 1280, 720 }
+inventory_open = true; step(3)
+
+-- a build of the game without the function for the position on the screen: from the mouse's
+-- place in the world against the camera's. The game's view, 427 x 242 moved by -1 and -1, as
+-- measured in play with the camera at -196.92, 1394.94: the game's cursor at 475.33, 157.17
+-- with the mouse at -94.28, 1379.79 of the world, and at 639.83, 272 with it 212.389, 61.475
+-- from the camera
+InputGetMousePosOnScreen = nil
+mouse_at_ui(123, 45); step()
+check(SB.mouse[1] == 123 and SB.mouse[2] == 45, "without that function: from the mouse's place in the world (" .. is() .. ")")
+local game = { VIRTUAL_RESOLUTION_X = "427", VIRTUAL_RESOLUTION_Y = "242", VIRTUAL_RESOLUTION_OFFSET_X = "-1", VIRTUAL_RESOLUTION_OFFSET_Y = "-1" }
+function MagicNumbersGetValue(k) return game[k] end
+function GameGetCameraPos() return -196.92, 1394.94 end
+mouse_world = { -94.28, 1379.79 }; step()
+check(math.abs(SB.mouse[1] - 475.33) < 0.2 and math.abs(SB.mouse[2] - 157.17) < 0.2, "the game's view, as measured in play near the middle: " .. is())
+mouse_world = { -196.92 + 212.389, 1394.94 + 61.475 }; step()
+check(math.abs(SB.mouse[1] - 639.83) < 0.2 and math.abs(SB.mouse[2] - 272) < 0.2, "and at the right edge: " .. is())
+function GameGetCameraPos() return 0, 0 end
+mouse_world = { 40, -30 }
+game.VIRTUAL_RESOLUTION_X, game.VIRTUAL_RESOLUTION_Y = "854", "484"
 step()
-check(SB.mouse[1] == 210 and SB.mouse[2] == 99, "the position on the screen and the place in the world saying something else: not asked (" .. is() .. ")")
-InputGetMousePosOnScreen, DEBUG_GetMouseWorld, GameGetCameraPos = nil, nil, nil
-mouse_at_ui(211, 98); step()
-check(SB.mouse[1] == 211 and SB.mouse[2] == 98, "a game without those functions: the same (" .. is() .. ")")
+check(near(SB.mouse[1], (40 + 427 + 1) * 640 / 854) and near(SB.mouse[2], (-30 + 242 - 1) * 640 / 854), "a view twice as wide and tall: half the scale: " .. is())
+function MagicNumbersGetValue() return nil end
+step()
+check(near(SB.mouse[1], (40 + 213.5 + 1) * 640 / 427) and near(SB.mouse[2], (-30 + 121 - 1) * 640 / 427), "the game not saying its view: taken as 427 x 242, moved by -1 and -1: " .. is())
 print("\nall checks passed")

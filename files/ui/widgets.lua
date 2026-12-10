@@ -95,7 +95,6 @@ W.ID = {
 	STAR = 4000,                        -- + slot: the star in a slot's corner (a favourite spell)
 	LOCK = 5000,                        -- + slot: the lock in a slot's corner (a spell not unlocked yet)
 	FLIGHT = 3000,                      -- + 2 * n, + 1: a stored spell flying to where it went (flights.lua)
-	MOUSE = 8000,                       -- + 0..99: the squares the mouse is looked for with (draw.lua), in a GUI of their own
 	PAGE = 10000,                       -- + type * 1000 + page number
 }
 

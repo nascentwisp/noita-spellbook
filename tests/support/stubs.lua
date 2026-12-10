@@ -153,9 +153,18 @@ function GameGetWorldStateEntity() return WORLD end
 -- GUI: records widgets; scripted clicks target widgets by sprite or label.
 gui_log = {}
 click = nil -- { match = "bomb.png" or label, right = bool }
-function GuiCreate() return 1 end
-function GuiStartFrame() gui_log = {} end
-function GuiGetScreenDimensions() return 640, 360 end
+-- A GUI gives the screen's size in interface pixels (640 x 360) once its first frame has
+-- started, and before that the game's internal size, which the mouse's position on the screen
+-- is in units of (seen in play: 1280 x 720). A test may change screen_units.
+screen_units = { 1280, 720 }
+local guis, gui_started = 0, {}
+function GuiCreate() guis = guis + 1; return guis end
+function GuiDestroy(g) gui_started[g] = nil end
+function GuiStartFrame(g) if g then gui_started[g] = true end; gui_log = {} end
+function GuiGetScreenDimensions(g)
+  if g and not gui_started[g] then return screen_units[1], screen_units[2] end
+  return 640, 360
+end
 function GuiGetTextDimensions(g, s) return #s * 5, 9 end
 -- a colour set for the next widget is recorded on it as .color = { r, g, b }
 local next_color = nil
@@ -175,23 +184,14 @@ function GuiText(g, x, y, s, scale, font) next_options = {}; last_widget = { "te
 local function clicked(key, x, y)
   if click and click.match == key then local c = click; click = nil; return not c.right, c.right == true end
   if click and click.at_mouse and x then
-    local mx, my = mouse_screen[1] / 2, mouse_screen[2] / 2
+    local mx, my = mouse_screen[1] * 640 / screen_units[1], mouse_screen[2] * 360 / screen_units[2]
     if mx >= x and mx < x + GuiGetTextDimensions(nil, key) and my >= y and my < y + 12 then click = nil; return true, false end
   end
   return false, false
 end
 function GuiButton(g, id, x, y, label) last_widget = { "button", label, x, y, id, color = take_color(), z = take_z(), options = next_options }; next_options = {}; table.insert(gui_log, last_widget); return clicked(label, x, y) end
 -- (scale_y 0 means the same as scale, as in the game)
--- The squares the mod looks for the mouse with (IDs 8000 to 8099, in a GUI of their own): not
--- recorded. The game has the mouse on one that holds it, its edges included (seen in play);
--- the mouse is where mouse_at_ui put it.
-local function mouse_square(id, x, y, sx)
-  if id < 8000 or id > 8099 then return false end
-  next_options = {}; take_color(); take_z()
-  last_widget = { "mouse square", x = x, y = y, size = 18 * (sx or 1) }
-  return true
-end
-function GuiImage(g, id, x, y, s, a, sx, sy) if mouse_square(id, x, y, sx) then return end; next_options = {}; local c = take_color(); last_widget = { "image", s, x, y, a, id, color = c, z = take_z(), sx = sx or 1, sy = (sy == nil or sy == 0) and (sx or 1) or sy }; table.insert(gui_log, last_widget) end
+function GuiImage(g, id, x, y, s, a, sx, sy) next_options = {}; local c = take_color(); last_widget = { "image", s, x, y, a, id, color = c, z = take_z(), sx = sx or 1, sy = (sy == nil or sy == 0) and (sx or 1) or sy }; table.insert(gui_log, last_widget) end
 function GuiImageButton(g, id, x, y, t, s) next_options = {}; last_widget = { "imagebutton", s, x, y, id, z = take_z() }; table.insert(gui_log, last_widget); return clicked(s) end
 function GuiTooltip(g, t, d) table.insert(gui_log, { "tooltip", t, d }) end
 function GuiTextInput(g, id, x, y, text, w) last_widget = { "input", id, text, x = x, y = y, w = w, options = next_options, z = take_z() }; next_options = {}; table.insert(gui_log, last_widget); return text end
@@ -205,10 +205,6 @@ hover_pattern = nil
 hover_ids = nil
 last_widget = nil
 function GuiGetPreviousWidgetInfo()
-  if last_widget and last_widget[1] == "mouse square" then
-    local w, mx, my = last_widget, mouse_screen[1] / 2, mouse_screen[2] / 2
-    return false, false, (mx >= w.x and mx <= w.x + w.size and my >= w.y and my <= w.y + w.size)
-  end
   -- (the game reports a text input about 3.5 wider than it draws it)
   if last_widget and last_widget[1] == "input" then return false, false, hover_input, last_widget.x, last_widget.y + input_reported_dy, last_widget.w + 3.5, input_reported_h end
   -- hover_ids = { [id] = true }: the images with these IDs (the game counts both of two images
@@ -262,10 +258,10 @@ function EntityGetWithTag(t)
 end
 
 
--- The mouse: mouse_at_ui(x, y) places it at UI pixels, which is where the game then has it
--- for the squares the mod looks for it with (see mouse_square) and for click = { at_mouse }.
--- Kept as its position on the screen in units of a 1280 x 720 screen, and in world
--- coordinates (camera at 0,0, a view 320 x 180): the mod asks for neither.
+-- The mouse: on the screen, in units of the game's internal size (screen_units, 1280 x 720),
+-- as the game reports it, and in world coordinates (camera at 0,0; a view 320 x 180 here, so
+-- that the scale to the interface's 640 is 2 and nothing is rounded); mouse_at_ui(x, y) places
+-- it at UI pixels.
 mouse_screen = { -20000, -20000 }
 function InputGetMousePosOnScreen() return mouse_screen[1], mouse_screen[2] end
 mouse_world = { -10000, -10000 }
@@ -274,6 +270,6 @@ function GameGetCameraPos() return 0, 0 end
 local magic = { VIRTUAL_RESOLUTION_X = 320, VIRTUAL_RESOLUTION_Y = 180, VIRTUAL_RESOLUTION_OFFSET_X = -1, VIRTUAL_RESOLUTION_OFFSET_Y = -1 }
 function MagicNumbersGetValue(k) return magic[k] end
 function mouse_at_ui(x, y)
-  mouse_screen = { x * 2, y * 2 }
+  mouse_screen = { x * screen_units[1] / 640, y * screen_units[2] / 360 }
   mouse_world = { x / 2 - 160 - 1, y / 2 - 90 + 1 }
 end

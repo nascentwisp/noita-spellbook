@@ -20,9 +20,9 @@ check(near(SB.mouse[1], 123) and near(SB.mouse[2], 45), "from the mouse's place 
 local wx, wy = DEBUG_GetMouseWorld()
 function MagicNumbersGetValue(k) return k == "VIRTUAL_RESOLUTION_X" and "854" or "484" end
 step()
-check(near(SB.mouse[1], wx / 854 * 640 + 320) and near(SB.mouse[2], wy / 484 * 360 + 180), "with a view twice as wide and tall: half as far from the middle")
--- and 427 x 242 when it doesn't say
+check(near(SB.mouse[1], wx / 854 * 640 + 320) and near(SB.mouse[2], wy / 854 * 640 + 180), "with a view twice as wide: half as far from the middle, across and down")
+-- and 427 wide when it doesn't say
 function MagicNumbersGetValue() return nil end
 step()
-check(near(SB.mouse[1], 123) and near(SB.mouse[2], 45), "the game not saying its view's size: taken as 427 x 242")
+check(near(SB.mouse[1], 123) and near(SB.mouse[2], 45), "the game not saying its view's size: taken as 427 wide")
 print("\nall checks passed")

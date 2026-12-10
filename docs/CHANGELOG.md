@@ -8,6 +8,11 @@ start of each session's log. Each release has a heading here, newest first, and 
 
 Not released yet.
 
+- Fixed: on some games the mouse was taken to be in a second place, away from the game's
+  cursor, and the favorites' star, the panel's edges, its title bar and the scroll bar only
+  answered there. The spellbook now notices when its reading of the mouse doesn't match the
+  game's and uses the game's.
+
 ## 1.3.0
 
 - The search box is now "Filter by name": while it has text, every chapter holds only the

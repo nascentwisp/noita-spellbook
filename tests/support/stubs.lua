@@ -253,12 +253,12 @@ end
 -- world coordinates (camera at 0,0); mouse_at_ui(x, y) places it at UI pixels.
 mouse_screen = { -20000, -20000 }
 function InputGetMousePosOnScreen() return mouse_screen[1], mouse_screen[2] end
-mouse_world = { -10000, -10000 }
+mouse_world = { (-10000 - 320) * 427 / 640, (-10000 - 180) * 427 / 640 }
 function DEBUG_GetMouseWorld() return mouse_world[1], mouse_world[2] end
 function GameGetCameraPos() return 0, 0 end
 local magic = { VIRTUAL_RESOLUTION_X = 427, VIRTUAL_RESOLUTION_Y = 242 }
 function MagicNumbersGetValue(k) return magic[k] end
 function mouse_at_ui(x, y)
   mouse_screen = { x * 2, y * 2 }
-  mouse_world = { (x - 320) * 427 / 640, (y - 180) * 242 / 360 }
+  mouse_world = { (x - 320) * 427 / 640, (y - 180) * 427 / 640 }
 end

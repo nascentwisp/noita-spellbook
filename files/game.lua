@@ -253,5 +253,5 @@ function SB.paused_frame()
 		SB.run_frame()
 	elseif gui ~= nil then
 		GuiStartFrame(gui)
-		end
+	end
 end

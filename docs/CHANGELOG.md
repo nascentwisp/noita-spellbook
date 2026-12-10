@@ -6,8 +6,6 @@ start of each session's log. Each release has a heading here, newest first, and 
 
 ## 1.3.1
 
-Not released yet.
-
 - Fixed: on a game whose internal size was changed in config.xml (for a wide screen, for
   example) the mouse was taken to be in a second place, away from the game's cursor, and the
   favorites' star, the panel's edges, its title bar and the scroll bar only answered there.

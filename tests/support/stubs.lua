@@ -262,10 +262,10 @@ function EntityGetWithTag(t)
 end
 
 
--- The mouse: on the screen, in units of a 1280 x 720 screen (as the game reports it), and in
--- world coordinates (camera at 0,0); mouse_at_ui(x, y) places it at UI pixels. The world view
--- here is 320 x 180 (the game's is 427 x 242, tried in mouse_position.lua), so that the scale
--- to the interface's 640 is 2 and a test's mouse is exactly where it was put, with no rounding.
+-- The mouse: mouse_at_ui(x, y) places it at UI pixels, which is where the game then has it
+-- for the squares the mod looks for it with (see mouse_square) and for click = { at_mouse }.
+-- Kept as its position on the screen in units of a 1280 x 720 screen, and in world
+-- coordinates (camera at 0,0, a view 320 x 180): the mod asks for neither.
 mouse_screen = { -20000, -20000 }
 function InputGetMousePosOnScreen() return mouse_screen[1], mouse_screen[2] end
 mouse_world = { -10000, -10000 }

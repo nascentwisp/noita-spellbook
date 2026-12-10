@@ -414,7 +414,8 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   1279.67 at the right edge of a window 3840 wide): 1280 x 720 unless a player changed it,
   which up to 1.3.0 the mod took it to be on every game (a player reported the mouse counted
   in two places). The internal size is what a new GUI gives as the screen's size before its
-  first frame (seen: 1280 x 720, then 640 x 360), as Penman and Wand Editor read it; the mod
+  first frame (seen: 1280 x 720, then 640 x 360; and 1707 x 720, then 960 x 405, with the
+  width changed), as Penman and Wand Editor read it; the mod
   reads it each time the inventory opens and writes it in the log. Tried and measured with
   the dev tools against squares the game was asked about, and not used: the mouse's world
   position against the camera's (right at rest, up to 12 off while the screen shakes; it is
@@ -687,9 +688,11 @@ From 1.3.0:
 
 From 1.3.1:
 
-- [ ] On a game whose internal size isn't 1280 x 720 (none here: the cause is read from a
-  player's report, and the size's reading from other mods' code): the star, the panel's
-  edges and title bar, the scroll bar and the markers answering where the game's cursor is.
+- [ ] On a game whose internal size isn't 1280 x 720: the star, the panel's edges and title
+  bar, the scroll bar and the markers answering where the game's cursor is. (Measured with
+  the internal width at 1707, the interface then 960 x 405: a square drawn at the mouse's
+  position as the mod has it was under the mouse in 19092 of 19092 frames, one at the
+  position taken as of 1280 x 720 in 7566.)
 
 ## Ideas not built
 

@@ -408,18 +408,15 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   non-interactive and reads the keys itself with `InputIsKeyDown` (SDL scancodes). Setting
   `ControlsComponent.enabled` to false stops the game's keys while typing; the game's GUI may
   then not follow the mouse, so any left click gives the keyboard back.
-- The mouse position in interface pixels is `InputGetMousePosOnScreen()`, which is in units of
-  a 1280 x 720 screen whatever the window's size (seen: 1279.67 at the right edge of a window
-  3840 wide), scaled to `GuiGetScreenDimensions`. Not on every game: a player reported the
-  mouse counted in two places, which other units give (the mod EZMouse has a setting for
-  them). The mouse's world position relative to the camera, scaled by the interface's width
-  over `VIRTUAL_RESOLUTION_X` across and down (the view is 240 world pixels tall, not the 242
-  of `VIRTUAL_RESOLUTION_Y`), doesn't depend on those units but is less exact (seen: 1.5
-  interface pixels off a quarter of the screen from its middle). So it checks the first:
-  where the two are more than 6 apart for 10 frames running, with the camera at rest and
-  the mouse on the screen, it is used from then on until the game is started again
-  (`mouse_ui` in files/ui/draw.lua, with a line in the log). It is also the fallback on a
-  build without the first function.
+- The mouse position in interface pixels is worked out from the mouse's place in the world
+  (`DEBUG_GetMouseWorld`) against the camera's: `VIRTUAL_RESOLUTION_X` world pixels across
+  the interface's width, the same scale down, the camera in the middle of a view
+  `VIRTUAL_RESOLUTION_X` by `_Y` moved by `VIRTUAL_RESOLUTION_OFFSET_X` and `_Y` (`mouse_ui`
+  in files/ui/draw.lua, which has what was measured). The same on every game, chosen in
+  play. `InputGetMousePosOnScreen()` is not used: it is in units of a 1280 x 720 screen on
+  most games (seen: 1279.67 at the right edge of a window 3840 wide) but not on all (a
+  player reported the mouse counted in two places; the mod EZMouse has a setting for the
+  units).
 - The game's cursor (a grey cross with a gap in its middle) is drawn over the mod's drawing,
   centred on the mouse position to the fraction of a pixel. Steam's screenshots show it only
   sometimes.
@@ -518,8 +515,8 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `settings_menu.lua` | The settings menu's "Reset all settings" and "Remove all favorites" buttons, and the settings carried over from 1.2.2 ("Hide unowned spells" and its shortcut). |
 | `own_rows.lua` | Text buttons closer together than a line of text is tall: between two rows of numbers, two lines, the boxes and the list, only what the mouse is on is a button, and a click selects one thing. |
 | `widgets.lua` | The mouse helpers: the edges of an area, the squares a hit area is made of, none of them answering during a grab; which parts of a line the list draws. |
-| `mouse_position.lua` | Where the mouse is in interface pixels: from its place on the screen, or from its place in the world where the game has no function for the first. |
-| `mouse_units.lua` | A screen whose units aren't 1280 x 720: the mouse's place in the world is used once the two are seen far apart; not while the camera moves or the mouse is off the screen. |
+| `mouse_position.lua` | Where the mouse is in interface pixels: from its place in the world, with the game's view as measured in play. |
+| `mouse_units.lua` | The mouse's position on the screen isn't used: a screen whose units aren't 1280 x 720, and a game without that function. |
 | `page_list.lua` | Looking by hovering, selecting by clicking, a selected page that goes. |
 | `page_numbers.lua` | The areas of a line's page numbers. |
 | `row_icons.lua` | The card, name and first number of a line as one button. |
@@ -687,10 +684,11 @@ From 1.3.0:
 
 From 1.3.1:
 
-- [ ] On a game whose mouse position isn't in units of a 1280 x 720 screen (none here: the
-  cause is read from a player's report, not seen): the star, the panel's edges and title
-  bar, the scroll bar and the markers answering where the game's cursor is. On the usual
-  screen: nothing changed, the markers still centred on the cursor.
+- [ ] The mouse worked out from its place in the world: the star, the panel's edges and
+  title bar, the scroll bar and the search box's "x" answering where the game's cursor is,
+  the markers centred on it, also while the camera moves. On a game whose mouse position
+  isn't in units of a 1280 x 720 screen (none here: the cause is read from a player's
+  report, not seen): the same.
 
 ## Ideas not built
 

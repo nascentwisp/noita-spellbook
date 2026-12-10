@@ -250,15 +250,17 @@ end
 
 
 -- The mouse: on the screen, in units of a 1280 x 720 screen (as the game reports it), and in
--- world coordinates (camera at 0,0); mouse_at_ui(x, y) places it at UI pixels.
+-- world coordinates (camera at 0,0); mouse_at_ui(x, y) places it at UI pixels. The world view
+-- here is 320 x 180 (the game's is 427 x 242, tried in mouse_position.lua), so that the scale
+-- to the interface's 640 is 2 and a test's mouse is exactly where it was put, with no rounding.
 mouse_screen = { -20000, -20000 }
 function InputGetMousePosOnScreen() return mouse_screen[1], mouse_screen[2] end
-mouse_world = { (-10000 - 320) * 427 / 640, (-10000 - 180) * 427 / 640 }
+mouse_world = { -10000, -10000 }
 function DEBUG_GetMouseWorld() return mouse_world[1], mouse_world[2] end
 function GameGetCameraPos() return 0, 0 end
-local magic = { VIRTUAL_RESOLUTION_X = 427, VIRTUAL_RESOLUTION_Y = 242 }
+local magic = { VIRTUAL_RESOLUTION_X = 320, VIRTUAL_RESOLUTION_Y = 180, VIRTUAL_RESOLUTION_OFFSET_X = -1, VIRTUAL_RESOLUTION_OFFSET_Y = -1 }
 function MagicNumbersGetValue(k) return magic[k] end
 function mouse_at_ui(x, y)
   mouse_screen = { x * 2, y * 2 }
-  mouse_world = { (x - 320) * 427 / 640, (y - 180) * 427 / 640 }
+  mouse_world = { x / 2 - 160 - 1, y / 2 - 90 + 1 }
 end

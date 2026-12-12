@@ -115,16 +115,19 @@ end
 --     the others become unlimited;
 --   * the perk removed (the game's perk remover): every limited-uses spell gets its full uses,
 --     the unlimited copies too;
---   * and whenever such a copy is found (stored later, or a run loaded): with the perk a
---     limited copy becomes unlimited, without it an unlimited copy of a limited-uses spell gets
---     its full uses (the game gives such a card its full uses when it comes into the
---     inventory, so it couldn't be shown).
+--   * and with the perk, whenever a limited copy is found (stored later, or a run loaded), it
+--     becomes unlimited.
+-- Without the perk an unlimited copy is kept as it is, whatever the spell list says of its uses:
+-- the perk is not the only thing that makes one (a mod can stop the game limiting any spell,
+-- and the spell list still has the numbers). Up to 1.3.2 such a copy was given its full uses.
+-- If the game gives a card placed for it a number of uses, that copy is stored again as what
+-- the card says (SB.reconcile).
 -- With the inventory open the row is emptied and refilled, so this waits while a mouse button
 -- is held. Returns true if anything changed.
 local function apply_unlimited_spells(player, snap, open, held)
 	local on = SB.unlimited_spells()
 	local turned = on ~= SB.perk_on
-	local stale = (on and #SB.limited_groups() > 0) or (not on and #SB.unlimited_limited_groups() > 0)
+	local stale = on and #SB.limited_groups() > 0
 	if held or not (turned or stale) then return false end
 	SB.perk_on = on
 	SB.set_run_value(PERK_KEY, on and "1" or "0")
@@ -135,7 +138,7 @@ local function apply_unlimited_spells(player, snap, open, held)
 		if on then
 			SB.log("Unlimited spells" .. (turned and " taken: " or ": ") .. SB.make_unlimited() .. " groups made unlimited")
 		else
-			SB.log("Unlimited spells" .. (turned and " removed: " or " not on: ") .. SB.make_limited() .. " unlimited groups given their full uses")
+			SB.log("Unlimited spells removed: " .. SB.make_limited() .. " unlimited groups given their full uses")
 		end
 	end
 	-- (with the inventory closed the row is empty, and stays so: only the groups change)

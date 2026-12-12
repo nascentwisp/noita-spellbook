@@ -181,8 +181,9 @@ only reworded goes in the first alone.
   (`SB.reset_row_uses`) and are then replaced. The perk taken: the spells it leaves limited are
   refilled and the others made unlimited (`SB.make_unlimited`), as are limited copies stored
   later. The perk removed: every limited-uses spell is at its full uses, the unlimited copies
-  too (`SB.make_limited`); without the perk no copy of a limited-uses spell is kept as
-  unlimited. The perk's state last acted on (`SB.perk_on`) is saved with the run.
+  too (`SB.make_limited`), then and only then: an unlimited copy stored without the perk is
+  kept as its card says (another mod can make one, see "What the code relies on"). The perk's
+  state last acted on (`SB.perk_on`) is saved with the run.
 - **The player entity replaced** (polymorph): the record of reps is dropped and the new row is
   taken over as at load (`SB.take_over_row`).
 - **Mouse.** Buttons and the wheel are read once a frame into `SB.buttons`. A left press on a
@@ -401,7 +402,13 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   play): when the perk is removed, an unlimited copy in a wand has its full uses at once; one
   lying on the ground stays unlimited, and has its full uses once it is picked up (the log
   had it arrive in the row with them). A card the spellbook puts in the row as unlimited
-  reads its full uses a frame later.
+  reads its full uses a frame later, and its copy is then stored again as what the card says.
+- The spell list's `max_uses` isn't always what the game goes by. The Workshop mod "Unlimited
+  Spells" (read on its Workshop page and in its comments, not tried in play) comments out
+  the line of `gun.lua` that hands a spell's `max_uses` to the game, so the game makes every
+  card unlimited, with no perk taken, while `gun_actions.lua` still has the numbers. So the
+  spellbook never gives an unlimited copy uses on the list's word: a player with that mod
+  reported spells coming out of the spellbook limited (1.3.2).
 - Wands can be edited while a level is above 0: a Holy Mountain (an entity tagged
   `workshop_aabb` with a `HitboxComponent`) counts 1, each `EDIT_WANDS_EVERYWHERE` effect adds 1
   and each `NO_WAND_EDITING` takes 1 away. (That is how the game is understood to combine
@@ -552,6 +559,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `refresher_script.lua` | The file appended to the game's refresher script: the game's own function still runs, the player's pickup is signalled, and the spellbook refills. |
 | `inventory_pause.lua` | The game set to pause while the inventory is open: the spellbook runs from the paused frames; on the pause screen it doesn't. |
 | `unlimited.lua` | The Unlimited spells perk. |
+| `unlimited_by_mod.lua` | A spell another mod made unlimited, with no perk taken: it stays unlimited stored, taken out, picked up, after a refresher and a load; a card the game itself gives uses is followed. |
 | `perk_taken_and_removed.lua` | The Unlimited spells perk taken and removed, over and over: the same uses each time, every copy counted once. |
 | `new_player.lua` | A replaced player entity. |
 | `debug_log.lua` | The log: kept, capped, shown in the settings. |
@@ -708,6 +716,11 @@ From 1.3.2:
 
 - [ ] A spell stored while "Favorites only" or the filter box's text leaves it off the pages,
   then a save and quit: the run loads with the spellbook's spells and its perks' records.
+
+From 1.3.3:
+
+- [ ] With the Workshop mod "Unlimited Spells": a spell put into the spellbook stays
+  unlimited, also when it is put back into a wand, and after a save and quit.
 
 ## Ideas not built
 

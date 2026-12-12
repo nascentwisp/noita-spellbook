@@ -12,7 +12,8 @@
 --     frame later.
 -- The spellbook's copies are counts, so the same is done to its groups: on taking, the ones the
 -- perk leaves limited are refilled; on removing, every limited-uses spell is at full uses, the
--- unlimited copies too. Without the perk no copy of a limited-uses spell is kept as unlimited.
+-- unlimited copies too. A copy that arrives unlimited afterwards is kept as its card says
+-- (tests/unlimited_by_mod.lua).
 dofile("tests/support/stubs.lua")
 EXTRA_ACTIONS = {
   { id = "HOLE", name = "Hole", sprite = "hole.png", type = 0, max_uses = 3, never_unlimited = true },
@@ -105,10 +106,10 @@ remove(); step(3)
 check(uses_of("BOMB") == "3x8" and uses_of("HOLE") == "3x11" and row_str() == "", "removed with the inventory closed: " .. both())
 check(where("BOMB").total == 8 and where("HOLE").total == 11, "every copy counted once")
 
--- Without the perk, an unlimited copy of a limited-uses spell isn't kept as unlimited --------
--- (one that stayed unlimited in a wand when the perk was removed, stored afterwards)
-world_pickup("BOMB", -1); step(4)
-check(uses_of("BOMB") == "3x9" and not group("BOMB", -1), "an unlimited Bomb stored without the perk: at full uses: " .. uses_of("BOMB"))
+-- Without the perk, a Bomb left unlimited on the ground has its full uses once it is picked up:
+-- the game's doing, so the card arrives with them
+world_pickup("BOMB", 3); step(4)
+check(uses_of("BOMB") == "3x9" and not group("BOMB", -1), "a Bomb picked up without the perk: with the others at full uses: " .. uses_of("BOMB"))
 check(group("LIGHT_BULLET", -1) and group("LIGHT_BULLET", -1).count == 1, "(a spell with no limit is as it was)")
 
 -- The perk's state last acted on is kept with the run: taken during a drag and saved, the

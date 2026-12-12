@@ -202,7 +202,7 @@ function SB.set_controls(player, on)
 	-- on then.
 	local still_to_do = on and not SB.inventory2(player)
 	local off = (not on) or still_to_do
-	GlobalsSetValue(CONTROLS_KEY, off and "1" or "")
+	SB.set_run_value(CONTROLS_KEY, off and "1" or "")
 	SB.controls_off = off
 	SB.log("controls " .. (on and "on" or "off") .. " (search box)" .. (still_to_do and ", again when the player is back" or ""))
 end

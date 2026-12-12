@@ -8,6 +8,11 @@ start of each session's log. Each release has a heading here, newest first, and 
 
 Not released yet.
 
+- Fixed: a spell stored while the filter box's text or "Favorites only" left it off the pages
+  broke the run's save. After a save and quit the run came back without the spellbook's
+  spells, and without some of the game's own records of the run (the perks picked among
+  them). In 1.3.0 and 1.3.1, while "Keep a log" was on, as it is unless turned off.
+
 ## 1.3.1
 
 - Fixed: on a game whose internal size was changed in config.xml (for a wide screen, for

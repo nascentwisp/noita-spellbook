@@ -37,7 +37,7 @@ function SB.store(id, uses, how)
 	if key and SB.follow_stored() then SB.selected = key end
 	local where
 	if not key then
-		where = "on no page (the search box's text or \"Favorites only\" leaves it out)"
+		where = "on no page (the search box's text or 'Favorites only' leaves it out)"
 	elseif key == SB.selected then
 		where = "on " .. SB.page(key).name
 	else

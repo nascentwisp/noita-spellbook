@@ -27,11 +27,11 @@ function SB.prepare(player)
 	local done = GlobalsGetValue(REFRESH_DONE_KEY, "")
 	if done == "" then done = GlobalsGetValue(SB.REFRESH_KEY, "") elseif done == "-" then done = "" end
 	SB.last_refresh = done
-	GlobalsSetValue(REFRESH_DONE_KEY, done ~= "" and done or "-")
+	SB.set_run_value(REFRESH_DONE_KEY, done ~= "" and done or "-")
 	-- (not there at all: a run saved before this was kept; the perk is taken as it is now)
 	local perk = GlobalsGetValue(PERK_KEY, "")
 	if perk == "" then SB.perk_on = SB.unlimited_spells() else SB.perk_on = perk == "1" end
-	GlobalsSetValue(PERK_KEY, SB.perk_on and "1" or "0")
+	SB.set_run_value(PERK_KEY, SB.perk_on and "1" or "0")
 	SB.player = player
 	SB.take_over_row(player)
 	SB.save()
@@ -53,7 +53,7 @@ end
 -- The player entity was replaced (polymorph and back). The spellbook's cards in the old row are
 -- gone; the new row holds copies of them, which are already counted.
 function SB.player_changed(player)
-	SB.log("player entity changed: " .. tostring(SB.player) .. " -> " .. tostring(player))
+	SB.log("player entity changed: " .. tostring(SB.player) .. " to " .. tostring(player))
 	SB.player = player
 	SB.inventory_closed(player)
 	SB.take_over_row(player)
@@ -127,7 +127,7 @@ local function apply_unlimited_spells(player, snap, open, held)
 	local stale = (on and #SB.limited_groups() > 0) or (not on and #SB.unlimited_limited_groups() > 0)
 	if held or not (turned or stale) then return false end
 	SB.perk_on = on
-	GlobalsSetValue(PERK_KEY, on and "1" or "0")
+	SB.set_run_value(PERK_KEY, on and "1" or "0")
 	SB.reset_row_uses(snap)
 	local function change()
 		-- (taken or removed: the game refills what stays limited)
@@ -150,7 +150,7 @@ local function apply_refresher(snap, was_open, held)
 	local request = GlobalsGetValue(SB.REFRESH_KEY, "")
 	if request == SB.last_refresh or (was_open and held) then return false end
 	SB.last_refresh = request
-	GlobalsSetValue(REFRESH_DONE_KEY, request)
+	SB.set_run_value(REFRESH_DONE_KEY, request)
 	if was_open then
 		-- the game refills the cards in the row as well
 		SB.reset_row_uses(snap)

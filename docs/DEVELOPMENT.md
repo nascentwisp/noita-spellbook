@@ -144,7 +144,8 @@ only reworded goes in the first alone.
 - **Saved** in the run's global values: `spellbank2_stacks` (`ID#uses=count;...`),
   `spellbank2_selected`, `spellbank2_line_pages` (`type:number;...`), and the log,
   `spellbank2_debug_log`. The keys keep the mod's old name
-  so older runs still load.
+  so older runs still load. Every value is written with `SB.set_run_value`, which keeps out
+  the characters the save file can't hold (see The save, below): write no run value without it.
 
 ## The sync
 
@@ -333,6 +334,17 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   folder: "This file can't access other files from this or other mods in all circumstances").
   So `settings.lua` must not load any of the mod's files; it may load the game's
   (`data/...`). `tests/version.lua` loads it with the mod's files not to be found.
+
+**The save**
+
+- The game writes the run's values (`GlobalsSetValue`) into the save's `world_state.xml` as
+  they are, in the order of their keys, and reads the file back only up to a value with a
+  double quote in it. That value and all that follows it in the file are gone from the
+  loaded run: the values after it, and the run's flags, the perks picked among them. Seen
+  after a log line that quoted a name: the spellbook's spells were gone, with the game's
+  `visited_biomes` and the flags `PERK_PICKED_...`; the values before the log were there.
+- Whether the game reads back `<`, `>` or `&` in a value isn't known: none has been in one.
+  `SB.set_run_value` keeps all four out.
 
 **Other mods' entities**
 
@@ -534,6 +546,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `panel_options.lua` | The title bar's button that hides and shows the search box and the boxes: the panel shorter by their part, the height kept, the filter still applied, the setting and its shortcut, the button while the panel is collapsed, each padding; its area and the arrow's meeting, with the mouse on one only. |
 | `shortcuts.lua` | Keyboard shortcuts: setting a key, and each shortcut; none with the inventory closed. |
 | `saves.lua` | Loading, a save with the inventory open, the refresher. |
+| `save_file.lua` | No value the run saves holds a double quote, `<`, `>` or `&`, whatever is logged; a spell stored off the pages, then a save and quit as the game does it: the spells are still there. |
 | `refresher_script.lua` | The file appended to the game's refresher script: the game's own function still runs, the player's pickup is signalled, and the spellbook refills. |
 | `inventory_pause.lua` | The game set to pause while the inventory is open: the spellbook runs from the paused frames; on the pause screen it doesn't. |
 | `unlimited.lua` | The Unlimited spells perk. |
@@ -688,6 +701,11 @@ From 1.3.0:
 - [ ] With Goki's Things: its Compressed Spells and Red and Green Magic keeping what they
   hold while unmanaged, under the names they have there. (A player reported Blue Magic
   keeping its data when moved and after a reload, in 1.3.0.)
+
+From 1.3.2:
+
+- [ ] A spell stored while "Favorites only" or the filter box's text leaves it off the pages,
+  then a save and quit: the run loads with the spellbook's spells and its perks' records.
 
 ## Ideas not built
 

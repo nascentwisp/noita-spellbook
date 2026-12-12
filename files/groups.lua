@@ -119,13 +119,13 @@ function SB.save()
 		parts[#parts + 1] = string.format("%s#%d=%d", g.id, g.uses, g.count)
 	end
 	table.sort(parts)
-	GlobalsSetValue(K_GROUPS, table.concat(parts, ";"))
+	SB.set_run_value(K_GROUPS, table.concat(parts, ";"))
 	SB.keep_line_page()
-	GlobalsSetValue(K_SELECTED, SB.selected or "")
+	SB.set_run_value(K_SELECTED, SB.selected or "")
 	local kept = {}
 	for t, n in pairs(SB.line_page) do kept[#kept + 1] = SB.page_key(t, n) end
 	table.sort(kept)
-	GlobalsSetValue(K_LINE_PAGES, table.concat(kept, ";"))
+	SB.set_run_value(K_LINE_PAGES, table.concat(kept, ";"))
 end
 
 function SB.load()

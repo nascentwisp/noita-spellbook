@@ -21,6 +21,19 @@ globals, settings, printed = {}, {}, {}
 settings["spellbook.show_unowned"] = false
 function GlobalsSetValue(k, v) globals[k] = v end
 function GlobalsGetValue(k, d) local v = globals[k]; if v == nil then return d end; return v end
+-- A save and quit, and the game opened again, as seen in play: the game writes the run's values
+-- into the save's world_state.xml in the order of their keys, as they are, and reading it back
+-- stops at a value with a double quote in it: that value and every value after it are gone.
+function save_and_reopen()
+  local keys = {}
+  for k in pairs(globals) do keys[#keys + 1] = k end
+  table.sort(keys)
+  local lost = false
+  for _, k in ipairs(keys) do
+    if string.find(globals[k], '"', 1, true) then lost = true end
+    if lost then globals[k] = nil end
+  end
+end
 function ModSettingGet(k) return settings[k] end
 function ModLuaFileAppend() end
 -- (the two perk names the wand-editing messages use, as the game has them in English)

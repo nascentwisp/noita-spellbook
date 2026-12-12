@@ -149,6 +149,18 @@ function SB.answer_names_asked()
 	SB.set_setting("unmanaged_names", table.concat(out, "\n"))
 end
 
+-- The run's values -----------------------------------------------------------------------
+-- The game writes the run's values into the save's world_state.xml as they are, and reads the
+-- file back only up to a value with a double quote in it: that value and all that comes after
+-- it in the file (the values after it, the run's flags, the perks picked among them) are gone
+-- from the run when it is loaded. Seen in play, with a log line that quoted a name: the
+-- spellbook came back empty. So every value the mod saves is written here, without a double
+-- quote, and without <, > and &, which nothing shows the game to read back either.
+local UNSAFE = { ['"'] = "'", ["<"] = "(", [">"] = ")", ["&"] = "+" }
+function SB.set_run_value(key, value)
+	GlobalsSetValue(key, (string.gsub(tostring(value), '["<>&]', UNSAFE)))
+end
+
 -- The log ---------------------------------------------------------------------------------
 -- What the spellbook does, kept while the mod setting "Keep a log" is on (as it is to begin with),
 -- so a problem can be reported with what led to it. The normal game (noita.exe) doesn't write
@@ -200,7 +212,7 @@ end
 function SB.flush_log()
 	if not SB.log_dirty then return end
 	SB.log_dirty = false
-	GlobalsSetValue(LOG_KEY, table.concat(SB.log_lines, "\n"))
+	SB.set_run_value(LOG_KEY, table.concat(SB.log_lines, "\n"))
 end
 
 -- Hands the log's newest lines to the mod settings menu (the hidden setting "log_view"), under a

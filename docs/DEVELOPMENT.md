@@ -487,7 +487,9 @@ recorded in `gui_log`. `helpers.lua` has the shared helpers, among them `load_se
 which loads `settings.lua` as the settings menu does for a Workshop subscriber. `game_sizes.lua`
 gives a test the panel as the game lays it out: the game's own text widths and its number of
 spells of each type. `text.lua` is the wording the tests run on, and `font.lua` the game's
-letter widths (see Text).
+letter widths (see Text). In every test the stand-in fails a run value, or a value written
+into an entity, that holds a character the save file can't (`saveable` in `stubs.lua`; see
+The save).
 
 `step()` runs a frame (`step_paused()` one while the game is paused), and checks one thing on
 every frame of every test: a frame that changed what the spellbook holds has saved it.
@@ -546,7 +548,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `panel_options.lua` | The title bar's button that hides and shows the search box and the boxes: the panel shorter by their part, the height kept, the filter still applied, the setting and its shortcut, the button while the panel is collapsed, each padding; its area and the arrow's meeting, with the mouse on one only. |
 | `shortcuts.lua` | Keyboard shortcuts: setting a key, and each shortcut; none with the inventory closed. |
 | `saves.lua` | Loading, a save with the inventory open, the refresher. |
-| `save_file.lua` | No value the run saves holds a double quote, `<`, `>` or `&`, whatever is logged; a spell stored off the pages, then a save and quit as the game does it: the spells are still there. |
+| `save_file.lua` | The stand-in refusing a value the save file can't hold; the mod's files writing run values only through `SB.set_run_value`; whatever is logged saved without a double quote, `<`, `>` or `&`; a spell stored off the pages, then a save and quit as the game does it: the spells are still there. |
 | `refresher_script.lua` | The file appended to the game's refresher script: the game's own function still runs, the player's pickup is signalled, and the spellbook refills. |
 | `inventory_pause.lua` | The game set to pause while the inventory is open: the spellbook runs from the paused frames; on the pause screen it doesn't. |
 | `unlimited.lua` | The Unlimited spells perk. |

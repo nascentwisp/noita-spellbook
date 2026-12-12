@@ -19,7 +19,17 @@ globals, settings, printed = {}, {}, {}
 -- most tests are about the spells you own: "Show unowned" unticked (tests/merge_categories.lua
 -- tests the defaults: categories, and unowned spells shown)
 settings["spellbook.show_unowned"] = false
-function GlobalsSetValue(k, v) globals[k] = v end
+-- What the mod hands the game to save, in every test: the run's values (world_state.xml) and
+-- what it writes into entities (player.xml). The game writes them into the save as they are,
+-- and a double quote in one loses the rest of the file when it is read back (save_and_reopen,
+-- below); <, > and & aren't known to be read back either. So writing one fails the test.
+function saveable(what, v)
+  if type(v) == "table" then for _, x in pairs(v) do saveable(what, x) end end
+  if type(v) == "string" and string.find(v, '["<>&]') then
+    error("FAIL: " .. what .. " written with a character the save file can't hold: " .. v, 3)
+  end
+end
+function GlobalsSetValue(k, v) saveable("the run's value " .. k, v); globals[k] = v end
 function GlobalsGetValue(k, d) local v = globals[k]; if v == nil then return d end; return v end
 -- A save and quit, and the game opened again, as seen in play: the game writes the run's values
 -- into the save's world_state.xml in the order of their keys, as they are, and reading it back
@@ -86,7 +96,7 @@ function add_comp(e, type_, fields)
 end
 function EntityGetIsAlive(e) return ents[e] ~= nil and not ents[e].dead end
 function EntityGetParent(e) return ents[e].parent or 0 end
-function EntityAddComponent2(e, t, f) return add_comp(e, t, f) end
+function EntityAddComponent2(e, t, f) saveable("a " .. t, f); return add_comp(e, t, f) end
 function EntityRemoveComponent(e, c) for i, x in ipairs(ents[e].comps) do if x == c then table.remove(ents[e].comps, i) break end end end
 function EntityGetComponentIncludingDisabled(e, t) local o = {} for _, c in ipairs(ents[e].comps) do if comps[c].type == t then o[#o+1] = c end end if #o == 0 then return nil end return o end
 mouse_down = false
@@ -104,7 +114,7 @@ function EntityGetName(e) return ents[e].name end
 function EntityGetTransform(e) return ents[e].x, ents[e].y end
 function EntityGetFirstComponentIncludingDisabled(e, t) for _, c in ipairs(ents[e].comps) do if comps[c].type == t then return c end end end
 function ComponentGetValue2(c, k) local v = comps[c].f[k]; if type(v) == "table" then return v[1], v[2] end; return v end
-function ComponentSetValue2(c, k, a, b) if b ~= nil then comps[c].f[k] = { a, b } else comps[c].f[k] = a end end
+function ComponentSetValue2(c, k, a, b) saveable("a component's " .. k, a); saveable("a component's " .. k, b); if b ~= nil then comps[c].f[k] = { a, b } else comps[c].f[k] = a end end
 function EntityRemoveFromParent(e) local p = ents[e].parent; if p then for i,c in ipairs(ents[p].children) do if c == e then table.remove(ents[p].children, i) break end end end; ents[e].parent = nil end
 -- as in the game, a killed entity is only removed at the end of the frame: until then
 -- EntityGetWithTag still lists it (seen in play: the cards killed while loading were found again)

@@ -3,9 +3,37 @@
 -- Seen in play: a spell picked up while "Favorites only" left it off the pages, a save and
 -- quit, and the run came back without the spellbook's spells and without the game's own
 -- values and flags that are later in the file. The log's line for that spell quoted the box's name.
+-- Three guards against it: the stand-in fails any test in which the mod hands the game such a
+-- value to save (checked here to work); the mod writes run values in one place only,
+-- SB.set_run_value, which takes those characters out; and the case seen in play.
 dofile("tests/support/stubs.lua")
 dofile(MOD_ROOT .. "init.lua")
 dofile("tests/support/helpers.lua")
+
+-- the stand-in refuses such a value, in every test
+for _, bad in ipairs({ 'a "name"', "a < b", "a > b", "a & b" }) do
+  check(not pcall(GlobalsSetValue, "x", bad), "the stand-in refuses the run's value " .. bad)
+  check(not pcall(EntityAddComponent2, PLAYER, "VariableStorageComponent", { name = bad }), "and a component made with it")
+end
+check(pcall(GlobalsSetValue, "x", "it's 1 (one), -1: fine; $biome_x") and globals["x"] ~= nil, "and takes one without them")
+globals["x"] = nil
+
+-- the mod's files write run values in one place only (and in the script appended to the game's
+-- refresher, which runs in another Lua and writes two numbers)
+local function text_of(path) local f = assert(io.open(path, "rb")); local s = f:read("*a"); f:close(); return s end
+local function count(s, word) local n = 0; for _ in string.gmatch(s, word) do n = n + 1 end; return n end
+local init = text_of("init.lua")
+local files = { "init.lua", "settings.lua" }
+for name in string.gmatch(string.match(init, "ipairs%(%{(.-)%}%) do"):gsub("%-%-[^\n]*", ""), '"([%w_/]+)"') do files[#files + 1] = "files/" .. name .. ".lua" end
+check(#files > 15, "the mod's files are found: " .. #files)
+for _, path in ipairs(files) do
+  local n = count(text_of(path), "GlobalsSetValue")
+  check(n == (path == "files/core.lua" and 1 or 0), path .. " writes run values only through SB.set_run_value")
+end
+local appended = text_of("files/appends/spell_refresh.lua")
+check(count(appended, "GlobalsSetValue") == 1 and string.find(appended, 'tostring( GameGetFrameNum() ) .. "_" .. tostring( entity_item )', 1, true),
+  "the appended refresher script writes one value, of two numbers")
+
 globals["spellbank2_stacks"] = "BOMB#3=4;DAMAGE#-1=1"
 globals["visited_biomes_count"] = "115"   -- one of the game's own values, after the mod's in the file
 step(3)

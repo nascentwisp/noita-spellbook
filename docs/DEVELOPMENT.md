@@ -22,9 +22,9 @@ it define.
 | `files/text.lua` | Every piece of text a player reads (`SPELLBOOK_TEXT`, which the code knows as `SB.text`), with where each is shown. No code. See Text, below. |
 | `files/core.lua` | Shared: settings (`SB.setting`, `SB.set_setting`), the log (`SB.log`), messages, the mouse buttons and wheel (`SB.buttons`). |
 | `files/spells.lua` | The game's spell list (`SB.actions`, `SB.info`), locked spells, the Unlimited spells perk. |
-| `files/groups.lua` | What the spellbook holds, as groups; the refresher and the perk changing them; saving and loading. No entity code. |
+| `files/groups.lua` | What the spellbook holds, as groups; giving them the uses the game gives its cards (the refresher, the perk); saving and loading. No entity code. |
 | `files/pages.lua` | The pages, worked out from the groups (`SB.layout`). No entity code. |
-| `files/cards.lua` | Entities: the inventory, reading a card, the mark on the spellbook's own cards, removing cards, refreshing the inventory; the held item kept while the panel has the wheel, and the player's controls switched off while the search box has the keyboard. |
+| `files/cards.lua` | Entities: the inventory, reading a card, asking the game what uses it gives a new card, the mark on the spellbook's own cards, removing cards, refreshing the inventory; the held item kept while the panel has the wheel, and the player's controls switched off while the search box has the keyboard. |
 | `files/row.lua` | Keeping the spell row in line with the spellbook (`SB.reconcile`); emptying and refilling it; pickups. |
 | `files/wands.lua` | Wands: their spells, where wands can be edited, Store all. |
 | `files/view.lua` | Which page is selected and which the row shows; the search box's text and what it does to the selection; the four boxes; marking a favourite. |
@@ -176,14 +176,16 @@ only reworded goes in the first alone.
   row when `SB.row_quiet()`.
 - **The inventory closed**: the row is emptied (`SB.empty_row`), and any card that appears in
   it is a pickup, stored at once (`SB.store_pickups`).
-- **The game changing the player's spells**: a refresher (`SB.refresh_uses`) or the Unlimited
-  spells perk changes the groups; the row's cards get their group's uses back first
-  (`SB.reset_row_uses`) and are then replaced. The perk taken: the spells it leaves limited are
-  refilled and the others made unlimited (`SB.make_unlimited`), as are limited copies stored
-  later. The perk removed: every limited-uses spell is at its full uses, the unlimited copies
-  too (`SB.make_limited`), then and only then: an unlimited copy stored without the perk is
-  kept as its card says (another mod can make one, see "What the code relies on"). The perk's
-  state last acted on (`SB.perk_on`) is saved with the run.
+- **The game changing the player's spells**: a refresher or the Unlimited spells perk changes
+  the groups; the row's cards get their group's uses back first (`SB.reset_row_uses`) and are
+  then replaced. Each group is given the uses the game gives its cards (`SB.settle_groups`),
+  and the game is asked what those are: `SB.new_card_uses(id)` makes a card of the spell,
+  reads its uses and removes it, once for each spell and each state of the perk. So, in the
+  game as it comes: the perk taken, the spells it leaves limited are refilled and the others
+  made unlimited, as are limited copies stored later; the perk removed, every limited-uses
+  spell is at its full uses, the unlimited copies too; a refresher refills. With a mod that
+  changes what the game gives, the groups follow the game ("What the code relies on" has
+  the game's rules). The perk's state last acted on (`SB.perk_on`) is saved with the run.
 - **The player entity replaced** (polymorph): the record of reps is dropped and the new row is
   taken over as at load (`SB.take_over_row`).
 - **Mouse.** Buttons and the wheel are read once a frame into `SB.buttons`. A left press on a
@@ -392,12 +394,21 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   A card with a `VariableStorageComponent` can't be taken for such a spell: Entangled Worlds
   and the spellbook itself add one, and the game's own Touch of Grass card has one.
 - Polymorph replaces the player entity; the new one's row holds copies of the old row's cards.
-- `GameRegenItemActionsInPlayer` (the refresher's script calls it, and so do the Unlimited
-  spells perk's `func` and `func_remove`) sets the uses of the spell cards the player carries
-  (measured in the game): with the perk's flag on, a limited-uses card becomes unlimited, but
-  one of a spell marked `never_unlimited` gets its full uses; with the flag off every
-  limited-uses card gets its full uses. A card already unlimited (-1) is left so either way.
-  It does nothing for an entity without an `Inventory2Component`.
+- A card's uses, as the game sets them (read in noita.exe, and measured in the game). The
+  game has each spell's max uses from `gun.lua`, which hands over the spell list's `max_uses`
+  (`c.action_max_uses`; -1 when nothing is handed over), and a list of the spells marked
+  `never_unlimited`. Two things change a card:
+  - A card with unlimited uses (-1) gets the spell's max uses, when the game makes it
+    (`CreateItemActionEntity` ends with this) and at other times.
+  - `GameRegenItemActionsInPlayer` (the refresher's script calls it, and so do the Unlimited
+    spells perk's `func` and `func_remove`) gives a carried card with uses left to count
+    (0 or more) the spell's max uses. It does nothing for an entity without an
+    `Inventory2Component`.
+
+  After either, with the perk's flag on (`perk_infinite_spells`), the card is made unlimited
+  unless its spell is on the `never_unlimited` list. So a new card has what a carried one
+  ends up with: without the perk the spell's max uses; with it -1 (seen in play for Bomb), or
+  the max uses for a `never_unlimited` spell.
 - Without the perk, the player carries no unlimited card of a limited-uses spell (seen in
   play): when the perk is removed, an unlimited copy in a wand has its full uses at once; one
   lying on the ground stays unlimited, and has its full uses once it is picked up (the log
@@ -405,10 +416,12 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   reads its full uses a frame later, and its copy is then stored again as what the card says.
 - The spell list's `max_uses` isn't always what the game goes by. The Workshop mod "Unlimited
   Spells" (read on its Workshop page and in its comments, not tried in play) comments out
-  the line of `gun.lua` that hands a spell's `max_uses` to the game, so the game makes every
-  card unlimited, with no perk taken, while `gun_actions.lua` still has the numbers. So the
-  spellbook never gives an unlimited copy uses on the list's word: a player with that mod
-  reported spells coming out of the spellbook limited (1.3.2).
+  the line of `gun.lua` that hands a spell's `max_uses` to the game, so the game limits no
+  card, with no perk taken, while `gun_actions.lua` still has the numbers. A player with
+  that mod reported spells coming out of the spellbook limited (1.3.2, which went by the
+  list). So the uses a group should have are asked of the game (`SB.new_card_uses`), and the
+  list only says which groups are worth asking about: none of a spell it gives no limit,
+  and with the perk no unlimited copy of a spell it doesn't mark `never_unlimited`.
 - Wands can be edited while a level is above 0: a Holy Mountain (an entity tagged
   `workshop_aabb` with a `HitboxComponent`) counts 1, each `EDIT_WANDS_EVERYWHERE` effect adds 1
   and each `NO_WAND_EDITING` takes 1 away. (That is how the game is understood to combine
@@ -559,7 +572,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `refresher_script.lua` | The file appended to the game's refresher script: the game's own function still runs, the player's pickup is signalled, and the spellbook refills. |
 | `inventory_pause.lua` | The game set to pause while the inventory is open: the spellbook runs from the paused frames; on the pause screen it doesn't. |
 | `unlimited.lua` | The Unlimited spells perk. |
-| `unlimited_by_mod.lua` | A spell another mod made unlimited, with no perk taken: it stays unlimited stored, taken out, picked up, after a refresher and a load; a card the game itself gives uses is followed. |
+| `unlimited_by_mod.lua` | The game limiting no spell while the spell list still has the numbers (another mod): an unlimited copy stays unlimited stored, taken out, picked up, with the perk taken and removed, after a load; a refresher makes a limited copy unlimited; the game asked once for a spell; without the mod, the game's uses again. |
 | `perk_taken_and_removed.lua` | The Unlimited spells perk taken and removed, over and over: the same uses each time, every copy counted once. |
 | `new_player.lua` | A replaced player entity. |
 | `debug_log.lua` | The log: kept, capped, shown in the settings. |
@@ -721,6 +734,10 @@ From 1.3.3:
 
 - [ ] With the Workshop mod "Unlimited Spells": a spell put into the spellbook stays
   unlimited, also when it is put back into a wand, and after a save and quit.
+- [ ] The game asked what uses it gives a new card (a card made and removed at once): the
+  Unlimited spells perk taken and removed and a spell refresher changing the stored spells
+  as before; nothing seen of the cards made; with Entangled Worlds, nothing of them for
+  the other player.
 
 ## Ideas not built
 

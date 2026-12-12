@@ -145,7 +145,27 @@ function make_card(id, uses)
   add_comp(e, "VelocityComponent", { mVelocity = {0,0} })
   return e
 end
-function CreateItemActionEntity(id, x, y) local c = make_card(id, -1); ents[c].x, ents[c].y = x or 0, y or 0; return c end
+-- The uses the game gives a card it makes (read in the game's program): the spell's max uses as
+-- the game has them, and with the Unlimited spells perk taken unlimited, unless the spell is
+-- never_unlimited. The game has the spell list's numbers, unless a mod changed them on the way:
+-- a test sets GAME_MAX_USES (spell id -> uses; a spell not in it has no limit) to stand for one.
+function game_max_uses(id)
+  if GAME_MAX_USES then return GAME_MAX_USES[id] or -1 end
+  for _, a in ipairs(actions or {}) do if a.id == id then return a.max_uses or -1 end end
+  return -1
+end
+local function game_never_unlimited(id)
+  for _, a in ipairs(actions or {}) do if a.id == id then return a.never_unlimited == true end end
+  return false
+end
+cards_made = 0   -- how many cards the game was asked to make
+function CreateItemActionEntity(id, x, y)
+  local uses = game_max_uses(id)
+  if comps[WORLD_STATE].f.perk_infinite_spells and not game_never_unlimited(id) then uses = -1 end
+  local c = make_card(id, uses); ents[c].x, ents[c].y = x or 0, y or 0
+  cards_made = cards_made + 1
+  return c
+end
 function GamePickUpInventoryItem(who, item, fx)
   ents[item].parent = INV_FULL; table.insert(ents[INV_FULL].children, item)
 end

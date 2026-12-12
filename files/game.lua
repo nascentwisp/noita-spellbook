@@ -20,6 +20,7 @@ function SB.prepare(player)
 	SB.carry_over_settings()
 	SB.restore_controls(player)
 	SB.load_actions()
+	SB.asked_uses = nil   -- (the game is asked again what uses it gives a new card)
 	SB.row_snapshot(player)   -- reads the row's size before loading
 	SB.load()
 	-- ("-": none done yet. Not there at all: a run saved before this was kept, whose request is
@@ -108,47 +109,33 @@ end
 
 -- The game changing the spells the player carries -----------------------------------------
 
--- The Unlimited spells perk. The game changes the cards the player carries, the row's too
--- (GameRegenItemActionsInPlayer, measured in the game), but the spellbook's other copies are
--- counts, so the same is done to their groups here:
---   * the perk taken: the spells it leaves limited (never_unlimited) get their full uses, and
---     the others become unlimited;
---   * the perk removed (the game's perk remover): every limited-uses spell gets its full uses,
---     the unlimited copies too;
---   * and with the perk, whenever a limited copy is found (stored later, or a run loaded), it
---     becomes unlimited.
--- Without the perk an unlimited copy is kept as it is, whatever the spell list says of its uses:
--- the perk is not the only thing that makes one (a mod can stop the game limiting any spell,
--- and the spell list still has the numbers). Up to 1.3.2 such a copy was given its full uses.
--- If the game gives a card placed for it a number of uses, that copy is stored again as what
--- the card says (SB.reconcile).
--- With the inventory open the row is emptied and refilled, so this waits while a mouse button
--- is held. Returns true if anything changed.
+-- The Unlimited spells perk, taken or removed, and copies that aren't as the game would leave
+-- them (one stored since, a run loaded): the groups are given the uses the game gives their
+-- cards (SB.settle_groups, in groups.lua, which has the game's rules). The game changes the
+-- cards the player carries itself, the row's too; the row's get their group's uses back
+-- first, and are then replaced. With the inventory open the row is emptied and refilled, so
+-- this waits while a mouse button is held. Returns true if anything changed.
 local function apply_unlimited_spells(player, snap, open, held)
+	if held then return false end
 	local on = SB.unlimited_spells()
 	local turned = on ~= SB.perk_on
-	local stale = on and #SB.limited_groups() > 0
-	if held or not (turned or stale) then return false end
+	if not (turned or SB.unsettled()) then return false end
 	SB.perk_on = on
 	SB.set_run_value(PERK_KEY, on and "1" or "0")
 	SB.reset_row_uses(snap)
 	local function change()
-		-- (taken or removed: the game refills what stays limited)
-		if turned then SB.refresh_uses() end
-		if on then
-			SB.log("Unlimited spells" .. (turned and " taken: " or ": ") .. SB.make_unlimited() .. " groups made unlimited")
-		else
-			SB.log("Unlimited spells removed: " .. SB.make_limited() .. " unlimited groups given their full uses")
-		end
+		local n = SB.settle_groups(turned)
+		SB.log((turned and ("Unlimited spells " .. (on and "taken" or "removed")) or "uses as the game gives them")
+			.. ": " .. n .. " groups changed")
 	end
 	-- (with the inventory closed the row is empty, and stays so: only the groups change)
 	if open then SB.relayout(player, change) else change() end
 	return true
 end
 
--- A spell refresher picked up: every limited-uses group is refilled. With the inventory open the
--- row is emptied first (it is refilled by the sync), so this waits while a mouse button is held.
--- Returns true if anything changed.
+-- A spell refresher picked up: every group is given the uses the game gives its cards then.
+-- With the inventory open the row is emptied first (it is refilled by the sync), so this waits
+-- while a mouse button is held. Returns true if anything changed.
 local function apply_refresher(snap, was_open, held)
 	local request = GlobalsGetValue(SB.REFRESH_KEY, "")
 	if request == SB.last_refresh or (was_open and held) then return false end
@@ -159,7 +146,7 @@ local function apply_refresher(snap, was_open, held)
 		SB.reset_row_uses(snap)
 		SB.empty_row(snap)
 	end
-	SB.refresh_uses()
+	SB.settle_groups(true)
 	return true
 end
 

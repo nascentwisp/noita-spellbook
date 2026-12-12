@@ -332,9 +332,10 @@ keeps the spellbook.
 - Entangled Worlds (multiplayer): a spell another player dropped stays in the SPELLS inventory
   for a moment after you pick it up, until that mod has handed it over; then it is stored. The
   Store all buttons wait the same way for a wand another player dropped.
-- A spell another mod has made unlimited (the Workshop mod "Unlimited Spells" does that for
-  every spell) stays unlimited in the spellbook, and when you take it out. This hasn't been
-  tried with that mod.
+- A mod that changes how many uses the game gives a spell (the Workshop mod "Unlimited
+  Spells" makes every spell unlimited): the spellbook goes by what the game gives, so a
+  spell stays unlimited in the spellbook, and when you take it out. This hasn't been tried
+  with that mod.
 - If a mod that added a spell is turned off, the spell's copies stay in the spellbook, at the
   end of Other, shown faded; they come back when the mod is turned on again.
 - The spellbook remembers a spell by its name and uses, and makes a new card when you take it

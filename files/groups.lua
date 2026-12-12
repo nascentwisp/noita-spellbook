@@ -60,48 +60,66 @@ local function sorted_groups(keep)
 	return list
 end
 
--- Spell refresher: every group of a spell with limited uses goes back to full uses. Groups with
--- unlimited uses (-1, for example from the Unlimited spells perk) are left alone.
-function SB.refresh_uses()
-	for _, g in ipairs(sorted_groups(function(g)
-		local info = SB.limited_info(g.id)
-		return info ~= nil and g.uses >= 0 and g.uses ~= info.max_uses
-	end)) do
-		move_group(g, SB.limited_info(g.id).max_uses)
+-- What the game does to the copies -----------------------------------------------------------
+-- The game changes the uses of the cards a player carries: a spell refresher does, and the
+-- Unlimited spells perk, taken or removed. The spellbook's copies are counts, so the same is
+-- done to its groups, and it is the game that says what that is, not the spell list. The list
+-- is only where the game's own numbers come from, and a mod can change them on the way: the
+-- Workshop mod "Unlimited Spells" keeps every max_uses from the game, so that no card is
+-- limited, and the list still has them. (Up to 1.3.2 the list was gone by, and with that mod
+-- a spell put into the spellbook came out with limited uses: reported by a player.)
+-- SB.new_card_uses(id) (cards.lua) is the uses the game gives a new card of the spell now.
+-- Read in the game's program, with N the spell's max uses as the game has them (-1: none):
+--   * a card with unlimited uses gets N: when it is made, and at other times (seen in play:
+--     one picked up, one in a wand whose perk was removed);
+--   * a refresher, and the perk taken or removed, give a card with uses left to count N;
+--   * after either, with the perk taken, the card is made unlimited, unless the spell is one
+--     the perk leaves limited (never_unlimited).
+-- So a new card has what a carried one ends up with. The spell list only says which copies are
+-- worth asking about: none of a spell it gives no limit, and with the perk no unlimited copy
+-- of a spell it doesn't mark never_unlimited. A spell not in the list (from a mod that is
+-- disabled) is left alone.
+
+-- The uses the game would give a group's copies, or nil if they are as the game leaves them.
+-- regen: a refresher, or the perk taken or removed.
+local function settled_uses(g, regen, perk)
+	local info = SB.limited_info(g.id)
+	if not info then return nil end
+	if g.uses < 0 then
+		if perk and not info.never_unlimited then return nil end
+		local n = SB.new_card_uses(g.id)
+		if n and n >= 0 then return n end
+	elseif regen or perk then
+		local n = SB.new_card_uses(g.id)
+		if n and n ~= g.uses and (regen or n < 0) then return n end
 	end
+	return nil
 end
 
--- The Unlimited spells perk: the groups with uses left of spells it makes unlimited (every spell
--- with limited uses, except the ones the game marks never_unlimited; spells not in the game's
--- list, from a disabled mod, are left alone).
-function SB.limited_groups()
-	return sorted_groups(function(g)
-		local info = SB.limited_info(g.id)
-		return info ~= nil and g.uses >= 0 and not info.never_unlimited
-	end)
+local function limited_by_the_list(g) return SB.limited_info(g.id) ~= nil end
+
+-- Whether a group isn't as the game would leave its copies (one stored since, a run loaded).
+function SB.unsettled()
+	local perk = SB.unlimited_spells()
+	for _, g in ipairs(sorted_groups(limited_by_the_list)) do
+		if settled_uses(g, false, perk) then return true end
+	end
+	return false
 end
 
--- Makes those groups unlimited, each joining the spell's unlimited group. Returns how many
+-- Gives every group the uses the game would give its copies, each joining the spell's group
+-- with those uses. regen: after a refresher, or the perk taken or removed. Returns how many
 -- groups changed.
-function SB.make_unlimited()
-	local list = SB.limited_groups()
-	for _, g in ipairs(list) do move_group(g, -1) end
-	return #list
-end
-
--- The unlimited groups of spells with limited uses: what the perk made, when it is removed.
-function SB.unlimited_limited_groups()
-	return sorted_groups(function(g)
-		return SB.limited_info(g.id) ~= nil and g.uses < 0
-	end)
-end
-
--- The perk removed: gives those groups their spell's full uses, each joining that group.
--- Returns how many groups changed.
-function SB.make_limited()
-	local list = SB.unlimited_limited_groups()
-	for _, g in ipairs(list) do move_group(g, SB.limited_info(g.id).max_uses) end
-	return #list
+function SB.settle_groups(regen)
+	local perk, n = SB.unlimited_spells(), 0
+	for _, g in ipairs(sorted_groups(limited_by_the_list)) do
+		local uses = SB.groups[g.kind] == g and settled_uses(g, regen, perk)
+		if uses then
+			move_group(g, uses)
+			n = n + 1
+		end
+	end
+	return n
 end
 
 -- Saving ---------------------------------------------------------------------------------

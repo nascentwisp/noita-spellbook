@@ -32,6 +32,36 @@ function SB.set_card_uses(e, uses)
 	if ic then ComponentSetValue2(ic, "uses_remaining", uses) end
 end
 
+-- The uses the game gives a new card of a spell, now. The game is asked: a card is made and
+-- removed again at once (it is never in the inventory). Read in the game's program: a card it
+-- makes gets the spell's max uses as the game has them (-1: none), and with the Unlimited
+-- spells perk taken it is unlimited, unless the spell is one the perk leaves limited. Seen in
+-- play: with the perk a new Bomb read -1. What the game has needn't be what the spell list
+-- says (groups.lua has what this is for). Asked once for each spell and each state of the
+-- perk: the game's answer doesn't change while it runs. nil: the game made no card.
+function SB.new_card_uses(id)
+	if not SB.asked_uses then SB.asked_uses = { [true] = {}, [false] = {} } end
+	local perk = SB.unlimited_spells()
+	local known = SB.asked_uses[perk]
+	if known[id] == nil then
+		local x, y = 0, 0
+		if SB.player and EntityGetIsAlive(SB.player) then x, y = EntityGetTransform(SB.player) end
+		local card = CreateItemActionEntity(id, x, y)
+		local uses = false
+		if card and card ~= 0 then
+			local _, u = SB.card_spell(card)
+			uses = u or false
+			SB.remove_card(card)
+		end
+		known[id] = uses
+		local info = SB.limited_info(id)
+		if uses and not perk and info and uses ~= info.max_uses then
+			SB.log(info.name .. ": the game gives a new card " .. uses .. " uses, the spell list " .. info.max_uses)
+		end
+	end
+	return known[id] or nil
+end
+
 -- A card the spellbook placed in the row carries a VariableStorageComponent with this name, so
 -- that one still there when the game is saved, or when the player entity is replaced, is known
 -- as the spellbook's (its copy is already counted in its group).

@@ -572,7 +572,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `refresher_script.lua` | The file appended to the game's refresher script: the game's own function still runs, the player's pickup is signalled, and the spellbook refills. |
 | `inventory_pause.lua` | The game set to pause while the inventory is open: the spellbook runs from the paused frames; on the pause screen it doesn't. |
 | `unlimited.lua` | The Unlimited spells perk. |
-| `unlimited_by_mod.lua` | The game limiting no spell while the spell list still has the numbers (another mod): an unlimited copy stays unlimited stored, taken out, picked up, with the perk taken and removed, after a load; a refresher makes a limited copy unlimited; the game asked once for a spell; without the mod, the game's uses again. |
+| `unlimited_by_mod.lua` | The game limiting no spell while the spell list still has the numbers (another mod): an unlimited copy stays unlimited stored, taken out, picked up, after a load; a refresher makes a limited copy unlimited; the perk taken and removed, over and over, leaves the stored copies as it leaves the carried ones, a spell the perk never makes unlimited among them; the game asked once for a spell; without the mod, the game's uses again. |
 | `perk_taken_and_removed.lua` | The Unlimited spells perk taken and removed, over and over: the same uses each time, every copy counted once. |
 | `new_player.lua` | A replaced player entity. |
 | `debug_log.lua` | The log: kept, capped, shown in the settings. |

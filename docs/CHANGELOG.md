@@ -6,8 +6,6 @@ start of each session's log. Each release has a heading here, newest first, and 
 
 ## 1.3.3
 
-Not released yet.
-
 - Fixed: with a mod that makes spells unlimited without the Unlimited Spells perk (the
   Workshop mod "Unlimited Spells", for one), a spell put into the spellbook had limited uses
   from then on, also when it was put back into a wand.

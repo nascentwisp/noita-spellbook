@@ -732,12 +732,11 @@ From 1.3.2:
 
 From 1.3.3:
 
-- [ ] With the Workshop mod "Unlimited Spells": a spell put into the spellbook stays
-  unlimited, also when it is put back into a wand, and after a save and quit.
-- [ ] The game asked what uses it gives a new card (a card made and removed at once): the
-  Unlimited spells perk taken and removed and a spell refresher changing the stored spells
-  as before; nothing seen of the cards made; with Entangled Worlds, nothing of them for
-  the other player.
+- [ ] The game asked what uses it gives a new card (a card made and removed at once),
+  without a mod that changes spells' uses: the Unlimited spells perk taken and removed and
+  a spell refresher changing the stored spells as before; with Entangled Worlds, nothing
+  of the cards made for the other player. (With the Workshop mod "Unlimited Spells" the
+  perk, a refresher and a save and quit were tried: the stored spells as the carried ones.)
 
 ## Ideas not built
 

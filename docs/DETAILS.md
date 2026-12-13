@@ -334,8 +334,7 @@ keeps the spellbook.
   Store all buttons wait the same way for a wand another player dropped.
 - A mod that changes how many uses the game gives a spell (the Workshop mod "Unlimited
   Spells" makes every spell unlimited): the spellbook goes by what the game gives, so a
-  spell stays unlimited in the spellbook, and when you take it out. This hasn't been tried
-  with that mod.
+  spell stays unlimited in the spellbook, and when you take it out.
 - If a mod that added a spell is turned off, the spell's copies stay in the spellbook, at the
   end of Other, shown faded; they come back when the mod is turned on again.
 - The spellbook remembers a spell by its name and uses, and makes a new card when you take it

@@ -1,12 +1,12 @@
 -- Spellbook's mod settings, in the game's mod_settings format. The mod reads them as
--- "spellbook.<id>" (SB.setting, in files/core.lua).
+-- "spellbook.<id>" (SB.setting, in files/kit/base.lua).
 -- This file has to stand on its own: the settings menu can't load the mod's own files for a
 -- Workshop subscriber ("mods/spellbook/..." isn't the Workshop copy there, as it is in a run;
 -- seen 2026-12-07). Only the game's own files can be loaded here.
 dofile("data/scripts/lib/mod_settings.lua")
 
 -- The mod's version, the same as in files/version.lua (tests/version.lua checks they agree).
-local VERSION = "1.3.3"
+local VERSION = "1.3.4"
 
 local mod_id = "spellbook"
 local PANEL_POS, PANEL_WIDTH, PANEL_HEIGHT = "spellbook.panel_pos", "spellbook.panel_width", "spellbook.panel_height"
@@ -405,7 +405,7 @@ end
 -- A whole number, typed. Its line is a button, as a shortcut's is: "Panel layer (z-index): -400".
 -- Click it, then type: digits, "-" to put the number under zero or back over it, Backspace. What
 -- is typed is the setting at once, so the panel can be watched as it changes. A digit or
--- Backspace held down repeats, as in the panel's search box (files/ui/search.lua: the same
+-- Backspace held down repeats, as in the panel's search box (files/kit/search.lua: the same
 -- timing, written again here as this file loads none of the mod's): the key that went down
 -- last, until it is let go. "-" doesn't: it would flip the sign back and forth. Enter, a second
 -- click, or the mouse leaving the line ends the typing; ended with no number there, the default
@@ -782,7 +782,7 @@ end
 
 -- The log --------------------------------------------------------------------------------------
 -- The mod hands over the log's newest lines in the hidden setting "log_view" each time the game is
--- paused (SB.publish_log, files/core.lua); they are listed under the heading "Log" (folded to begin
+-- paused (SB.publish_log, files/kit/base.lua); they are listed under the heading "Log" (folded to begin
 -- with), so a problem can be reported with a screenshot of them. The first line has the mod's version. Lines too long for the menu
 -- carry on on the next line, cut at a space where there is one and never inside a character.
 -- (They can only be read, not copied: a mod has no way to put text on the clipboard, and the game
@@ -1051,7 +1051,7 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
-		-- the spellbook panel's layer (files/ui/widgets.lua: W.read_panel_z); not a whole number: the usual
+		-- the spellbook panel's layer (files/kit/widgets.lua: W.read_panel_z); not a whole number: the usual
 		id = "panel_z",
 		ui_name = T.set.panel_z.name,
 		ui_description = T.set.panel_z.tip,
@@ -1060,7 +1060,7 @@ mod_settings =
 		ui_fn = layer_ui,
 	},
 	{
-		-- the space around and between what the spellbook panel holds (files/ui/panel.lua: PAD). The
+		-- the space around and between what the spellbook panel holds (files/kit/panel.lua: PAD). The
 		-- slider gives fractions; the panel takes the nearest whole number
 		id = "panel_pad",
 		ui_name = T.set.panel_pad.name,

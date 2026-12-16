@@ -28,7 +28,7 @@ for name in string.gmatch(string.match(init, "ipairs%(%{(.-)%}%) do"):gsub("%-%-
 check(#files > 15, "the mod's files are found: " .. #files)
 for _, path in ipairs(files) do
   local n = count(text_of(path), "GlobalsSetValue")
-  check(n == (path == "files/core.lua" and 1 or 0), path .. " writes run values only through SB.set_run_value")
+  check(n == (path == "files/kit/base.lua" and 1 or 0), path .. " writes run values only through SB.set_run_value")
 end
 local appended = text_of("files/appends/spell_refresh.lua")
 check(count(appended, "GlobalsSetValue") == 1 and string.find(appended, 'tostring( GameGetFrameNum() ) .. "_" .. tostring( entity_item )', 1, true),

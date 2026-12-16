@@ -1,8 +1,9 @@
 -- Spellbook: the page list in the SPELLBOOK panel: one line for each kind of page that has
 -- pages (each spell type, or All), with a card, the line's name and its
--- pages' numbers. panel.lua gives the list its place and size, and draws what is around it;
--- what it uses from here is at the end of this file (SB.page_list). The list's scrolling and
--- its scroll bar are in list_view.lua.
+-- pages' numbers. The panel (the panel kit's: files/kit/panel.lua) gives the list its place and
+-- size, and draws what is around it; what it uses from here is at the end of this file
+-- (SB.page_list, which files/ui/panel.lua hands to it). The list's scrolling and its scroll
+-- bar are the kit's too (files/kit/list_view.lua).
 
 local W = SB.widgets
 local View = SB.list_view
@@ -44,7 +45,7 @@ local TEXT_SEEN = TEXT_TOP + TEXT_INK + 2
 local CARD_H = CARD_INSET + CARD_SEEN
 
 -- What depends on the panel's padding, PAD: the space around what each part of the panel holds
--- and between the things in it (a mod setting; panel.lua reads it and gives it here each frame).
+-- and between the things in it (a mod setting; the panel reads it and gives it here each frame).
 local PAD                -- the measure itself
 local ROW_H              -- height of a line of the page list: PAD between the cards' frames
 local ICON_COL           -- from a card's left edge to the text: PAD after its frame
@@ -61,7 +62,7 @@ function List.set_padding(pad)
 	View.set_padding(PAD, ROW_H, LIST_PAD_TOP + LIST_PAD_BOTTOM)
 end
 
--- What is in view (list_view.lua): the list's area this frame; whether a part of a line at y,
+-- What is in view (the kit's list_view.lua): the list's area this frame; whether a part of a line at y,
 -- h tall, is drawn (shown); whether the mouse is in the list; whether the game's click on, or
 -- its mouse over, a button there counts (acts); and the height of the lines before line i.
 local view, shown, mouse_in_view, acts, top_of = View.area, View.shown, View.mouse_in, View.acts, View.top_of
@@ -98,15 +99,15 @@ local function wrap(gui, n, num_w, gap)
 	return row_of, r
 end
 
--- The lines to draw, one for each kind of page that has pages: { type, label, list (its pages),
--- height, and either row_of (page number -> the row of numbers it is on) and gap (between its
+-- The lines to draw, one for each kind of page that has pages: { type, key (the type again:
+-- what the list's view knows a line by), label, list (its pages), height, and either row_of (page number -> the row of numbers it is on) and gap (between its
 -- numbers), or pager (too many pages for numbers: "« < 11/62 > »" instead) }.
 local function page_rows(gui, L, text_w)
 	local rows = {}
 	for _, t in ipairs(SB.LIST_ORDER) do
 		local list = L.by_type[t] or {}
 		if #list > 0 then
-			local row = { type = t, label = line_name(gui, t, text_w), list = list, pager = true, height = ROW_H }
+			local row = { type = t, key = t, label = line_name(gui, t, text_w), list = list, pager = true, height = ROW_H }
 			for most_rows = 1, MAX_NUM_ROWS do
 				for _, gap in ipairs(NUM_GAPS) do
 					local row_of, r = wrap(gui, #list, text_w + CARD_INSET, gap)
@@ -336,9 +337,19 @@ end
 
 -- For the panel ----------------------------------------------------------------------------------
 
+-- Once a frame, before the panel measures the list: the pages as they are now (SB.layout), each
+-- line's page kept (SB.keep_line_page), and no page's button drawn yet (SB.ui.page_spots:
+-- where each page's button is, for the flights).
+local L
+function List.begin()
+	L = SB.layout()
+	SB.keep_line_page()
+	SB.ui.page_spots = {}
+end
+
 -- The lines to draw in a list this wide: from the first card's left edge to the end of the text
 -- (the space at the panel's sides not counted).
-function List.rows(gui, L, width) return page_rows(gui, L, width - ICON_COL) end
+function List.rows(gui, width) return page_rows(gui, L, width - ICON_COL) end
 
 -- The list's least width: a card, and beside it room for the arrows (LIST_W) and for every
 -- line's name at its shortest.
@@ -373,7 +384,8 @@ function List.draw(gui, player, rows, area, focus)
 	View.set(area)
 	local x = area.x + area.inset
 	if #rows == 0 then W.text(gui, x, area.y + PAD - TEXT_TOP, SB.text.panel.list_empty, W.DIM) end
-	local scroll = View.scroll(gui, rows, List.height(rows), focus)
+	-- (the list brings the line of the selected page into view)
+	local scroll = View.scroll(gui, rows, List.height(rows), focus, SB.key_type(SB.resolve(SB.selected)))
 	local z = W.z
 	W.z = area.z
 	local px, rx, right_edge = area.x, x - CARD_INSET, view.right   -- (the panel's left edge, the lines' left edge, and where their areas end)

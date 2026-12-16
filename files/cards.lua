@@ -1,15 +1,7 @@
 -- Spellbook: the player's inventory and spell cards, as entities: finding them, reading a card,
 -- the mark on the spellbook's own cards, removing cards, and telling the game to show changes.
--- Also what else is changed on the player: the item held, and the controls.
-
-function SB.get_player()
-	local players = EntityGetWithTag("player_unit")
-	return players and players[1] or nil
-end
-
-function SB.inventory2(player)
-	return player and EntityGetFirstComponentIncludingDisabled(player, "Inventory2Component") or nil
-end
+-- (The player entity itself, SB.get_player and SB.inventory2, and what the panel changes on it,
+-- the item held and the controls, are the panel kit's: files/kit/player.lua.)
 
 -- The player's child entity holding the spell row's cards.
 function SB.inventory_full(player)
@@ -175,39 +167,6 @@ function SB.force_refresh(player)
 	if inv2 then ComponentSetValue2(inv2, "mForceRefresh", true) end
 end
 
--- The mouse wheel and the held item. The game takes a turn of the wheel as "hold the next wand
--- or item", with the inventory open too. While the SPELLBOOK panel has focus (clicked on, and
--- nothing else since: SB.ui.panel_focus, from the drawing) the wheel is the panel's, so what the game
--- did with it is undone: the item held before the wheel turned is held again. Seen in play: a
--- script setting Inventory2Component.mActiveItem (with a refresh) changes the held item, and the
--- game keeps it. For a few frames after each notch, as the game may change the item a frame late.
--- mActualActiveItem is left as the game has it: it names the item the game took in hand, which
--- the game puts away when it sees mActiveItem name another. Up to 1.2.2 a 0 was written there,
--- as after a change to a wand's cards, and the item the wheel had turned to was never put away:
--- it stayed switched on as held (seen in play: a flask that poured when the wand was fired).
-local WHEEL_FRAMES = 3
-function SB.keep_held_item(player, open)
-	local inv2 = SB.inventory2(player)
-	if not (inv2 and open and SB.ui.panel_focus) then
-		SB.kept = nil
-		return
-	end
-	local now = ComponentGetValue2(inv2, "mActiveItem")
-	local k = SB.kept
-	if not k then
-		SB.kept = { item = now, last = -100 }
-		return
-	end
-	if (SB.buttons.wheel or 0) ~= 0 then k.last = SB.frame end
-	if SB.frame - k.last > WHEEL_FRAMES then
-		k.item = now   -- (changed some other way: a number key, an item picked up)
-	elseif now ~= k.item and k.item and k.item ~= 0 and EntityGetIsAlive(k.item) and not SB.button_held() then
-		ComponentSetValue2(inv2, "mActiveItem", k.item)
-		ComponentSetValue2(inv2, "mForceRefresh", true)
-		SB.log("mouse wheel while the panel has focus: the game held another item; the one held before is held again")
-	end
-end
-
 -- After cards are added to or removed from a wand, the game also needs to reload the wand.
 function SB.refresh_wands(player)
 	local inv2 = SB.inventory2(player)
@@ -215,28 +174,4 @@ function SB.refresh_wands(player)
 		ComponentSetValue2(inv2, "mForceRefresh", true)
 		ComponentSetValue2(inv2, "mActualActiveItem", 0)
 	end
-end
-
--- The player's controls -----------------------------------------------------------------------
--- While the search box has the keyboard, the player's controls are switched off, so typing
--- doesn't also work the game's keys (as Advanced Spell Inventory does). A global value notes it,
--- so a run saved meanwhile gets its controls back when it is loaded.
-
-local CONTROLS_KEY = "spellbank2_controls_off"
-
-function SB.set_controls(player, on)
-	local cc = player and EntityGetFirstComponentIncludingDisabled(player, "ControlsComponent")
-	if cc then ComponentSetValue2(cc, "enabled", on) end
-	-- Switched back on for a player entity without an inventory (polymorphed): the real player
-	-- comes back from its stored copy, which still has them off, so they are still to be switched
-	-- on then.
-	local still_to_do = on and not SB.inventory2(player)
-	local off = (not on) or still_to_do
-	SB.set_run_value(CONTROLS_KEY, off and "1" or "")
-	SB.controls_off = off
-	SB.log("controls " .. (on and "on" or "off") .. " (search box)" .. (still_to_do and ", again when the player is back" or ""))
-end
-
-function SB.restore_controls(player)
-	if SB.controls_off or GlobalsGetValue(CONTROLS_KEY, "") == "1" then SB.set_controls(player, true) end
 end

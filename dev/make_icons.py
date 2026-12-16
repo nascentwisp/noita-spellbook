@@ -64,7 +64,7 @@ picture(ROWS, COLOURS, "bookmark_icon.png")
 # The markers drawn at the mouse while it is on an edge of the SPELLBOOK panel that resizes it
 # (the game's own cursor can't be changed): a white double arrow with a dark outline, across for
 # the right edge, up and down for the bottom edge, slanted for the corner; and arrows all four
-# ways for the title bar, which moves the panel. Their sizes are in files/ui/panel.lua (MARKS).
+# ways for the title bar, which moves the panel. Their sizes are in files/kit/panel.lua (MARKS).
 WHITE, DARK = (255, 255, 255, 255), (34, 30, 38, 255)
 ACROSS = [
     "..w.....w..",

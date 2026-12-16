@@ -1,5 +1,6 @@
--- The drawing's shared helpers on their own (files/ui/widgets.lua): an area's edges, the squares
--- a transparent area is made of, and nothing under the mouse while a control holds it. (Checks
+-- The drawing's shared helpers on their own (the panel kit's, files/kit/widgets.lua): an area's
+-- edges, the squares a transparent area is made of, and nothing under the mouse while a control
+-- holds it; and the widget IDs, the kit's and the spellbook's (files/ui/widgets.lua). (Checks
 -- that dev/test_mutants.py found missing: the code could be changed at these places with no
 -- test noticing.)
 dofile("tests/support/stubs.lua")
@@ -10,6 +11,19 @@ local function ok(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.w
 local W = SB.widgets
 step(); inventory_open = true; step(3)
 local gui = GuiCreate()
+
+-- Every widget ID is in the one table: the panel's own from the kit, the spellbook's added to
+-- it. No two are the same number (a widget's highlight goes by its ID).
+local by_number, ids, twice = {}, 0, {}
+for name, id in pairs(W.ID) do
+  ids = ids + 1
+  if by_number[id] then twice[#twice + 1] = name .. " and " .. by_number[id] .. " (" .. id .. ")" end
+  by_number[id] = name
+end
+table.sort(twice)
+ok(#twice == 0, "no two widget IDs are the same number" .. (#twice > 0 and (": " .. table.concat(twice, ", ")) or ""))
+ok(ids == 45 and W.ID.PANEL and W.ID.SEARCH and W.ID.SHOW_UNOWNED and W.ID.STAR and W.ID.PAGE,
+  "the one table has the panel's IDs and the spellbook's: " .. ids)
 
 -- An area holds its first column and row, and not the column and row just past it: of two
 -- areas that touch, exactly one holds the mouse.
@@ -70,7 +84,7 @@ W.let_go()
 GuiButton(gui, 9100, 0, 0, "a button")
 ok(W.hovered(gui) == true and W.mouse_in(10, 20, 5, 5), "let go: as before")
 
--- The page list's view (files/ui/list_view.lua): a part of a line is drawn while it ends
+-- The page list's view (the kit's, files/kit/list_view.lua): a part of a line is drawn while it ends
 -- below the list's top (what is above it is behind the panel's top part) and all of it is
 -- above the list's bottom (nothing is there to hide the rest).
 local View = SB.list_view

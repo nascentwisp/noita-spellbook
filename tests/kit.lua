@@ -1,0 +1,181 @@
+-- The panel kit on its own (files/kit/): the part of the mod that another mod with such a panel
+-- would use as it is. Its files name nothing of Spellbook's, and here they are loaded without
+-- any of Spellbook's files, for a stand-in mod of another name ("demo") with a list of twelve
+-- lines and two boxes: the panel is drawn, its boxes, its search box and its collapsing work,
+-- and what it keeps (settings, run values, the log) goes under that mod's name.
+dofile("tests/support/stubs.lua")
+local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end print("ok  " .. msg) end
+local function read(path)
+  local f = assert(io.open(path, "rb"), path .. " can't be read")
+  local text = f:read("*a"); f:close()
+  return text
+end
+
+-- The kit's files, in the order init.lua loads them ------------------------------------------
+local kit = {}
+for list in read("init.lua"):gmatch("ipairs%(%{(.-)%}%)") do
+  for name in list:gsub("%-%-[^\n]*", ""):gmatch('"(kit/[%w_]+)"') do kit[#kit + 1] = name end
+end
+check(table.concat(kit, " ") == "kit/base kit/player kit/widgets kit/mouse kit/search kit/list_view kit/panel",
+  "init.lua loads the kit's files in the order the kit asks for: " .. table.concat(kit, " "))
+for _, name in ipairs(kit) do
+  local text = read("files/" .. name .. ".lua")
+  local lower = text:lower()
+  check(not text:find("%f[%w_]SB%f[^%w_]") and not lower:find("spellbook", 1, true) and not lower:find("spellbank", 1, true),
+    "files/" .. name .. ".lua names nothing of Spellbook's: not its table, not its name")
+  check(text:find("local H = KIT_HOST", 1, true) ~= nil, "it takes the mod's table from KIT_HOST")
+end
+
+-- A stand-in mod ---------------------------------------------------------------------------------
+Demo = {
+  kit = { mod = "demo", name = "Demo", run = "demo_", log_settings = { "panel_pad" } },
+  VERSION = "0.1.0",
+  text = {
+    message = { all = "Demo: {message}", collapsed = "panel collapsed", expanded = "panel expanded",
+      options_shown = "options shown", options_hidden = "options hidden" },
+    panel = { title = "DEMO", filter_empty = "Find..." },
+  },
+}
+KIT_HOST = Demo
+for _, name in ipairs(kit) do dofile("files/" .. name .. ".lua") end
+check(SB == nil, "the kit loaded alone makes no table of Spellbook's")
+local W, View = Demo.widgets, Demo.list_view
+HB_SPRITE = W.HITBOX
+check(W.HITBOX == "mods/demo/files/gfx/hit_area.png", "its pictures are the stand-in mod's: " .. W.HITBOX)
+
+-- What the stand-in's panel holds: a list of twelve lines, 14 tall, which the search box's text
+-- filters, and two boxes.
+local LINE = 14
+local filter_text, selected, ticked, began = "", 1, { false, true }, 0
+local List = {}
+function List.set_padding(pad) List.pad = pad; View.set_padding(pad, LINE, 2 * pad) end
+function List.begin() began = began + 1 end
+function List.rows(gui, width)
+  local rows = {}
+  for i = 1, 12 do
+    local name = "line " .. i
+    if name:find(filter_text, 1, true) then rows[#rows + 1] = { key = i, height = LINE, name = name } end
+  end
+  return rows
+end
+function List.min_width(gui) return 40 end
+function List.width_for_text(text_w) return 20 + text_w end
+function List.height(rows) return #rows * LINE + 2 * List.pad end
+function List.least_height(rows) return LINE + 2 * List.pad end
+function List.height_of_lines(n) return n * LINE + 2 * List.pad end
+function List.gutter() return View.gutter() end
+function List.draw(gui, player, rows, area, focus)
+  View.set(area)
+  local scroll = View.scroll(gui, rows, List.height(rows), focus, selected)
+  local y = area.y + List.pad - scroll
+  for _, row in ipairs(rows) do
+    if View.shown(y, 9) then W.text(gui, area.x + area.inset, y, row.name, W.DIM, area.z) end
+    y = y + row.height
+  end
+end
+W.ID.BOX_A, W.ID.BOX_B = 110, 111
+local function a_box(id, name, i)
+  return { id = id, name = name, on = function() return ticked[i] end, set = function(_, on) ticked[i] = on end }
+end
+Demo.set_panel({
+  usual = { right = 300, top = 80, text_w = 60, lines = 4 },
+  filter = { text = function() return filter_text end, set = function(_, text) filter_text = text end },
+  boxes = { a_box(W.ID.BOX_A, "Box A", 1), a_box(W.ID.BOX_B, "Box B", 2) },
+  list = List,
+})
+
+-- One frame, as a mod runs the kit: the buttons, the mouse, the panel, the held item, the log.
+local gui = GuiCreate()
+local function frame(n)
+  for _ = 1, n or 1 do
+    frame_num = frame_num + 1
+    Demo.frame = Demo.frame + 1
+    GuiStartFrame(gui)
+    Demo.read_buttons()
+    Demo.start_ui_frame()
+    Demo.read_mouse(gui)
+    W.read_panel_z()
+    local sw, sh = GuiGetScreenDimensions(gui)
+    Demo.draw_panel(gui, PLAYER, sw, sh)
+    Demo.keep_held_item(PLAYER, true)
+    Demo.flush_log()
+  end
+end
+local function drawn(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind and w[2] == key then return w end end end
+
+-- The panel ----------------------------------------------------------------------------------
+frame()
+local panel
+for _, w in ipairs(gui_log) do if w[1] == "panel" then panel = w end end
+-- (its usual width: the list's for text 60 wide, 80, and 3 at each side: 86, so its area starts
+-- 2 and 86 left of where its border ends, 300; the list scrolls, so it is 6 wider on the right)
+check(panel and panel.sprite == "mods/demo/files/gfx/panel.png" and panel[2] == 212 and panel[3] == 80 and panel[4] == 92,
+  "the panel is drawn in the usual place the mod gave it, with the mod's picture: " .. tostring(panel and (panel[2] .. "," .. panel[3] .. " " .. panel[4] .. " wide")))
+check(drawn("text", "DEMO"), "its title bar has the mod's title")
+check(drawn("text", "Find..."), "its search box, empty, says what the mod's text has for that")
+check(drawn("button", "[ ] Box A") and drawn("button", "[x] Box B"), "the mod's two boxes, one ticked")
+check(drawn("text", "line 1") and drawn("text", "line 3") and not drawn("text", "line 12"), "the list's first lines, and not its last: it scrolls")
+check(began == 1, "the list is told once a frame that it is about to be measured")
+
+click = { match = "[ ] Box A" }
+frame()
+check(ticked[1] == true and ticked[2] == true, "a click on a box: the mod is told to tick it")
+frame()
+check(drawn("button", "[x] Box A"), "and it is drawn ticked")
+
+-- the list brings the line the mod calls selected into view
+selected = 12
+frame(30)
+check(drawn("text", "line 12") and not drawn("text", "line 1"), "the last line selected: the list scrolls to it")
+selected = 1
+frame(30)
+check(drawn("text", "line 1") and not drawn("text", "line 12"), "the first again: back")
+
+-- The search box -----------------------------------------------------------------------------
+Demo.focus_search(PLAYER)
+check(comps[CONTROLS].f.enabled == false and globals["demo_controls_off"] == "1", "the search box given the keyboard: the player's controls off, noted in a run value of the mod's")
+keys_down[31] = true   -- the key 2
+frame()
+keys_down[31] = nil
+frame()
+check(filter_text == "2", "a key typed: the mod is given the text")
+check(drawn("text", "line 2") and drawn("text", "line 12") and not drawn("text", "line 3"), "and the list has the lines the mod leaves")
+keys_down[41] = true   -- Escape
+frame()
+keys_down[41] = nil
+check(comps[CONTROLS].f.enabled == true and globals["demo_controls_off"] == "", "Escape: the controls back on")
+filter_text = ""
+
+-- Collapsing, and the options ----------------------------------------------------------------
+printed = {}
+Demo.set_panel_collapsed(PLAYER, true)
+frame()
+check(settings["demo.panel_collapsed"] == true and Demo.panel_collapsed(), "collapsed: kept in the mod's setting")
+check(printed[#printed] == "Demo: panel collapsed", "with the mod's message: " .. tostring(printed[#printed]))
+check(drawn("text", "DEMO") and not drawn("button", "[x] Box A") and not drawn("text", "line 1"), "only the title bar is drawn")
+Demo.set_panel_collapsed(PLAYER, false)
+Demo.set_show_options(PLAYER, false)
+frame()
+check(settings["demo.show_options"] == false and not Demo.show_options(), "the options hidden: kept in the mod's setting")
+check(not drawn("button", "[x] Box A") and not drawn("text", "Find...") and drawn("text", "line 1"), "no boxes and no search box, the list still there")
+Demo.set_show_options(PLAYER, true)
+frame()
+check(drawn("button", "[x] Box A") and drawn("text", "Find..."), "shown again")
+
+-- What it keeps is under the mod's name ---------------------------------------------------------
+local log = globals["demo_debug_log"] or ""
+check(log:find("---- game started: Demo 0.1.0", 1, true) and log:find("settings: panel_pad=nil", 1, true),
+  "the log begins with the mod's name and version, and the settings the mod named")
+check(log:find("demo panel collapsed", 1, true) and log:find("controls off (search box)", 1, true), "and has what the panel did")
+local others = {}
+for key in pairs(globals) do if key:sub(1, 5) ~= "demo_" then others[#others + 1] = key end end
+check(#others == 0, "every run value written begins with the mod's prefix" .. (#others > 0 and (": not " .. table.concat(others, ", ")) or ""))
+others = {}
+for key in pairs(settings) do
+  -- (the stand-in for the game starts with one of Spellbook's settings, for the other tests)
+  if key:sub(1, 5) ~= "demo." and key ~= "spellbook.show_unowned" then others[#others + 1] = key end
+end
+check(#others == 0 and settings["demo.log_view"] == nil, "every setting written is the mod's" .. (#others > 0 and (": not " .. table.concat(others, ", ")) or ""))
+Demo.publish_log()
+check(tostring(settings["demo.log_view"]):find("^Demo 0%.1%.0: the log's last lines"), "the log handed to the settings menu, in the mod's setting")
+print("\nall checks passed")

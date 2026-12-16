@@ -11,39 +11,69 @@ Contents: [Files](#files) · [Data model](#data-model) · [The sync](#the-sync) 
 ## Files
 
 Every Lua file starts with a comment saying what it holds. They share one global table, `SB`.
-`init.lua` loads them in the order below; while loading, a file only uses what the files before
-it define.
+`init.lua` loads them in the order written in it; while loading, a file only uses what the
+files before it define.
+
+The files in `files/kit/` are the panel kit: what another mod with such a panel would use as it
+is (see "The panel kit", below). They name nothing of Spellbook's, and add what they hold to
+`SB` as the other files do, so the rest of the code calls it as its own (`SB.setting`,
+`SB.widgets`, `SB.draw_panel`).
 
 | File | What it holds |
 |---|---|
-| `init.lua` | Entry point: loads the files and hands the game's three callbacks to `files/game.lua`. Nothing else is in it. |
+| `init.lua` | Entry point: makes `SB`, says which mod the panel kit is in (`SB.kit`), loads the files and hands the game's three callbacks to `files/game.lua`. Nothing else is in it. |
 | `settings.lua` | The mod settings, and the menu's own drawing: the folding headings, a shortcut's line taking a key, the lines for the panel collapsed, the filter's text and the panel's layer, the list of unmanaged spells, the button that resets every setting, the log's last lines; and carrying over a setting renamed since 1.2.2. It runs in the menu's own Lua and can't see `SB`, and it stands on its own: it loads none of the mod's files (see "What the code relies on"), so the version is written in it too. |
 | `files/version.lua` | The version (`SPELLBOOK_VERSION`). `settings.lua` has it too. |
 | `files/text.lua` | Every piece of text a player reads (`SPELLBOOK_TEXT`, which the code knows as `SB.text`), with where each is shown. No code. See Text, below. |
-| `files/core.lua` | Shared: settings (`SB.setting`, `SB.set_setting`), the log (`SB.log`), messages, the mouse buttons and wheel (`SB.buttons`). |
+| `files/core.lua` | The spellbook's own shared things: its text made ready, its settings' getters (the boxes among them), the favourites, the unmanaged spells. |
 | `files/spells.lua` | The game's spell list (`SB.actions`, `SB.info`), locked spells, the Unlimited spells perk. |
 | `files/groups.lua` | What the spellbook holds, as groups; giving them the uses the game gives its cards (the refresher, the perk); saving and loading. No entity code. |
 | `files/pages.lua` | The pages, worked out from the groups (`SB.layout`). No entity code. |
-| `files/cards.lua` | Entities: the inventory, reading a card, asking the game what uses it gives a new card, the mark on the spellbook's own cards, removing cards, refreshing the inventory; the held item kept while the panel has the wheel, and the player's controls switched off while the search box has the keyboard. |
+| `files/cards.lua` | Entities: the inventory, reading a card, asking the game what uses it gives a new card, the mark on the spellbook's own cards, removing cards, refreshing the inventory. |
 | `files/row.lua` | Keeping the spell row in line with the spellbook (`SB.reconcile`); emptying and refilling it; pickups. |
 | `files/wands.lua` | Wands: their spells, where wands can be edited, Store all. |
 | `files/view.lua` | Which page is selected and which the row shows; the search box's text and what it does to the selection; the four boxes; marking a favourite. |
 | `files/keys.lua` | Keyboard shortcuts. |
 | `files/game.lua` | A frame from the game's callbacks (`SB.run_frame`, also while the inventory pauses the game: `SB.paused_frame`); each frame's order (`SB.tick`); loading; the player entity being replaced. |
-| `files/ui/widgets.lua` | Shared by the drawing: the inventory's positions, colours, layers, every widget ID (`W.ID`), helpers. |
+| `files/ui/widgets.lua` | What the spellbook's drawing adds to the kit's helpers: the inventory's positions, a card's look, and its own widget IDs, added to the one table (`W.ID`). |
 | `files/ui/spell_row.lua` | At the spell row: the page name and Store all; counts, the next copy of a dragged card, faded slots, the bookmark, the favourites' stars. |
-| `files/ui/search.lua` | The search box (to players, "Filter by name"). |
-| `files/ui/list_view.lua` | The page list's view: which part of the list is in sight, how far it is scrolled, the scroll bar. What the page list uses from it is `SB.list_view`. |
 | `files/ui/page_list.lua` | The page list in the panel: each line's layout, its card, name, numbers and arrows. What the panel uses from it is `SB.page_list`. |
-| `files/ui/panel.lua` | The SPELLBOOK panel itself: place and size, resizing, the title bar and its two buttons, the four boxes, the background. It gives the page list its area and draws the search box under it. |
+| `files/ui/panel.lua` | What the SPELLBOOK panel holds, told to the kit's panel (`SB.set_panel`): its usual place and size, the search box's text, the four boxes, the page list. |
 | `files/ui/flights.lua` | Stored spells drawn flying to their page's button, or to the title bar when they have no page. |
-| `files/ui/draw.lua` | Each frame's drawing in order (`SB.draw_ui`), the mouse position. |
+| `files/ui/draw.lua` | Each frame's drawing in order (`SB.draw_ui`): the spell row, the panel, the flights. |
+| `files/kit/base.lua` | The kit: the mod settings (`SB.setting`, `SB.set_setting`), the run's values (`SB.set_run_value`), the log (`SB.log`), messages, text with `{words}`, the mouse buttons and wheel (`SB.buttons`). Its first lines say what the kit needs from the mod it is in. |
+| `files/kit/player.lua` | The kit: the player entity (`SB.get_player`, `SB.inventory2`); the held item kept while the panel has the wheel, and the player's controls switched off while the search box has the keyboard. |
+| `files/kit/widgets.lua` | The kit: shared by the drawing: colours, layers, the panel's widget IDs (`W.ID`), helpers (text, images, buttons, areas that tell where the mouse is, holding the mouse). |
+| `files/kit/mouse.lua` | The kit: the mouse position, and what a frame of drawing begins with and forgets when the inventory closes. |
+| `files/kit/search.lua` | The kit: the search box (to players, "Filter by name"): typing, held keys, the "x", the keyboard taken and given back. |
+| `files/kit/list_view.lua` | The kit: the view of the panel's list: which part of the list is in sight, how far it is scrolled, the scroll bar. What a list uses from it is `SB.list_view`. |
+| `files/kit/panel.lua` | The kit: the panel itself: place and size, resizing, the title bar and its two buttons, focus, the background, and drawing the search box, the boxes and the list it was given. |
 | `files/appends/` | Scripts added to the game's own (`ModLuaFileAppend` in `init.lua`), which run in another Lua state and can't see `SB`. `spell_refresh.lua` is added to the spell refresher's script and signals a pickup through a global value. |
-| `files/gfx/` | The mod's own pictures: a transparent 18 x 18 picture drawn wherever the mouse is looked for (`hit_area.png`), the panel's background, the bookmark's icon, the favourites' star, the lock of a spell not unlocked yet, the three resize markers and the move marker. `dev/make_icons.py` draws the bookmark, the star, the lock and the markers. |
+| `files/gfx/` | The mod's own pictures: the bookmark's icon, the favourites' star, the lock of a spell not unlocked yet; and the six the kit draws: a transparent 18 x 18 picture drawn wherever the mouse is looked for (`hit_area.png`), the panel's background, the three resize markers and the move marker. `dev/make_icons.py` draws the bookmark, the star, the lock and the markers. |
 | `workshop.xml`, `workshop_preview_image.png` | For the Workshop upload: name, tags, the folders left out (`tests`, `dev`, `docs`), the preview picture. Its description is empty in the repository: the release fills it in for the upload (see "Versions and releases"). |
 | `workshop_id.txt`, `mod_id.txt`, `compatibility.xml` | Written by the Workshop upload. `workshop_id.txt` is the Workshop item's number, written once by the first upload: it is kept in git, because without it an upload makes a new Workshop item instead of updating this one, and nothing can make the file again. `mod_id.txt` (the folder name the game gives the Workshop copy) and `compatibility.xml` (the game version the mod was built with) are written again by every upload, so git ignores them. |
 | `dev/` | Scripts: restarting the game, releasing, the dev tools mod, the title picture, the Workshop description's text, measuring the tests. |
 | `tests/` | The tests, one to a file, and `run_tests.sh`, which runs them. What they share is in `tests/support/`: the stand-in for the Noita API, the helpers, the game's sizes. |
+
+### The panel kit
+
+`files/kit/` knows the mod it is in only by what `init.lua` gives it before loading it: the
+mod's table (`KIT_HOST`, here `SB`) and `SB.kit`, with the mod's folder (its settings' ids and
+its pictures' paths begin with it), its name for the log, what the names of the run's values
+the kit keeps begin with, and the settings the log's first lines give. From the mod's text it
+shows the panel's title, the search box's words while it is empty, and the messages for the
+panel collapsed and its options hidden. What the panel holds it is told once, by
+`SB.set_panel` in `files/ui/panel.lua`: the usual place and size, the search box's text and
+what takes a change of it, the boxes (an ID, a label, whether it is ticked, what a click
+does), and the list: an object with the functions the panel measures and draws it by
+(`files/kit/panel.lua`'s first lines list them; a line of the list has a `key` and a
+`height`, and the list's view scrolls to the line whose key the list calls selected).
+
+The settings the kit reads (`keep_log`, `log_view`, `panel_pad`, `panel_z`, `panel_pos`,
+`panel_width`, `panel_height`, `panel_collapsed`, `show_options`) are in `settings.lua` as
+the others are: that file stands on its own and shares nothing with the kit.
+`tests/kit.lua` loads the kit without any of Spellbook's files, for a mod of another name,
+and checks that its files name nothing of Spellbook's.
 
 ## Text
 
@@ -52,11 +82,12 @@ without touching the code: the settings' names and tooltips, the panel's labels,
 names, the tooltips in the game, the messages. Above each piece is where it is shown. The code
 writes none itself: it asks for a piece by its name (`SB.text.box.group_uses`), and fills in
 the `{words}` of one that has them with `SB.fill`. A piece with several lines is a list of them,
-which `files/core.lua` makes one text. A name used in several places (a box of the panel that
-is also a setting and a shortcut, and is named in tooltips) is written once, in the file's list
-`T.name`, and stands in the other pieces in braces, `{merge_chapters}`: `files/core.lua` puts
-the names in when the file is loaded (`SB.prepare_text`), and `settings.lua` does the same for
-its copy. Not there: the names of keys (settings.lua), the log's lines, mod.xml and the docs.
+which `SB.prepare_text` (the kit's `base.lua`, called in `files/core.lua`) makes one text. A
+name used in several places (a box of the panel that is also a setting and a shortcut, and is
+named in tooltips) is written once, in the file's list `T.name`, and stands in the other pieces
+in braces, `{merge_chapters}`: `SB.prepare_text` puts the names in when the file is loaded, and
+`settings.lua` does the same for its copy. Not there: the names of keys (settings.lua), the
+log's lines, mod.xml and the docs.
 
 The settings menu can't load the mod's files for a Workshop subscriber, so the menu's part of
 the file, between the lines `-- [menu text: start]` and `-- [menu text: end]`, is in
@@ -211,7 +242,8 @@ only reworded goes in the first alone.
   (the widest, "[x] Merge chapters", is 76 wide). The arrows "« < 00/28 > »" fit in that with their parts 2 apart,
   and are 3 apart when there is room. The least height has room in the list for its first line
   and no more (chosen in play): that line's own height, which depends on the width. Its
-  usual place and size (`PANEL_RIGHT`, `PANEL_TOP`, `PANEL_TEXT_W`, `PANEL_LINES`: its border
+  usual place and size (`PANEL_RIGHT`, `PANEL_TOP`, `PANEL_TEXT_W`, `PANEL_LINES` in
+  files/ui/panel.lua: its border
   ending at x 513, its top at 50, the text beside a card 96 wide, room for eight lines) are
   where it was put in play: at the usual padding the area at 387, 50, 124 wide.
 - **Spacing.** One measure, `PAD`, is the space around what each part of the panel holds
@@ -232,11 +264,11 @@ only reworded goes in the first alone.
   to the middle between its letters and the next thing's (the other box, the search box), a line's name down to its numbers, a number to
   the next row of numbers or the line's bottom, the arrows to the line's bottom. While the
   mouse is on the panel but not on those rows, the button is plain text in the same place
-  (`W.button`'s `plain`; `View.plain` for the page list, and the boxes in panel.lua), and a
+  (`W.button`'s `plain`; `View.plain` for the page list, and the boxes in the kit's panel.lua), and a
   line's card isn't a button. With the mouse off the panel everything is a button.
 - **A line's layout** (`page_rows`, in page_list.lua) is chosen for the width: the name in full or short, the
   numbers on one row 3 apart, then 2 apart, then on two rows, then the arrows.
-- **Scrolling** (list_view.lua) is by pixels, and eased: `list_scroll` moves `SB.ui.list_scroll` towards
+- **Scrolling** (the kit's list_view.lua) is by pixels, and eased: `list_scroll` moves `SB.ui.list_scroll` towards
   `SB.ui.list_goal`, which the wheel changes (while the panel has focus), and which is set to
   bring the selected page's line into view when another line's page is selected, a line is
   added or one gets taller; not when a line has gone, when the list stays where it is (so
@@ -441,7 +473,7 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   `ControlsComponent.enabled` to false stops the game's keys while typing; the game's GUI may
   then not follow the mouse, so any left click gives the keyboard back.
 - The mouse position in interface pixels is `InputGetMousePosOnScreen()` scaled to
-  `GuiGetScreenDimensions` (`mouse_ui` in files/ui/draw.lua). It is in units of the game's
+  `GuiGetScreenDimensions` (`mouse_ui` in files/kit/mouse.lua). It is in units of the game's
   internal size (config.xml's `internal_size_w` and `_h`), whatever the window's size (seen:
   1279.67 at the right edge of a window 3840 wide): 1280 x 720 unless a player changed it,
   which up to 1.3.0 the mod took it to be on every game (a player reported the mouse counted
@@ -553,7 +585,8 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `favourites.lua` | The star in a spell's slot: when it is drawn, a click on it and what isn't one, the favourites kept in the mod's settings; the box "Favorites only" with the other controls, its setting and shortcut. |
 | `settings_menu.lua` | The settings menu's "Reset all settings" and "Remove all favorites" buttons, and the settings carried over from 1.2.2 ("Hide unowned spells" and its shortcut). |
 | `own_rows.lua` | Text buttons closer together than a line of text is tall: between two rows of numbers, two lines, the boxes and the list, only what the mouse is on is a button, and a click selects one thing. |
-| `widgets.lua` | The mouse helpers: the edges of an area, the squares a hit area is made of, none of them answering during a grab; which parts of a line the list draws. |
+| `widgets.lua` | The mouse helpers: the edges of an area, the squares a hit area is made of, none of them answering during a grab; no two widget IDs the same; which parts of a line the list draws. |
+| `kit.lua` | The panel kit on its own: its files naming nothing of Spellbook's; loaded without Spellbook's files for a mod of another name, the panel drawn with that mod's list and boxes, its search box, collapsing and options, and what it keeps (settings, run values, the log) under that mod's name. |
 | `mouse_position.lua` | Where the mouse is in interface pixels: its position on the screen scaled by the game's internal size, read from a new GUI when the inventory opens (1280 x 720, 1920 x 1080, 1707 x 720, none given); from its place in the world on a build without that function. |
 | `page_list.lua` | Looking by hovering, selecting by clicking, a selected page that goes. |
 | `page_numbers.lua` | The areas of a line's page numbers. |
@@ -737,6 +770,14 @@ From 1.3.3:
   a spell refresher changing the stored spells as before; with Entangled Worlds, nothing
   of the cards made for the other player. (With the Workshop mod "Unlimited Spells" the
   perk, a refresher and a save and quit were tried: the stored spells as the carried ones.)
+
+From 1.3.4:
+
+- [ ] The panel's code moved into the panel kit (`files/kit/`), with nothing meant to change:
+  the panel moved, resized, collapsed and expanded, its options hidden and shown, the filter
+  box (typing, held keys, the "x", Escape), the four boxes, the list scrolled by the wheel
+  and its bar, the wheel not changing the held item while the panel has focus, the
+  shortcuts, the messages, the log in the settings, and a save and quit.
 
 ## Ideas not built
 

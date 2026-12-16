@@ -771,14 +771,6 @@ From 1.3.3:
   of the cards made for the other player. (With the Workshop mod "Unlimited Spells" the
   perk, a refresher and a save and quit were tried: the stored spells as the carried ones.)
 
-From 1.3.4:
-
-- [ ] The panel's code moved into the panel kit (`files/kit/`), with nothing meant to change:
-  the panel moved, resized, collapsed and expanded, its options hidden and shown, the filter
-  box (typing, held keys, the "x", Escape), the four boxes, the list scrolled by the wheel
-  and its bar, the wheel not changing the held item while the panel has focus, the
-  shortcuts, the messages, the log in the settings, and a save and quit.
-
 ## Ideas not built
 
 - Keeping what a spell from another mod stores on its own card.

@@ -461,7 +461,13 @@ Seen in play, in the log or in screenshots unless marked otherwise.
 
 **The GUI**
 
-- Mod widgets don't block the inventory's own mouse input.
+- Mod widgets don't block the inventory's own mouse input: a press on the panel where it
+  covers an inventory slot is also a press on that slot. Read in noita.exe: every GUI, the
+  inventory's and each mod's, takes the mouse from the platform itself as its frame starts
+  (0x8187d0), and nothing was found that lets one GUI keep the mouse from another. The
+  `ControlsComponent`'s `mButtonDownLeftClick` and `mButtonFrameLeftClick` are written by
+  the game each frame (0xa8d922); a scan for the usual forms of a read found no code that
+  reads the first.
 - Letting go of a dragged card over a mod's button counts as a click on it, so the buttons
   ignore clicks for two frames after such a release.
 - The game counts an image as under the mouse within a square as wide as it is drawn, whatever

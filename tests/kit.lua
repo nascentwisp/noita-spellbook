@@ -79,12 +79,13 @@ local function a_box(id, name, i)
   return { id = id, name = name, on = function() return ticked[i] end, set = function(_, on) ticked[i] = on end,
     disabled = i == 2 and function() return box_b_disabled end or nil }
 end
-Demo.set_panel({
+local parts = {
   usual = { right = 300, top = 80, text_w = 60, lines = 4 },
   filter = { text = function() return filter_text end, set = function(_, text) filter_text = text end },
   boxes = { a_box(W.ID.BOX_A, "Box A", 1), a_box(W.ID.BOX_B, "Box B", 2) },
   list = List,
-})
+}
+Demo.set_panel(parts)
 
 -- One frame, as a mod runs the kit: the buttons, the mouse, the panel, the held item, the log.
 local gui = GuiCreate()
@@ -176,6 +177,58 @@ check(not drawn("button", "[x] Box A") and not drawn("text", "Find...") and draw
 Demo.set_show_options(PLAYER, true)
 frame()
 check(drawn("button", "[x] Box A") and drawn("text", "Find..."), "shown again")
+
+-- A part of the mod's own under the title bar ----------------------------------------------------
+-- Between the title bar and the options: the padding (4) above it, and the options that
+-- much and its height lower; there also while the options are hidden, with a divider of its
+-- own; not there while it says its height is 0.
+local function ys() return { find = drawn("text", "Find...")[4], box = drawn("button", "[x] Box A")[4], line = drawn("text", "line 1")[4] } end
+local function panel_now() for _, w in ipairs(gui_log) do if w[1] == "panel" then return w end end end
+local before, before_panel = ys(), panel_now()
+local top_h, top_at = 12, nil
+parts.top = {
+  height = function() return top_h end,
+  min_width = function() return 150 end,
+  draw = function(g, player, x, y, w, plain)
+    top_at = { x = x, y = y, w = w, plain = plain(y, y + top_h) }
+    W.text(g, x, y, "the mod's part")
+  end,
+}
+Demo.set_panel(parts)
+frame()
+local after, after_panel = ys(), panel_now()
+check(top_at and drawn("text", "the mod's part"), "a mod's own part is drawn")
+check(after.find == before.find + 16 and after.box == before.box + 16 and after.line == before.line + 16,
+  "the search box, the boxes and the list are its height and the padding lower")
+check(top_at.x == drawn("button", "[x] Box A")[3] and top_at.y < after.find and top_at.y + top_h + 4 <= after.find + 2,
+  "it starts where the boxes do, with the padding between it and the search box")
+-- (150 and 3 at each side; the list scrolls here, so the panel is 6 wider, and the part with it)
+check(after_panel[4] == 162 and top_at.w == 156, "the panel is at least as wide as it needs, with the space at its sides: " .. after_panel[4])
+check(after_panel[5] == before_panel[5] + 16, "and taller by it, so the list has the room it had")
+check(top_at.plain == false, "with the mouse off the panel, its buttons are buttons")
+mouse_at_ui(after_panel[2] + 10, after.line + 2); mouse_point = { after_panel[2] + 10, after.line + 2 }
+frame()
+check(top_at.plain == true, "with the mouse on the panel's other rows, they are plain text")
+mouse_at_ui(top_at.x + 2, top_at.y + 2); mouse_point = { top_at.x + 2, top_at.y + 2 }
+frame()
+check(top_at.plain == false, "and buttons with the mouse on their own rows")
+mouse_at_ui(5, 5); mouse_point = { 5, 5 }
+frame()
+Demo.set_show_options(PLAYER, false)
+frame(2)
+local divider
+for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == W.ID.DIVIDER then divider = w end end
+check(drawn("text", "the mod's part") and not drawn("text", "Find...") and divider and divider[4] > top_at.y + top_h and divider[4] < drawn("text", "line 1")[4] + 9,
+  "the options hidden: its part is still there, with a divider between it and the list")
+Demo.set_show_options(PLAYER, true)
+top_h = 0
+top_at = nil
+frame(2)
+local none = ys()
+check(top_at == nil and none.find == before.find and none.box == before.box and none.line == before.line, "a part that says its height is 0 isn't drawn, and the rest is where it was")
+parts.top = nil
+Demo.set_panel(parts)
+frame()
 
 -- What it keeps is under the mod's name ---------------------------------------------------------
 local log = globals["demo_debug_log"] or ""

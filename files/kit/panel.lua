@@ -12,7 +12,10 @@
 --                                           the search box's text, and what takes a change of it
 --   boxes = { { id, name, on = function() end, set = function(player, on) end }, ... }
 --                                           the boxes, from the top: a widget ID, the label,
---                                           whether it is ticked, and what a click on it does
+--                                           whether it is ticked, and what a click on it does.
+--                                           A box can also have disabled = function() end:
+--                                           while that is so the box is drawn faint, ticked
+--                                           or not as it is, and a click on it does nothing
 --   list = {                                the list under them:
 --     set_padding(pad)                      the panel's padding, each frame before the rest
 --     begin()                               once a frame, before the list is measured
@@ -356,8 +359,15 @@ local function min_width(gui)
 end
 
 -- A box ("[x]" ticked, "[ ]" not), white while ticked. Returns whether it was clicked.
--- plain: plain text this frame, not a button (see W.button).
-local function box(gui, id, x, y, name, on, plain)
+-- plain: plain text this frame, not a button (see W.button). disabled: it can't be changed
+-- just now (what it says makes no difference while another box is ticked, say): it is text
+-- in a fainter grey than an unticked box, still ticked or not as it is kept.
+local BOX_DISABLED = { 0.35, 0.35, 0.35 }
+local function box(gui, id, x, y, name, on, plain, disabled)
+	if disabled then
+		W.text(gui, x, y, box_label(name, on), BOX_DISABLED)
+		return false
+	end
 	return (W.button(gui, id, x, y, box_label(name, on), on and W.WHITE or W.DIM, plain))
 end
 
@@ -464,7 +474,8 @@ function H.draw_panel(gui, player, sw, sh)
 	for i, b in ipairs(P.boxes) do on[i] = b.on() end
 	for i, b in ipairs(P.boxes) do
 		local rows_end = i == BOXES and list_top or rows_top + TEXT_PITCH
-		if box(gui, b.id, x, top - TEXT_TOP, b.name, on[i], plain(rows_top, rows_end)) then
+		local disabled = b.disabled ~= nil and b.disabled() == true
+		if box(gui, b.id, x, top - TEXT_TOP, b.name, on[i], plain(rows_top, rows_end), disabled) then
 			b.set(player, not on[i])
 		end
 		top, rows_top = top + TEXT_PITCH, rows_top + TEXT_PITCH

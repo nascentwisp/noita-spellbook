@@ -74,8 +74,10 @@ function List.draw(gui, player, rows, area, focus)
   end
 end
 W.ID.BOX_A, W.ID.BOX_B = 110, 111
+local box_b_disabled = false
 local function a_box(id, name, i)
-  return { id = id, name = name, on = function() return ticked[i] end, set = function(_, on) ticked[i] = on end }
+  return { id = id, name = name, on = function() return ticked[i] end, set = function(_, on) ticked[i] = on end,
+    disabled = i == 2 and function() return box_b_disabled end or nil }
 end
 Demo.set_panel({
   usual = { right = 300, top = 80, text_w = 60, lines = 4 },
@@ -122,6 +124,19 @@ frame()
 check(ticked[1] == true and ticked[2] == true, "a click on a box: the mod is told to tick it")
 frame()
 check(drawn("button", "[x] Box A"), "and it is drawn ticked")
+-- a box the mod says can't be changed just now: faint text, as it is ticked, and no click
+box_b_disabled = true
+frame()
+local faint = drawn("text", "[x] Box B")
+check(faint and not drawn("button", "[x] Box B") and faint.color[1] < 0.6, "a disabled box is text, still ticked, fainter than an unticked box")
+check(faint[3] == drawn("button", "[x] Box A")[3] and faint[4] > drawn("button", "[x] Box A")[4], "in its own place under the box before it")
+click = { match = "[x] Box B" }
+frame(2)
+check(ticked[2] == true, "a click on it changes nothing")
+click = nil
+box_b_disabled = false
+frame()
+check(drawn("button", "[x] Box B"), "no longer disabled: a button again, as it was kept")
 
 -- the list brings the line the mod calls selected into view
 selected = 12

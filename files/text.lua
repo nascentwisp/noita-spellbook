@@ -36,15 +36,16 @@ local T = SPELLBOOK_TEXT
 -- shortcut, or all three, and is named in tooltips and messages. Elsewhere in this file
 -- {merge_chapters} stands for the name written here.
 -- The first four are the panel's boxes. The panel is never narrower than its widest box: with
--- these it is as narrow as "Proj. modifiers" beside a card allows, and "Merge chapters" is the
--- longest that fits in that.
+-- these, at the usual padding, it is as narrow as "Proj. modifiers" beside a card allows, and
+-- "Merge Chapters" is the longest that fits in that (at the paddings 2 and 3 it is a little
+-- wider than that already).
 T.name = {
-	show_unowned = "Show unowned",
-	favorites_only = "Favorites only",
-	merge_chapters = "Merge chapters",
-	group_uses = "Group uses",
+	show_unowned = "Show Unowned",
+	favorites_only = "Favorites Only",
+	merge_chapters = "Merge Chapters",
+	group_uses = "Group Uses",
 	show_panel_options = "Show panel options",
-	filter_by_name = "Filter by name",
+	filter_by_name = "Filter By Name",
 }
 
 -- =============================================================================================
@@ -85,7 +86,7 @@ T.set.filter_text = {
 
 -- A tick box.
 T.set.show_unowned = {
-	name = "{show_unowned} spells",
+	name = "{show_unowned} Spells",
 	tip = "Show placeholders in the SPELLS inventory for spells you don't own",
 }
 

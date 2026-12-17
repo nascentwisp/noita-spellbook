@@ -45,7 +45,7 @@ is (see "The panel kit", below). They name nothing of Spellbook's, and add what 
 | `files/kit/player.lua` | The kit: the player entity (`SB.get_player`, `SB.inventory2`); the held item kept while the panel has the wheel, and the player's controls switched off while the search box has the keyboard. |
 | `files/kit/widgets.lua` | The kit: shared by the drawing: colours, layers, the panel's widget IDs (`W.ID`), helpers (text, images, buttons, areas that tell where the mouse is, holding the mouse). |
 | `files/kit/mouse.lua` | The kit: the mouse position, and what a frame of drawing begins with and forgets when the inventory closes. |
-| `files/kit/search.lua` | The kit: the search box (to players, "Filter by name"): typing, held keys, the "x", the keyboard taken and given back. |
+| `files/kit/search.lua` | The kit: the search box (to players, "Filter By Name"): typing, held keys, the "x", the keyboard taken and given back. |
 | `files/kit/list_view.lua` | The kit: the view of the panel's list: which part of the list is in sight, how far it is scrolled, the scroll bar. What a list uses from it is `SB.list_view`. |
 | `files/kit/panel.lua` | The kit: the panel itself: place and size, resizing, the title bar and its two buttons, focus, the background, and drawing the search box, the boxes and the list it was given. |
 | `files/appends/` | Scripts added to the game's own (`ModLuaFileAppend` in `init.lua`), which run in another Lua state and can't see `SB`. `spell_refresh.lua` is added to the spell refresher's script and signals a pickup through a global value. |
@@ -121,7 +121,7 @@ only reworded goes in the first alone.
 - **A page** is `{ key = "type:number", type, number, name, entries }`. Keys and `number` count
   from 1 (they are saved); the numbers shown count from 0 (`SB.page_label`). An entry is
   `{ id, group, groups }`: one per spell, `groups` all its groups by uses left, `group` the
-  first (the card shown); neither for a faded spell. With "Group uses" unticked an entry is
+  first (the card shown); neither for a faded spell. With "Group Uses" unticked an entry is
   one group (`one_group`). Entry n is always slot n: a slot no page uses (`SB.reserved`) holds
   `SB.RESERVED`.
 - **Page types.** 0 to 7 are the spell types; 10 (`SB.ALL`) is the line "All spells". `SB.LIST_ORDER` is
@@ -129,9 +129,9 @@ only reworded goes in the first alone.
   versions before 1.3.0; a run saved on one loads on the first page.)
 - **What is on the pages** comes from five things in the panel, all applied in `SB.layout()`
   to every line. Which spells are listed: the search box's text (`SB.search_text`: only spells
-  whose name holds it), "Show unowned" and "Favorites only" (only the favourites, owned or
-  not). How they are laid out: "Merge chapters" (one line,
-  All) and "Group uses" (one slot per spell, or one per group). A line with nothing to show
+  whose name holds it), "Show Unowned" and "Favorites Only" (only the favourites, owned or
+  not). How they are laid out: "Merge Chapters" (one line,
+  All) and "Group Uses" (one slot per spell, or one per group). A line with nothing to show
   has no pages and isn't listed.
 - **Favourites** are the hidden mod setting `faves`: the spells' IDs in order, with commas
   between them. A mod setting and not a value of the run, so they are the same in every run;
@@ -156,9 +156,9 @@ only reworded goes in the first alone.
   menu. The names are only in tooltips (chosen in play): the menu draws a tooltip at the
   right end of its line, so a line with a tooltip is kept short, or the tooltip runs off the
   screen (seen in play). A tooltip on a line that gets long has short lines for the same
-  reason ("Filter by name": 46 characters).
+  reason ("Filter By Name": 46 characters).
 - **The filter's text** (`SB.search_text`) is also the mod setting `filter_text`, the
-  menu's "Filter by name" line: `SB.set_search` writes it, and `SB.follow_filter_setting`
+  menu's "Filter By Name" line: `SB.set_search` writes it, and `SB.follow_filter_setting`
   (view.lua), each frame, takes what the menu typed, without filling the row while the
   inventory is closed. Its first call of a game empties the setting, so the text isn't
   kept from game to game.
@@ -238,8 +238,9 @@ only reworded goes in the first alone.
   comes from `panel_size`: the saved width and height, clamped between the least its contents
   need and the screen's size. The least width is what the name "Proj. modifiers" needs beside
   a card (chosen in play): 88 with the border at the usual padding, so that at the screen's
-  right edge the panel clears a 26-slot wand. The boxes' labels fit in it at every padding
-  (the widest, "[x] Merge chapters", is 76 wide). The arrows "« < 00/28 > »" fit in that with their parts 2 apart,
+  right edge the panel clears a 26-slot wand. The boxes' labels fit in it from that padding up
+  (the widest, "[x] Merge Chapters", is 78 wide; at the paddings 2 and 3 it makes the least
+  width 2 and 1 more than the name needs). The arrows "« < 00/28 > »" fit in that with their parts 2 apart,
   and are 3 apart when there is room. The least height has room in the list for its first line
   and no more (chosen in play): that line's own height, which depends on the width. Its
   usual place and size (`PANEL_RIGHT`, `PANEL_TOP`, `PANEL_TEXT_W`, `PANEL_LINES` in
@@ -276,7 +277,7 @@ only reworded goes in the first alone.
   draws the bar in a gutter right of the list (the panel is that much wider while it scrolls)
   and handles dragging it.
 - **Hiding what is scrolled out.** The panel's controls are all above the list (the search
-  box, then the boxes "Show unowned", "Favorites only", "Merge chapters", "Group uses": the order chosen in
+  box, then the boxes "Show Unowned", "Favorites Only", "Merge Chapters", "Group Uses": the order chosen in
   play), and the list reaches down to the border's line. The game can't clip a drawing, so the
   list is drawn behind a cover over the panel's top part; the title bar, the search box and
   the boxes are drawn in front of the cover. A cover has to be solid (a see-through one would
@@ -301,7 +302,7 @@ only reworded goes in the first alone.
   the star itself. The star is partly on a card the game drags, so a click is a press and a release both on
   the star with the mouse moved less than lifts the card (`SB.ui.star_press`); where the
   mouse is comes from its position (`W.mouse_in`), with no area of its own. No tooltip. With
-  "Favorites only" ticked the click changes the pages, so the row is laid out again once
+  "Favorites Only" ticked the click changes the pages, so the row is laid out again once
   the pressed card has settled.
 - **The lock** (`lock_mark` in spell_row.lua). The faded slot of a spell that isn't unlocked
   yet (there is one only with "Show locked spells") has a lock at its bottom-left corner
@@ -341,7 +342,7 @@ only reworded goes in the first alone.
   spells) is not part of it. The tests give the box its size at once
   (`tests/support/helpers.lua`), as they read the panel's place right after it opens.
 - **Focus.** The panel has focus (`SB.ui.panel_focus`) from a press of either mouse button on
-  it until a press anywhere else, or the inventory closing; the "Filter by name" shortcut gives it too.
+  it until a press anywhere else, or the inventory closing; the "Filter By Name" shortcut gives it too.
   With focus a brighter line is drawn over its border (`focus_frame`), its title bar is
   stronger and its title white; the wheel scrolls the list, wherever the mouse is, and
   `SB.keep_held_item` puts back the item the player held, which the game changes on a turn of
@@ -601,16 +602,16 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `pickups.lua` | Pickups with the inventory closed; a spell a script adds while it is open; one picked up as it opens. |
 | `entangled_worlds.lua` | A picked-up spell that Entangled Worlds still manages (tag `ew_des`): left alone until the tag is gone, then stored. The same for Store all on a wand with the tag, and `SB.remove_card` refusing such a card. |
 | `unmanaged_spells.lua` | The unmanaged spells: a spell on the list left in the row as an item is, and in its wand by Store all; an entry for part of a name and for an exact match; copies stored before; taken off the list; a game loaded. The list's lines in the settings menu: Sampo (grey, an exact match that can't be removed), an entry with its left-click and right-click, the typed "Add a keyword..." line (capitals with Shift); which spells an entry and the typed text match, asked of the mod and answered on a paused frame, in their tooltips. |
-| `filter_setting.lua` | The filter's text as the mod setting "Filter by name": the panel's box and the setting following each other, emptied when a game starts, the row left empty while the inventory is closed; the menu's typed line. |
+| `filter_setting.lua` | The filter's text as the mod setting "Filter By Name": the panel's box and the setting following each other, emptied when a game starts, the row left empty while the inventory is closed; the menu's typed line. |
 | `store_all.lua` | Store all, and where wands can be edited. |
 | `follow_stored.lua` | The "Upon storing a spell" setting. |
 | `flights.lua` | A stored spell flying to its page's button, which blinks; one with no page flying to the title bar. |
-| `group_uses.lua` | The box "Group uses": a slot for each number of uses left, with its count; copies taken and stored there; with the search box, one spell's copies. |
+| `group_uses.lua` | The box "Group Uses": a slot for each number of uses left, with its count; copies taken and stored there; with the search box, one spell's copies. |
 | `pager.lua` | The arrows and counter for a line with many pages. |
 | `search.lua` | The search box: its text leaving only the spells it names on every line's pages, the page selected as it is typed and staying when it is emptied; the box's keyboard. |
-| `merge_categories.lua` | The boxes: Show unowned and Merge chapters, where the four boxes are and their own rows. |
+| `merge_categories.lua` | The boxes: Show Unowned and Merge Chapters, where the four boxes are and their own rows. |
 | `messages.lua` | The messages at the bottom left of the screen: one for a page selected, a favourite made or unmade, a box ticked, the panel collapsed or its options hidden, by a click or a shortcut; none for a page only looked at or one that went away. |
-| `favourites.lua` | The star in a spell's slot: when it is drawn, a click on it and what isn't one, the favourites kept in the mod's settings; the box "Favorites only" with the other controls, its setting and shortcut. |
+| `favourites.lua` | The star in a spell's slot: when it is drawn, a click on it and what isn't one, the favourites kept in the mod's settings; the box "Favorites Only" with the other controls, its setting and shortcut. |
 | `settings_menu.lua` | The settings menu's "Reset all settings" and "Remove all favorites" buttons, and the settings carried over from 1.2.2 ("Hide unowned spells" and its shortcut). |
 | `own_rows.lua` | Text buttons closer together than a line of text is tall: between two rows of numbers, two lines, the boxes and the list, only what the mouse is on is a button, and a click selects one thing. |
 | `widgets.lua` | The mouse helpers: the edges of an area, the squares a hit area is made of, none of them answering during a grab; no two widget IDs the same; which parts of a line the list draws. |
@@ -644,7 +645,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `install_zip.lua` | Installing by hand: the README's link to the newest release's `spellbook.zip`, the script that makes the zip and the release that attaches it naming the same file; what the zip leaves out. |
 | `pictures.lua` | Every picture of the mod's that the code names is in `files/gfx/`, and the file is there (the stand-in doesn't open pictures). |
 | `workshop_text.lua` | The Workshop description: the README's shared parts put into WORKSHOP.md, Markdown turned into BBCode, and what the two files give as they are. |
-| `edge_*.lua` | Edge cases found in review: the perk with the inventory closed, polymorph while typing, moves without a press seen, storing with "Group uses" unticked, the panel during a closed drag. |
+| `edge_*.lua` | Edge cases found in review: the perk with the inventory closed, polymorph while typing, moves without a press seen, storing with "Group Uses" unticked, the panel during a closed drag. |
 
 ## Dev tools
 
@@ -789,7 +790,7 @@ From 1.3.0:
 
 From 1.3.2:
 
-- [ ] A spell stored while "Favorites only" or the filter box's text leaves it off the pages,
+- [ ] A spell stored while "Favorites Only" or the filter box's text leaves it off the pages,
   then a save and quit: the run loads with the spellbook's spells and its perks' records.
 
 From 1.3.3:
@@ -805,6 +806,9 @@ From 1.3.4:
 - [ ] The panel appearing as the game's wand panels do when the inventory opens: its box
   growing with the small overshoot, everything in it fading in, and nothing wrong with a
   click or a drag in those first frames.
+- [ ] The options' names with a capital on every word: the four boxes and the filter box in
+  the panel, their lines in the settings menu, their shortcuts and their messages; the
+  panel at its narrowest with nothing cut.
 
 ## Ideas not built
 

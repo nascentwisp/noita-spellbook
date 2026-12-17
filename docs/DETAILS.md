@@ -7,7 +7,7 @@ something goes wrong. The short version is the [README](../README.md); how the c
 Contents: [The idea](#the-idea) · [Pages](#pages) · [Copies](#copies) ·
 [Favorites](#favorites) ·
 [Moving spells](#moving-spells) · [The SPELLS inventory](#the-spells-inventory) ·
-[The SPELLBOOK panel](#the-spellbook-panel) · [Filter by name](#filter-by-name) ·
+[The SPELLBOOK panel](#the-spellbook-panel) · [Filter By Name](#filter-by-name) ·
 [Store all](#store-all) ·
 [Keyboard shortcuts](#keyboard-shortcuts) · [Messages](#messages) · [Settings](#settings) · [Saving](#saving) ·
 [Other mods](#other-mods) · [Troubleshooting](#troubleshooting) ·
@@ -34,9 +34,9 @@ page holds 15 spells, one slot per spell, and a chapter's pages are numbered fro
 - Every spell you have unlocked has a slot, shown faded while you have no copy of it, so a
   spell is always in the same place. Spells you haven't unlocked get slots too with the "Show
   locked spells" setting, each with a small lock at its bottom-left corner.
-- With "Show unowned" unticked, only the spells you have get slots, so the pages close up, and
+- With "Show Unowned" unticked, only the spells you have get slots, so the pages close up, and
   a chapter you have no spells of isn't there.
-- With "Merge chapters" ticked there is one chapter instead, All spells ("All spells 0", "All
+- With "Merge Chapters" ticked there is one chapter instead, All spells ("All spells 0", "All
   spells 1", ...): every spell, the types one after another.
 - A chapter has only as many pages as it needs. Projectile modifiers is the longest: 143
   spells, 10 pages.
@@ -44,8 +44,8 @@ page holds 15 spells, one slot per spell, and a chapter's pages are numbered fro
   selected.
 
 Five controls in the panel decide what the pages hold. Three say which spells are listed: the
-[Filter by name](#filter-by-name) box, "Show unowned" and "Favorites only" (see
-[Favorites](#favorites)). Two say how they are laid out: "Merge chapters" and "Group uses"
+[Filter By Name](#filter-by-name) box, "Show Unowned" and "Favorites Only" (see
+[Favorites](#favorites)). Two say how they are laid out: "Merge Chapters" and "Group Uses"
 (see [Copies](#copies)). They work together, and on every chapter.
 
 ## Copies
@@ -55,10 +55,10 @@ its bottom-right corner is how many you have (shown from 2 up), drawn like the g
 count in the top-left.
 
 - Dragging the card out takes that one copy, and the next copy shows in the slot. After the
-  last copy the slot shows the spell faded (or closes up, with "Show unowned" unticked).
+  last copy the slot shows the spell faded (or closes up, with "Show Unowned" unticked).
 - For a spell with limited uses, the card shown is the copy with the most uses left (or the
   fewest: the "Show limited-uses spells with" setting), so that is the copy you take.
-- To take a particular copy, untick "Group uses". A spell then has a slot for each number of
+- To take a particular copy, untick "Group Uses". A spell then has a slot for each number of
   uses left among its copies, with how many copies have it, in the order of the "Show
   limited-uses spells with" setting. Its pages get longer for it, so spells move along. With
   the spell's name in the filter box as well, the pages hold its copies and nothing else.
@@ -72,7 +72,7 @@ the slot, shown while the mouse is on the slot. Click the star to make the spell
 stays shown wherever the mouse is, see-through until the mouse is on the slot. Click it again and the spell is no longer a favorite.
 A spell you have no copy of (a faded slot) can be a favorite too.
 
-- Tick "Favorites only" in the panel and every chapter holds only your favorites. While it
+- Tick "Favorites Only" in the panel and every chapter holds only your favorites. While it
   is ticked, a spell whose star you click off leaves the pages, and a spell you store that is
   no favorite is stored without being shown.
 - Only a click on the star counts: dragging a card by that corner moves the card as usual,
@@ -97,7 +97,7 @@ A spell you have no copy of (a faded slot) can be a favorite too.
 **After storing.** The page the spell went to is selected, so you see it arrive. With the setting
 "Upon storing a spell" on "Keep the currently selected page", the page stays where it is, and a
 spell that belongs to another page is drawn flying to that page's button in the panel, which
-blinks. A spell that the filter box's text or "Favorites only" leaves off the pages has no
+blinks. A spell that the filter box's text or "Favorites Only" leaves off the pages has no
 page to go to: with either setting it is drawn flying to the panel's title bar. Store all
 never changes the page.
 
@@ -129,7 +129,7 @@ its full uses.
 ## The SPELLBOOK panel
 
 The panel lists the pages. From top to bottom: the title bar; the filter box and the "Show
-unowned" and "Favorites only" boxes, for which spells are listed; the "Merge chapters" and "Group uses" boxes, for
+unowned" and "Favorites Only" boxes, for which spells are listed; the "Merge Chapters" and "Group Uses" boxes, for
 how they are laid out; then the page list, down to the panel's border. When the inventory
 opens it appears as the game's wand panels do: its box with a small bounce, the rest fading in.
 
@@ -185,7 +185,7 @@ title bar, and expands it again. Collapsed, it is as wide as it was.
 **Hiding the filter box and the boxes.** The button left of that arrow (three short lines)
 hides the filter box and the four boxes, and shows them again. The panel gets shorter by the
 room they took and taller again when they are back, so the page list stays as tall as it is.
-Hidden, they still apply: the filter box's text keeps filtering. The "Filter by name"
+Hidden, they still apply: the filter box's text keeps filtering. The "Filter By Name"
 shortcut shows them again. It is the mod setting "Show panel options", so it stays as you
 leave it in later runs. While the panel is collapsed the button is greyed out and does
 nothing.
@@ -193,12 +193,12 @@ nothing.
 "Reset panel position and size" in the mod settings puts the panel back in its usual place at
 its usual size.
 
-## Filter by name
+## Filter By Name
 
-Click the filter box under the panel's title bar ("Filter by name...") and type part of a
+Click the filter box under the panel's title bar ("Filter By Name...") and type part of a
 spell's name. While the box has text, every chapter holds only the spells whose names contain
-it, including ones you don't have (while "Show unowned" is ticked), and a chapter with no such
-spell isn't listed. With "Merge chapters" ticked they are all on the pages of All spells.
+it, including ones you don't have (while "Show Unowned" is ticked), and a chapter with no such
+spell isn't listed. With "Merge Chapters" ticked they are all on the pages of All spells.
 
 - Typing only filters the pages: you stay on the page you are on while there is such a page.
   If it is filtered away you are on the chapter's last page, or on the first page there is if
@@ -220,7 +220,7 @@ spell isn't listed. With "Merge chapters" ticked they are all on the pages of Al
   cleared.
 - Keys are read by their position, so another keyboard layout types what a QWERTY keyboard
   would.
-- The text is also in the mod's settings, as "Filter by name": typed there, it filters the
+- The text is also in the mod's settings, as "Filter By Name": typed there, it filters the
   pages when the game goes on. It is emptied when a game starts.
 
 ## Store all
@@ -275,10 +275,10 @@ use.
 | Store all: Held wand / All wands | The same as the buttons. |
 | Previous page / Next page | Selects the page before or after the selected one in its chapter, going round from the chapter's last page to its first and back. |
 | Previous chapter / Next chapter | Selects the first page of the chapter above or below in the page list. |
-| Show unowned / Favorites only / Merge chapters / Group uses | Ticks or unticks the box. |
+| Show Unowned / Favorites Only / Merge Chapters / Group Uses | Ticks or unticks the box. |
 | Show panel options | The same as the button left of the arrow on the title bar. |
 | Collapse or expand the panel | The same as the arrow on the title bar. |
-| Filter by name | Gives the filter box the keyboard. |
+| Filter By Name | Gives the filter box the keyboard. |
 
 Shortcuts act only while the inventory is open, and not while you are typing in the filter box
 or holding a mouse button.
@@ -299,13 +299,13 @@ In the game's Mods menu, under the mod's settings:
 |---|---|---|
 | Panel | Expanded | Or "Collapsed": only the panel's title bar is shown. The same as the arrow on its title bar. |
 | Show panel options | On | The panel's options section: the filter box and the four boxes. The same as the button left of the arrow on its title bar. |
-| Filter by name | (nothing) | The text of the panel's [filter box](#filter-by-name). Click the line, then type; Enter, or moving the mouse off the line, ends the typing. A right-click clears it. |
-| Show unowned spells | On | Faded slots for spells you have no copy of. The same as the box in the panel. |
-| Favorites only | Off | Only your [favorites](#favorites) are listed. The same as the box in the panel. |
-| Merge chapters | Off | One chapter, "All spells", instead of one for each spell type. The same as the box in the panel. |
-| Group uses | On | One slot for a spell, whatever uses its copies have left. Off: a slot for each number of uses left. The same as the box in the panel. |
-| Show limited-uses spells with | Most uses on top | Which copy of a limited-uses spell its slot shows, and the order of its slots with Group uses off. |
-| Show locked spells | Off | With Show unowned on, also slots for spells you haven't unlocked. |
+| Filter By Name | (nothing) | The text of the panel's [filter box](#filter-by-name). Click the line, then type; Enter, or moving the mouse off the line, ends the typing. A right-click clears it. |
+| Show Unowned Spells | On | Faded slots for spells you have no copy of. The same as the box in the panel. |
+| Favorites Only | Off | Only your [favorites](#favorites) are listed. The same as the box in the panel. |
+| Merge Chapters | Off | One chapter, "All spells", instead of one for each spell type. The same as the box in the panel. |
+| Group Uses | On | One slot for a spell, whatever uses its copies have left. Off: a slot for each number of uses left. The same as the box in the panel. |
+| Show limited-uses spells with | Most uses on top | Which copy of a limited-uses spell its slot shows, and the order of its slots with Group Uses off. |
+| Show locked spells | Off | With Show Unowned on, also slots for spells you haven't unlocked. |
 | Upon storing a spell | Switch to that spell's page | Or "Keep the currently selected page". |
 | Panel layer (z-index) | -400 | The layer the panel is drawn at, for when another mod's interface is in front of it or behind it. A lower number is further in front; below about -500 the panel covers the game's tooltips. Click the line, then type a number; Enter, or moving the mouse off the line, ends the typing. A right-click puts -400 back. |
 | Panel padding | 4 | The space around and between the things in the panel, from 2 to 8. |

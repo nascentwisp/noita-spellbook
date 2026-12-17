@@ -10,6 +10,8 @@ Not released yet.
 
 - The panel appears as the game's own wand panels do when the inventory opens: its box with
   the same small bounce, and what is in it fading in.
+- The panel's options are written with a capital on every word: "Filter By Name", "Show
+  Unowned", "Favorites Only", "Merge Chapters", "Group Uses".
 
 ## 1.3.3
 

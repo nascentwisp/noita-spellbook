@@ -173,10 +173,13 @@ end)
 check(#bad == 0, "in the game a tooltip's line is up to 260 wide, with no full stop at its end" .. report(bad))
 
 -- The panel's least width -----------------------------------------------------------------------
--- What it is with the wording the mod was released with, at each padding from 2 to 8 (at the
--- usual padding, 4: 84, which is 88 with its border). A wider box label, chapter name or title
--- makes the panel wider at its narrowest.
-local LEAST = { [2] = 78, [3] = 81, [4] = 84, [5] = 87, [6] = 90, [7] = 93, [8] = 96 }
+-- What it is with the wording chosen, at each padding from 2 to 8 (at the usual padding, 4: 84,
+-- which is 88 with its border). A wider box label, chapter name or title makes the panel wider
+-- at its narrowest. (The boxes' names have a capital on every word since 1.3.4, asked for in
+-- play: "[x] Merge Chapters" is 78 wide, 2 more than it was, which the panel has room for
+-- from padding 4 up; at padding 2 and 3 its least width is 2 and 1 more than the 78 and 81
+-- it was released with.)
+local LEAST = { [2] = 80, [3] = 82, [4] = 84, [5] = 87, [6] = 90, [7] = 93, [8] = 96 }
 step()
 SB.add("LIGHT_BULLET", -1, 1); SB.save()
 inventory_open = true; step(3)
@@ -196,5 +199,5 @@ end
 parts[#parts + 1] = T.panel.title .. " " .. font_width(T.panel.title)
 check(#wider == 0, "the panel's least width is what it was at every padding (" .. table.concat(widths, ", ") .. ")"
   .. (#wider > 0 and (": " .. table.concat(wider, "; ") .. "\n      the widths of what it has to hold: " .. table.concat(parts, "; ")
-    .. "\n      (as it was: a box's label up to 76, a chapter's name or short name up to 56, the title 51)") or ""))
+    .. "\n      (as it was: a box's label up to 78, a chapter's name or short name up to 56, the title 51)") or ""))
 print("\nall checks passed")

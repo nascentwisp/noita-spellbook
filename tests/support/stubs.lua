@@ -203,7 +203,22 @@ screen_units = { 1280, 720 }
 local guis, gui_started = 0, {}
 function GuiCreate() guis = guis + 1; return guis end
 function GuiDestroy(g) gui_started[g] = nil end
-function GuiStartFrame(g) if g then gui_started[g] = true end; gui_log = {} end
+-- The game's animations for widgets: what is drawn between Begin and End takes part. anim_log
+-- has each call of the frame, a Begin and an End with how many widgets were drawn before it
+-- (.at). Each Begin needs its End before the frame is over.
+anim_log = {}
+local anim_open = 0
+function GuiAnimateBegin(g) anim_open = anim_open + 1; table.insert(anim_log, { "begin", at = #gui_log }) end
+function GuiAnimateEnd(g)
+  if anim_open == 0 then error("GuiAnimateEnd without a GuiAnimateBegin", 2) end
+  anim_open = anim_open - 1; table.insert(anim_log, { "end", at = #gui_log })
+end
+function GuiAnimateAlphaFadeIn(g, id, speed, step, reset) table.insert(anim_log, { "fade", id, speed, step, reset }) end
+function GuiAnimateScaleIn(g, id, acceleration, reset) table.insert(anim_log, { "scale", id, acceleration, reset }) end
+function GuiStartFrame(g)
+  if anim_open ~= 0 then error("a GuiAnimateBegin of the frame before was never ended", 2) end
+  if g then gui_started[g] = true end; gui_log = {}; anim_log = {}
+end
 function GuiGetScreenDimensions(g)
   if g and not gui_started[g] then return screen_units[1], screen_units[2] end
   return 640, 360

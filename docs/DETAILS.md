@@ -130,7 +130,8 @@ its full uses.
 
 The panel lists the pages. From top to bottom: the title bar; the filter box and the "Show
 unowned" and "Favorites only" boxes, for which spells are listed; the "Merge chapters" and "Group uses" boxes, for
-how they are laid out; then the page list, down to the panel's border.
+how they are laid out; then the page list, down to the panel's border. When the inventory
+opens it appears as the game's wand panels do: its box with a small bounce, the rest fading in.
 
 **The page list** has a line for each chapter that has pages. A line starts with a card showing
 a spell typical of the chapter, then the chapter's name (a shorter one where the panel is

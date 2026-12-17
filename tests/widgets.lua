@@ -22,7 +22,7 @@ for name, id in pairs(W.ID) do
 end
 table.sort(twice)
 ok(#twice == 0, "no two widget IDs are the same number" .. (#twice > 0 and (": " .. table.concat(twice, ", ")) or ""))
-ok(ids == 45 and W.ID.PANEL and W.ID.SEARCH and W.ID.SHOW_UNOWNED and W.ID.STAR and W.ID.PAGE,
+ok(ids == 47 and W.ID.PANEL and W.ID.SEARCH and W.ID.SHOW_UNOWNED and W.ID.STAR and W.ID.PAGE,
   "the one table has the panel's IDs and the spellbook's: " .. ids)
 
 -- An area holds its first column and row, and not the column and row just past it: of two

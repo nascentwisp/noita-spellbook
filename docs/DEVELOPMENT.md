@@ -328,6 +328,12 @@ only reworded goes in the first alone.
   the space between the two (half of `PAD` from the button), and the mouse is on one of them
   only where the game's hover and the mouse's position agree (`title_button_hovered`): the
   game alone had it on both where they meet.
+- **Appearing.** The panel appears as the game's wand panels do when the inventory opens:
+  `SB.draw_panel` (the kit's) draws it inside `GuiAnimateBegin` and `GuiAnimateEnd`, with
+  `GuiAnimateAlphaFadeIn` and `GuiAnimateScaleIn` given the game's own numbers (see "The
+  GUI"), started anew when it is drawn after not having been (`SB.ui.shown`, forgotten as
+  the inventory closes). Collapsing or expanding it starts nothing. What the spellbook
+  draws outside the panel (the row's overlays, the flying spells) is not in them.
 - **Focus.** The panel has focus (`SB.ui.panel_focus`) from a press of either mouse button on
   it until a press anywhere else, or the inventory closing; the "Filter by name" shortcut gives it too.
   With focus a brighter line is drawn over its border (`focus_frame`), its title bar is
@@ -492,6 +498,16 @@ Seen in play, in the log or in screenshots unless marked otherwise.
   only the fallback on a build without the first function), and finding the mouse by asking
   the game about squares (exact, but a square under the mouse takes the left click from the
   game: no wand fires).
+- The game's animations for widgets (`GuiAnimateBegin`, `GuiAnimateAlphaFadeIn`,
+  `GuiAnimateScaleIn`, `GuiAnimateEnd`) are what its inventory draws its wand panels inside
+  (read in noita.exe, 0xb7e7bc to 0xb7e816): the fade-in with speed 0.1 and step 0, the
+  scale-in with acceleration 0.07, neither told to reset (a widget ID not used the frame
+  before starts anew by itself). The fade-in (0x81eb60) adds the speed to a value each frame
+  up to 1 and multiplies every widget's alpha by it. The scale-in (0x81edf0) adds the
+  acceleration to a value up to 1 and makes a size of it: the square root of twice the value
+  up to a half, then 1 + 0.05 x sin(2 pi (value - 0.5)). Only two drawing routines read that
+  size, and of a mod's widgets only `GuiImageNinePiece` reaches one (0x8221d0): it is drawn
+  that much larger about its middle. `GuiImage`, text and buttons only fade.
 - The game's cursor (a grey cross with a gap in its middle) is drawn over the mod's drawing,
   centred on the mouse position to the fraction of a pixel. Steam's screenshots show it only
   sometimes.
@@ -598,6 +614,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `page_numbers.lua` | The areas of a line's page numbers. |
 | `row_icons.lua` | The card, name and first number of a line as one button. |
 | `full_spell_list.lua` | The panel at its least width with the game's own spells: its width, numbers on two rows, the arrows fitting. |
+| `panel_appear.lua` | The panel drawn inside the game's fade-in and scale-in, with the game's numbers, started anew each time it appears. |
 | `panel_position.lua` | The panel's usual place, dragging it, partly off the screen, the reset button; the settings menu's line for the panel's layer. |
 | `panel_resize.lua` | The right edge: the width, and each line's layout as it changes. |
 | `panel_height.lua` | The fixed height; scrolling by pixels, the covers, the gutter, focus from a click (the brighter border and title bar, the wheel, the held item kept); the list staying put when a line goes; the bottom edge, the corner, the markers. |
@@ -776,6 +793,12 @@ From 1.3.3:
   a spell refresher changing the stored spells as before; with Entangled Worlds, nothing
   of the cards made for the other player. (With the Workshop mod "Unlimited Spells" the
   perk, a refresher and a save and quit were tried: the stored spells as the carried ones.)
+
+From 1.3.4:
+
+- [ ] The panel appearing as the game's wand panels do when the inventory opens: its box
+  growing with the small overshoot, everything in it fading in, and nothing wrong with a
+  click or a drag in those first frames.
 
 ## Ideas not built
 

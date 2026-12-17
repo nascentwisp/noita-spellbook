@@ -8,6 +8,9 @@ start of each session's log. Each release has a heading here, newest first, and 
 
 Not released yet.
 
+- The panel appears as the game's own wand panels do when the inventory opens: its box with
+  the same small bounce, and what is in it fading in.
+
 ## 1.3.3
 
 - Fixed: with a mod that makes spells unlimited without the Unlimited Spells perk (the

@@ -61,6 +61,7 @@ W.ID = {
 	COVER = 246,                        -- what hides the lines scrolled out of the list's top
 	FOCUS_EDGE = 248,                   -- + 0..3: the panel's border, brighter while it has focus
 	DIVIDER = 252,                      -- the line above the list
+	APPEAR_FADE = 254, APPEAR_SCALE = 255,   -- the game's two animations the panel appears with (no widgets)
 	ARROW_HIT = 206, ARROW = 230,       -- + 0..3: the title bar's arrow, its rows
 	OPTIONS_HIT = 210, OPTIONS = 234,   -- + 0..1, + 0..2: the title bar's button for the options, its rows
 	SEARCH_FRAME = 340,                 -- + 1..4: the white frame around the search box

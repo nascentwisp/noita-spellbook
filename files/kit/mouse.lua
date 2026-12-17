@@ -78,5 +78,6 @@ function H.kit_ui_closed()
 	H.ui.hot, H.ui.hot_next, H.ui.lit, H.ui.lit_next = nil, nil, nil, nil
 	H.ui.search_focus = false
 	H.ui.grab, H.ui.panel_focus = nil, nil
+	H.ui.shown = nil   -- (the panel appears anew when it is next drawn)
 	units = nil
 end

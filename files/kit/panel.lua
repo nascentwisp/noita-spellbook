@@ -385,7 +385,7 @@ end
 
 -- The panel --------------------------------------------------------------------------------------
 
-function H.draw_panel(gui, player, sw, sh)
+local function draw_panel(gui, player, sw, sh)
 	set_layers()
 	set_measures(pad_setting())
 	local List, BOXES = P.list, #P.boxes
@@ -509,4 +509,24 @@ function H.draw_panel(gui, player, sw, sh)
 	List.draw(gui, player, rows, { x = px, y = list_top, w = width, h = avail, above = head_h + INSIDE,
 		inset = PANEL_PAD_X, z = Z_LIST }, focus)
 	W.z = W.Z_HUD
+end
+
+-- The panel appears as the game's own wand panels do when the inventory opens (chosen in
+-- play): drawn inside the game's two animations for widgets, with the numbers the game's
+-- inventory gives them (read in the game's program). The fade-in brings everything drawn up
+-- from nothing by 0.1 a frame. The scale-in moves a value from 0 to 1 by 0.07 a frame and
+-- makes of it a size: the square root of twice the value up to a half (full size after 7
+-- frames), then full size and a twentieth more or less, a sine's one wave (5% larger at 0.75,
+-- full size at 1, after 15 frames). The game gives that size only to a nine-piece picture,
+-- about its middle: the panel's boxed background, as the wand panels' own. Texts, pictures
+-- and buttons only fade. Both start anew when the panel is drawn after not having been.
+local APPEAR_FADE, APPEAR_SCALE = 0.1, 0.07
+function H.draw_panel(gui, player, sw, sh)
+	local anew = not H.ui.shown
+	H.ui.shown = true
+	GuiAnimateBegin(gui)
+	GuiAnimateAlphaFadeIn(gui, W.ID.APPEAR_FADE, APPEAR_FADE, 0, anew)
+	GuiAnimateScaleIn(gui, W.ID.APPEAR_SCALE, APPEAR_SCALE, anew)
+	draw_panel(gui, player, sw, sh)
+	GuiAnimateEnd(gui)
 end

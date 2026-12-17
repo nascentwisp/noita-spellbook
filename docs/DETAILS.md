@@ -57,10 +57,10 @@ count in the top-left.
 - Dragging the card out takes that one copy, and the next copy shows in the slot. After the
   last copy the slot shows the spell faded (or closes up, with "Show Unowned" unticked).
 - For a spell with limited uses, the card shown is the copy with the most uses left (or the
-  fewest: the "Show limited-uses spells with" setting), so that is the copy you take.
+  fewest: the "Show Limited-Uses Spells With" setting), so that is the copy you take.
 - To take a particular copy, untick "Group Uses". A spell then has a slot for each number of
   uses left among its copies, with how many copies have it, in the order of the "Show
-  limited-uses spells with" setting. Its pages get longer for it, so spells move along. With
+  Limited-Uses Spells With" setting. Its pages get longer for it, so spells move along. With
   the spell's name in the filter box as well, the pages hold its copies and nothing else.
   Only the numbers of uses you have get a slot: a spell you have no copy of has its one faded
   slot, as with the box ticked.
@@ -78,7 +78,7 @@ A spell you have no copy of (a faded slot) can be a favorite too.
 - Only a click on the star counts: dragging a card by that corner moves the card as usual,
   and so does a Shift-click there.
 - Your favorites are kept with the mod's settings, so they are the same in every run. The
-  settings' "Remove all favorites" button removes every star at once.
+  settings' "Remove All Favorites" button removes every star at once.
 
 ## Moving spells
 
@@ -95,7 +95,7 @@ A spell you have no copy of (a faded slot) can be a favorite too.
 | Pick up a spell refresher | Limited-use spells in the spellbook are refilled, like the ones you carry. |
 
 **After storing.** The page the spell went to is selected, so you see it arrive. With the setting
-"Upon storing a spell" on "Keep the currently selected page", the page stays where it is, and a
+"Upon Storing A Spell" on "Keep the currently selected page", the page stays where it is, and a
 spell that belongs to another page is drawn flying to that page's button in the panel, which
 blinks. A spell that the filter box's text or "Favorites Only" leaves off the pages has no
 page to go to: with either setting it is drawn flying to the panel's title bar. Store all
@@ -186,11 +186,11 @@ title bar, and expands it again. Collapsed, it is as wide as it was.
 hides the filter box and the four boxes, and shows them again. The panel gets shorter by the
 room they took and taller again when they are back, so the page list stays as tall as it is.
 Hidden, they still apply: the filter box's text keeps filtering. The "Filter By Name"
-shortcut shows them again. It is the mod setting "Show panel options", so it stays as you
+shortcut shows them again. It is the mod setting "Show Panel Options", so it stays as you
 leave it in later runs. While the panel is collapsed the button is greyed out and does
 nothing.
 
-"Reset panel position and size" in the mod settings puts the panel back in its usual place at
+"Reset Panel Position And Size" in the mod settings puts the panel back in its usual place at
 its usual size.
 
 ## Filter By Name
@@ -236,7 +236,7 @@ and back.
 
 ## Unmanaged spells
 
-The mod's settings have a list, "Unmanaged spells". The spellbook leaves a spell on it alone,
+The mod's settings have a list, "Unmanaged Spells". The spellbook leaves a spell on it alone,
 as it does the Sampo: picked up, it stays in the SPELLS inventory, in the slot the game put it
 in, and every page leaves that slot free, so each such spell takes one slot from every page.
 You can drag it to another slot or into a wand as usual, and Store all leaves it in its wand.
@@ -260,24 +260,24 @@ the Red, Green and Blue Magic of Goki's Things, for example.
 - The Sampo is the list's first line, greyed out: it is always unmanaged, and can't be
   taken off.
 - Copies that were in the spellbook before their spell was put on the list stay there.
-- "Reset all settings" leaves the list alone.
+- "Reset All Settings" leaves the list alone.
 
 ## Keyboard shortcuts
 
 Every button can have a key. None has one to begin with, so nothing clashes with the game's
-keys or another mod's. Set them in the mod settings under "+ Keyboard shortcuts": click a
+keys or another mod's. Set them in the mod settings under "+ Keyboard Shortcuts": click a
 shortcut's line, then press the key with the mouse still on the line. Right-click a line to
 take its key away. The game's own keys still do what they do, so pick keys the game doesn't
 use.
 
 | Shortcut | What it does |
 |---|---|
-| Store all: Held wand / All wands | The same as the buttons. |
-| Previous page / Next page | Selects the page before or after the selected one in its chapter, going round from the chapter's last page to its first and back. |
-| Previous chapter / Next chapter | Selects the first page of the chapter above or below in the page list. |
+| Store All: Held Wand / All Wands | The same as the buttons. |
+| Previous Page / Next Page | Selects the page before or after the selected one in its chapter, going round from the chapter's last page to its first and back. |
+| Previous Chapter / Next Chapter | Selects the first page of the chapter above or below in the page list. |
 | Show Unowned / Favorites Only / Merge Chapters / Group Uses | Ticks or unticks the box. |
-| Show panel options | The same as the button left of the arrow on the title bar. |
-| Collapse or expand the panel | The same as the arrow on the title bar. |
+| Show Panel Options | The same as the button left of the arrow on the title bar. |
+| Collapse Or Expand The Panel | The same as the arrow on the title bar. |
 | Filter By Name | Gives the filter box the keyboard. |
 
 Shortcuts act only while the inventory is open, and not while you are typing in the filter box
@@ -298,23 +298,23 @@ In the game's Mods menu, under the mod's settings:
 | Setting | Default | What it does |
 |---|---|---|
 | Panel | Expanded | Or "Collapsed": only the panel's title bar is shown. The same as the arrow on its title bar. |
-| Show panel options | On | The panel's options section: the filter box and the four boxes. The same as the button left of the arrow on its title bar. |
+| Show Panel Options | On | The panel's options section: the filter box and the four boxes. The same as the button left of the arrow on its title bar. |
 | Filter By Name | (nothing) | The text of the panel's [filter box](#filter-by-name). Click the line, then type; Enter, or moving the mouse off the line, ends the typing. A right-click clears it. |
 | Show Unowned Spells | On | Faded slots for spells you have no copy of. The same as the box in the panel. |
 | Favorites Only | Off | Only your [favorites](#favorites) are listed. The same as the box in the panel. |
 | Merge Chapters | Off | One chapter, "All spells", instead of one for each spell type. The same as the box in the panel. |
 | Group Uses | On | One slot for a spell, whatever uses its copies have left. Off: a slot for each number of uses left. The same as the box in the panel. |
-| Show limited-uses spells with | Most uses on top | Which copy of a limited-uses spell its slot shows, and the order of its slots with Group Uses off. |
-| Show locked spells | Off | With Show Unowned on, also slots for spells you haven't unlocked. |
-| Upon storing a spell | Switch to that spell's page | Or "Keep the currently selected page". |
-| Panel layer (z-index) | -400 | The layer the panel is drawn at, for when another mod's interface is in front of it or behind it. A lower number is further in front; below about -500 the panel covers the game's tooltips. Click the line, then type a number; Enter, or moving the mouse off the line, ends the typing. A right-click puts -400 back. |
-| Panel padding | 4 | The space around and between the things in the panel, from 2 to 8. |
-| + Unmanaged spells | (folded) | A list of spells the spellbook leaves alone, in the SPELLS inventory and in wands. See [Unmanaged spells](#unmanaged-spells). |
-| + Keyboard shortcuts | (folded) | A key for each button. See [Keyboard shortcuts](#keyboard-shortcuts). |
-| Reset all settings | (a button) | Puts every setting back to its default, the keyboard shortcuts too. It asks for a second click. The list of unmanaged spells is left alone, and so are the panel's position and size and your favorites: each of those has a button of its own, under this one. A right-click on a single setting resets only that one. |
-| Reset panel position and size | (a button) | Puts the panel back in its usual place at its usual size. |
-| Remove all favorites | (a button) | Makes no spell a favorite. It asks for a second click. |
-| Keep a log | On | Records what the spellbook does, for [reporting a problem](#reporting-a-problem). |
+| Show Limited-Uses Spells With | Most uses on top | Which copy of a limited-uses spell its slot shows, and the order of its slots with Group Uses off. |
+| Show Locked Spells | Off | With Show Unowned on, also slots for spells you haven't unlocked. |
+| Upon Storing A Spell | Switch to that spell's page | Or "Keep the currently selected page". |
+| Panel Layer (Z-Index) | -400 | The layer the panel is drawn at, for when another mod's interface is in front of it or behind it. A lower number is further in front; below about -500 the panel covers the game's tooltips. Click the line, then type a number; Enter, or moving the mouse off the line, ends the typing. A right-click puts -400 back. |
+| Panel Padding | 4 | The space around and between the things in the panel, from 2 to 8. |
+| + Unmanaged Spells | (folded) | A list of spells the spellbook leaves alone, in the SPELLS inventory and in wands. See [Unmanaged spells](#unmanaged-spells). |
+| + Keyboard Shortcuts | (folded) | A key for each button. See [Keyboard shortcuts](#keyboard-shortcuts). |
+| Reset All Settings | (a button) | Puts every setting back to its default, the keyboard shortcuts too. It asks for a second click. The list of unmanaged spells is left alone, and so are the panel's position and size and your favorites: each of those has a button of its own, under this one. A right-click on a single setting resets only that one. |
+| Reset Panel Position And Size | (a button) | Puts the panel back in its usual place at its usual size. |
+| Remove All Favorites | (a button) | Makes no spell a favorite. It asks for a second click. |
+| Keep A Log | On | Records what the spellbook does, for [reporting a problem](#reporting-a-problem). |
 | + Log | (folded) | The log's last 30 lines, for a screenshot. |
 | Version | | The version of the mod you have. |
 
@@ -347,8 +347,8 @@ keeps the spellbook.
 
 - **Clicking the panel picks up a card under it.** The game still sees clicks on what is under
   the panel, which a mod can't stop. Don't leave the panel over the SPELLS inventory or a wand.
-- **The panel is in the way, or lost.** Drag it by its title bar, or use "Reset panel position
-  and size" in the mod settings.
+- **The panel is in the way, or lost.** Drag it by its title bar, or use "Reset Panel Position
+  And Size" in the mod settings.
 - **Double-clicking or Shift-clicking a wand spell does nothing.** Both only work where wands
   can be edited. If you are in a Holy Mountain and the bookmark slot isn't empty, or a spell
   stays in it, send the log.

@@ -135,7 +135,7 @@ only reworded goes in the first alone.
   has no pages and isn't listed.
 - **Favourites** are the hidden mod setting `faves`: the spells' IDs in order, with commas
   between them. A mod setting and not a value of the run, so they are the same in every run;
-  the settings menu's "Remove all favorites" empties it, and "Reset all settings" leaves it
+  the settings menu's "Remove All Favorites" empties it, and "Reset All Settings" leaves it
   alone, as it does the panel's place and size (chosen in play: each has a button of its own). `SB.faves()` gives them as a set, `SB.set_fave` (view.lua)
   changes them.
 - **Unmanaged spells** are the hidden mod setting `unmanaged`: the entries of the
@@ -144,7 +144,7 @@ only reworded goes in the first alone.
   names a spell, in any case. A card of such a spell that isn't one of the spellbook's own
   (not marked) is an item in `SB.row_snapshot`, as the Sampo is: left where it is and not
   counted, its slot reserved. `SB.from_wands_cards` leaves such cards out. Copies stored
-  before stay in their groups. "Reset all settings" leaves the list alone: it resets no
+  before stay in their groups. "Reset All Settings" leaves the list alone: it resets no
   hidden setting. Players read "unmanaged", never "never stored" (the spells are still
   stored, in the SPELLS inventory), "keyword", "exact match" and "Matches 6 spells": the
   author's own wording.
@@ -228,7 +228,7 @@ only reworded goes in the first alone.
 - **Layers.** Lower z is in front. The spell row's overlays are at -300, the panel at -400,
   flying spells at -450; the game's tooltips are in front of all of them. Things that overlap
   each get a layer of their own: the order of two on one layer isn't relied on. The panel's layer is
-  `W.Z_PANEL`, read each frame from the setting "Panel layer (z-index)" (`W.read_panel_z`);
+  `W.Z_PANEL`, read each frame from the setting "Panel Layer (Z-Index)" (`W.read_panel_z`);
   everything of the panel's, and the flying spells, is drawn relative to it.
 - **The panel**'s background is `files/gfx/panel.png`, drawn with `GuiImageNinePiece`: the border
   of the game's panel around a wand, and the black, partly see-through inside of the one around
@@ -305,7 +305,7 @@ only reworded goes in the first alone.
   "Favorites Only" ticked the click changes the pages, so the row is laid out again once
   the pressed card has settled.
 - **The lock** (`lock_mark` in spell_row.lua). The faded slot of a spell that isn't unlocked
-  yet (there is one only with "Show locked spells") has a lock at its bottom-left corner
+  yet (there is one only with "Show Locked Spells") has a lock at its bottom-left corner
   (`lock.png`, 9 x 9 with its outline as the star is), as far out of the slot box's corner
   as the star is out of its own and see-through as a favourite's star is at rest. It only
   shows: no tooltip, and no change under the mouse. A locked spell you have a copy of has
@@ -604,7 +604,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `unmanaged_spells.lua` | The unmanaged spells: a spell on the list left in the row as an item is, and in its wand by Store all; an entry for part of a name and for an exact match; copies stored before; taken off the list; a game loaded. The list's lines in the settings menu: Sampo (grey, an exact match that can't be removed), an entry with its left-click and right-click, the typed "Add a keyword..." line (capitals with Shift); which spells an entry and the typed text match, asked of the mod and answered on a paused frame, in their tooltips. |
 | `filter_setting.lua` | The filter's text as the mod setting "Filter By Name": the panel's box and the setting following each other, emptied when a game starts, the row left empty while the inventory is closed; the menu's typed line. |
 | `store_all.lua` | Store all, and where wands can be edited. |
-| `follow_stored.lua` | The "Upon storing a spell" setting. |
+| `follow_stored.lua` | The "Upon Storing A Spell" setting. |
 | `flights.lua` | A stored spell flying to its page's button, which blinks; one with no page flying to the title bar. |
 | `group_uses.lua` | The box "Group Uses": a slot for each number of uses left, with its count; copies taken and stored there; with the search box, one spell's copies. |
 | `pager.lua` | The arrows and counter for a line with many pages. |
@@ -612,7 +612,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `merge_categories.lua` | The boxes: Show Unowned and Merge Chapters, where the four boxes are and their own rows. |
 | `messages.lua` | The messages at the bottom left of the screen: one for a page selected, a favourite made or unmade, a box ticked, the panel collapsed or its options hidden, by a click or a shortcut; none for a page only looked at or one that went away. |
 | `favourites.lua` | The star in a spell's slot: when it is drawn, a click on it and what isn't one, the favourites kept in the mod's settings; the box "Favorites Only" with the other controls, its setting and shortcut. |
-| `settings_menu.lua` | The settings menu's "Reset all settings" and "Remove all favorites" buttons, and the settings carried over from 1.2.2 ("Hide unowned spells" and its shortcut). |
+| `settings_menu.lua` | The settings menu's "Reset All Settings" and "Remove All Favorites" buttons, and the settings carried over from 1.2.2 ("Hide unowned spells" and its shortcut). |
 | `own_rows.lua` | Text buttons closer together than a line of text is tall: between two rows of numbers, two lines, the boxes and the list, only what the mouse is on is a button, and a click selects one thing. |
 | `widgets.lua` | The mouse helpers: the edges of an area, the squares a hit area is made of, none of them answering during a grab; no two widget IDs the same; which parts of a line the list draws. |
 | `kit.lua` | The panel kit on its own: its files naming nothing of Spellbook's; loaded without Spellbook's files for a mod of another name, the panel drawn with that mod's list and boxes, its search box, collapsing and options, and what it keeps (settings, run values, the log) under that mod's name. |
@@ -625,7 +625,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `panel_position.lua` | The panel's usual place, dragging it, partly off the screen, the reset button; the settings menu's line for the panel's layer. |
 | `panel_resize.lua` | The right edge: the width, and each line's layout as it changes. |
 | `panel_height.lua` | The fixed height; scrolling by pixels, the covers, the gutter, focus from a click (the brighter border and title bar, the wheel, the held item kept); the list staying put when a line goes; the bottom edge, the corner, the markers. |
-| `panel_padding.lua` | The setting "Panel padding": every space in the panel at each value, the usual and least sizes, the scroll bar. |
+| `panel_padding.lua` | The setting "Panel Padding": every space in the panel at each value, the usual and least sizes, the scroll bar. |
 | `panel_grab.lua` | The scroll bar, an edge or the title bar dragged: nothing else lights up, shows its marker or is shown in the row, and letting go over a button isn't a click on it. |
 | `panel_collapse.lua` | The title bar's arrow. |
 | `panel_options.lua` | The title bar's button that hides and shows the search box and the boxes: the panel shorter by their part, the height kept, the filter still applied, the setting and its shortcut, the button while the panel is collapsed, each padding; its area and the arrow's meeting, with the mouse on one only. |

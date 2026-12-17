@@ -34,7 +34,7 @@ T.name = {
 	favorites_only = "Favorites Only",
 	merge_chapters = "Merge Chapters",
 	group_uses = "Group Uses",
-	show_panel_options = "Show panel options",
+	show_panel_options = "Show Panel Options",
 	filter_by_name = "Filter By Name",
 }
 
@@ -107,9 +107,9 @@ T.set.group_uses = {
 	},
 }
 
--- A choice of two. It reads "Show limited-uses spells with: Most uses on top".
+-- A choice of two. It reads "Show Limited-Uses Spells With: Most uses on top".
 T.set.uses_order = {
-	name = "Show limited-uses spells with",
+	name = "Show Limited-Uses Spells With",
 	most = "Most uses on top",
 	fewest = "Least uses on top",
 	tip = {
@@ -124,13 +124,13 @@ T.set.uses_order = {
 
 -- A tick box.
 T.set.show_locked = {
-	name = "Show locked spells",
+	name = "Show Locked Spells",
 	tip = "Show spells you haven't unlocked yet in the SPELLBOOK panel",
 }
 
--- A choice of two. It reads "Upon storing a spell: Switch to that spell's page".
+-- A choice of two. It reads "Upon Storing A Spell: Switch to that spell's page".
 T.set.on_store = {
-	name = "Upon storing a spell",
+	name = "Upon Storing A Spell",
 	switch = "Switch to that spell's page",
 	keep = "Keep the currently selected page",
 	tip = {
@@ -140,10 +140,10 @@ T.set.on_store = {
 	},
 }
 
--- A line that is typed into. It reads "Panel layer (z-index): -400". `how` is the tooltip's
+-- A line that is typed into. It reads "Panel Layer (Z-Index): -400". `how` is the tooltip's
 -- last line.
 T.set.panel_z = {
-	name = "Panel layer (z-index)",
+	name = "Panel Layer (Z-Index)",
 	tip = {
 		"Making this number lower causes the SPELLBOOK panel",
 		"to be drawn in front of more things in the UI.",
@@ -154,13 +154,13 @@ T.set.panel_z = {
 
 -- A slider.
 T.set.panel_pad = {
-	name = "Panel padding",
+	name = "Panel Padding",
 	tip = "The space around and between the things in the SPELLBOOK panel.",
 }
 
--- The list "Unmanaged spells", under a heading that folds ("+ Unmanaged spells").
+-- The list "Unmanaged Spells", under a heading that folds ("+ Unmanaged Spells").
 T.unmanaged = {
-	heading = "Unmanaged spells",
+	heading = "Unmanaged Spells",
 	-- The list's first line, grey, and the last lines of its tooltip (its first lines are
 	-- `exact_tip`, below).
 	sampo = "Sampo (exact match)",
@@ -214,12 +214,12 @@ T.unmanaged = {
 	add_how = "Left-click, type a keyword, then press Enter",
 }
 
--- The keyboard shortcuts, under a heading that folds ("+ Keyboard shortcuts"). A shortcut's
--- line reads "Next page: F", "Next page: none", or "Next page: press a key..." once it is
+-- The keyboard shortcuts, under a heading that folds ("+ Keyboard Shortcuts"). A shortcut's
+-- line reads "Next Page: F", "Next Page: none", or "Next Page: press a key..." once it is
 -- clicked. {code}: the number of a key that has no name. `how` is the last line of every
 -- shortcut's tooltip.
 T.shortcuts = {
-	heading = "Keyboard shortcuts",
+	heading = "Keyboard Shortcuts",
 	none = "none",
 	waiting = "Press a key...",
 	unknown_key = "key {code}",
@@ -228,25 +228,25 @@ T.shortcuts = {
 
 -- Each shortcut's line and the first line of its tooltip.
 T.key = {
-	store_held = { name = "Store all: Held wand", tip = "Stores every spell in your held wand" },
-	store_all = { name = "Store all: All wands", tip = "Stores every spell in all your wands" },
-	page_prev = { name = "Previous page", tip = "Switches to the previous page in the current chapter" },
-	page_next = { name = "Next page", tip = "Switches to the next page in the current chapter" },
-	line_prev = { name = "Previous chapter", tip = "Switches to the first page of the previous chapter" },
-	line_next = { name = "Next chapter", tip = "Switches to the first page of the next chapter" },
+	store_held = { name = "Store All: Held Wand", tip = "Stores every spell in your held wand" },
+	store_all = { name = "Store All: All Wands", tip = "Stores every spell in all your wands" },
+	page_prev = { name = "Previous Page", tip = "Switches to the previous page in the current chapter" },
+	page_next = { name = "Next Page", tip = "Switches to the next page in the current chapter" },
+	line_prev = { name = "Previous Chapter", tip = "Switches to the first page of the previous chapter" },
+	line_next = { name = "Next Chapter", tip = "Switches to the first page of the next chapter" },
 	merge_categories = { name = "{merge_chapters}", tip = "Triggers '{merge_chapters}' setting above" },
 	group_uses = { name = "{group_uses}", tip = "Triggers '{group_uses}' setting above" },
 	show_unowned = { name = "{show_unowned}", tip = "Triggers '{show_unowned}' setting above" },
 	only_faves = { name = "{favorites_only}", tip = "Triggers '{favorites_only}' setting above" },
 	show_options = { name = "{show_panel_options}", tip = "Triggers '{show_panel_options}' setting above" },
-	collapse = { name = "Collapse or expand the panel", tip = "Collapses/expands the panel" },
+	collapse = { name = "Collapse Or Expand The Panel", tip = "Collapses/expands the panel" },
 	search = { name = "{filter_by_name}", tip = "Focuses the '{filter_by_name}' bar" },
 }
 
 -- A button. Clicked once it reads `again`. Its tooltip is `tip`, then `hint`; while there is
 -- nothing to reset the button is grey and the tooltip ends with `at_default`.
 T.set.reset_all = {
-	name = "Reset all settings",
+	name = "Reset All Settings",
 	again = "Click again to reset all settings",
 	tip = {
 		"Resets every setting to its default, including the keyboard shortcuts.",
@@ -260,7 +260,7 @@ T.set.reset_all = {
 -- A button. While the panel is where it is to begin with, the button is grey and its tooltip
 -- ends with `at_default`.
 T.set.reset_panel_pos = {
-	name = "Reset panel position and size",
+	name = "Reset Panel Position And Size",
 	tip = {
 		"The SPELLBOOK panel can be dragged around by its title bar,",
 		"and resized by dragging the bottom and right edges.",
@@ -272,7 +272,7 @@ T.set.reset_panel_pos = {
 -- A button. Clicked once it reads `again`. Its tooltip is `tip`, then how many favorites
 -- there are: `none` (the button is grey then), `one` or `many`. {n}: how many.
 T.set.remove_faves = {
-	name = "Remove all favorites",
+	name = "Remove All Favorites",
 	again = "Click again to remove all favorites",
 	tip = "Remove the star from every spell you have marked as a favorite.",
 	none = "(You have no favorites.)",
@@ -282,7 +282,7 @@ T.set.remove_faves = {
 
 -- A tick box.
 T.set.keep_log = {
-	name = "Keep a log",
+	name = "Keep A Log",
 	tip = "Keep a log of the mod's behaviour, for debugging and reporting issues.",
 }
 

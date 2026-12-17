@@ -324,7 +324,7 @@ T.set.version = {
 T.panel = {
 	title = "SPELLBOOK",
 	filter_empty = "{filter_by_name}...",
-	list_empty = "All spells hidden",
+	list_empty = "All Spells Hidden",
 }
 
 -- The panel's four boxes, each drawn after "[x] " or "[ ] ": the names at the top of this file.
@@ -354,16 +354,16 @@ T.chapter = {
 	modifiers_short = "Proj. modifiers",
 }
 
--- The line above the SPELLS inventory. It reads "Page: Projectiles 2" (or "Page: All pages
--- hidden" with no page to show), and at its right end "Store all: Held wand / All wands",
--- of which "Held wand" and "All wands" are buttons.
+-- The line above the SPELLS inventory. It reads "Page: Projectiles 2" (or "Page: All Pages
+-- Hidden" with no page to show), and at its right end "Store All: Held Wand / All Wands",
+-- of which "Held Wand" and "All Wands" are buttons.
 T.row = {
 	page = "Page:",
-	no_pages = "All pages hidden",
-	store_all = "Store all:",
-	held = "Held wand",
+	no_pages = "All Pages Hidden",
+	store_all = "Store All:",
+	held = "Held Wand",
 	between = "/",
-	all = "All wands",
+	all = "All Wands",
 }
 
 -- Why a Store all button is grey: its tooltip, and the message when its shortcut is pressed.

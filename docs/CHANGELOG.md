@@ -10,9 +10,9 @@ Not released yet.
 
 - The panel appears as the game's own wand panels do when the inventory opens: its box with
   the same small bounce, and what is in it fading in.
-- The panel's options and the names of the mod's settings and keyboard shortcuts are written
-  with a capital on every word: "Filter By Name", "Show Unowned", "Show Panel Options",
-  "Keep A Log".
+- The panel's options, its other labels and the names of the mod's settings and keyboard
+  shortcuts are written with a capital on every word: "Filter By Name", "Show Unowned",
+  "Store All: Held Wand / All Wands", "Show Panel Options", "Keep A Log".
 
 ## 1.3.3
 

@@ -91,7 +91,7 @@ A spell you have no copy of (a faded slot) can be a favorite too.
 | Drag a card to another slot of the SPELLS inventory | It goes back to its slot when you let go: pages are always in order. |
 | Drag a wand spell into the SPELLS inventory | It is stored, wherever you drop it. |
 | Double-click, or Left Shift + click, a spell in a wand | It is stored. Both are the game's own moves: it puts the spell in the SPELLS inventory's empty slot, and the spellbook stores it from there. |
-| Press "Store all: Held wand" / "All wands" | Every spell in that wand, or in all your wands, is stored. |
+| Press "Store All: Held Wand" / "All Wands" | Every spell in that wand, or in all your wands, is stored. |
 | Pick up a spell refresher | Limited-use spells in the spellbook are refilled, like the ones you carry. |
 
 **After storing.** The page the spell went to is selected, so you see it arrive. With the setting
@@ -225,8 +225,8 @@ spell isn't listed. With "Merge Chapters" ticked they are all on the pages of Al
 
 ## Store all
 
-"Store all: Held wand / All wands" is beside the SPELLS label. "Held wand" stores every spell
-in the wand you hold; "All wands" every spell in all the wands you carry. Always-cast spells
+"Store All: Held Wand / All Wands" is beside the SPELLS label. "Held Wand" stores every spell
+in the wand you hold; "All Wands" every spell in all the wands you carry. Always-cast spells
 stay in their wands.
 
 The buttons are grey when they can't be used, and only then have a tooltip, which says why:

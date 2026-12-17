@@ -1,6 +1,11 @@
 -- Helpers shared by the tests. Load after tests/support/stubs.lua and init.lua.
 HB = HB_SPRITE   -- the transparent image over each card (tests hover it)
 INV2 = EntityGetFirstComponentIncludingDisabled(PLAYER, "Inventory2Component")
+-- The panel's box has its size from the first frame it is drawn in: the tests read where the
+-- panel is right after the inventory opens. tests/panel_appear.lua puts the game's pace back
+-- and checks the box as the panel appears.
+APPEAR_STEP_GAME = SB.widgets.APPEAR_STEP
+SB.widgets.APPEAR_STEP = 1
 
 -- What the spellbook holds, as SB.save writes it.
 local function groups_now()

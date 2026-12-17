@@ -328,12 +328,18 @@ only reworded goes in the first alone.
   the space between the two (half of `PAD` from the button), and the mouse is on one of them
   only where the game's hover and the mouse's position agree (`title_button_hovered`): the
   game alone had it on both where they meet.
-- **Appearing.** The panel appears as the game's wand panels do when the inventory opens:
-  `SB.draw_panel` (the kit's) draws it inside `GuiAnimateBegin` and `GuiAnimateEnd`, with
-  `GuiAnimateAlphaFadeIn` and `GuiAnimateScaleIn` given the game's own numbers (see "The
-  GUI"), started anew when it is drawn after not having been (`SB.ui.shown`, forgotten as
-  the inventory closes). Collapsing or expanding it starts nothing. What the spellbook
-  draws outside the panel (the row's overlays, the flying spells) is not in them.
+- **Appearing.** The panel appears as the game's wand panels do when the inventory opens
+  (see "The GUI" for the game's way). All of it fades in: `SB.draw_panel` (the kit's) draws
+  it inside `GuiAnimateBegin` and `GuiAnimateEnd` with `GuiAnimateAlphaFadeIn` at the game's
+  own speed. Its box grows from its middle and is larger than its size for a few frames:
+  the kit works its size out itself (`appear_size`), with the game's formula and pace
+  (`W.APPEAR_STEP`) but larger by `W.APPEAR_MOST` at the most, 8 across and down, where the
+  game's is a twentieth (too much on a large panel, in play, and `GuiAnimateScaleIn` can't
+  be told another). Both start anew when the panel is drawn after not having been
+  (`SB.ui.shown`, forgotten as the inventory closes); collapsing or expanding it starts
+  nothing. What the spellbook draws outside the panel (the row's overlays, the flying
+  spells) is not part of it. The tests give the box its size at once
+  (`tests/support/helpers.lua`), as they read the panel's place right after it opens.
 - **Focus.** The panel has focus (`SB.ui.panel_focus`) from a press of either mouse button on
   it until a press anywhere else, or the inventory closing; the "Filter by name" shortcut gives it too.
   With focus a brighter line is drawn over its border (`focus_frame`), its title bar is
@@ -614,7 +620,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `page_numbers.lua` | The areas of a line's page numbers. |
 | `row_icons.lua` | The card, name and first number of a line as one button. |
 | `full_spell_list.lua` | The panel at its least width with the game's own spells: its width, numbers on two rows, the arrows fitting. |
-| `panel_appear.lua` | The panel drawn inside the game's fade-in and scale-in, with the game's numbers, started anew each time it appears. |
+| `panel_appear.lua` | The panel drawn inside the game's fade-in, and its box growing to its size and a little past it (8 at the most), started anew each time it appears. |
 | `panel_position.lua` | The panel's usual place, dragging it, partly off the screen, the reset button; the settings menu's line for the panel's layer. |
 | `panel_resize.lua` | The right edge: the width, and each line's layout as it changes. |
 | `panel_height.lua` | The fixed height; scrolling by pixels, the covers, the gutter, focus from a click (the brighter border and title bar, the wheel, the held item kept); the list staying put when a line goes; the bottom edge, the corner, the markers. |

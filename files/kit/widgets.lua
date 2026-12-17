@@ -39,6 +39,10 @@ W.PANEL_EDGE = { 148 / 255, 128 / 255, 100 / 255 }   -- the tan of the panel's b
 -- and everything of the panel's is drawn relative to it.
 W.Z_HUD, W.Z_PANEL_USUAL = -300, -400
 W.Z_PANEL = W.Z_PANEL_USUAL
+-- The panel's box as the panel appears (see files/kit/panel.lua): how far a frame takes it,
+-- the game's own number for its wand panels, and the most it is then larger than its size,
+-- across and down (a half of it on each side).
+W.APPEAR_STEP, W.APPEAR_MOST = 0.07, 8
 W.z = W.Z_HUD
 local Z_LIMIT = 100000   -- the setting's value counts up to this far from 0
 -- Reads the setting: a whole number; anything else (empty, a lone "-") means the usual layer.
@@ -61,7 +65,7 @@ W.ID = {
 	COVER = 246,                        -- what hides the lines scrolled out of the list's top
 	FOCUS_EDGE = 248,                   -- + 0..3: the panel's border, brighter while it has focus
 	DIVIDER = 252,                      -- the line above the list
-	APPEAR_FADE = 254, APPEAR_SCALE = 255,   -- the game's two animations the panel appears with (no widgets)
+	APPEAR_FADE = 254,                  -- the game's fade-in the panel appears with (no widget)
 	ARROW_HIT = 206, ARROW = 230,       -- + 0..3: the title bar's arrow, its rows
 	OPTIONS_HIT = 210, OPTIONS = 234,   -- + 0..1, + 0..2: the title bar's button for the options, its rows
 	SEARCH_FRAME = 340,                 -- + 1..4: the white frame around the search box

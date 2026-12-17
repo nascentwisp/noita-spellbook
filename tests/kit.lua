@@ -41,6 +41,8 @@ for _, name in ipairs(kit) do dofile("files/" .. name .. ".lua") end
 check(SB == nil, "the kit loaded alone makes no table of Spellbook's")
 local W, View = Demo.widgets, Demo.list_view
 HB_SPRITE = W.HITBOX
+-- (the panel's box has its size from its first frame here: tests/panel_appear.lua has its appearing)
+W.APPEAR_STEP = 1
 check(W.HITBOX == "mods/demo/files/gfx/hit_area.png", "its pictures are the stand-in mod's: " .. W.HITBOX)
 
 -- What the stand-in's panel holds: a list of twelve lines, 14 tall, which the search box's text

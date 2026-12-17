@@ -55,7 +55,7 @@ end
 -- the widget is (a button, a line, a box), never on how many widgets were drawn before it;
 -- otherwise a change in what is drawn would move the highlight to another button.
 -- These are the panel's own. A mod adds the IDs of what it draws itself to this one table, with
--- other numbers (the panel's are 105, 201 to 252, 340 to 346 and 700 to 779).
+-- other numbers (the panel's are 105, 201 to 254, 340 to 346 and 700 to 779).
 W.ID = {
 	SEARCH = 105,
 	PANEL = 201, TITLE_BAR = 202, TITLE_LINE = 204,
@@ -65,6 +65,7 @@ W.ID = {
 	COVER = 246,                        -- what hides the lines scrolled out of the list's top
 	FOCUS_EDGE = 248,                   -- + 0..3: the panel's border, brighter while it has focus
 	DIVIDER = 252,                      -- the line above the list
+	OPTIONS_DIVIDER = 253,              -- the line above the options, under a mod's own part
 	APPEAR_FADE = 254,                  -- the game's fade-in the panel appears with (no widget)
 	ARROW_HIT = 206, ARROW = 230,       -- + 0..3: the title bar's arrow, its rows
 	OPTIONS_HIT = 210, OPTIONS = 234,   -- + 0..1, + 0..2: the title bar's button for the options, its rows

@@ -181,9 +181,9 @@ frame()
 check(drawn("button", "[x] Box A") and drawn("text", "Find..."), "shown again")
 
 -- A part of the mod's own under the title bar ----------------------------------------------------
--- Between the title bar and the options: the padding (4) above it, and the options that
--- much and its height lower; there also while the options are hidden, with a divider of its
--- own; not there while it says its height is 0.
+-- Between the title bar and the options: the padding (4) above it, the padding and a line
+-- under it, and the options lower by all of that; there also while the options are hidden,
+-- the line then the list's divider; not there while it says its height is 0.
 local function ys() return { find = drawn("text", "Find...")[4], box = drawn("button", "[x] Box A")[4], line = drawn("text", "line 1")[4] } end
 local function panel_now() for _, w in ipairs(gui_log) do if w[1] == "panel" then return w end end end
 local before, before_panel = ys(), panel_now()
@@ -200,13 +200,17 @@ Demo.set_panel(parts)
 frame()
 local after, after_panel = ys(), panel_now()
 check(top_at and drawn("text", "the mod's part"), "a mod's own part is drawn")
-check(after.find == before.find + 16 and after.box == before.box + 16 and after.line == before.line + 16,
-  "the search box, the boxes and the list are its height and the padding lower")
-check(top_at.x == drawn("button", "[x] Box A")[3] and top_at.y < after.find and top_at.y + top_h + 4 <= after.find + 2,
-  "it starts where the boxes do, with the padding between it and the search box")
+check(after.find == before.find + 21 and after.box == before.box + 21 and after.line == before.line + 21,
+  "the search box, the boxes and the list are lower by the padding, its height, the padding and a line")
+local function line_of(id) for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == id then return w end end end
+local under = line_of(W.ID.OPTIONS_DIVIDER)
+check(top_at.x == drawn("button", "[x] Box A")[3] and top_at.y < after.find and under and under[4] == top_at.y + top_h + 4,
+  "it starts where the boxes do, and the padding under it is a line")
+check(under[3] == line_of(W.ID.DIVIDER)[3] and under.sx == line_of(W.ID.DIVIDER).sx and under.sy == line_of(W.ID.DIVIDER).sy and under[4] < after.find,
+  "as long and as thick as the list's divider, above the search box")
 -- (150 and 3 at each side; the list scrolls here, so the panel is 6 wider, and the part with it)
 check(after_panel[4] == 162 and top_at.w == 156, "the panel is at least as wide as it needs, with the space at its sides: " .. after_panel[4])
-check(after_panel[5] == before_panel[5] + 16, "and taller by it, so the list has the room it had")
+check(after_panel[5] == before_panel[5] + 21, "and taller by all of that, so the list has the room it had")
 check(top_at.plain == false, "with the mouse off the panel, its buttons are buttons")
 mouse_at_ui(after_panel[2] + 10, after.line + 2); mouse_point = { after_panel[2] + 10, after.line + 2 }
 frame()
@@ -220,15 +224,77 @@ Demo.set_show_options(PLAYER, false)
 frame(2)
 local divider
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == W.ID.DIVIDER then divider = w end end
-check(drawn("text", "the mod's part") and not drawn("text", "Find...") and divider and divider[4] > top_at.y + top_h and divider[4] < drawn("text", "line 1")[4] + 9,
-  "the options hidden: its part is still there, with a divider between it and the list")
+check(drawn("text", "the mod's part") and not drawn("text", "Find...") and divider and divider[4] == top_at.y + top_h + 4 and divider[4] < drawn("text", "line 1")[4] + 9,
+  "the options hidden: its part is still there, the line under it now the list's divider")
+check(not line_of(W.ID.OPTIONS_DIVIDER), "and no second line")
 Demo.set_show_options(PLAYER, true)
 top_h = 0
 top_at = nil
 frame(2)
 local none = ys()
 check(top_at == nil and none.find == before.find and none.box == before.box and none.line == before.line, "a part that says its height is 0 isn't drawn, and the rest is where it was")
+check(not line_of(W.ID.OPTIONS_DIVIDER), "nor the line under it")
 parts.top = nil
+Demo.set_panel(parts)
+frame()
+
+-- Boxes that share a line ------------------------------------------------------------------------
+-- Boxes one after another with the same group are on one line, twice the padding between
+-- two, while the panel's width has room, and go on on the next line when it hasn't. A box
+-- with no group has a line of its own (the two boxes above).
+local function box_at(name) return drawn("button", "[x] " .. name) or drawn("button", "[ ] " .. name) end
+W.ID.BOX_C, W.ID.BOX_D, W.ID.BOX_E = 112, 113, 114
+local more = { ticked = { true, false, true } }
+for i, name in ipairs({ "Box C", "Box D", "Box E" }) do
+  parts.boxes[#parts.boxes + 1] = { id = W.ID.BOX_C + i - 1, name = name, group = i < 3 and "pair" or "other",
+    on = function() return more.ticked[i] end, set = function(_, on) more.ticked[i] = on end }
+end
+settings["demo.panel_width"] = "200"
+frame(2)
+local a, b, c, d, e = box_at("Box A"), box_at("Box B"), box_at("Box C"), box_at("Box D"), box_at("Box E")
+local list_wide = drawn("text", "line 1")[4]
+check(b[4] == a[4] + 10 and c[4] == b[4] + 10, "boxes with no group, and the first of a group: each on the next line")
+-- (the stand-in's letters are 5 wide: "[x] Box C" is 45; then twice the padding, 8)
+check(d[4] == c[4] and d[3] == c[3] + 45 + 8, "the next box of the group: on the same line, twice the padding after it")
+check(e[4] == c[4] + 10 and e[3] == a[3], "a box of another group: a new line")
+click = { match = "[ ] Box D" }
+frame(); click = nil; frame()
+check(more.ticked[2] == true and box_at("Box D")[2] == "[x] Box D" and box_at("Box D")[3] == d[3], "a click on a box in a line ticks it, and it stays where it was")
+-- (the panel's least width here is the list's, 86: 80 for the boxes, where two of 45 with 8 between them don't fit)
+settings["demo.panel_width"] = "1"
+frame(2)
+c, d, e = box_at("Box C"), box_at("Box D"), box_at("Box E")
+check(d[4] == c[4] + 10 and d[3] == c[3] and e[4] == d[4] + 10, "a panel too narrow for the two: the second goes on on the next line")
+check(drawn("text", "line 1")[4] == list_wide + 10, "and the list is a line lower")
+settings["demo.panel_width"] = nil
+for _ = 1, 3 do table.remove(parts.boxes) end
+frame(2)
+
+-- A part of the mod's own right above the list ---------------------------------------------------
+-- Under the boxes, the padding above and below it, there also while the options are hidden.
+local above_h, above_at = 6, nil
+local with_none = ys()
+parts.above_list = {
+  height = function() return above_h end,
+  min_width = function() return 20 end,
+  draw = function(g, player, x, y, w) above_at = { x = x, y = y, w = w }; W.text(g, x, y, "12 lines:") end,
+}
+Demo.set_panel(parts)
+frame()
+local with_it = ys()
+check(above_at and drawn("text", "12 lines:"), "a mod's part right above the list is drawn")
+check(above_at.x == box_at("Box B")[3] and above_at.y == box_at("Box B")[4] + 2 + 10, "under the last box, where the next line of boxes would be")
+check(with_it.find == with_none.find and with_it.box == with_none.box and with_it.line == with_none.line + 10, "the list is its height and the padding lower, the rest where it was")
+check(line_of(W.ID.DIVIDER)[4] == above_at.y + above_h + 4, "the list's divider the padding under it")
+Demo.set_show_options(PLAYER, false)
+frame(2)
+check(drawn("text", "12 lines:") and not drawn("text", "Find...") and line_of(W.ID.DIVIDER)[4] == above_at.y + above_h + 4 and above_at.y > drawn("text", "DEMO")[4] and above_at.y < with_it.box,
+  "the options hidden: it is still there, under the title bar, the divider under it")
+Demo.set_show_options(PLAYER, true)
+above_h, above_at = 0, nil
+frame(2)
+check(above_at == nil and ys().line == with_none.line, "a part that says its height is 0 isn't drawn, and the list is where it was")
+parts.above_list = nil
 Demo.set_panel(parts)
 frame()
 

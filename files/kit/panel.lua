@@ -1,7 +1,8 @@
 -- The panel kit: the panel: a title bar to drag it by (with an arrow that collapses the panel
 -- to it, and a button that hides its options), then a part of the mod's own if it has one,
 -- then its options: the search box and the mod's
--- boxes; and under them the mod's list, down to the panel's border. This file has the panel
+-- boxes; under them another part of the mod's own if it has one, and the mod's list, down to
+-- the panel's border. This file has the panel
 -- itself: its place and size, resizing, the title bar, the boxes and the background. The
 -- search box is in search.lua, the list's view in list_view.lua.
 --
@@ -16,16 +17,31 @@
 --                                           whether it is ticked, and what a click on it does.
 --                                           A box can also have disabled = function() end:
 --                                           while that is so the box is drawn faint, ticked
---                                           or not as it is, and a click on it does nothing
+--                                           or not as it is, and a click on it does nothing.
+--                                           A box has a line of its own, unless it has a
+--                                           group (any value): boxes one after another with
+--                                           the same group share a line while the panel's
+--                                           width has room, and go on on the next when not
 --   top = {                                 optional: a part of the mod's own between the title
 --                                           bar and the options, there also while the
---                                           options are hidden (not while collapsed):
+--                                           options are hidden (not while collapsed), a
+--                                           line under it:
 --     height()                              how tall what is seen of it is (0: none this frame)
 --     min_width(gui)                        the least width it needs
 --     draw(gui, player, x, y, w, plain)     draws it: x, y the left and top of what is seen of
 --                                           it, w its width; plain(from, to): whether a text
 --                                           button whose own rows are from to to is plain
 --                                           text this frame (see W.button)
+--   }
+--   above_list = {                          optional: a part of the mod's own right above the
+--                                           list, under the options, there also while the
+--                                           options are hidden (not while collapsed):
+--     height()                              how tall what is seen of it is (0: none this frame)
+--     min_width(gui)                        the least width it needs
+--     draw(gui, player, x, y, w)            draws it: x, y the left and top of what is seen of
+--                                           it, w its width. It is drawn after the list's
+--                                           lines were asked for (list.rows), and has no
+--                                           rows of its own for text buttons
 --   }
 --   list = {                                the list under them:
 --     set_padding(pad)                      the panel's padding, each frame before the rest
@@ -179,21 +195,27 @@ end
 -- The height kept is the panel's with its options shown. less: how much shorter the panel is
 -- now (the options' part while they are hidden, else 0); min_h_at, usual_h and the height
 -- returned are the panel's as it is now.
-local function panel_size(min_w, min_h_at, usual_h, max_w, max_h, less)
+-- (The width alone, which doesn't depend on the height, is panel_width: how many lines the
+-- boxes take depends on it, and the height on that.)
+local function panel_width(min_w, max_w)
 	local function fit_w(w) return math.max(min_w, math.min(w, math.max(min_w, max_w))) end
+	local r = W.grabbed("resize")
+	if r and H.mouse and r.wide then return fit_w(r.w + math.floor(H.mouse[1] - r.x + 0.5)) end
+	return fit_w(tonumber(H.setting("panel_width")) or PANEL_W)
+end
+local function panel_size(min_w, min_h_at, usual_h, max_w, max_h, less)
 	local function fit_h(h, min_h) return math.max(min_h, math.min(h, math.max(min_h, max_h))) end
 	local function kept_h()
 		local h = tonumber(H.setting("panel_height"))
 		if h then return h - less end
 		return usual_h
 	end
-	local w = fit_w(tonumber(H.setting("panel_width")) or PANEL_W)
+	local w = panel_width(min_w, max_w)
 	local r = W.grabbed("resize")
 	if not (r and H.mouse) then
 		if r then W.let_go() end
 		return w, fit_h(kept_h(), min_h_at(w))
 	end
-	if r.wide then w = fit_w(r.w + math.floor(H.mouse[1] - r.x + 0.5)) end
 	local min_h = min_h_at(w)
 	local h = fit_h(kept_h(), min_h)
 	if r.tall then h = fit_h(r.h + math.floor(H.mouse[2] - r.y + 0.5), min_h) end
@@ -367,7 +389,29 @@ local function min_width(gui)
 	local w = P.list.min_width(gui)
 	for _, b in ipairs(P.boxes) do w = math.max(w, W.text_width(gui, box_label(b.name, true))) end
 	if P.top then w = math.max(w, P.top.min_width(gui)) end
+	if P.above_list then w = math.max(w, P.above_list.min_width(gui)) end
 	return w + PANEL_PAD_X * 2
+end
+
+-- The boxes' lines in a panel with w for them: each a list of { i (the box's place in
+-- P.boxes), x (where it starts, from the first one's left) }. A box has a line of its own;
+-- boxes one after another with the same group share one, twice the padding between two,
+-- while they fit in w, and go on on the next line when one doesn't. A box takes the room of
+-- its wider label, ticked or not, so that a click on one doesn't move the next.
+local function box_lines(gui, w)
+	local lines, line, at, group = {}, nil, 0, nil
+	for i, b in ipairs(P.boxes) do
+		local bw = math.max(W.text_width(gui, box_label(b.name, true)), W.text_width(gui, box_label(b.name, false)))
+		if line and b.group ~= nil and b.group == group and at + 2 * PAD + bw <= w then
+			at = at + 2 * PAD
+		else
+			line, at = {}, 0
+			lines[#lines + 1] = line
+		end
+		line[#line + 1] = { i = i, x = at }
+		at, group = at + bw, b.group
+	end
+	return lines
 end
 
 -- A box ("[x]" ticked, "[ ]" not), white while ticked. Returns whether it was clicked.
@@ -412,24 +456,34 @@ end
 local function draw_panel(gui, player, sw, sh)
 	set_layers()
 	set_measures(pad_setting())
-	local List, BOXES = P.list, #P.boxes
+	local List = P.list
 	List.begin()
 	-- the title bar, the search box, the boxes, then the list. Its top part, within its
 	-- area: the title bar and the line under it, PAD, the search box, PAD, the boxes'
 	-- letters PAD apart, PAD, the divider. The list is the rest, to the border's line, which is
 	-- INSIDE past the area's bottom (so what the last line shows is PAD from it, as from a divider)
-	-- (a mod's own part, where it has one: PAD under the title bar's line, and the options PAD
-	-- under it)
+	-- (a mod's own part, where it has one: PAD under the title bar's line, then PAD and a line
+	-- under it, and the options PAD under that line)
 	local bar_h = (TITLE_H - INSIDE) + 1
 	local top_h = P.top and P.top.height() or 0
 	local top_part = top_h > 0 and PAD + top_h or 0
-	local full_head = bar_h + top_part + PAD + LINE_H + PAD + BOXES * TEXT_PITCH + 1
+	local top_line = top_h > 0 and PAD + 1 or 0
+	-- (a mod's part right above the list, where it has one: PAD under the last line of boxes,
+	-- and the divider PAD under it)
+	local above_h = P.above_list and P.above_list.height() or 0
+	local above_part = above_h > 0 and above_h + PAD or 0
+	-- (the boxes' lines depend on the panel's width, and its height on them: the width first)
+	local least_w, most_w = min_width(gui), math.floor(sw) - 2 * PANEL_BORDER
+	local box_rows = box_lines(gui, panel_width(least_w, most_w) - PANEL_PAD_X * 2)
+	local BOXES = #box_rows
+	local full_head = bar_h + top_part + top_line + PAD + LINE_H + PAD + BOXES * TEXT_PITCH + above_part + 1
 	-- (the options hidden: the title bar and its line alone, the line being the list's divider,
 	-- and the panel shorter by the options' part, so the list is as tall either way: chosen in
-	-- play. With a part of the mod's own: that part too, PAD and a divider under it)
+	-- play. With a part of the mod's own: that part too, PAD and a divider under it; with a
+	-- part right above the list: PAD, that part, PAD and the divider)
 	local hidden = not H.show_options()
 	if hidden then drop_search_focus(player) end
-	local head_h = hidden and (bar_h + (top_h > 0 and top_part + PAD + 1 or 0)) or full_head
+	local head_h = hidden and (bar_h + top_part + top_line + (above_h > 0 and PAD + above_part + 1 or 0)) or full_head
 	-- (at its least height the list shows its first line and no more: chosen in play. A line's
 	-- height depends on the panel's width, as its numbers take one row or two)
 	local rows
@@ -437,8 +491,8 @@ local function draw_panel(gui, player, sw, sh)
 		rows = List.rows(gui, w - PANEL_PAD_X * 2)
 		return head_h + List.least_height(rows) - INSIDE
 	end
-	local width, full_h = panel_size(min_width(gui), min_h_at,
-		head_h + List.height_of_lines(P.usual.lines) - INSIDE, math.floor(sw) - 2 * PANEL_BORDER, sh - 2 * PANEL_BORDER,
+	local width, full_h = panel_size(least_w, min_h_at,
+		head_h + List.height_of_lines(P.usual.lines) - INSIDE, most_w, sh - 2 * PANEL_BORDER,
 		full_head - head_h)
 	local collapsed = panel_collapsed()
 	-- (collapsed in the settings menu: the search box gives back the keyboard, as when the
@@ -464,7 +518,7 @@ local function draw_panel(gui, player, sw, sh)
 	local edge = PANEL_BORDER - 1
 	local cx, cw = px - edge, drawn_w + 2 * edge
 	W.rect(gui, W.ID.COVER, cx, py - edge, cw, (collapsed and height + edge or head_h) + edge, 1, Z_COVER, W.PANEL_BG)
-	if not collapsed and (not hidden or top_h > 0) then W.rect(gui, W.ID.DIVIDER, cx, py + head_h - 1, cw, 1, 1, Z_TITLE, W.PANEL_EDGE) end
+	if not collapsed and (not hidden or top_h > 0 or above_h > 0) then W.rect(gui, W.ID.DIVIDER, cx, py + head_h - 1, cw, 1, 1, Z_TITLE, W.PANEL_EDGE) end
 	-- a transparent area over the whole panel: a press on it isn't a press in the inventory
 	H.ui.list_box = { px, py }
 	H.ui.title_spot = { px + drawn_w / 2, py - INSIDE + TITLE_H / 2 }
@@ -497,38 +551,51 @@ local function draw_panel(gui, player, sw, sh)
 	if top_h > 0 then
 		P.top.draw(gui, player, px + PANEL_PAD_X, under_bar + PAD, drawn_w - PANEL_PAD_X * 2, plain)
 	end
+	local x = px + PANEL_PAD_X
+	-- Under a part of the mod's own, PAD under it: a line from one side of the border to the
+	-- other, as the list's divider is (with the options hidden and nothing else above the list
+	-- it is the list's divider, drawn above: the mod's part looks the same either way)
+	if top_h > 0 and (not hidden or above_h > 0) then
+		W.rect(gui, W.ID.OPTIONS_DIVIDER, cx, under_bar + top_part + PAD, cw, 1, 1, Z_TITLE, W.PANEL_EDGE)
+	end
 	if hidden then
+		if above_h > 0 then P.above_list.draw(gui, player, x, under_bar + top_part + top_line + PAD, drawn_w - PANEL_PAD_X * 2) end
 		List.draw(gui, player, rows, { x = px, y = list_top, w = width, h = avail, above = head_h + INSIDE,
 			inset = PANEL_PAD_X, z = Z_LIST }, focus)
 		W.z = W.Z_HUD
 		return
 	end
-	local x = px + PANEL_PAD_X
 
-	-- The search box: PAD under the title bar's line (or the mod's own part), PAD from the
-	-- border's line at its sides.
-	local search_top = under_bar + top_part + PAD
+	-- The search box: PAD under the title bar's line (or the line under the mod's own part),
+	-- PAD from the border's line at its sides.
+	local search_top = under_bar + top_part + top_line + PAD
 	H.draw_search_box(gui, player, x, search_top, drawn_w - PANEL_PAD_X * 2)
 
-	-- The boxes, their letters PAD under the search box and PAD apart. They can be closer
+	-- The boxes, their letters PAD under the search box and PAD apart, a line for each or
+	-- several on a line (box_lines). They can be closer
 	-- together, and to the search box and the list, than the game takes a line of text to
-	-- be tall, and it then has the mouse on two buttons at once (see W.button). So each has rows
+	-- be tall, and it then has the mouse on two buttons at once (see W.button). So each line has rows
 	-- of its own: from the middle between its letters and what is above them (the search box,
-	-- or the box before) to the middle between them and the next box's, and the last to the
+	-- or the line before) to the middle between them and the next line's, and the last to the
 	-- list. With the mouse on the panel's other rows a box is plain text.
 	local top = search_top + LINE_H + PAD     -- the first box's letters
 	local rows_top = top - PAD / 2            -- its rows
 	-- (each box's state is read before any of them is clicked)
 	local on = {}
 	for i, b in ipairs(P.boxes) do on[i] = b.on() end
-	for i, b in ipairs(P.boxes) do
-		local rows_end = i == BOXES and list_top or rows_top + TEXT_PITCH
-		local disabled = b.disabled ~= nil and b.disabled() == true
-		if box(gui, b.id, x, top - TEXT_TOP, b.name, on[i], plain(rows_top, rows_end), disabled) then
-			b.set(player, not on[i])
+	for l, line in ipairs(box_rows) do
+		local rows_end = l == BOXES and list_top or rows_top + TEXT_PITCH
+		for _, at in ipairs(line) do
+			local i, b = at.i, P.boxes[at.i]
+			local disabled = b.disabled ~= nil and b.disabled() == true
+			if box(gui, b.id, x + at.x, top - TEXT_TOP, b.name, on[i], plain(rows_top, rows_end), disabled) then
+				b.set(player, not on[i])
+			end
 		end
 		top, rows_top = top + TEXT_PITCH, rows_top + TEXT_PITCH
 	end
+	-- the mod's part right above the list: where the next line of boxes would be
+	if above_h > 0 then P.above_list.draw(gui, player, x, top, drawn_w - PANEL_PAD_X * 2) end
 
 	-- the list, from the divider to the border's line
 	List.draw(gui, player, rows, { x = px, y = list_top, w = width, h = avail, above = head_h + INSIDE,

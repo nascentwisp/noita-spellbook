@@ -266,6 +266,27 @@ frame(2)
 c, d, e = box_at("Box C"), box_at("Box D"), box_at("Box E")
 check(d[4] == c[4] + 10 and d[3] == c[3] and e[4] == d[4] + 10, "a panel too narrow for the two: the second goes on on the next line")
 check(drawn("text", "line 1")[4] == list_wide + 10, "and the list is a line lower")
+-- A group's first box can have a label: a text before the group, the padding between it and
+-- the first box, and the group's next lines begin under its first box.
+parts.boxes[3].label = "Pick:"
+settings["demo.panel_width"] = "200"
+frame(2)
+a, c, d, e = box_at("Box A"), box_at("Box C"), box_at("Box D"), box_at("Box E")
+local pick = drawn("text", "Pick:")
+-- ("Pick:" is 25 wide here, then the padding, 4)
+check(pick and pick[3] == a[3] and pick[4] == c[4] and math.abs(pick.color[1] - W.LABEL[1]) < 0.001, "a group with a label: the label at the line's start, in the grey of the panel's labels")
+check(c[3] == a[3] + 25 + 4 and d[4] == c[4] and d[3] == c[3] + 45 + 8, "its boxes after it, the padding after the label")
+check(e[3] == a[3] and e[4] == c[4] + 10, "the next group, with no label, at the left as before")
+check(drawn("text", "line 1")[4] == list_wide, "(the list where it was)")
+settings["demo.panel_width"] = "1"
+frame(2)
+a, c, d = box_at("Box A"), box_at("Box C"), box_at("Box D")
+local narrow_panel
+for _, w in ipairs(gui_log) do if w[1] == "panel" then narrow_panel = w end end
+check(d[4] == c[4] + 10 and d[3] == c[3] and c[3] == a[3] + 25 + 4, "too narrow for the two: the second on the next line, under the first, not under the label")
+-- (the label's 25 and 4, the box's 45, and 3 at each side)
+check(narrow_panel[4] >= 25 + 4 + 45 + 6, "the panel's least width has room for the label and a box of its group: " .. tostring(narrow_panel[4]))
+parts.boxes[3].label = nil
 settings["demo.panel_width"] = nil
 for _ = 1, 3 do table.remove(parts.boxes) end
 frame(2)

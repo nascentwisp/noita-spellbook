@@ -21,7 +21,11 @@
 --                                           A box has a line of its own, unless it has a
 --                                           group (any value): boxes one after another with
 --                                           the same group share a line while the panel's
---                                           width has room, and go on on the next when not
+--                                           width has room, and go on on the next when not.
+--                                           A group's first box can have label: a text that
+--                                           stands before the group ("Show:"), the padding
+--                                           between it and the first box; the group's next
+--                                           lines begin under its first box
 --   top = {                                 optional: a part of the mod's own between the title
 --                                           bar and the options, there also while the
 --                                           options are hidden (not while collapsed), a
@@ -387,7 +391,13 @@ local function box_label(name, on) return (on and "[x] " or "[ ] ") .. name end
 -- the left edge of the list's pictures), with the space at its sides.
 local function min_width(gui)
 	local w = P.list.min_width(gui)
-	for _, b in ipairs(P.boxes) do w = math.max(w, W.text_width(gui, box_label(b.name, true))) end
+	-- (a box of a group with a label is that much further right)
+	local lead, group = 0, nil
+	for _, b in ipairs(P.boxes) do
+		if b.group == nil or b.group ~= group then lead = (b.group ~= nil and b.label) and W.text_width(gui, b.label) + PAD or 0 end
+		group = b.group
+		w = math.max(w, lead + W.text_width(gui, box_label(b.name, true)))
+	end
 	if P.top then w = math.max(w, P.top.min_width(gui)) end
 	if P.above_list then w = math.max(w, P.above_list.min_width(gui)) end
 	return w + PANEL_PAD_X * 2
@@ -398,14 +408,23 @@ end
 -- boxes one after another with the same group share one, twice the padding between two,
 -- while they fit in w, and go on on the next line when one doesn't. A box takes the room of
 -- its wider label, ticked or not, so that a click on one doesn't move the next.
+-- A group whose first box has a label: its first line has that text at its start
+-- (line.label), and every line of the group begins the label's width and the padding
+-- further right.
 local function box_lines(gui, w)
-	local lines, line, at, group = {}, nil, 0, nil
+	local lines, line, at, group, lead = {}, nil, 0, nil, 0
 	for i, b in ipairs(P.boxes) do
 		local bw = math.max(W.text_width(gui, box_label(b.name, true)), W.text_width(gui, box_label(b.name, false)))
-		if line and b.group ~= nil and b.group == group and at + 2 * PAD + bw <= w then
+		local same = line and b.group ~= nil and b.group == group
+		if same and at + 2 * PAD + bw <= w then
 			at = at + 2 * PAD
 		else
-			line, at = {}, 0
+			line = {}
+			if not same then
+				line.label = b.group ~= nil and b.label or nil
+				lead = line.label and W.text_width(gui, line.label) + PAD or 0
+			end
+			at = lead
 			lines[#lines + 1] = line
 		end
 		line[#line + 1] = { i = i, x = at }
@@ -585,6 +604,7 @@ local function draw_panel(gui, player, sw, sh)
 	for i, b in ipairs(P.boxes) do on[i] = b.on() end
 	for l, line in ipairs(box_rows) do
 		local rows_end = l == BOXES and list_top or rows_top + TEXT_PITCH
+		if line.label then W.text(gui, x, top - TEXT_TOP, line.label, W.LABEL) end
 		for _, at in ipairs(line) do
 			local i, b = at.i, P.boxes[at.i]
 			local disabled = b.disabled ~= nil and b.disabled() == true

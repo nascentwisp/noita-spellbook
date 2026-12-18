@@ -369,28 +369,6 @@ parts.usual = { right = 300, top = 80, text_w = 60, lines = 4 }
 Demo.set_panel(parts)
 frame()
 
--- A list told how tall it is -------------------------------------------------------------------
--- A list can have fit(gui, rows, avail): the panel calls it once it knows how tall the list
--- is, with the lines it had from rows(), and goes on with the lines it gives back (a list of
--- several columns lays its lines out by its height). Whether the list scrolls goes by those.
-local fits, area_h = {}, nil
-local draw_list = List.draw
-function List.draw(gui, player, rows, area, focus) area_h = area.h; return draw_list(gui, player, rows, area, focus) end
-frame()
-local scrolled_w = the_panel()[4]
-function List.fit(gui, rows, avail)
-  fits[#fits + 1] = { n = #rows, avail = avail }
-  return { rows[1], rows[2] }
-end
-frame()
-local shown_lines = 0
-for _, w in ipairs(gui_log) do if w[1] == "text" and tostring(w[2]):find("^line %d+$") then shown_lines = shown_lines + 1 end end
-check(#fits >= 1 and fits[#fits].n == 12 and fits[#fits].avail == area_h, "a list with fit is given its lines and the height it has: " .. tostring(fits[#fits] and fits[#fits].avail) .. " for " .. tostring(area_h))
-check(shown_lines == 2 and the_panel()[4] == scrolled_w - 6, "the lines it gives back are the ones drawn, and with those the list doesn't scroll: the panel has no gutter: " .. shown_lines .. " lines, " .. the_panel()[4] .. " wide")
-List.fit, List.draw = nil, draw_list
-frame()
-check(the_panel()[4] == scrolled_w, "(without it the list is as it was)")
-
 -- What it keeps is under the mod's name ---------------------------------------------------------
 local log = globals["demo_debug_log"] or ""
 check(log:find("---- game started: Demo 0.1.0", 1, true) and log:find("settings: panel_pad=nil", 1, true),

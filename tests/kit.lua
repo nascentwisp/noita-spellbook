@@ -484,6 +484,34 @@ parts.usual = { right = 300, top = 80, text_w = 60, lines = 4 }
 Demo.set_panel(parts)
 frame()
 
+-- The search box under the boxes, or none -------------------------------------------------------
+-- A mod can have the search box under its boxes (filter.last): the first box's letters where
+-- the search box was, the search box where the next line of boxes would be, the list as
+-- before. And it can say there is no search box for now (filter.shown): the boxes and the
+-- list higher by it, and the keyboard given back.
+local function at() return { find = drawn("text", "Find...")[4], a = drawn("button", "[x] Box A")[4], b = drawn("button", "[x] Box B")[4], line = drawn("text", "line 1")[4] } end
+local before = at()
+parts.filter.last = true
+frame()
+local after = at()
+local pitch, search_part = before.b - before.a, before.a - after.a
+check(after.a < before.a and after.b - after.a == pitch, "filter.last: the boxes higher by the search box's part, as far apart as before")
+check(after.find > after.b and after.find - before.find == 2 * pitch, "the search box under the last box, lower by the boxes' two lines")
+check(after.line == before.line, "the list where it was")
+local shown = true
+parts.filter.shown = function() return shown end
+Demo.focus_search(PLAYER)
+frame()
+check(Demo.ui.search_focus == true, "(the search box has the keyboard)")
+shown = false
+frame()
+local none = { a = drawn("button", "[x] Box A")[4], line = drawn("text", "line 1")[4] }
+check(not drawn("text", "Find...") and Demo.ui.search_focus == false and comps[CONTROLS].f.enabled == true, "filter.shown false: no search box, the keyboard given back, the controls on")
+check(none.a == after.a and before.line - none.line == search_part, "the boxes where they were, the list higher by the search box's part")
+parts.filter.last, parts.filter.shown = nil, nil
+frame()
+check(at().find == before.find and at().line == before.line, "neither: as before")
+
 -- What it keeps is under the mod's name ---------------------------------------------------------
 local log = globals["demo_debug_log"] or ""
 check(log:find("---- game started: Demo 0.1.0", 1, true) and log:find("settings: panel_pad=nil", 1, true),

@@ -32,7 +32,11 @@
 --                                           them (without it the panel is taller by them,
 --                                           and the list as tall either way)
 --   filter = { text = function() end, set = function(player, text) end }
---                                           the search box's text, and what takes a change of it
+--                                           the search box's text, and what takes a change of it.
+--                                           Optional: shown = function() end: while that is
+--                                           false there is no search box (and it gives back
+--                                           the keyboard); last = true: the search box is
+--                                           under the boxes, not above them
 --   boxes = { { id, name, on = function() end, set = function(player, on) end }, ... }
 --                                           the boxes, from the top: a widget ID, the label,
 --                                           whether it is ticked, and what a click on it does.
@@ -573,7 +577,11 @@ local function draw_panel(gui, player, sw, sh)
 		title_h = TITLE_H + math.max(0, P.bar.height(own_w - PANEL_PAD_X * 2 - bar_lead(gui) - bar_buttons()) - TEXT_INK)
 	end
 	local bar_h = (title_h - INSIDE) + 1
-	local full_head = bar_h + top_part + top_line + PAD + LINE_H + PAD + BOXES * TEXT_PITCH + above_part + 1
+	-- (the search box: none while the mod says so, P.filter.shown)
+	local search_shown = P.filter.shown == nil or P.filter.shown() ~= false
+	if not search_shown then drop_search_focus(player) end
+	local search_part = search_shown and LINE_H + PAD or 0
+	local full_head = bar_h + top_part + top_line + PAD + search_part + BOXES * TEXT_PITCH + above_part + 1
 	-- (the options hidden: the title bar and its line alone, the line being the list's divider,
 	-- and the panel shorter by the options' part, so the list is as tall either way: chosen in
 	-- play. With a part of the mod's own: that part too, PAD and a divider under it; with a
@@ -674,9 +682,12 @@ local function draw_panel(gui, player, sw, sh)
 	end
 
 	-- The search box: PAD under the title bar's line (or the line under the mod's own part),
-	-- PAD from the border's line at its sides.
-	local search_top = under_bar + top_part + top_line + PAD
-	H.draw_search_box(gui, player, x, search_top, drawn_w - PANEL_PAD_X * 2)
+	-- PAD from the border's line at its sides; or, with the mod's P.filter.last, PAD under the
+	-- last line of boxes (where the next line's letters would be)
+	local options_top = under_bar + top_part + top_line + PAD
+	local last = P.filter.last == true
+	local search_top = last and options_top + BOXES * TEXT_PITCH or options_top
+	if search_shown then H.draw_search_box(gui, player, x, search_top, drawn_w - PANEL_PAD_X * 2) end
 
 	-- The boxes, their letters PAD under the search box and PAD apart, a line for each or
 	-- several on a line (box_lines). They can be closer
@@ -685,13 +696,14 @@ local function draw_panel(gui, player, sw, sh)
 	-- of its own: from the middle between its letters and what is above them (the search box,
 	-- or the line before) to the middle between them and the next line's, and the last to the
 	-- list. With the mouse on the panel's other rows a box is plain text.
-	local top = search_top + LINE_H + PAD     -- the first box's letters
+	local top = (last or not search_shown) and options_top or options_top + search_part   -- the first box's letters
 	local rows_top = top - PAD / 2            -- its rows
 	-- (each box's state is read before any of them is clicked)
 	local on = {}
 	for i, b in ipairs(P.boxes) do on[i] = b.on() end
 	for l, line in ipairs(box_rows) do
-		local rows_end = l == BOXES and list_top or rows_top + TEXT_PITCH
+		-- (the last line's rows end at the list, or at the middle between it and a search box under it)
+		local rows_end = (l == BOXES and not (last and search_shown)) and list_top or rows_top + TEXT_PITCH
 		if line.label then W.text(gui, x, top - TEXT_TOP, line.label, W.LABEL) end
 		for _, at in ipairs(line) do
 			local i, b = at.i, P.boxes[at.i]
@@ -702,8 +714,9 @@ local function draw_panel(gui, player, sw, sh)
 		end
 		top, rows_top = top + TEXT_PITCH, rows_top + TEXT_PITCH
 	end
-	-- the mod's part right above the list: where the next line of boxes would be
-	if above_h > 0 then P.above_list.draw(gui, player, x, top, drawn_w - PANEL_PAD_X * 2) end
+	-- the mod's part right above the list: where the next line of boxes would be (under the
+	-- search box when that is under the boxes)
+	if above_h > 0 then P.above_list.draw(gui, player, x, (last and search_shown) and top + search_part or top, drawn_w - PANEL_PAD_X * 2) end
 
 	-- the list, from the divider to the border's line
 	List.draw(gui, player, rows, { x = px, y = list_top, w = width, h = avail, above = head_h + INSIDE,

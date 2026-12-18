@@ -1,6 +1,6 @@
 -- The panel kit: the panel: a title bar to drag it by (with an arrow that collapses the panel
--- to it, and a button that hides its options), or for a fixed panel its title above it, then
--- a part of the mod's own if it has one,
+-- to it, and a button that hides its options; a fixed panel's has neither), then a part of the
+-- mod's own if it has one,
 -- then its options: the search box and the mod's
 -- boxes; under them another part of the mod's own if it has one, and the mod's list, down to
 -- the panel's border. This file has the panel
@@ -20,10 +20,10 @@
 --                                           margin's (the width without the gutter)
 --   fixed = true                            optional: the panel stays as the mod puts it: in
 --                                           its usual place and size (no kept ones are read),
---                                           with no title bar (its title stands above it, as
---                                           the inventory's WANDS and ITEMS do), not dragged,
---                                           not resized, not collapsed, its options always
---                                           shown, and no line under a part of the mod's own
+--                                           not dragged, not resized, not collapsed (its title
+--                                           bar has no arrow and no button for the options),
+--                                           its options always shown, and no line under a
+--                                           part of the mod's own
 --   options_inside = true                   optional: showing the options leaves the panel's
 --                                           height as it is, and the list is shorter by
 --                                           them (without it the panel is taller by them,
@@ -44,6 +44,18 @@
 --                                           stands before the group ("Show:"), the padding
 --                                           between it and the first box; the group's next
 --                                           lines begin under its first box
+--   bar = {                                 optional: a part of the mod's own in the title bar,
+--                                           right of the title, twice the padding after it, to
+--                                           the bar's right end (or the padding before its
+--                                           buttons); the bar is taller when it is:
+--     height(w)                             how tall what is seen of it is in that width (a
+--                                           line of text: the letters' height, W.TEXT_INK)
+--     min_width(gui)                        the least width it needs
+--     draw(gui, player, x, y, w, plain)     draws it: x, y the left and top of what is seen of
+--                                           it (y the top of the title's letters), w its
+--                                           width, at least what its height was asked for;
+--                                           plain as for top, below
+--   }
 --   top = {                                 optional: a part of the mod's own between the title
 --                                           bar and the options, there also while the
 --                                           options are hidden (not while collapsed), a
@@ -393,15 +405,19 @@ end
 -- the mouse, and stronger still, with the title white, while the panel has focus. Pressing on
 -- it (not on the arrow or the button) starts a drag; the marker for that is drawn at the mouse
 -- while it is on the bar (not on those) and while the panel is dragged.
-local function title_bar(gui, player, x, y, width, collapsed, focus, hidden)
+-- title_h: the bar's height (TITLE_H, or more for a mod's part in it that is taller). A
+-- fixed panel's bar has no arrow and no button, isn't dragged, and isn't stronger under the
+-- mouse (that says it can be dragged).
+local function title_bar(gui, player, x, y, width, collapsed, focus, hidden, title_h)
 	local top, left, across = y - INSIDE, x - INSIDE, width + 2 * INSIDE
-	local hovered = W.hit_area(gui, W.ID.TITLE_HIT, x, top, width, TITLE_H, Z_TITLE_HIT)
+	local hovered = not P.fixed and W.hit_area(gui, W.ID.TITLE_HIT, x, top, width, title_h, Z_TITLE_HIT)
 	if hovered then H.hover_ui = true end
 	local strong = hovered or W.grabbed("move")
-	W.rect(gui, W.ID.TITLE_BAR, left, top, across, TITLE_H, (focus and 0.45 or 0.22) + (strong and 0.18 or 0), Z_TITLE, W.TITLE_TINT)
-	if not collapsed then W.rect(gui, W.ID.TITLE_LINE, left, top + TITLE_H, across, 1, focus and 1 or 0.6, Z_TITLE, W.TITLE_TINT) end
+	W.rect(gui, W.ID.TITLE_BAR, left, top, across, title_h, (focus and 0.45 or 0.22) + (strong and 0.18 or 0), Z_TITLE, W.TITLE_TINT)
+	if not collapsed then W.rect(gui, W.ID.TITLE_LINE, left, top + title_h, across, 1, focus and 1 or 0.6, Z_TITLE, W.TITLE_TINT) end
 	-- (unfocused: the grey of the inventory's own WANDS, ITEMS and SPELLS)
 	W.text(gui, x + PANEL_PAD_X, top + PAD - TEXT_TOP, H.text.panel.title, focus and W.WHITE or W.LABEL)
+	if P.fixed then return end
 	local pressed, on_arrow = collapse_arrow(gui, x + width, top, collapsed)
 	local options_pressed, on_options = options_button(gui, x + width, top, collapsed)
 	if pressed then
@@ -412,18 +428,6 @@ local function title_bar(gui, player, x, y, width, collapsed, focus, hidden)
 		W.grab("move", { dx = H.mouse[1] - x, dy = H.mouse[2] - y })
 	end
 	if W.grabbed("move") or (hovered and not on_arrow and not on_options) then cursor_mark(gui, "move") end
-end
-
--- A fixed panel's title, above it, where the inventory has WANDS and ITEMS above their
--- boxes (measured in a screenshot): its letters 4 right of the border's outer edge, their
--- foot 2 above it, in those headings' grey, which focus doesn't change (the border shows it).
--- Returns the middle of its letters (for H.ui.title_spot).
-local HEADING_IN, HEADING_ABOVE = 4, 2
-local function heading(gui, px, py)
-	local title = H.text.panel.title
-	local hx, foot = px - PANEL_BORDER + HEADING_IN, py - PANEL_BORDER - HEADING_ABOVE
-	W.text(gui, hx, foot - TEXT_INK - TEXT_TOP, title, W.LABEL)
-	return { hx + W.text_width(gui, title) / 2, foot - TEXT_INK / 2 }
 end
 
 -- With focus, the border's line is brighter: a 1-pixel frame over the game's own (which is drawn
@@ -438,6 +442,13 @@ end
 -- of the same names say what they do.
 local function box_label(name, on) return (on and "[x] " or "[ ] ") .. name end
 
+-- A mod's part in the title bar (P.bar): it starts this far right of the title's left (the
+-- title and twice the padding), and ends this far left of the bar's right end (the room for
+-- the bar's buttons, the arrow and the one for the options, with twice the padding before
+-- them; none on a fixed panel's).
+local function bar_lead(gui) return W.text_width(gui, H.text.panel.title) + 2 * PAD end
+local function bar_buttons() return P.fixed and 0 or OPTIONS_W + PAD + ARROW_W + 2 * PAD end
+
 -- The panel's least width: what the list needs, or the widest of the boxes (they start at
 -- the left edge of the list's pictures), with the space at its sides.
 local function min_width(gui)
@@ -450,6 +461,7 @@ local function min_width(gui)
 		w = math.max(w, lead + W.text_width(gui, box_label(b.name, true)))
 	end
 	if P.top then w = math.max(w, P.top.min_width(gui)) end
+	if P.bar then w = math.max(w, bar_lead(gui) + P.bar.min_width(gui) + bar_buttons()) end
 	if P.above_list then w = math.max(w, P.above_list.min_width(gui)) end
 	return w + PANEL_PAD_X * 2
 end
@@ -535,9 +547,7 @@ local function draw_panel(gui, player, sw, sh)
 	-- INSIDE past the area's bottom (so what the last line shows is PAD from it, as from a divider)
 	-- (a mod's own part, where it has one: PAD under the title bar's line, then PAD and a line
 	-- under it, and the options PAD under that line)
-	-- (a fixed panel: no title bar, its top part PAD under the border's line, and no line
-	-- under the mod's own part)
-	local bar_h = P.fixed and -INSIDE or (TITLE_H - INSIDE) + 1
+	-- (a fixed panel: no line under the mod's own part)
 	local top_h = P.top and P.top.height() or 0
 	local top_part = top_h > 0 and PAD + top_h or 0
 	local top_line = (top_h > 0 and not P.fixed) and PAD + 1 or 0
@@ -547,8 +557,16 @@ local function draw_panel(gui, player, sw, sh)
 	local above_part = above_h > 0 and above_h + PAD or 0
 	-- (the boxes' lines depend on the panel's width, and its height on them: the width first)
 	local least_w, most_w = min_width(gui), math.floor(sw) - 2 * PANEL_BORDER
-	local box_rows = box_lines(gui, panel_width(least_w, most_w) - PANEL_PAD_X * 2)
+	local own_w = panel_width(least_w, most_w)
+	local box_rows = box_lines(gui, own_w - PANEL_PAD_X * 2)
 	local BOXES = #box_rows
+	-- (the title bar: taller by what is more than a line of a mod's part in it, laid out in
+	-- the panel's width without the scroll bar's gutter: it is drawn at least as wide)
+	local title_h = TITLE_H
+	if P.bar then
+		title_h = TITLE_H + math.max(0, P.bar.height(own_w - PANEL_PAD_X * 2 - bar_lead(gui) - bar_buttons()) - TEXT_INK)
+	end
+	local bar_h = (title_h - INSIDE) + 1
 	local full_head = bar_h + top_part + top_line + PAD + LINE_H + PAD + BOXES * TEXT_PITCH + above_part + 1
 	-- (the options hidden: the title bar and its line alone, the line being the list's divider,
 	-- and the panel shorter by the options' part, so the list is as tall either way: chosen in
@@ -571,7 +589,7 @@ local function draw_panel(gui, player, sw, sh)
 	-- (collapsed in the settings menu: the search box gives back the keyboard, as when the
 	-- arrow collapses it)
 	if collapsed then drop_search_focus(player) end
-	local height = collapsed and (TITLE_H - PANEL_BORDER) or full_h   -- (collapsed: the title bar, from border to border)
+	local height = collapsed and (title_h - PANEL_BORDER) or full_h   -- (collapsed: the title bar, from border to border)
 	-- the list scrolls when its lines don't all fit; the panel is then wider by the scroll
 	-- bar's gutter, on its right (its place is worked out without it, so the list doesn't move).
 	-- Collapsed too, so the title bar is as wide as the panel it opens to (chosen in play)
@@ -600,7 +618,6 @@ local function draw_panel(gui, player, sw, sh)
 	-- a transparent area over the whole panel: a press on it isn't a press in the inventory
 	H.ui.list_box = { px, py }
 	H.ui.title_spot = { px + drawn_w / 2, py - INSIDE + TITLE_H / 2 }
-	if P.fixed then H.ui.title_spot = heading(gui, px, py) end
 	-- (and while one of the panel's controls holds the mouse, wherever the mouse is)
 	if W.hit_area(gui, W.ID.LIST_HIT, px, py, drawn_w, height, Z_AREA) or W.grabbed() then H.hover_ui = true end
 	-- focus: from a press on the panel (its border and the strips that resize it too) until a
@@ -613,20 +630,25 @@ local function draw_panel(gui, player, sw, sh)
 	local focus = H.ui.panel_focus == true
 	if focus then focus_frame(gui, px, py, drawn_w, height) end
 
-	if not P.fixed then title_bar(gui, player, px, py, drawn_w, collapsed, focus, hidden) end
+	title_bar(gui, player, px, py, drawn_w, collapsed, focus, hidden, title_h)
+	-- (a text button that has rows of its own, from to to, is plain text while the mouse is on
+	-- the panel's other rows)
+	local function plain(from, to)
+		return W.mouse_in(px, py - INSIDE, drawn_w, height + 2 * INSIDE) and not W.mouse_in(px, from, drawn_w, to - from)
+	end
+	-- a mod's part in the title bar, right of the title, level with its letters
+	if P.bar then
+		local bx = px + PANEL_PAD_X + bar_lead(gui)
+		P.bar.draw(gui, player, bx, py - INSIDE + PAD, px + drawn_w - PANEL_PAD_X - bar_buttons() - bx, plain)
+	end
 	if collapsed then
 		W.z = W.Z_HUD
 		return
 	end
 	if not P.fixed then resize_edges(gui, px, py, drawn_w, height, width) end
 	local list_top = py + head_h
-	-- (a text button that has rows of its own, from to to, is plain text while the mouse is on
-	-- the panel's other rows)
-	local function plain(from, to)
-		return W.mouse_in(px, py - INSIDE, drawn_w, height + 2 * INSIDE) and not W.mouse_in(px, from, drawn_w, to - from)
-	end
-	-- the mod's own part: PAD under the title bar's line (a fixed panel's: the border's line)
-	local under_bar = P.fixed and py - INSIDE or py - INSIDE + TITLE_H + 1
+	-- the mod's own part: PAD under the title bar's line
+	local under_bar = py - INSIDE + title_h + 1
 	if top_h > 0 then
 		P.top.draw(gui, player, px + PANEL_PAD_X, under_bar + PAD, drawn_w - PANEL_PAD_X * 2, plain)
 	end

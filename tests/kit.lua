@@ -371,12 +371,9 @@ frame()
 
 -- A fixed panel -----------------------------------------------------------------------------------
 -- A mod can ask for a panel that stays as it is put (parts.fixed): its place and size are the
--- mod's alone (usual: kept ones aren't read), it has no title bar (no arrow, no button for the
--- options, nothing to drag it by), its edges don't resize it, it doesn't collapse, and its
--- search box and boxes are always drawn, with no line between a part of the mod's own and
--- them. Its title stands above it, as the inventory's WANDS and ITEMS stand above their boxes
--- (measured in a screenshot): its letters 4 right of the border's outer edge and their foot 2
--- above it, in the grey of the inventory's headings, with focus too.
+-- mod's alone (usual: kept ones aren't read), its title bar has no arrow and no button for the
+-- options and isn't dragged, its edges don't resize it, it doesn't collapse, its search box
+-- and boxes are always drawn, and there is no line between a part of the mod's own and them.
 local fixed_top_h, fixed_top_at = 12, nil
 parts.fixed = true
 parts.usual = { margin = 10, top = 50 }
@@ -394,16 +391,16 @@ check(panel[2] == 12 and panel[3] == 50 and panel[2] + panel[4] == 640 - 12 and 
   "fixed: in its usual place, at its usual size, whatever place and size are kept: " .. panel[2] .. "," .. panel[3] .. " " .. panel[4] .. " x " .. panel[5])
 check(not Demo.panel_collapsed() and Demo.show_options() and drawn("text", "line 1") and drawn("text", "Find...") and drawn("button", "[x] Box A"),
   "never collapsed, and its search box and boxes always drawn, whatever their settings say")
+-- (the title bar from the border's line, 1 above the area, its title the padding in and down)
 local title = drawn("text", "DEMO")
-check(title and title[3] == panel[2] - 2 + 4 and title[4] + W.TEXT_TOP + W.TEXT_INK == panel[3] - 2 - 2 and math.abs(title.color[1] - W.LABEL[1]) < 0.001,
-  "its title above it, as the inventory's headings are: " .. tostring(title and (title[3] .. "," .. title[4])))
-check(not line_of(W.ID.TITLE_BAR) and not line_of(W.ID.TITLE_LINE) and not line_of(W.ID.ARROW) and not line_of(W.ID.OPTIONS),
-  "no title bar, no line under it, no arrow, no button for the options")
--- (the border's line is 1 above the panel's area: the mod's part is the padding, 4, under it)
-check(fixed_top_at and fixed_top_at.y == panel[3] - 1 + 4 and fixed_top_at.x == drawn("button", "[x] Box A")[3], "the mod's part the padding under the border's line")
+check(line_of(W.ID.TITLE_BAR) and line_of(W.ID.TITLE_LINE) and title[3] == panel[2] + 3 and title[4] + W.TEXT_TOP == panel[3] - 1 + 4,
+  "its title bar, with its title, as an unfixed panel's: " .. title[3] .. "," .. title[4])
+check(not line_of(W.ID.ARROW) and not line_of(W.ID.OPTIONS), "no arrow and no button for the options on it")
+-- (the bar's line is 14 under the border's line, 1 tall: the mod's part the padding under it)
+check(fixed_top_at and fixed_top_at.y == panel[3] - 1 + 14 + 1 + 4 and fixed_top_at.x == drawn("button", "[x] Box A")[3], "the mod's part the padding under the title bar's line")
 local find_fixed = drawn("text", "Find...")[4]
 check(not line_of(W.ID.OPTIONS_DIVIDER) and line_of(W.ID.DIVIDER), "no line under the mod's part; the list's divider is still there")
--- (unfixed, the search box is the padding, a line and the padding under the mod's part: 9 here)
+-- (unfixed, the search box is the padding, a line and the padding under the mod's part)
 parts.fixed = nil
 settings["demo.panel_collapsed"], settings["demo.show_options"] = nil, nil
 frame()
@@ -412,7 +409,7 @@ parts.fixed = true
 settings["demo.panel_collapsed"], settings["demo.show_options"] = true, false
 frame()
 check(find_fixed - fixed_top_at.y == find_unfixed_gap - 4 - 1, "the search box the padding under the mod's part: " .. (find_fixed - fixed_top_at.y) .. " for " .. find_unfixed_gap)
--- a press on its right edge doesn't resize it, and on its title doesn't move it
+-- a press on its right edge doesn't resize it, and on its title bar doesn't move it
 printed = {}
 local right_x, edge_y = panel[2] + panel[4] + 1, panel[3] + 40
 mouse_at_ui(right_x, edge_y); mouse_point = { right_x, edge_y }
@@ -424,22 +421,48 @@ mouse_at_ui(right_x - 50, edge_y + 30); mouse_point = { right_x - 50, edge_y + 3
 mouse_down = false; frame()
 check(not W.grabbed() and the_panel()[4] == panel[4] and the_panel()[5] == panel[5] and settings["demo.panel_width"] == "200" and settings["demo.panel_pos"] == "40,80",
   "a drag on it: the panel is as it was, and nothing is kept")
-local tx, ty = title[3] + 2, title[4] + W.TEXT_TOP + 2
+local tx, ty = panel[2] + 60, panel[3] + 4
 mouse_at_ui(tx, ty); mouse_point = { tx, ty }; frame()
-check(not marked(), "the mouse on its title: no marker for moving")
+local bar_hovered = line_of(W.ID.TITLE_BAR)
+check(not marked(), "the mouse on its title bar: no marker for moving")
 mouse_down = true; frame()
 mouse_at_ui(tx + 40, ty + 40); mouse_point = { tx + 40, ty + 40 }; frame()
 mouse_down = false; frame()
-check(not W.grabbed() and the_panel()[2] == panel[2] and the_panel()[3] == panel[3], "a drag on its title: the panel stays where it is")
+check(not W.grabbed() and the_panel()[2] == panel[2] and the_panel()[3] == panel[3], "a drag on its title bar: the panel stays where it is")
 mouse_at_ui(5, 5); mouse_point = { 5, 5 }
-Demo.ui.panel_focus = true
 frame()
-check(math.abs(drawn("text", "DEMO").color[1] - W.LABEL[1]) < 0.001, "with focus its title is the same grey")
+check(math.abs(line_of(W.ID.TITLE_BAR)[5] - bar_hovered[5]) < 0.001, "the bar no stronger under the mouse (nothing to drag): " .. tostring(bar_hovered[5]))
 Demo.set_panel_collapsed(PLAYER, true)
 Demo.set_show_options(PLAYER, false)
 frame()
 check(#printed == 0 and settings["demo.panel_collapsed"] == true and settings["demo.show_options"] == false and drawn("text", "Find..."),
   "told to collapse or to hide its options: nothing, no message")
+
+-- A part of the mod's own in the title bar: right of the title, twice the padding after it,
+-- to the bar's right end less the padding; the bar taller when it is taller than a line.
+local bar_lines, bar_asked, bar_at = 1, nil, nil
+parts.bar = {
+  height = function(w) bar_asked = w; return bar_lines * 6 + (bar_lines - 1) * 4 end,
+  min_width = function() return 100 end,
+  draw = function(g, player, x, y, w, plain) bar_at = { x = x, y = y, w = w }; W.text(g, x, y - W.TEXT_TOP, "in the bar") end,
+}
+frame()
+panel = the_panel()
+local top_one = fixed_top_at.y
+-- ("DEMO" is 20 wide here)
+check(bar_at and bar_at.x == drawn("text", "DEMO")[3] + 20 + 8 and bar_at.y == drawn("text", "DEMO")[4] + W.TEXT_TOP and bar_at.x + bar_at.w == panel[2] + panel[4] - 3,
+  "a mod's part in the title bar: right of the title, level with it, to the padding before the bar's end: " .. bar_at.x .. "," .. bar_at.y .. " " .. bar_at.w .. " wide")
+check(drawn("text", "in the bar") and bar_asked <= bar_at.w and top_one == panel[3] - 1 + 14 + 1 + 4, "asked its height for no more width than it is drawn in; one line: the bar as tall as without it")
+bar_lines = 2
+frame()
+check(fixed_top_at.y == top_one + 10 and the_panel()[5] == panel[5], "two lines: the bar taller by a line, the panel as tall")
+bar_lines = 1
+parts.fixed = nil
+settings["demo.panel_collapsed"], settings["demo.show_options"] = nil, nil
+frame()
+check(bar_at.x + bar_at.w == the_panel()[2] + the_panel()[4] - 3 - (7 + 4 + 7 + 8), "unfixed: it ends twice the padding before the bar's two buttons")
+parts.fixed, parts.bar = true, nil
+
 -- a fixed panel's place and size can be given outright: its area's left and top, its width
 -- (the scroll bar's gutter beside it when the list scrolls) and its height
 parts.usual = { margin = 10, top = 50, x = 30, y = 60, w = 200, h = 150 }
@@ -449,7 +472,6 @@ check(panel[2] == 30 and panel[3] == 60 and panel[4] == 200 + 6 and panel[5] == 
 parts.usual.w = nil
 frame()
 check(the_panel()[2] == 30 and the_panel()[4] == 640 - 2 * 12, "one of them not given: the margin's (the width here, with the gutter it leaves room for)")
-Demo.ui.panel_focus = nil
 for _, id in ipairs({ "panel_pos", "panel_width", "panel_height", "panel_collapsed", "show_options" }) do settings["demo." .. id] = nil end
 parts.fixed, parts.top = nil, nil
 parts.usual = { right = 300, top = 80, text_w = 60, lines = 4 }

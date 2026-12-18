@@ -472,6 +472,12 @@ check(panel[2] == 30 and panel[3] == 60 and panel[4] == 200 + 6 and panel[5] == 
 parts.usual.w = nil
 frame()
 check(the_panel()[2] == 30 and the_panel()[4] == 640 - 2 * 12, "one of them not given: the margin's (the width here, with the gutter it leaves room for)")
+-- (a fixed panel is put just so: with a margin of -2 its border is just off the screen's
+-- edges, the area the whole screen, its title bar at the screen's top)
+parts.usual = { margin = -2, top = 0 }
+frame()
+panel = the_panel()
+check(panel[2] == 0 and panel[3] == 0 and panel[4] == 640 and panel[5] == 360, "a margin of -2: the area the whole screen, its border just off it: " .. panel[2] .. "," .. panel[3] .. " " .. panel[4] .. " x " .. panel[5])
 for _, id in ipairs({ "panel_pos", "panel_width", "panel_height", "panel_collapsed", "show_options" }) do settings["demo." .. id] = nil end
 parts.fixed, parts.top = nil, nil
 parts.usual = { right = 300, top = 80, text_w = 60, lines = 4 }

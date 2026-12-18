@@ -17,7 +17,10 @@
 --                                           bar's gutter when the list scrolls), its top at top;
 --                                           optional x, y, w, h: its area's left, top, width
 --                                           and height given outright, each in place of the
---                                           margin's (the width without the gutter)
+--                                           margin's (the width without the gutter). A
+--                                           fixed panel is put just so, partly off the
+--                                           screen too (a margin of -2: its border just off
+--                                           the screen's edges)
 --   fixed = true                            optional: the panel stays as the mod puts it: in
 --                                           its usual place and size (no kept ones are read),
 --                                           not dragged, not resized, not collapsed (its title
@@ -219,6 +222,8 @@ end
 -- The panel's top-left this frame. While it is dragged (the mouse held by "move": dx, dy, where
 -- on the panel the mouse holds it) it follows the mouse; where it is let go is kept.
 local function place_panel(width, sw, sh)
+	-- (a fixed panel: where the mod puts it, which needn't leave its title bar on the screen)
+	if P.fixed then return panel_place(width) end
 	local d = W.grabbed("move")
 	if not (d and H.mouse) then
 		if d then W.let_go() end
@@ -556,7 +561,8 @@ local function draw_panel(gui, player, sw, sh)
 	local above_h = P.above_list and P.above_list.height() or 0
 	local above_part = above_h > 0 and above_h + PAD or 0
 	-- (the boxes' lines depend on the panel's width, and its height on them: the width first)
-	local least_w, most_w = min_width(gui), math.floor(sw) - 2 * PANEL_BORDER
+	-- (a fixed panel is as large as the mod says, even larger than the screen with its border)
+	local least_w, most_w = min_width(gui), P.fixed and math.huge or math.floor(sw) - 2 * PANEL_BORDER
 	local own_w = panel_width(least_w, most_w)
 	local box_rows = box_lines(gui, own_w - PANEL_PAD_X * 2)
 	local BOXES = #box_rows
@@ -584,7 +590,7 @@ local function draw_panel(gui, player, sw, sh)
 	end
 	local less = P.options_inside and 0 or full_head - head_h
 	local usual_h = by_screen and by_screen - less or head_h + List.height_of_lines(P.usual.lines) - INSIDE
-	local width, full_h = panel_size(least_w, min_h_at, usual_h, most_w, sh - 2 * PANEL_BORDER, less)
+	local width, full_h = panel_size(least_w, min_h_at, usual_h, most_w, P.fixed and math.huge or sh - 2 * PANEL_BORDER, less)
 	local collapsed = panel_collapsed()
 	-- (collapsed in the settings menu: the search box gives back the keyboard, as when the
 	-- arrow collapses it)

@@ -512,6 +512,17 @@ parts.filter.last, parts.filter.shown = nil, nil
 frame()
 check(at().find == before.find and at().line == before.line, "neither: as before")
 
+-- No list for now (list.shown): nothing scrolls under the top part, so it has no solid cover and
+-- no divider under it
+local function has(id) for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == id then return true end end return false end
+check(has(W.ID.COVER) and has(W.ID.DIVIDER), "(a list: the cover and the divider)")
+parts.list.shown = function() return false end
+frame()
+check(not has(W.ID.COVER) and not has(W.ID.DIVIDER) and drawn("button", "[x] Box A"), "list.shown false: no cover and no divider, the boxes as they were")
+parts.list.shown = nil
+frame()
+check(has(W.ID.COVER) and has(W.ID.DIVIDER), "shown again: both")
+
 -- What it keeps is under the mod's name ---------------------------------------------------------
 local log = globals["demo_debug_log"] or ""
 check(log:find("---- game started: Demo 0.1.0", 1, true) and log:find("settings: panel_pad=nil", 1, true),

@@ -93,6 +93,10 @@
 --     height(rows), least_height(rows), height_of_lines(n)
 --     gutter()                              how much wider the panel is while the list scrolls
 --     draw(gui, player, rows, area, focus)  draws it (area: as list_view.lua's View.set takes it)
+--     shown()                               optional: false while there is no list this frame
+--                                           (a page of the mod's with none): nothing scrolls
+--                                           under the top part then, which has no solid cover
+--                                           and no divider under it
 --   }
 --
 -- The panel has focus (H.ui.panel_focus) from a press of a mouse button on it until a press
@@ -625,10 +629,12 @@ local function draw_panel(gui, player, sw, sh)
 	-- its top part, the cover: solid black out to the border's line (collapsed, the title bar
 	-- is all there is). In its last row, at the list's edge, a divider: a line of the border's
 	-- tan from one side of the border to the other
+	-- (no list this frame, the mod's List.shown: no cover and no divider, nothing being under them)
 	local edge = PANEL_BORDER - 1
 	local cx, cw = px - edge, drawn_w + 2 * edge
-	W.rect(gui, W.ID.COVER, cx, py - edge, cw, (collapsed and height + edge or head_h) + edge, 1, Z_COVER, W.PANEL_BG)
-	if not collapsed and (not hidden or top_h > 0 or above_h > 0) then W.rect(gui, W.ID.DIVIDER, cx, py + head_h - 1, cw, 1, 1, Z_TITLE, W.PANEL_EDGE) end
+	local list_shown = List.shown == nil or List.shown() ~= false
+	if collapsed or list_shown then W.rect(gui, W.ID.COVER, cx, py - edge, cw, (collapsed and height + edge or head_h) + edge, 1, Z_COVER, W.PANEL_BG) end
+	if not collapsed and list_shown and (not hidden or top_h > 0 or above_h > 0) then W.rect(gui, W.ID.DIVIDER, cx, py + head_h - 1, cw, 1, 1, Z_TITLE, W.PANEL_EDGE) end
 	-- a transparent area over the whole panel: a press on it isn't a press in the inventory
 	H.ui.list_box = { px, py }
 	H.ui.title_spot = { px + drawn_w / 2, py - INSIDE + TITLE_H / 2 }

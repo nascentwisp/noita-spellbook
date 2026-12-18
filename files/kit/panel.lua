@@ -59,6 +59,9 @@
 --     set_padding(pad)                      the panel's padding, each frame before the rest
 --     begin()                               once a frame, before the list is measured
 --     rows(gui, width)                      its lines at that width, each { key, height, ... }
+--     fit(gui, rows, avail)                 optional: those lines for a list avail tall (one of
+--                                           several columns lays them out by its height); the
+--                                           panel goes on with the lines it gives back
 --     min_width(gui)                        the least width it needs
 --     width_for_text(text_w)                its width with text that wide beside the pictures
 --     height(rows), least_height(rows), height_of_lines(n)
@@ -540,11 +543,14 @@ local function draw_panel(gui, player, sw, sh)
 	-- bar's gutter, on its right (its place is worked out without it, so the list doesn't move).
 	-- Collapsed too, so the title bar is as wide as the panel it opens to (chosen in play)
 	local avail = full_h - head_h + INSIDE
+	-- (a list that lays its lines out by its height is told it, now that it is known)
+	if List.fit then rows = List.fit(gui, rows, avail) end
 	local scrolling = List.height(rows) > avail
 	-- (a usual width by the screen's leaves the gutter room: a list that doesn't scroll has it)
 	if by_screen and not scrolling and not W.grabbed("resize") and not tonumber(H.setting("panel_width")) then
 		width = math.max(width, math.min(width + List.gutter(), most_w))
 		rows = List.rows(gui, width - PANEL_PAD_X * 2)
+		if List.fit then rows = List.fit(gui, rows, avail) end
 	end
 	local drawn_w = width + (scrolling and List.gutter() or 0)
 	local px, py = place_panel(width, sw, sh)

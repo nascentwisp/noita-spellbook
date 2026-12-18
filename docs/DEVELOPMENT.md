@@ -70,8 +70,9 @@ does), and the list: an object with the functions the panel measures and draws i
 `height`, and the list's view scrolls to the line whose key the list calls selected).
 The kit also takes what Spellbook doesn't use: boxes that share a line, with a label
 before them; parts of the mod's own under the title bar and above the list; a usual place
-and size given as a margin from the screen's edges; and options that stay inside the
-panel's height, the list shorter by them.
+and size given as a margin from the screen's edges; options that stay inside the
+panel's height, the list shorter by them; and a list told how tall it is, to lay its
+lines out by that.
 
 The settings the kit reads (`keep_log`, `log_view`, `panel_pad`, `panel_z`, `panel_pos`,
 `panel_width`, `panel_height`, `panel_collapsed`, `show_options`) are in `settings.lua` as

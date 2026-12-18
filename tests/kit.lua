@@ -319,6 +319,56 @@ parts.above_list = nil
 Demo.set_panel(parts)
 frame()
 
+-- A usual place and size by the screen's ---------------------------------------------------------
+-- The mod gives a margin and a top: the panel's border, 2 outside its area, is the margin from
+-- the screen's left, right and bottom edges (the screen here is 640 x 360), and its top where
+-- the mod says; on the right the scroll bar's gutter is inside that when the list scrolls.
+local function the_panel() local p; for _, w in ipairs(gui_log) do if w[1] == "panel" then p = w end end; return p end
+local function lines_drawn() local n = 0; for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("^line %d+$") then n = n + 1 end end; return n end
+check(settings["demo.panel_pos"] == nil and settings["demo.panel_width"] == nil and settings["demo.panel_height"] == nil, "(the panel was not moved or resized here)")
+parts.usual = { margin = 10, top = 50 }
+Demo.set_panel(parts)
+frame()
+panel = the_panel()
+check(panel[2] == 12 and panel[3] == 50 and panel[2] + panel[4] == 640 - 12 and panel[3] + panel[5] == 360 - 12,
+  "a usual place by the screen's: the area 12 from the left, the right and the bottom (the margin and the border), its top as given: "
+    .. panel[2] .. "," .. panel[3] .. " " .. panel[4] .. " x " .. panel[5])
+check(lines_drawn() == 12, "(all twelve lines fit: the list doesn't scroll)")
+parts.usual = { margin = 10, top = 250 }
+frame()
+panel = the_panel()
+check(lines_drawn() < 12 and panel[3] == 250 and panel[2] + panel[4] == 640 - 12 and panel[3] + panel[5] == 360 - 12,
+  "with a list that scrolls its right end is the same, the gutter inside the margin: " .. panel[4] .. " x " .. panel[5])
+-- (the options hidden: the panel is shorter by them and the list as tall, as with any usual size)
+local shown_h, shown_lines = panel[5], lines_drawn()
+Demo.set_show_options(PLAYER, false)
+frame()
+check(the_panel()[5] < shown_h and lines_drawn() == shown_lines, "the options hidden: the panel is shorter by them, the list as tall: " .. the_panel()[5] .. " for " .. shown_h)
+-- The options inside the panel's height: asked for by a mod, hiding them leaves the panel as
+-- tall and gives the list their room.
+parts.options_inside = true
+frame()
+check(the_panel()[5] == shown_h and lines_drawn() > shown_lines, "the options inside the height, hidden: the panel as tall, the list longer by them: " .. lines_drawn() .. " lines for " .. shown_lines)
+Demo.set_show_options(PLAYER, true)
+frame()
+check(the_panel()[5] == shown_h and lines_drawn() == shown_lines, "shown again: the panel as tall, the list shorter")
+settings["demo.panel_height"] = "120"
+frame()
+local set_h = the_panel()[5]
+Demo.set_show_options(PLAYER, false)
+frame()
+check(set_h == 120 and the_panel()[5] == 120, "a height that was set is the panel's with them shown and hidden")
+Demo.set_show_options(PLAYER, true)
+settings["demo.panel_height"] = nil
+settings["demo.panel_width"] = "200"
+frame()
+check(the_panel()[2] == 12 and the_panel()[4] == 200 + 6, "a width that was set is kept (and the gutter beside it): " .. the_panel()[4])
+settings["demo.panel_width"] = nil
+parts.options_inside = nil
+parts.usual = { right = 300, top = 80, text_w = 60, lines = 4 }
+Demo.set_panel(parts)
+frame()
+
 -- What it keeps is under the mod's name ---------------------------------------------------------
 local log = globals["demo_debug_log"] or ""
 check(log:find("---- game started: Demo 0.1.0", 1, true) and log:find("settings: panel_pad=nil", 1, true),

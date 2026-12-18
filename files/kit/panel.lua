@@ -10,6 +10,14 @@
 --   usual = { right, top, text_w, lines }   its usual place and size: where its border ends on
 --                                           the right, its top, how wide the text beside a
 --                                           line's picture is, how many lines it has room for
+--   or usual = { margin, top }              its usual place and size by the screen's: its
+--                                           border margin from the screen's left, right and
+--                                           bottom edges (on the right with the scroll
+--                                           bar's gutter when the list scrolls), its top at top
+--   options_inside = true                   optional: showing the options leaves the panel's
+--                                           height as it is, and the list is shorter by
+--                                           them (without it the panel is taller by them,
+--                                           and the list as tall either way)
 --   filter = { text = function() end, set = function(player, text) end }
 --                                           the search box's text, and what takes a change of it
 --   boxes = { { id, name, on = function() end, set = function(player, on) end }, ... }
@@ -112,7 +120,14 @@ local function set_measures(pad)
 	TITLE_H = PAD + TEXT_INK + PAD
 	BETWEEN = math.floor(PAD / 2)
 	PANEL_PAD_X = PAD - INSIDE
-	PANEL_W = P.list.width_for_text(P.usual.text_w) + 2 * PANEL_PAD_X
+	PANEL_W = P.usual.margin and 0 or P.list.width_for_text(P.usual.text_w) + 2 * PANEL_PAD_X
+end
+-- A usual size given by the screen's (P.usual.margin): the panel's usual width, the scroll
+-- bar's gutter left room for on its right, and its usual height with its options shown.
+local function usual_by_screen(sw, sh)
+	local u = P.usual
+	PANEL_W = math.floor(sw) - 2 * (u.margin + PANEL_BORDER) - P.list.gutter()
+	return math.floor(sh) - u.margin - PANEL_BORDER - u.top
 end
 
 -- What the panel holds: the mod says it once, when its files are loaded (the parts are listed
@@ -159,6 +174,7 @@ end
 local function panel_place(width)
 	local x, y = string.match(tostring(H.setting("panel_pos") or ""), "^(%-?[%d%.]+),(%-?[%d%.]+)$")
 	if x and tonumber(x) and tonumber(y) then return tonumber(x), tonumber(y) end
+	if P.usual.margin then return P.usual.margin + PANEL_BORDER, P.usual.top end
 	return P.usual.right - PANEL_BORDER - width, P.usual.top
 end
 
@@ -197,8 +213,9 @@ end
 -- held by "resize": the mouse and the size at the press, and which of the two it changes) the
 -- size follows the mouse; what it is when the edge is let go is kept.
 -- The height kept is the panel's with its options shown. less: how much shorter the panel is
--- now (the options' part while they are hidden, else 0); min_h_at, usual_h and the height
--- returned are the panel's as it is now.
+-- now (the options' part while they are hidden, else 0; always 0 for a panel whose options
+-- are inside its height, P.options_inside); min_h_at, usual_h and the height returned are
+-- the panel's as it is now.
 -- (The width alone, which doesn't depend on the height, is panel_width: how many lines the
 -- boxes take depends on it, and the height on that.)
 local function panel_width(min_w, max_w)
@@ -475,6 +492,7 @@ end
 local function draw_panel(gui, player, sw, sh)
 	set_layers()
 	set_measures(pad_setting())
+	local by_screen = P.usual.margin and usual_by_screen(sw, sh)   -- (its usual height, when by the screen's)
 	local List = P.list
 	List.begin()
 	-- the title bar, the search box, the boxes, then the list. Its top part, within its
@@ -510,9 +528,9 @@ local function draw_panel(gui, player, sw, sh)
 		rows = List.rows(gui, w - PANEL_PAD_X * 2)
 		return head_h + List.least_height(rows) - INSIDE
 	end
-	local width, full_h = panel_size(least_w, min_h_at,
-		head_h + List.height_of_lines(P.usual.lines) - INSIDE, most_w, sh - 2 * PANEL_BORDER,
-		full_head - head_h)
+	local less = P.options_inside and 0 or full_head - head_h
+	local usual_h = by_screen and by_screen - less or head_h + List.height_of_lines(P.usual.lines) - INSIDE
+	local width, full_h = panel_size(least_w, min_h_at, usual_h, most_w, sh - 2 * PANEL_BORDER, less)
 	local collapsed = panel_collapsed()
 	-- (collapsed in the settings menu: the search box gives back the keyboard, as when the
 	-- arrow collapses it)
@@ -523,6 +541,11 @@ local function draw_panel(gui, player, sw, sh)
 	-- Collapsed too, so the title bar is as wide as the panel it opens to (chosen in play)
 	local avail = full_h - head_h + INSIDE
 	local scrolling = List.height(rows) > avail
+	-- (a usual width by the screen's leaves the gutter room: a list that doesn't scroll has it)
+	if by_screen and not scrolling and not W.grabbed("resize") and not tonumber(H.setting("panel_width")) then
+		width = math.max(width, math.min(width + List.gutter(), most_w))
+		rows = List.rows(gui, width - PANEL_PAD_X * 2)
+	end
 	local drawn_w = width + (scrolling and List.gutter() or 0)
 	local px, py = place_panel(width, sw, sh)
 	W.z = W.Z_PANEL

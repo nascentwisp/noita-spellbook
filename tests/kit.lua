@@ -369,6 +369,93 @@ parts.usual = { right = 300, top = 80, text_w = 60, lines = 4 }
 Demo.set_panel(parts)
 frame()
 
+-- A fixed panel -----------------------------------------------------------------------------------
+-- A mod can ask for a panel that stays as it is put (parts.fixed): its place and size are the
+-- mod's alone (usual: kept ones aren't read), it has no title bar (no arrow, no button for the
+-- options, nothing to drag it by), its edges don't resize it, it doesn't collapse, and its
+-- search box and boxes are always drawn, with no line between a part of the mod's own and
+-- them. Its title stands above it, as the inventory's WANDS and ITEMS stand above their boxes
+-- (measured in a screenshot): its letters 4 right of the border's outer edge and their foot 2
+-- above it, in the grey of the inventory's headings, with focus too.
+local fixed_top_h, fixed_top_at = 12, nil
+parts.fixed = true
+parts.usual = { margin = 10, top = 50 }
+parts.top = {
+  height = function() return fixed_top_h end,
+  min_width = function() return 20 end,
+  draw = function(g, player, x, y, w) fixed_top_at = { x = x, y = y }; W.text(g, x, y, "the mod's part") end,
+}
+settings["demo.panel_pos"], settings["demo.panel_width"], settings["demo.panel_height"] = "40,80", "200", "120"
+settings["demo.panel_collapsed"], settings["demo.show_options"] = true, false
+Demo.set_panel(parts)
+frame(2)
+panel = the_panel()
+check(panel[2] == 12 and panel[3] == 50 and panel[2] + panel[4] == 640 - 12 and panel[3] + panel[5] == 360 - 12,
+  "fixed: in its usual place, at its usual size, whatever place and size are kept: " .. panel[2] .. "," .. panel[3] .. " " .. panel[4] .. " x " .. panel[5])
+check(not Demo.panel_collapsed() and Demo.show_options() and drawn("text", "line 1") and drawn("text", "Find...") and drawn("button", "[x] Box A"),
+  "never collapsed, and its search box and boxes always drawn, whatever their settings say")
+local title = drawn("text", "DEMO")
+check(title and title[3] == panel[2] - 2 + 4 and title[4] + W.TEXT_TOP + W.TEXT_INK == panel[3] - 2 - 2 and math.abs(title.color[1] - W.LABEL[1]) < 0.001,
+  "its title above it, as the inventory's headings are: " .. tostring(title and (title[3] .. "," .. title[4])))
+check(not line_of(W.ID.TITLE_BAR) and not line_of(W.ID.TITLE_LINE) and not line_of(W.ID.ARROW) and not line_of(W.ID.OPTIONS),
+  "no title bar, no line under it, no arrow, no button for the options")
+-- (the border's line is 1 above the panel's area: the mod's part is the padding, 4, under it)
+check(fixed_top_at and fixed_top_at.y == panel[3] - 1 + 4 and fixed_top_at.x == drawn("button", "[x] Box A")[3], "the mod's part the padding under the border's line")
+local find_fixed = drawn("text", "Find...")[4]
+check(not line_of(W.ID.OPTIONS_DIVIDER) and line_of(W.ID.DIVIDER), "no line under the mod's part; the list's divider is still there")
+-- (unfixed, the search box is the padding, a line and the padding under the mod's part: 9 here)
+parts.fixed = nil
+settings["demo.panel_collapsed"], settings["demo.show_options"] = nil, nil
+frame()
+local find_unfixed_gap = drawn("text", "Find...")[4] - fixed_top_at.y
+parts.fixed = true
+settings["demo.panel_collapsed"], settings["demo.show_options"] = true, false
+frame()
+check(find_fixed - fixed_top_at.y == find_unfixed_gap - 4 - 1, "the search box the padding under the mod's part: " .. (find_fixed - fixed_top_at.y) .. " for " .. find_unfixed_gap)
+-- a press on its right edge doesn't resize it, and on its title doesn't move it
+printed = {}
+local right_x, edge_y = panel[2] + panel[4] + 1, panel[3] + 40
+mouse_at_ui(right_x, edge_y); mouse_point = { right_x, edge_y }
+frame()
+local function marked() for _, w in ipairs(gui_log) do if w[1] == "image" and (w[2]:find("resize_", 1, true) or w[2]:find("move.png", 1, true)) then return w end end end
+check(not marked(), "the mouse on its right edge: no marker for resizing")
+mouse_down = true; frame()
+mouse_at_ui(right_x - 50, edge_y + 30); mouse_point = { right_x - 50, edge_y + 30 }; frame()
+mouse_down = false; frame()
+check(not W.grabbed() and the_panel()[4] == panel[4] and the_panel()[5] == panel[5] and settings["demo.panel_width"] == "200" and settings["demo.panel_pos"] == "40,80",
+  "a drag on it: the panel is as it was, and nothing is kept")
+local tx, ty = title[3] + 2, title[4] + W.TEXT_TOP + 2
+mouse_at_ui(tx, ty); mouse_point = { tx, ty }; frame()
+check(not marked(), "the mouse on its title: no marker for moving")
+mouse_down = true; frame()
+mouse_at_ui(tx + 40, ty + 40); mouse_point = { tx + 40, ty + 40 }; frame()
+mouse_down = false; frame()
+check(not W.grabbed() and the_panel()[2] == panel[2] and the_panel()[3] == panel[3], "a drag on its title: the panel stays where it is")
+mouse_at_ui(5, 5); mouse_point = { 5, 5 }
+Demo.ui.panel_focus = true
+frame()
+check(math.abs(drawn("text", "DEMO").color[1] - W.LABEL[1]) < 0.001, "with focus its title is the same grey")
+Demo.set_panel_collapsed(PLAYER, true)
+Demo.set_show_options(PLAYER, false)
+frame()
+check(#printed == 0 and settings["demo.panel_collapsed"] == true and settings["demo.show_options"] == false and drawn("text", "Find..."),
+  "told to collapse or to hide its options: nothing, no message")
+-- a fixed panel's place and size can be given outright: its area's left and top, its width
+-- (the scroll bar's gutter beside it when the list scrolls) and its height
+parts.usual = { margin = 10, top = 50, x = 30, y = 60, w = 200, h = 150 }
+frame()
+panel = the_panel()
+check(panel[2] == 30 and panel[3] == 60 and panel[4] == 200 + 6 and panel[5] == 150, "a place and size given outright: " .. panel[2] .. "," .. panel[3] .. " " .. panel[4] .. " x " .. panel[5])
+parts.usual.w = nil
+frame()
+check(the_panel()[2] == 30 and the_panel()[4] == 640 - 2 * 12, "one of them not given: the margin's (the width here, with the gutter it leaves room for)")
+Demo.ui.panel_focus = nil
+for _, id in ipairs({ "panel_pos", "panel_width", "panel_height", "panel_collapsed", "show_options" }) do settings["demo." .. id] = nil end
+parts.fixed, parts.top = nil, nil
+parts.usual = { right = 300, top = 80, text_w = 60, lines = 4 }
+Demo.set_panel(parts)
+frame()
+
 -- What it keeps is under the mod's name ---------------------------------------------------------
 local log = globals["demo_debug_log"] or ""
 check(log:find("---- game started: Demo 0.1.0", 1, true) and log:find("settings: panel_pad=nil", 1, true),

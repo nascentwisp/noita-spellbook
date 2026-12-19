@@ -3,7 +3,7 @@
 -- mod's own if it has one,
 -- then its options: the search box and the mod's
 -- boxes; under them another part of the mod's own if it has one, and the mod's list, down to
--- the panel's border. This file has the panel
+-- the panel's border (or to a part of the mod's own under it, if it has one). This file has the panel
 -- itself: its place and size, resizing, the title bar, the boxes and the background. The
 -- search box is in search.lua, the list's view in list_view.lua.
 --
@@ -83,6 +83,16 @@
 --                                           it, w its width. It is drawn after the list's
 --                                           lines were asked for (list.rows), and has no
 --                                           rows of its own for text buttons
+--   }
+--   bottom = {                              optional: a part of the mod's own under the list, at
+--                                           the panel's bottom: a divider between them, the
+--                                           part the padding under it and the padding above
+--                                           the border's line, solid behind (the list ends
+--                                           at the divider). There also while the options
+--                                           are hidden (not while collapsed):
+--     height()                              how tall what is seen of it is (0: none this frame)
+--     min_width(gui)                        the least width it needs
+--     draw(gui, player, x, y, w, plain)     as for top
 --   }
 --   list = {                                the list under them:
 --     set_padding(pad)                      the panel's padding, each frame before the rest
@@ -476,6 +486,7 @@ local function min_width(gui)
 	if P.top then w = math.max(w, P.top.min_width(gui)) end
 	if P.bar then w = math.max(w, bar_lead(gui) + P.bar.min_width(gui) + bar_buttons()) end
 	if P.above_list then w = math.max(w, P.above_list.min_width(gui)) end
+	if P.bottom then w = math.max(w, P.bottom.min_width(gui)) end
 	return w + PANEL_PAD_X * 2
 end
 
@@ -568,6 +579,10 @@ local function draw_panel(gui, player, sw, sh)
 	-- and the divider PAD under it)
 	local above_h = P.above_list and P.above_list.height() or 0
 	local above_part = above_h > 0 and above_h + PAD or 0
+	-- (a mod's part under the list, where it has one: the divider, PAD, the part, PAD to the
+	-- border's line)
+	local bottom_h = P.bottom and P.bottom.height() or 0
+	local bottom_part = bottom_h > 0 and 1 + 2 * PAD + bottom_h or 0
 	-- (the boxes' lines depend on the panel's width, and its height on them: the width first)
 	-- (a fixed panel is as large as the mod says, even larger than the screen with its border)
 	local least_w, most_w = min_width(gui), P.fixed and math.huge or math.floor(sw) - 2 * PANEL_BORDER
@@ -598,10 +613,10 @@ local function draw_panel(gui, player, sw, sh)
 	local rows
 	local function min_h_at(w)
 		rows = List.rows(gui, w - PANEL_PAD_X * 2)
-		return head_h + List.least_height(rows) - INSIDE
+		return head_h + List.least_height(rows) - INSIDE + bottom_part
 	end
 	local less = P.options_inside and 0 or full_head - head_h
-	local usual_h = by_screen and by_screen - less or head_h + List.height_of_lines(P.usual.lines) - INSIDE
+	local usual_h = by_screen and by_screen - less or head_h + List.height_of_lines(P.usual.lines) - INSIDE + bottom_part
 	local width, full_h = panel_size(least_w, min_h_at, usual_h, most_w, P.fixed and math.huge or sh - 2 * PANEL_BORDER, less)
 	local collapsed = panel_collapsed()
 	-- (collapsed in the settings menu: the search box gives back the keyboard, as when the
@@ -611,7 +626,7 @@ local function draw_panel(gui, player, sw, sh)
 	-- the list scrolls when its lines don't all fit; the panel is then wider by the scroll
 	-- bar's gutter, on its right (its place is worked out without it, so the list doesn't move).
 	-- Collapsed too, so the title bar is as wide as the panel it opens to (chosen in play)
-	local avail = full_h - head_h + INSIDE
+	local avail = full_h - head_h + INSIDE - bottom_part
 	local scrolling = List.height(rows) > avail
 	-- (a usual width by the screen's leaves the gutter room: a list that doesn't scroll has it)
 	if by_screen and not scrolling and not W.grabbed("resize") and not tonumber(kept("panel_width")) and not P.usual.w then
@@ -673,6 +688,17 @@ local function draw_panel(gui, player, sw, sh)
 		P.top.draw(gui, player, px + PANEL_PAD_X, under_bar + PAD, drawn_w - PANEL_PAD_X * 2, plain)
 	end
 	local x = px + PANEL_PAD_X
+	-- the mod's part under the list: from where the list's area ends, the divider, then PAD
+	-- (drawn after the list, as it is in front of it)
+	local function draw_bottom()
+		if bottom_h == 0 then return end
+		local line_y = list_top + avail
+		if list_shown then
+			W.rect(gui, W.ID.BOTTOM_COVER, cx, line_y, cw, py + height + edge - line_y, 1, Z_COVER, W.PANEL_BG)
+			W.rect(gui, W.ID.BOTTOM_DIVIDER, cx, line_y, cw, 1, 1, Z_TITLE, W.PANEL_EDGE)
+		end
+		P.bottom.draw(gui, player, x, line_y + 1 + PAD, drawn_w - PANEL_PAD_X * 2, plain)
+	end
 	-- Under a part of the mod's own, PAD under it: a line from one side of the border to the
 	-- other, as the list's divider is (with the options hidden and nothing else above the list
 	-- it is the list's divider, drawn above: the mod's part looks the same either way)
@@ -683,6 +709,7 @@ local function draw_panel(gui, player, sw, sh)
 		if above_h > 0 then P.above_list.draw(gui, player, x, under_bar + top_part + top_line + PAD, drawn_w - PANEL_PAD_X * 2) end
 		List.draw(gui, player, rows, { x = px, y = list_top, w = width, h = avail, above = head_h + INSIDE,
 			inset = PANEL_PAD_X, z = Z_LIST }, focus)
+		draw_bottom()
 		W.z = W.Z_HUD
 		return
 	end
@@ -724,9 +751,10 @@ local function draw_panel(gui, player, sw, sh)
 	-- search box when that is under the boxes)
 	if above_h > 0 then P.above_list.draw(gui, player, x, (last and search_shown) and top + search_part or top, drawn_w - PANEL_PAD_X * 2) end
 
-	-- the list, from the divider to the border's line
+	-- the list, from the divider to the border's line (or to the mod's part under it)
 	List.draw(gui, player, rows, { x = px, y = list_top, w = width, h = avail, above = head_h + INSIDE,
 		inset = PANEL_PAD_X, z = Z_LIST }, focus)
+	draw_bottom()
 	W.z = W.Z_HUD
 end
 

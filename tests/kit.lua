@@ -319,6 +319,41 @@ parts.above_list = nil
 Demo.set_panel(parts)
 frame()
 
+-- A part of the mod's own under the list -----------------------------------------------------------
+-- At the panel's bottom: a divider where the list's area ends, the part the padding under it and
+-- the padding above the border's line, solid behind it; the panel taller by it, so the list
+-- shows as many lines as before; there also while the options are hidden.
+local bottom_h, bottom_at = 20, nil
+local before_panel, before_lines = panel_now(), ys()
+parts.bottom = {
+  height = function() return bottom_h end,
+  min_width = function() return 20 end,
+  draw = function(g, player, x, y, w, plain) bottom_at = { x = x, y = y, w = w }; W.text(g, x, y, "under the list") end,
+}
+Demo.set_panel(parts)
+frame()
+local pad = List.pad
+local panel_with, divider, cover = panel_now(), line_of(W.ID.BOTTOM_DIVIDER), line_of(W.ID.BOTTOM_COVER)
+check(bottom_at and drawn("text", "under the list") and divider and cover, "a mod's part under the list is drawn, with a divider and a cover")
+check(panel_with[5] == before_panel[5] + 1 + 2 * pad + bottom_h and ys().line == before_lines.line, "the panel taller by it (the divider, the part and the padding at each side of it), the list where it was")
+-- (the border's line is 1 past the panel's area: the panel's picture, x, y, w, h)
+check(bottom_at.y == divider[4] + 1 + pad and bottom_at.y + bottom_h + pad == panel_with[3] + panel_with[5] + 1,
+  "the part the padding under the divider, and the padding above the border's line")
+check(bottom_at.x == box_at("Box A")[3] and cover[4] == divider[4] and cover.z > divider.z, "at the left of the panel's other parts; the cover from the divider down, behind it")
+local last_line = 0
+for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("^line %d+$") then last_line = math.max(last_line, w[4]) end end
+check(last_line + 9 <= divider[4], "no line of the list drawn past the divider: " .. last_line)
+Demo.set_show_options(PLAYER, false)
+frame(2)
+check(drawn("text", "under the list") and not drawn("text", "Find..."), "the options hidden: it is still there")
+Demo.set_show_options(PLAYER, true)
+bottom_h, bottom_at = 0, nil
+frame(2)
+check(bottom_at == nil and not line_of(W.ID.BOTTOM_DIVIDER) and panel_now()[5] == before_panel[5], "a part that says its height is 0 isn't drawn, and the panel is as it was")
+parts.bottom = nil
+Demo.set_panel(parts)
+frame()
+
 -- A usual place and size by the screen's ---------------------------------------------------------
 -- The mod gives a margin and a top: the panel's border, 2 outside its area, is the margin from
 -- the screen's left, right and bottom edges (the screen here is 640 x 360), and its top where

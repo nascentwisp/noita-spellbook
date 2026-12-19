@@ -67,6 +67,8 @@ W.ID = {
 	DIVIDER = 252,                      -- the line above the list
 	OPTIONS_DIVIDER = 253,              -- the line above the options, under a mod's own part
 	APPEAR_FADE = 254,                  -- the game's fade-in the panel appears with (no widget)
+	BOTTOM_COVER = 255,                 -- what is behind a mod's own part under the list
+	BOTTOM_DIVIDER = 256,               -- the line between the list and that part
 	ARROW_HIT = 206, ARROW = 230,       -- + 0..3: the title bar's arrow, its rows
 	OPTIONS_HIT = 210, OPTIONS = 234,   -- + 0..1, + 0..2: the title bar's button for the options, its rows
 	SEARCH_FRAME = 340,                 -- + 1..4: the white frame around the search box

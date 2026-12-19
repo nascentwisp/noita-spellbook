@@ -6,6 +6,8 @@
 
 Spellbook Inventory is a mod for Noita. It manages the spells you store. It sorts them into chapters by spell type and shows one page at a time in the game's SPELLS inventory. New spells go to the correct page automatically, and pages are added and removed as required. It can store multiple copies of every spell in the base game while occupying minimal space on the screen.
 
+This is the sister mod of [Potion Cellar Inventory](https://github.com/nascentwisp/noita-potion-cellar). What Spellbook does for SPELLS, Potion Cellar does for ITEMS.
+
 ## How it works
 
 <!-- shared: features -->

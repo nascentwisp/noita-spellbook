@@ -3,7 +3,10 @@
 -- elsewhere on a line selected the page silently). The areas give the click, and the texts in
 -- them are quiet buttons, so a press on a text clicks once too.
 dofile("tests/support/stubs.lua")
-GUI_OPTION = { NonInteractive = 2, NoSound = 7 }
+-- (no GUI_OPTION: the mod doesn't load the game's utilities.lua, which has it; the game's number
+-- for the option is 47)
+assert(GUI_OPTION == nil)
+local NO_SOUND = 47
 EXTRA_ACTIONS = {}
 for i = 1, 40 do EXTRA_ACTIONS[i] = { id = "P" .. i, name = "p" .. i, sprite = "p.png", type = 0 } end
 dofile(MOD_ROOT .. "init.lua")
@@ -31,11 +34,18 @@ local quiet = true
 for _, w in ipairs(gui_log) do
   if w[1] == "button" and (w[2] == "0" or w[2] == "1" or w[2] == "2" or w[2] == "Projectiles") then
     local has = false
-    for _, o in ipairs(w.options or {}) do has = has or o == GUI_OPTION.NoSound end
+    for _, o in ipairs(w.options or {}) do has = has or o == NO_SOUND end
     quiet = quiet and has
   end
 end
 check(quiet, "the numbers and the line's name are quiet buttons: the game doesn't click for them as well")
+local card_quiet = false
+for _, w in ipairs(gui_log) do
+  if w[1] == "imagebutton" and w[5] == SB.widgets.ID.ROW_BUTTON + 0 then
+    for _, o in ipairs(w.options or {}) do card_quiet = card_quiet or o == NO_SOUND end
+  end
+end
+check(card_quiet, "and so is the card at a line's start (a press on it clicks once, from the line's area)")
 -- elsewhere on a line: its first page
 local right = find("panel")[2] + find("panel")[4] - 1
 local mods = find_label("Proj. modifiers")[4] - 5

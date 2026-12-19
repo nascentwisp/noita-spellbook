@@ -9,8 +9,11 @@ H.ui = H.ui or {}             -- the drawing's own state (the panel's drag, the 
 H.widgets = H.widgets or {}
 local W = H.widgets
 
+-- The game's widget options, as data/scripts/lib/utilities.lua numbers them (GUI_OPTION), which a
+-- mod has only if it loads that file: the numbers themselves otherwise. (NoSound was nil without
+-- it, seen in play: a quiet button clicked as the game's do.)
 W.NON_INTERACTIVE = (GUI_OPTION and GUI_OPTION.NonInteractive) or 2
-W.NO_SOUND = GUI_OPTION and GUI_OPTION.NoSound
+W.NO_SOUND = (GUI_OPTION and GUI_OPTION.NoSound) or 47
 W.HITBOX = H.kit.gfx .. "hit_area.png"      -- transparent, 18 x 18
 W.HITBOX_SIZE = 18
 W.WHITE_PIXEL = "data/debug/whitebox.png"   -- the game's own plain white image (as Advanced Spell Inventory uses)

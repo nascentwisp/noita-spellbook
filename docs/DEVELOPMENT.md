@@ -813,6 +813,8 @@ From 1.3.4:
 - [ ] The options' names with a capital on every word: the four boxes and the filter box in
   the panel, their lines in the settings menu, their shortcuts and their messages; the
   panel at its narrowest with nothing cut.
+- [ ] The panel's clicks: the game's button click heard for the collapse arrow, the options
+  button, and the filter box clicked into and cleared with its "x".
 
 ## Ideas not built
 

@@ -42,6 +42,11 @@ TYPED_KEYS[39], TYPED_KEYS[98] = "0", "0"
 local KEYS = { KEY_BACKSPACE }
 for code in pairs(TYPED_KEYS) do KEYS[#KEYS + 1] = code end
 table.sort(KEYS)
+-- Whether the box reads a key while it has the keyboard (types it, deletes with it, or gives the
+-- keyboard back with it): a mod's own key for something else waits while the box has the keyboard.
+function H.search_reads(code)
+	return TYPED_KEYS[code] ~= nil or code == KEY_BACKSPACE or code == KEY_RETURN or code == KEY_KP_ENTER or code == KEY_ESCAPE
+end
 
 -- Typing ---------------------------------------------------------------------------------------
 

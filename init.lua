@@ -8,6 +8,9 @@ SB.kit = {
 	mod = "spellbook", name = "Spellbook", run = "spellbank2_",
 	log_settings = { "merge_categories", "group_uses", "show_unowned", "show_locked", "uses_order", "on_store" },
 }
+-- (the kit's interface sounds: the game's click on the search box and the title bar's two
+-- buttons, asked for in play)
+SB.ui_sounds = true
 KIT_HOST = SB
 
 for _, file in ipairs({

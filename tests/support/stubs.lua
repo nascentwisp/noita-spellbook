@@ -325,6 +325,9 @@ function InputGetMousePosOnScreen() return mouse_screen[1], mouse_screen[2] end
 mouse_world = { -10000, -10000 }
 function DEBUG_GetMouseWorld() return mouse_world[1], mouse_world[2] end
 function GameGetCameraPos() return 0, 0 end
+-- (the game's sounds: the panel's clicks, files/kit/widgets.lua's W.sound; tests/panel_sounds.lua
+-- hears them)
+function GamePlaySound() end
 local magic = { VIRTUAL_RESOLUTION_X = 320, VIRTUAL_RESOLUTION_Y = 180, VIRTUAL_RESOLUTION_OFFSET_X = -1, VIRTUAL_RESOLUTION_OFFSET_Y = -1 }
 function MagicNumbersGetValue(k) return magic[k] end
 function mouse_at_ui(x, y)

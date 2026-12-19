@@ -190,6 +190,9 @@ shortcut shows them again. It is the mod setting "Show Panel Options", so it sta
 leave it in later runs. While the panel is collapsed the button is greyed out and does
 nothing.
 
+The two buttons click as the game's buttons do, and so does the filter box when it is
+clicked into or cleared. Nothing else of the panel has a sound.
+
 "Reset Panel Position And Size" in the mod settings puts the panel back in its usual place at
 its usual size.
 

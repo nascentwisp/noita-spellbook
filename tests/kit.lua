@@ -150,6 +150,10 @@ frame(30)
 check(drawn("text", "line 1") and not drawn("text", "line 12"), "the first again: back")
 
 -- The search box -----------------------------------------------------------------------------
+-- (the keys it reads while it has the keyboard, for a mod's own keys: letters, digits, Backspace,
+-- Enter, Escape; not ` or F1)
+check(Demo.search_reads(4) and Demo.search_reads(31) and Demo.search_reads(42) and Demo.search_reads(40) and Demo.search_reads(41)
+  and not Demo.search_reads(53) and not Demo.search_reads(58), "the keys the search box reads")
 Demo.focus_search(PLAYER)
 check(comps[CONTROLS].f.enabled == false and globals["demo_controls_off"] == "1", "the search box given the keyboard: the player's controls off, noted in a run value of the mod's")
 keys_down[31] = true   -- the key 2
@@ -576,8 +580,7 @@ Demo.publish_log()
 check(tostring(settings["demo.log_view"]):find("^Demo 0%.1%.0: the log's last lines"), "the log handed to the settings menu, in the mod's setting")
 
 -- Sounds -----------------------------------------------------------------------------------------
--- (the game's interface sounds, for a mod that asks for them; none for one that doesn't, so
--- Spellbook's panel is as silent as it was)
+-- (the game's interface sounds, for a mod that asks for them; none for one that doesn't)
 local played = {}
 local was_sound = GamePlaySound
 GamePlaySound = function(bank, event, x, y) played[#played + 1] = bank .. " " .. event end

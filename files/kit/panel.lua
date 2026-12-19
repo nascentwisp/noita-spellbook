@@ -443,9 +443,12 @@ local function title_bar(gui, player, x, y, width, collapsed, focus, hidden, tit
 	if P.fixed then return end
 	local pressed, on_arrow = collapse_arrow(gui, x + width, top, collapsed)
 	local options_pressed, on_options = options_button(gui, x + width, top, collapsed)
+	-- (a click on either has the game's click, for a mod that has sounds: W.sound)
 	if pressed then
+		W.sound("button_click")
 		set_panel_collapsed(player, not collapsed)
 	elseif options_pressed then
+		W.sound("button_click")
 		set_show_options(player, hidden)
 	elseif hovered and not on_options and H.buttons.pressed and H.mouse then
 		W.grab("move", { dx = H.mouse[1] - x, dy = H.mouse[2] - y })

@@ -161,7 +161,8 @@ end
 
 -- A sound of the game's interface (its ui.bank: "button_click", "item_move_success", ...), or
 -- with bank given that bank's event, played where the camera is. Only for a mod that asks for
--- them (H.ui_sounds = true): a panel without stays as silent as it was.
+-- them (H.ui_sounds = true): a panel without stays silent. The kit's own: the game's click on
+-- the search box (clicked into, cleared) and on the title bar's two buttons.
 function W.sound(event, bank)
 	if not H.ui_sounds then return end
 	local cx, cy = GameGetCameraPos()

@@ -574,4 +574,19 @@ end
 check(#others == 0 and settings["demo.log_view"] == nil, "every setting written is the mod's" .. (#others > 0 and (": not " .. table.concat(others, ", ")) or ""))
 Demo.publish_log()
 check(tostring(settings["demo.log_view"]):find("^Demo 0%.1%.0: the log's last lines"), "the log handed to the settings menu, in the mod's setting")
+
+-- Sounds -----------------------------------------------------------------------------------------
+-- (the game's interface sounds, for a mod that asks for them; none for one that doesn't, so
+-- Spellbook's panel is as silent as it was)
+local played = {}
+local was_sound = GamePlaySound
+GamePlaySound = function(bank, event, x, y) played[#played + 1] = bank .. " " .. event end
+W.sound("button_click")
+check(#played == 0, "a mod that hasn't asked for sounds: none")
+Demo.ui_sounds = true
+W.sound("button_click"); W.sound("event_cues/pick_item_generic/create", "data/audio/Desktop/event_cues.bank")
+check(table.concat(played, ", ") == "data/audio/Desktop/ui.bank ui/button_click, data/audio/Desktop/event_cues.bank event_cues/pick_item_generic/create",
+  "one that has: the interface's event, or another bank's: " .. table.concat(played, ", "))
+Demo.ui_sounds = nil
+GamePlaySound = was_sound
 print("\nall checks passed")

@@ -5,7 +5,8 @@
 --
 -- Clicking the box gives it the keyboard; clicking again (anywhere), Enter or Escape gives the
 -- keyboard back, and so does closing the inventory. A right-click on it clears it, and so does
--- a left click on the "x" at its right end, which is there while it has text. While it is
+-- a left click on the "x" at its right end, which is there while it has text (a click on the
+-- box and a clearing have the game's click, for a mod that has sounds: W.sound). While it is
 -- empty it says what it is for (the mod's text, H.text.panel.filter_empty), until something is
 -- typed, with the keyboard too (chosen in play), exactly where typed text is drawn (measured in
 -- screenshots: the same left edge, the text's top at the box's top). It has no tooltip: one
@@ -185,6 +186,8 @@ function H.draw_search_box(gui, player, x, y, w)
 	end
 	if InputIsKeyDown(KEY_RETURN) or InputIsKeyDown(KEY_KP_ENTER) or InputIsKeyDown(KEY_ESCAPE) then focus = false end
 	if focus ~= had_focus then
+		-- (a click on the box: the game's click, for a mod that has sounds, W.sound)
+		if focus and H.buttons.pressed then W.sound("button_click") end
 		H.ui.search_focus = focus
 		H.ui.key_repeat = nil
 		H.set_controls(player, not focus)
@@ -196,10 +199,12 @@ function H.draw_search_box(gui, player, x, y, w)
 	if had_focus then on_box = W.mouse_in(x, by, w, bh) end
 	if H.buttons.right_pressed and on_box and typed ~= "" then
 		typed = ""
+		W.sound("button_click")
 		H.log("search box: cleared (right-click)")
 	end
 	if clear then
 		typed = ""
+		W.sound("button_click")
 		H.log("search box: cleared (its x)")
 	end
 	if typed ~= filter().text() then filter().set(player, typed) end

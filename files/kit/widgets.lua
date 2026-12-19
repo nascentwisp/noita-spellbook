@@ -156,6 +156,15 @@ function W.image(gui, id, x, y, sprite, alpha, z, color, scale_x, scale_y)
 	end
 end
 
+-- A sound of the game's interface (its ui.bank: "button_click", "item_move_success", ...), or
+-- with bank given that bank's event, played where the camera is. Only for a mod that asks for
+-- them (H.ui_sounds = true): a panel without stays as silent as it was.
+function W.sound(event, bank)
+	if not H.ui_sounds then return end
+	local cx, cy = GameGetCameraPos()
+	GamePlaySound(bank or "data/audio/Desktop/ui.bank", bank and event or ("ui/" .. event), cx, cy)
+end
+
 -- A filled rectangle: the white pixel image, scaled to it.
 function W.rect(gui, id, x, y, w, h, alpha, z, color)
 	local size = GuiGetImageDimensions(gui, W.WHITE_PIXEL, 1) or 20

@@ -6,8 +6,6 @@ start of each session's log. Each release has a heading here, newest first, and 
 
 ## 1.3.4
 
-Not released yet.
-
 - The panel appears as the game's own wand panels do when the inventory opens: its box with
   the same small bounce, and what is in it fading in.
 - The panel's options, its other labels and the names of the mod's settings and keyboard

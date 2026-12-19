@@ -12,7 +12,7 @@ This is the sister mod of [Potion Cellar Inventory](https://steamcommunity.com/s
 
 Other inventory mods aren't guaranteed to work alongside this one.
 
-Spells added by other mods get slots in the chapter for their spell type (or under Other, if the type isn't one of the game's own), though this hasn't been tested much. Some mod spells need extra data on their cards, which is lost when the spellbook stores them. To have the spellbook leave such spells alone, add them to "Unmanaged spells" in the mod settings.
+Spells added by other mods get slots in the chapter for their spell type (or under Other, if the type isn't one of the game's own), though this hasn't been tested much. Some mod spells need extra data on their cards, which is lost when the spellbook stores them. To have the spellbook leave such spells alone, add them to "Unmanaged Spells" in the mod settings.
 
 Entangled Worlds is the only mod explicitly supported, since [this issue](https://github.com/nascentwisp/noita-spellbook/issues/1) was fixed.
 

@@ -26,7 +26,7 @@ Copies of the same spell are grouped in a single slot. The number at its bottom 
 
 ### Favorite spells
 
-Each spell has a star in the top-right corner. Click it to mark the spell as a favorite. Tick "Favorites only" in the SPELLBOOK panel's options to show only your favorite spells.
+Each spell has a star in the top-right corner. Click it to mark the spell as a favorite. Tick "Favorites Only" in the SPELLBOOK panel's options to show only your favorite spells.
 
 ![Marking favorites](docs/media/favorites.gif)
 
@@ -38,12 +38,12 @@ Type in the filter box at the top of the SPELLBOOK panel to filter all chapters 
 
 ### Spellbook options
 
-* Untick "Show unowned" to show only the spells you have.
-* Tick "Merge chapters" to browse every spell in a single chapter.
-* Untick "Group uses" to give limited-uses spells a separate slot for each number of uses left.
-* Combine them: with "Show unowned" unticked and "Merge chapters" ticked, the SPELLS inventory behaves much like the base game's, with automatic sorting and unlimited capacity.
+* Untick "Show Unowned" to show only the spells you have.
+* Tick "Merge Chapters" to browse every spell in a single chapter.
+* Untick "Group Uses" to give limited-uses spells a separate slot for each number of uses left.
+* Combine them: with "Show Unowned" unticked and "Merge Chapters" ticked, the SPELLS inventory behaves much like the base game's, with automatic sorting and unlimited capacity.
 
-![Show unowned and Merge chapters](docs/media/options.gif)
+![Show Unowned and Merge Chapters](docs/media/options.gif)
 
 ### Moving and resizing the panel
 
@@ -53,7 +53,7 @@ Drag the SPELLBOOK panel by its title bar to move it, or by its right or bottom 
 
 ### Store all wand spells
 
-Click the "Store all" buttons, above the SPELLS inventory, to store every spell in your held wand or all your wands.
+Click the "Store All" buttons, above the SPELLS inventory, to store every spell in your held wand or all your wands.
 
 ![Storing a whole wand](docs/media/store_all.gif)
 
@@ -78,7 +78,7 @@ Every Spellbook Inventory action can be given a keybinding in the mod settings. 
 
 Other inventory mods aren't guaranteed to work alongside this one.
 
-Spells added by other mods get slots in the chapter for their spell type (or under Other, if the type isn't one of the game's own), though this hasn't been tested much. Some mod spells need extra data on their cards, which is lost when the spellbook stores them. To have the spellbook leave such spells alone, add them to "Unmanaged spells" in the mod settings.
+Spells added by other mods get slots in the chapter for their spell type (or under Other, if the type isn't one of the game's own), though this hasn't been tested much. Some mod spells need extra data on their cards, which is lost when the spellbook stores them. To have the spellbook leave such spells alone, add them to "Unmanaged Spells" in the mod settings.
 
 Entangled Worlds is the only mod explicitly supported, since [this issue](https://github.com/nascentwisp/noita-spellbook/issues/1) was fixed.
 

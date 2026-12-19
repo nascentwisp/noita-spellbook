@@ -15,7 +15,9 @@ Not released yet.
   "Store All: Held Wand / All Wands", "Show Panel Options", "Keep A Log".
 - The panel has sounds: collapsing and expanding it sound as the inventory closing and
   opening, and its options button, a click on a page and the filter box (clicked into or
-  cleared) click as the game's buttons do.
+  cleared) click as the game's buttons do. The mouse coming onto a page in the page list has
+  the game's sound for a button the cursor moves onto, and starring a spell and taking its
+  star off each have a sound of their own.
 
 ## 1.3.3
 

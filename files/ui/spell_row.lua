@@ -251,7 +251,11 @@ local function stars(gui, player, snap, entries)
 		SB.ui.star_press = nil
 		local dx, dy = SB.mouse and SB.mouse[1] - press.from[1] or DRAG_START, SB.mouse and SB.mouse[2] - press.from[2] or 0
 		if spell_in(press.slot) == press.id and on_star(press.slot) and dx * dx + dy * dy < DRAG_START * DRAG_START then
-			SB.set_fave(player, press.id, not SB.is_fave(press.id))
+			-- (a sound of its own each way, asked for in play: the game's for an item equipped,
+			-- and for an item taken away)
+			local on = not SB.is_fave(press.id)
+			W.sound(on and "item_equipped" or "item_remove")
+			SB.set_fave(player, press.id, on)
 		end
 	end
 	local held = SB.button_held()

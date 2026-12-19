@@ -58,6 +58,15 @@ local PREVIEW_FRAMES = 8
 
 function SB.previewing() return SB.shown ~= nil and SB.shown ~= SB.resolve(SB.selected) end
 
+-- A page newly under the mouse in the page list (its name, a number, its card, its line, an
+-- arrow): the game's sound for a button the cursor moves onto (asked for in play), once as the
+-- mouse comes onto it, not again while it stays there.
+function SB.hover_sound()
+	local h = SB.hover_target
+	if h ~= nil and h ~= SB.ui.hover_heard then SB.widgets.sound("button_select") end
+	SB.ui.hover_heard = h
+end
+
 function SB.update_display(player)
 	if not SB.row_quiet() then return end
 	local h = SB.hover_target

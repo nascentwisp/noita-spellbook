@@ -192,7 +192,9 @@ nothing.
 
 Collapsing and expanding the panel sound as the inventory closing and opening. The options
 button, a click on a page in the page list, and the filter box (clicked into or cleared) click
-as the game's buttons do. Nothing else of the panel has a sound.
+as the game's buttons do, and the mouse coming onto a page in the page list makes the game's
+sound for a button the cursor moves onto. Starring a spell and taking its star off each have a
+sound of their own. Nothing else of the panel has a sound.
 
 "Reset Panel Position And Size" in the mod settings puts the panel back in its usual place at
 its usual size.

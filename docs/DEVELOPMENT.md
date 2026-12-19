@@ -816,7 +816,8 @@ From 1.3.4:
 - [ ] The panel's sounds: the inventory's closing and opening for collapsing and expanding;
   the game's button click for the options button, every press on a page (in a gap between
   numbers too, and on a number's text only once), and the filter box clicked into and
-  cleared with its "x".
+  cleared with its "x"; the game's `button_select` once as the mouse comes onto a page in the
+  page list; `item_equipped` for a spell starred and `item_remove` for its star taken off.
 
 ## Ideas not built
 

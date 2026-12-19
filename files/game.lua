@@ -165,6 +165,7 @@ function SB.tick(player, open, was_open)
 	if open then
 		if not was_open then changed = SB.store_pickups(snap) or changed end
 		changed = SB.reconcile(snap) or changed
+		SB.hover_sound()
 		SB.update_display(player)
 	else
 		if was_open then

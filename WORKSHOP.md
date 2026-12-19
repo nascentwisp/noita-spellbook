@@ -27,7 +27,7 @@ Say what you did, what happened, and which version of the mod you have (it's at 
   troubleshooting.
 - [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): how the code works, and how to test it.
 - [docs/CHANGELOG.md](docs/CHANGELOG.md): what changed in each version.
-- [Potion Cellar Inventory](https://github.com/nascentwisp/noita-potion-cellar): the sister mod, which does the same for potions and powders.
+- [Potion Cellar Inventory](https://steamcommunity.com/sharedfiles/filedetails/?id=3859044233): the sister mod, which does the same for potions and powders.
 
 ## Credits
 

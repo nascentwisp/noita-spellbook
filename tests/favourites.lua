@@ -47,7 +47,8 @@ local function mouse_away() hover_none(); mouse_at_ui(100, 300) end
 local function click_star(slot) mouse_on_star(slot); step(); mouse_down = true; step(); mouse_down = false; step(2) end
 -- (the sounds played: a favourite marked or unmarked has one of its own each way)
 local played = {}
-GamePlaySound = function(bank, event) played[#played + 1] = event end
+local banks = {}
+GamePlaySound = function(bank, event) played[#played + 1] = event; banks[event] = bank end
 
 -- not drawn until the mouse is on the slot
 mouse_away(); step()
@@ -88,14 +89,14 @@ ok(drawn(1, 0.5, W.AMBER) and drawn(2, 0.5), "the mouse on the other slot: its s
 local heard = #played
 click_star(2)
 ok(settings[FAVES] == "BOMB,LIGHT_BULLET" and drawn(2, 1, W.AMBER), "the second spell's star clicked: both favourites (kept in the order of their IDs)")
-ok(table.concat(played, ",", heard + 1) == "ui/item_equipped", "with the game's sound for an item equipped: " .. table.concat(played, ",", heard + 1))
+ok(table.concat(played, ",", heard + 1) == "event_cues/goldnugget/create", "with the game's sound for gold picked up: " .. table.concat(played, ",", heard + 1))
 heard = #played
 
 -- a click on a favourite's star: no longer one
 click_star(1)
 ok(settings[FAVES] == "BOMB" and not SB.is_fave("LIGHT_BULLET") and drawn(1, 1) and drawn(2, 0.5, W.AMBER),
   "a favourite's star clicked: no favourite, its star white under the mouse; the other still amber")
-ok(table.concat(played, ",", heard + 1) == "ui/item_remove", "with the game's sound for an item taken away: " .. table.concat(played, ",", heard + 1))
+ok(table.concat(played, ",", heard + 1) == "player_projectiles/fizzle/create", "with the game's sound for a spell fizzling out: " .. table.concat(played, ",", heard + 1))
 heard = #played
 mouse_away(); step()
 ok(not stars()[1] and drawn(2, 0.5, W.AMBER), "the mouse away: not drawn")
@@ -120,7 +121,8 @@ ok(SB.is_fave("LIGHT_BULLET"), "pressed beside the star, let go on it: no click"
 mouse_at_ui(sx, sy + 4); step(); mouse_down = true; step()
 mouse_at_ui(sx - 1, sy + 4); step(); mouse_down = false; step(2)
 ok(SB.is_fave("LIGHT_BULLET"), "pressed on the star's left edge, let go 1 left of it: no click")
-ok(table.concat(played, ",", heard + 1) == "ui/item_equipped", "a sound only for the click that marked it: " .. table.concat(played, ",", heard + 1))
+ok(table.concat(played, ",", heard + 1) == "event_cues/goldnugget/create", "a sound only for the click that marked it: " .. table.concat(played, ",", heard + 1))
+ok(banks["event_cues/goldnugget/create"] == "data/audio/Desktop/event_cues.bank" and banks["player_projectiles/fizzle/create"] == "data/audio/Desktop/projectiles.bank", "each from the game's bank that has it")
 click_star(1)
 ok(not SB.is_fave("LIGHT_BULLET") and settings[FAVES] == "BOMB", "(a click: no favourite again)")
 hover_none(); mouse_at_ui(sx1 + 4, sy1 + 1); step(); mouse_down = true; step(); mouse_down = false; step(2)

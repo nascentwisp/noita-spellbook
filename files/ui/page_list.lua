@@ -124,6 +124,15 @@ local function page_rows(gui, L, text_w)
 	return rows
 end
 
+-- A press in a page's area (a number's, a line's, the area around "»"): the page selected, with
+-- the game's click (asked for in play: it was heard only when the press was on the text, the
+-- game's own button, about two times in three). The texts in those areas are quiet buttons, so
+-- a press on one clicks once.
+local function click_page(player, key)
+	W.sound("button_click")
+	SB.switch_page(player, key)
+end
+
 -- A page's button: dark grey, the hover yellow under the mouse or while the mouse is in its area
 -- (see number_areas and line_area), gold for the selected page. id and color: for the parts of a
 -- line's first page, which share them. No tooltip (nothing in the page list has one): it would
@@ -133,8 +142,9 @@ end
 local function page_button(gui, player, x, y, page, label, id, color, top, h)
 	if not shown(y, TEXT_SEEN) then return W.text_width(gui, label) end
 	local selected = page.key == SB.resolve(SB.selected)
+	-- (quiet: the areas around it, which take the same press, give the click its sound)
 	local clicked, hovered = W.button(gui, id or (W.ID.PAGE + page.type * 1000 + page.number), x, y, label,
-		color or (selected and W.GOLD or W.DIM), View.plain(top, h))
+		color or (selected and W.GOLD or W.DIM), View.plain(top, h), true)
 	if hovered and acts(y, LINE_H) then SB.hover_target = page.key end
 	if clicked and acts(y, LINE_H) then SB.switch_page(player, page.key) end
 	return W.text_width(gui, label)
@@ -225,7 +235,7 @@ local function pager(gui, player, x, y, row, right_end, bottom)
 		end
 	end
 	arrow(last_id, LAST_ARROW, #list, SB.ui.pager_pressed)
-	if turn then SB.switch_page(player, list[#list].key) end
+	if turn then click_page(player, list[#list].key) end
 	if in_area or (mouse_in_view() and W.mouse_in(start, y, area_left - start, rows)) then
 		SB.hover_ui, SB.hover_target, over = true, SB.resolve(SB.selected), true
 	end
@@ -315,7 +325,7 @@ local function number_areas(player, row, spots, left_edge, right_edge, top)
 		if W.mouse_in(left, s.y, right - left, h) then
 			SB.hover_ui, SB.hover_target = true, page.key
 			SB.ui.lit_next[k == 1 and (W.ID.FIRST_NUM + row.type) or (W.ID.PAGE + page.type * 1000 + page.number)] = true
-			if SB.buttons.pressed then SB.switch_page(player, page.key) end
+			if SB.buttons.pressed then click_page(player, page.key) end
 			over = over or k > 1
 		end
 	end
@@ -332,7 +342,7 @@ local function line_area(player, row, px, y, width, over)
 	local page = row.list[1]
 	SB.hover_ui, SB.hover_target = true, page.key
 	SB.ui.lit_next[W.ID.PAGE + page.type * 1000 + 1] = true
-	if SB.buttons.pressed then SB.switch_page(player, page.key) end
+	if SB.buttons.pressed then click_page(player, page.key) end
 end
 
 -- For the panel ----------------------------------------------------------------------------------

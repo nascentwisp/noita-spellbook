@@ -13,8 +13,9 @@ Not released yet.
 - The panel's options, its other labels and the names of the mod's settings and keyboard
   shortcuts are written with a capital on every word: "Filter By Name", "Show Unowned",
   "Store All: Held Wand / All Wands", "Show Panel Options", "Keep A Log".
-- The panel clicks as the game's buttons do when its collapse arrow or its options button is
-  clicked, and when the filter box is clicked into or cleared.
+- The panel has sounds: collapsing and expanding it sound as the inventory closing and
+  opening, and its options button, a click on a page and the filter box (clicked into or
+  cleared) click as the game's buttons do.
 
 ## 1.3.3
 

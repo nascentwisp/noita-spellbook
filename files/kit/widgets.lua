@@ -162,7 +162,8 @@ end
 -- A sound of the game's interface (its ui.bank: "button_click", "item_move_success", ...), or
 -- with bank given that bank's event, played where the camera is. Only for a mod that asks for
 -- them (H.ui_sounds = true): a panel without stays silent. The kit's own: the game's click on
--- the search box (clicked into, cleared) and on the title bar's two buttons.
+-- the search box (clicked into, cleared) and the options button, and the inventory's opening and
+-- closing sounds on the collapse arrow (expanding, collapsing).
 function W.sound(event, bank)
 	if not H.ui_sounds then return end
 	local cx, cy = GameGetCameraPos()
@@ -224,7 +225,9 @@ end
 -- in play). So where buttons are that close, each has rows of its own, and is plain while the
 -- mouse is on the panel but not on those rows (the panel's boxes, and View.plain for the
 -- list).
-function W.button(gui, id, x, y, label, color, plain)
+-- quiet: without the game's own click (for a button whose clicks the mod sounds itself, over an
+-- area larger than its text).
+function W.button(gui, id, x, y, label, color, plain, quiet)
 	if H.ui.grab then W.text(gui, x, y, label, color) return false, false end
 	if color ~= W.GOLD then
 		if H.ui.hot and H.ui.hot[id] and not plain then color = W.WHITE
@@ -233,6 +236,7 @@ function W.button(gui, id, x, y, label, color, plain)
 	if plain then W.text(gui, x, y, label, color) return false, false end
 	GuiZSetForNextWidget(gui, W.z)
 	if color then GuiColorSetForNextWidget(gui, color[1], color[2], color[3], 1) end
+	if quiet and W.NO_SOUND then GuiOptionsAddForNextWidget(gui, W.NO_SOUND) end
 	local clicked = GuiButton(gui, id, x, y, label) and not just_released()
 	local hovered = W.hovered(gui)
 	if hovered then H.hover_ui = true; H.ui.hot_next[id] = true end

@@ -1,6 +1,7 @@
--- The panel's sounds (asked for in play, on hearing the Potion Cellar's): the game's click when
--- the collapse arrow or the button for the options is clicked, and when the search box is
--- clicked into or cleared with its "x". Nothing else of the panel has a sound.
+-- The panel's sounds (asked for in play, on hearing the Potion Cellar's): the collapse arrow the
+-- inventory's opening and closing sounds (expanding, collapsing: asked for in play), the game's
+-- click for the button for the options, and for the search box clicked into or cleared with its
+-- "x". A press on a page in the page list clicks too: tests/page_sounds.lua.
 dofile("tests/support/stubs.lua")
 dofile("tests/support/game_sizes.lua")
 dofile(MOD_ROOT .. "init.lua")
@@ -21,10 +22,10 @@ hover_title_button(W.ID.OPTIONS_HIT); step(); mouse_down = true; step(); mouse_d
 check(settings["spellbook.show_options"] ~= false and since(n) == "ui/button_click", "and again, shown: the click")
 n = #played
 hover_title_arrow(); step(); mouse_down = true; step(); mouse_down = false; step(); hover_none(); mouse_at_ui(5, 300); step(2)
-check(SB.panel_collapsed() and since(n) == "ui/button_click", "the arrow, collapsed: the click: " .. since(n))
+check(SB.panel_collapsed() and since(n) == "ui/inventory_close", "the arrow, collapsed: the inventory's closing sound: " .. since(n))
 n = #played
 hover_title_arrow(); step(); mouse_down = true; step(); mouse_down = false; step(); hover_none(); mouse_at_ui(5, 300); step(2)
-check(not SB.panel_collapsed() and since(n) == "ui/button_click", "expanded: the click")
+check(not SB.panel_collapsed() and since(n) == "ui/inventory_open", "expanded: its opening sound: " .. since(n))
 -- (the search box: kit's own, tests/kit.lua; here, that Spellbook hears it)
 n = #played
 local b = find("input")

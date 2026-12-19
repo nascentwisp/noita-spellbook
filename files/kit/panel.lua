@@ -443,9 +443,10 @@ local function title_bar(gui, player, x, y, width, collapsed, focus, hidden, tit
 	if P.fixed then return end
 	local pressed, on_arrow = collapse_arrow(gui, x + width, top, collapsed)
 	local options_pressed, on_options = options_button(gui, x + width, top, collapsed)
-	-- (a click on either has the game's click, for a mod that has sounds: W.sound)
+	-- (for a mod that has sounds, W.sound: the arrow the inventory's opening and closing sounds,
+	-- asked for in play; the options button the game's click)
 	if pressed then
-		W.sound("button_click")
+		W.sound(collapsed and "inventory_open" or "inventory_close")
 		set_panel_collapsed(player, not collapsed)
 	elseif options_pressed then
 		W.sound("button_click")

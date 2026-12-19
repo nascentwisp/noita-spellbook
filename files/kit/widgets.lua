@@ -55,7 +55,7 @@ end
 -- the widget is (a button, a line, a box), never on how many widgets were drawn before it;
 -- otherwise a change in what is drawn would move the highlight to another button.
 -- These are the panel's own. A mod adds the IDs of what it draws itself to this one table, with
--- other numbers (the panel's are 105, 201 to 254, 340 to 346 and 700 to 779).
+-- other numbers (the panel's are 105, 201 to 256, 340 to 348 and 30000 to 32999).
 W.ID = {
 	SEARCH = 105,
 	PANEL = 201, TITLE_BAR = 202, TITLE_LINE = 204,
@@ -73,8 +73,11 @@ W.ID = {
 	OPTIONS_HIT = 210, OPTIONS = 234,   -- + 0..1, + 0..2: the title bar's button for the options, its rows
 	SEARCH_FRAME = 340,                 -- + 1..4: the white frame around the search box
 	SEARCH_CURSOR = 346,
-	LIST_HIT = 700, TITLE_HIT = 720, SEARCH_HIT = 740,   -- + 0..19: see hit_area
-	SEARCH_CLEAR_HIT = 760,             -- the "x" at the search box's right end
+	SEARCH_CLEAR_HIT = 348,             -- the "x" at the search box's right end
+	-- (+ 0..999 each, a number for each square of the area: see hit_area. A title bar or a
+	-- search box as wide as the screen has more squares than twenty, which is what each had
+	-- room for before: the numbers after ran into the next area's)
+	LIST_HIT = 30000, TITLE_HIT = 31000, SEARCH_HIT = 32000,
 }
 
 -- Helpers ------------------------------------------------------------------------------------

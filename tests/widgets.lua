@@ -22,6 +22,18 @@ for name, id in pairs(W.ID) do
 end
 table.sort(twice)
 ok(#twice == 0, "no two widget IDs are the same number" .. (#twice > 0 and (": " .. table.concat(twice, ", ")) or ""))
+-- A transparent area has a number for each of its squares (W.hit_area, below), and an area as
+-- wide as the screen has many (a search box 640 wide and 11 tall: 59; they had room for 20
+-- each, and ran into the next area's numbers and the search box's "x"). So the three areas of
+-- no fixed size have a thousand numbers each, and no other widget's number is among them.
+local among = {}
+for _, area in ipairs({ "LIST_HIT", "TITLE_HIT", "SEARCH_HIT" }) do
+  for name, id in pairs(W.ID) do
+    if name ~= area and id >= W.ID[area] and id < W.ID[area] + 1000 then among[#among + 1] = name .. " in " .. area .. "'s" end
+  end
+end
+table.sort(among)
+ok(#among == 0, "no widget's ID is among the thousand of an area of no fixed size" .. (#among > 0 and (": " .. table.concat(among, ", ")) or ""))
 ok(ids == 49 and W.ID.PANEL and W.ID.SEARCH and W.ID.SHOW_UNOWNED and W.ID.STAR and W.ID.PAGE,
   "the one table has the panel's IDs and the spellbook's: " .. ids)
 

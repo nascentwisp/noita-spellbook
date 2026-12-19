@@ -254,9 +254,9 @@ check(controls() == true, "inventory closed while typing: controls on")
 -- play: the box counted as under the mouse all the way down to the bottom of the screen). If the
 -- game reports no height for the box (or a strange one), its usual height is used: an image's
 -- height scale of 0 means "the same as its width scale", a square as tall as the box is wide
-local function hit_h()   -- the height the squares over the box cover (IDs 740 and up)
+local function hit_h()   -- the height the squares over the box cover (the IDs from SEARCH_HIT up)
   local top, bottom
-  for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] and w[6] >= 740 and w[6] < 760 then
+  for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] and w[6] >= SB.widgets.ID.SEARCH_HIT and w[6] < SB.widgets.ID.SEARCH_HIT + 1000 then
     top = math.min(top or w[4], w[4]); bottom = math.max(bottom or 0, w[4] + w.sy * 18)
   end end
   return bottom - top
@@ -272,7 +272,7 @@ input_reported_h = 11; step()
 -- where it was asked for
 local function hit_top()
   local top
-  for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] and w[6] >= 740 and w[6] < 760 then top = math.min(top or w[4], w[4]) end end
+  for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] and w[6] >= SB.widgets.ID.SEARCH_HIT and w[6] < SB.widgets.ID.SEARCH_HIT + 1000 then top = math.min(top or w[4], w[4]) end end
   return top
 end
 check(hit_top() == find("input").y, "the box's hit area starts at the box's top")

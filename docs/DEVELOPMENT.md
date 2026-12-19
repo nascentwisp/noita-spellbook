@@ -813,11 +813,6 @@ From 1.3.4:
 - [ ] The options' names with a capital on every word: the four boxes and the filter box in
   the panel, their lines in the settings menu, their shortcuts and their messages; the
   panel at its narrowest with nothing cut.
-- [ ] The panel's sounds: the inventory's closing and opening for collapsing and expanding;
-  the game's button click for the options button, every press on a page (in a gap between
-  numbers too, and on a number's text only once), and the filter box clicked into and
-  cleared with its "x"; the game's `button_select` once as the mouse comes onto a page in the
-  page list.
 
 ## Ideas not built
 

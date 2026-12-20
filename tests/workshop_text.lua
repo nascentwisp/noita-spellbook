@@ -125,8 +125,14 @@ check(not pcall(M.convert, "<!-- a note -->"), "so a comment left in the Worksho
 local now = M.text()
 check(not now:find('["<>&]'), "it has no double quote, <, > or &, so it can go inside workshop.xml for the upload")
 check(not now:find("\r"), "its lines end as Steam's do, however git checked the files out")
-check(not now:find("AI disclosure") and not now:find("%[h2%]Install") and not now:find("workshop_preview_image"),
-  "the Workshop text has no AI disclosure, no Install section and no preview picture (the page has its own)")
+check(not now:find("%[h2%]Install") and not now:find("workshop_preview_image"),
+  "the Workshop text has no Install section and no preview picture (the page has its own)")
+-- the AI disclosure is on both pages, in the same words (asked for)
+local function disclosure(text) return (text:gsub("\r", "") .. "\n"):match("\n## AI disclosure\n\n(.-)\n\n") end
+local said = disclosure(M.read(M.README))
+check(said ~= nil and said ~= "" and disclosure(M.read(M.SOURCE)) == said,
+  "WORKSHOP.md has the README's AI disclosure, word for word")
+check(now:find("[h2]AI disclosure[/h2]\n" .. said, 1, true) ~= nil, "and the Workshop text has it under its heading")
 check(not now:find("%*%*") and not now:find("`") and not now:find("%]%(") and not now:find("\n#") and not now:find("\n[%-%*] "), "no Markdown is left in it")
 check(#now < 8000, "it fits Steam's limit of 8000 characters: " .. #now)
 -- every picture of the README's shared parts is on the Workshop page

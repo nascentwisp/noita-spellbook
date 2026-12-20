@@ -35,3 +35,7 @@ Say what you did, what happened, and which version of the mod you have (it's at 
 
 The title text uses the awesome [Noita Blackletter](https://www.reddit.com/r/noita/comments/jp56ub/a_while_ago_i_made_noita_blackletter_this_is_now/)
 font by u/Viowlet.
+
+## AI disclosure
+
+All design and testing done by me. All code written by Claude Opus 5.5 and Claude Fable 5.2.

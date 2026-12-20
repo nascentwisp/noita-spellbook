@@ -659,6 +659,9 @@ Two scripts say how good the tests are; neither changes anything in the project:
   the interface's pixels stay sharp. It needs ffmpeg, and python with numpy for
   `dev/gif_hold.py`, which keeps still what only flickers in the background (the file is
   less than half the size for it); the script says what the numbers are.
+- `dev/in_game.ps1 -File dev/camera_still.lua` keeps the camera from moving with the mouse
+  while clips are recorded (the player's `move_camera_with_aim` off, for the run), and
+  `dev/camera_follow.lua` puts it back. Both need the dev tools' mod running.
 - `dev/make_zip.ps1` makes `dev/spellbook.zip`, the mod in a folder named `spellbook` for
   installing by hand; the release attaches it to GitHub's release (see Versions and releases).
 - `python dev/title/make_title.py` remakes `workshop_preview_image.png`: a screenshot's

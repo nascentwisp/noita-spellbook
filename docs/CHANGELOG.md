@@ -6,8 +6,6 @@ start of each session's log. Each release has a heading here, newest first, and 
 
 ## 1.3.5
 
-Not released yet.
-
 - The longer names in the mod settings are written in sentence case: "Show limited-uses
   spells with", "Upon storing a spell", "Collapse or expand the panel", "Reset panel position
   and size".

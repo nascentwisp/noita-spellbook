@@ -608,7 +608,7 @@ Two scripts say how good the tests are; neither changes anything in the project:
 | `unmanaged_spells.lua` | The unmanaged spells: a spell on the list left in the row as an item is, and in its wand by Store all; an entry for part of a name and for an exact match; copies stored before; taken off the list; a game loaded. The list's lines in the settings menu: Sampo (grey, an exact match that can't be removed), an entry with its left-click and right-click, the typed "Add a keyword..." line (capitals with Shift); which spells an entry and the typed text match, asked of the mod and answered on a paused frame, in their tooltips. |
 | `filter_setting.lua` | The filter's text as the mod setting "Filter By Name": the panel's box and the setting following each other, emptied when a game starts, the row left empty while the inventory is closed; the menu's typed line. |
 | `store_all.lua` | Store all, and where wands can be edited. |
-| `follow_stored.lua` | The "Upon Storing A Spell" setting. |
+| `follow_stored.lua` | The "Upon storing a spell" setting. |
 | `flights.lua` | A stored spell flying to its page's button, which blinks; one with no page flying to the title bar. |
 | `group_uses.lua` | The box "Group Uses": a slot for each number of uses left, with its count; copies taken and stored there; with the search box, one spell's copies. |
 | `pager.lua` | The arrows and counter for a line with many pages. |

@@ -4,6 +4,14 @@ The version is in `files/version.lua`. It is shown at the bottom of the mod's se
 start of each session's log. Each release has a heading here, newest first, and a git tag
 (`v1.1.0`); its Workshop change note starts with the version.
 
+## 1.3.5
+
+Not released yet.
+
+- The longer names in the mod settings are written in sentence case: "Show limited-uses
+  spells with", "Upon storing a spell", "Collapse or expand the panel", "Reset panel position
+  and size".
+
 ## 1.3.4
 
 - The panel appears as the game's own wand panels do when the inventory opens: its box with

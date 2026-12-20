@@ -6,7 +6,7 @@
 dofile("data/scripts/lib/mod_settings.lua")
 
 -- The mod's version, the same as in files/version.lua (tests/version.lua checks they agree).
-local VERSION = "1.3.4"
+local VERSION = "1.3.5"
 
 local mod_id = "spellbook"
 local PANEL_POS, PANEL_WIDTH, PANEL_HEIGHT = "spellbook.panel_pos", "spellbook.panel_width", "spellbook.panel_height"
@@ -109,7 +109,7 @@ T.set.group_uses = {
 
 -- A choice of two. It reads "Show Limited-Uses Spells With: Most uses on top".
 T.set.uses_order = {
-	name = "Show Limited-Uses Spells With",
+	name = "Show limited-uses spells with",
 	most = "Most uses on top",
 	fewest = "Least uses on top",
 	tip = {
@@ -130,7 +130,7 @@ T.set.show_locked = {
 
 -- A choice of two. It reads "Upon Storing A Spell: Switch to that spell's page".
 T.set.on_store = {
-	name = "Upon Storing A Spell",
+	name = "Upon storing a spell",
 	switch = "Switch to that spell's page",
 	keep = "Keep the currently selected page",
 	tip = {
@@ -239,7 +239,7 @@ T.key = {
 	show_unowned = { name = "{show_unowned}", tip = "Triggers '{show_unowned}' setting above" },
 	only_faves = { name = "{favorites_only}", tip = "Triggers '{favorites_only}' setting above" },
 	show_options = { name = "{show_panel_options}", tip = "Triggers '{show_panel_options}' setting above" },
-	collapse = { name = "Collapse Or Expand The Panel", tip = "Collapses/expands the panel" },
+	collapse = { name = "Collapse or expand the panel", tip = "Collapses/expands the panel" },
 	search = { name = "{filter_by_name}", tip = "Focuses the '{filter_by_name}' bar" },
 }
 
@@ -260,7 +260,7 @@ T.set.reset_all = {
 -- A button. While the panel is where it is to begin with, the button is grey and its tooltip
 -- ends with `at_default`.
 T.set.reset_panel_pos = {
-	name = "Reset Panel Position And Size",
+	name = "Reset panel position and size",
 	tip = {
 		"The SPELLBOOK panel can be dragged around by its title bar,",
 		"and resized by dragging the bottom and right edges.",
